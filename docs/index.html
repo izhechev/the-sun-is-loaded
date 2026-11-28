@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d2d">
+  <meta name="description" content="Watch gameplay and download The Sun Is Loaded, a psychedelic first-person roguelike set in a looping greenhouse.">
+  <title>The Sun Is Loaded</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #f8f4e4;
+      background: #102d2d;
+      font: 1rem/1.55 "DM Sans", system-ui, sans-serif;
+    }
+    main { max-width: 60rem; margin: auto; padding: clamp(1.2rem, 5vw, 3rem); }
+    h1 {
+      margin: 0;
+      color: #ffdb77;
+      font-family: "DM Serif Text", Georgia, serif;
+      font-size: clamp(2.8rem, 9vw, 5.8rem);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+    header p { max-width: 58ch; margin: .8rem 0 1.5rem; }
+    figure { margin: 0; }
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #061616;
+      border: 1px solid #80978a;
+      border-radius: .65rem;
+    }
+    figcaption { margin: .4rem 0 1rem; color: #d5e6d8; font-size: .9rem; }
+    a { color: #ffdc83; text-underline-offset: .18em; }
+    a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    nav { display: flex; flex-wrap: wrap; gap: .7rem; }
+    nav a {
+      display: inline-block;
+      padding: .6rem 1.1rem;
+      border: 1px solid #ffdb77;
+      border-radius: 2rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    nav a:hover, nav a:focus-visible { color: #102d2d; background: #ffdb77; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>The Sun Is Loaded</h1>
+      <p>A psychedelic first-person roguelike. A stray blotter got into the greenhouse irrigation, and the same morning keeps coming back.</p>
+    </header>
+    <figure>
+      <video controls playsinline preload="metadata" width="1080" height="680" poster="cover.jpg" aria-label="The Sun Is Loaded campaign gameplay">
+        <source src="gameplay.mp4" type="video/mp4">
+        <a href="gameplay.mp4">Open the gameplay video</a>
+      </video>
+      <figcaption>Campaign gameplay · 24 seconds · <a href="gameplay.mp4" download>Download clip</a></figcaption>
+    </figure>
+    <nav aria-label="Game downloads">
+      <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.0.0/The-Sun-Is-Loaded-macOS.zip">Download for macOS</a>
+      <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.0.0/The-Sun-Is-Loaded-Windows-x64.zip">Download for Windows x64</a>
+    </nav>
+  </main>
+</body>
+</html>
