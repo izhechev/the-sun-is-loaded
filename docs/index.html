@@ -3,69 +3,116 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102d2d">
-  <meta name="description" content="Watch gameplay and download The Sun Is Loaded, a psychedelic first-person roguelike set in a looping greenhouse.">
-  <title>The Sun Is Loaded</title>
+  <meta name="theme-color" content="#0a2e33">
+  <meta name="description" content="Watch the trailer, learn how to play and download The Sun Is Loaded, a first-person greenhouse roguelike for Mac and Windows.">
+  <meta property="og:image" content="https://izhechev.github.io/the-sun-is-loaded/cover.jpg">
+  <title>The Sun Is Loaded · First Morning</title>
   <style>
     * { box-sizing: border-box; }
+    :root { color-scheme: dark; --gold: #ffda7c; --mint: #c1eec2; --paper: #fff3d4; --ink: #0a2e33; }
     body {
       margin: 0;
-      color: #f8f4e4;
-      background: #102d2d;
-      font: 1rem/1.55 "DM Sans", system-ui, sans-serif;
+      background: radial-gradient(ellipse at 12% 0%, #195756, transparent 46rem), var(--ink);
+      background-repeat: no-repeat;
+      color: var(--paper);
+      font: 1rem/1.5 system-ui, sans-serif;
     }
-    main { max-width: 60rem; margin: auto; padding: clamp(1.2rem, 5vw, 3rem); }
-    h1 {
-      margin: 0;
-      color: #ffdb77;
-      font-family: "DM Serif Text", Georgia, serif;
-      font-size: clamp(2.8rem, 9vw, 5.8rem);
-      line-height: 1.05;
-      letter-spacing: -.045em;
+    main { width: min(91%, 75rem); margin: auto; padding: clamp(1.7rem, 6vw, 5rem) 0 3rem; }
+    .opening { display: grid; grid-template-columns: 1.27fr 2fr; gap: 5%; align-items: center; }
+    .edition { display: flex; align-items: center; gap: .8rem; color: var(--mint); font-weight: 700; font-size: .79rem; letter-spacing: .12em; text-transform: uppercase; }
+    .sun { display: inline-block; flex: none; width: 2rem; height: 2rem; margin: 0 .45rem; border-radius: 50%; background: radial-gradient(circle at 30% 26%, #fffbbe, #ffad52 53%, #ec6660); transform: rotate(-24deg); }
+    .sun::after { content: ""; display: block; position: relative; top: .66rem; left: -.57rem; width: 2.98rem; height: .6rem; border: 2px solid #fff3bd; border-top-color: transparent; border-radius: 50%; }
+    h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-style: italic; line-height: .96; letter-spacing: -.05em; }
+    h1 { font-size: clamp(3.9rem, 7.3vw, 6.4rem); margin: .26em 0; }
+    h2 { font-size: clamp(2.4rem, 5vw, 4.1rem); margin: 0 0 1.5rem; }
+    header p { max-width: 39ch; font-size: 1.08rem; margin: 1.25rem 0; }
+    a { color: var(--gold); text-underline-offset: .21em; }
+    a:hover { color: white; }
+    :focus-visible { outline: 3px solid white; outline-offset: 4px; }
+    nav { display: flex; flex-wrap: wrap; gap: .62rem; }
+    nav a { text-align: center; padding: .8rem 1.2rem; color: var(--ink); background: var(--mint); border-radius: 2rem; font-weight: 750; text-decoration: none; }
+    nav a + a { background: var(--gold); }
+    nav a:hover, nav a:focus-visible { color: var(--ink); background: white; }
+    .small, figcaption, footer { font-size: .92rem; color: #d0e7dc; }
+    .small { max-width: 46ch; margin: .85rem 0 0; }
+    .clips { display: grid; gap: clamp(.85rem, 2vw, 1.6rem); grid-template-columns: 1fr 1fr; }
+    figure { min-width: 0; margin: 0; scroll-margin-top: 1.5rem; }
+    video { display: block; width: 100%; height: auto; background: #041d21; border: 1px solid #59867c; border-radius: 1rem; }
+    figcaption { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .6rem; padding: .65rem .15rem 0; }
+    figcaption strong { color: var(--paper); }
+    figcaption a { margin-left: auto; }
+    .earlier { border-top: 1px solid #437271; margin-top: clamp(2.5rem, 6vw, 5rem); padding-top: 2.6rem; display: grid; grid-template-columns: 1.27fr 2fr; gap: 5%; }
+    .earlier p { max-width: 41ch; }
+    footer { margin-top: 2rem; }
+    @media (max-width: 62rem) {
+      main { max-width: 43rem; }
+      .opening, .earlier { display: block; }
+      .clips { margin-top: 2.25rem; }
+      h1 { font-size: clamp(3.45rem, 12vw, 5.3rem); }
+      h1 br { display: none; }
+      header p, .small, .earlier p { max-width: none; }
+      nav a { padding-inline: 1rem; }
     }
-    header p { max-width: 58ch; margin: .8rem 0 1.5rem; }
-    figure { margin: 0; }
-    video {
-      display: block;
-      width: 100%;
-      height: auto;
-      background: #061616;
-      border: 1px solid #80978a;
-      border-radius: .65rem;
+    @media (max-width: 35rem) {
+      main { width: 88%; }
+      .clips { grid-template-columns: 1fr; gap: 2rem; }
+      .clips figure { width: min(100%, 20rem); margin-inline: auto; }
+      h1 br { display: initial; }
+      .edition { font-size: .7rem; }
+      nav a { flex: 1 1 100%; }
+      .earlier figcaption a { margin-left: 0; }
     }
-    figcaption { margin: .4rem 0 1rem; color: #d5e6d8; font-size: .9rem; }
-    a { color: #ffdc83; text-underline-offset: .18em; }
-    a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-    nav { display: flex; flex-wrap: wrap; gap: .7rem; }
-    nav a {
-      display: inline-block;
-      padding: .6rem 1.1rem;
-      border: 1px solid #ffdb77;
-      border-radius: 2rem;
-      font-weight: 650;
-      text-decoration: none;
-    }
-    nav a:hover, nav a:focus-visible { color: #102d2d; background: #ffdb77; }
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <h1>The Sun Is Loaded</h1>
-      <p>A psychedelic first-person roguelike. A stray blotter got into the greenhouse irrigation, and the same morning keeps coming back.</p>
-    </header>
-    <figure>
-      <video controls playsinline preload="metadata" width="1080" height="680" poster="cover.jpg" aria-label="Second Collection gameplay from The Sun Is Loaded">
-        <source src="gameplay.mp4?v=16" type="video/mp4">
-        <track kind="captions" src="gameplay.vtt" srclang="en" label="English">
-        <a href="gameplay.mp4?v=16">Open the gameplay video</a>
-      </video>
-      <figcaption>Second Collection · 32 seconds · <a href="gameplay.mp4?v=16" download>Download clip</a></figcaption>
-    </figure>
-    <nav aria-label="Game downloads">
-      <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.16/The-Sun-Is-Loaded-macOS.zip">Download for macOS</a>
-      <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.16/The-Sun-Is-Loaded-Windows-x64.zip">Download for Windows x64</a>
-    </nav>
+    <div class="opening">
+      <header>
+        <div class="edition"><span class="sun" aria-hidden="true"></span>First Morning · Build 17</div>
+        <h1>The Sun <br>Is Loaded</h1>
+        <p>Every morning, you wake up in the same greenhouse. Throw the sun and step sideways to hit a second creature on its way back.</p>
+        <nav aria-label="Game downloads">
+          <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-macOS.zip">Play on Mac</a>
+          <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-Windows-x64.zip">Play on Windows</a>
+        </nav>
+        <p class="small">Extract the ZIP and open the game. Choose <strong>Tutorial</strong> for nine short lessons that leave your save untouched.</p>
+        <p class="small"><a href="https://github.com/izhechev/the-sun-is-loaded/releases/tag/v1.1.0-dev.17">Install notes &amp; downloads</a></p>
+      </header>
+      <section class="clips" aria-label="First Morning videos">
+        <figure id="trailer">
+          <video controls playsinline preload="none" width="1080" height="1920" poster="first-morning.jpg" aria-label="First Morning trailer">
+            <source src="first-morning.mp4" type="video/mp4">
+            <track kind="captions" src="first-morning.vtt" srclang="en" label="English">
+            <a href="first-morning.mp4">Open trailer</a>
+          </video>
+          <figcaption><strong>Trailer</strong> 0:34 <a href="first-morning.mp4" download aria-label="Download the trailer">Download</a></figcaption>
+        </figure>
+        <figure id="how-to-play">
+          <video controls playsinline preload="none" width="1080" height="1920" poster="how-to-play.jpg" aria-label="How to play The Sun Is Loaded">
+            <source src="how-to-play.mp4" type="video/mp4">
+            <track kind="captions" src="how-to-play.vtt" srclang="en" label="English">
+            <a href="how-to-play.mp4">Open how-to-play video</a>
+          </video>
+          <figcaption><strong>How to play</strong> 0:33 <a href="how-to-play.mp4" download aria-label="Download the how-to-play video">Download</a></figcaption>
+        </figure>
+      </section>
+    </div>
+    <section class="earlier" id="gameplay">
+      <div>
+        <h2>Into the<br>greenhouse</h2>
+        <p>In <strong>Single cut</strong>, cross 56 rooms on your way to the Afterimage Pool. Move with WASD, aim with the mouse, left-click to throw and press Space to jump.</p>
+        <p>Open <strong>Unlocked items</strong> from the title or pause menu to see what you’ve collected so far.</p>
+      </div>
+      <figure>
+        <video controls playsinline preload="none" width="1080" height="680" poster="cover.jpg" aria-label="Second Collection gameplay">
+          <source src="gameplay.mp4?v=16" type="video/mp4">
+          <track kind="captions" src="gameplay.vtt" srclang="en" label="English">
+          <a href="gameplay.mp4">Open gameplay video</a>
+        </video>
+        <figcaption><strong>Second Collection</strong> Build 16 · 0:32 <a href="gameplay.mp4" download>Download gameplay</a></figcaption>
+      </figure>
+    </section>
+    <footer>Mac supports Apple silicon and Intel. This test build has no Apple notarization. On Windows x64, keep the EXE and PCK together.</footer>
   </main>
 </body>
 </html>
