@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <meta name="theme-color" content="#0a2e33">
-  <meta name="description" content="Watch the trailer, learn how to play and download The Sun Is Loaded, a first-person greenhouse roguelike for Mac and Windows.">
+  <meta name="description" content="Play a short demo of The Sun Is Loaded in your browser. Watch the trailer or download the full greenhouse roguelike for Mac and Windows.">
   <meta property="og:image" content="https://izhechev.github.io/the-sun-is-loaded/cover.jpg">
   <title>The Sun Is Loaded · First Morning</title>
   <style>
@@ -29,10 +30,15 @@
     a { color: var(--gold); text-underline-offset: .21em; }
     a:hover { color: white; }
     :focus-visible { outline: 3px solid white; outline-offset: 4px; }
-    nav { display: flex; flex-wrap: wrap; gap: .62rem; }
-    nav a { text-align: center; padding: .8rem 1.2rem; color: var(--ink); background: var(--mint); border-radius: 2rem; font-weight: 750; text-decoration: none; }
-    nav a + a { background: var(--gold); }
-    nav a:hover, nav a:focus-visible { color: var(--ink); background: white; }
+    #play-demo, nav a { display: inline-flex; align-items: center; justify-content: center; gap: .56rem; padding: .7rem 1.2rem; border-radius: 2rem; font-weight: 750; text-decoration: none; }
+    #play-demo { padding: .87rem 1.8rem; color: var(--ink); background: var(--gold); font-size: 1.1rem; }
+    #play-demo::before { content: ""; border: .42rem solid transparent; border-left: .72rem solid currentColor; border-right: 0; }
+    #play-demo:hover, #play-demo:focus-visible { background: white; }
+    nav { display: flex; gap: .62rem; flex-wrap: wrap; }
+    nav strong { flex-basis: 100%; color: var(--mint); font-size: .79rem; letter-spacing: .12em; text-transform: uppercase; }
+    nav a { color: var(--mint); border: 1px solid #86bfb0; }
+    nav a:hover, nav a:focus-visible { background: var(--mint); color: var(--ink); }
+    header .summary { font-size: .95rem; margin: .75rem 0 1.6rem; }
     .small, figcaption, footer { font-size: .92rem; color: #d0e7dc; }
     .small { max-width: 46ch; margin: .85rem 0 0; }
     .clips { display: grid; gap: clamp(.85rem, 2vw, 1.6rem); grid-template-columns: 1fr 1fr; }
@@ -44,6 +50,22 @@
     .earlier { border-top: 1px solid #437271; margin-top: clamp(2.5rem, 6vw, 5rem); padding-top: 2.6rem; display: grid; grid-template-columns: 1.27fr 2fr; gap: 5%; }
     .earlier p { max-width: 41ch; }
     footer { margin-top: 2rem; }
+    html:has(#demo[open]) { overflow: hidden; }
+    #demo { width: min(94vw, 80rem); height: min(92vh, 54rem); height: min(92dvh, 54rem); max-width: none; max-height: none; padding: 0; border: 1px solid #59867c; border-radius: 1rem; overflow: hidden; color: var(--paper); background: var(--ink); }
+    #demo::backdrop { background: #041d21ed; }
+    #demo-stage { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; background: #041d21; }
+    .demo-bar { display: flex; align-items: center; gap: .75rem; background: var(--ink); padding: .42rem 1rem; }
+    .demo-bar strong { margin-right: auto; }
+    .demo-bar button { min-height: 44px; padding: .45rem .8rem; color: var(--mint); font: inherit; font-size: .92rem; font-weight: 650; cursor: pointer; border: 0; border-radius: 2rem; background: transparent; }
+    #demo-close { background: var(--mint); color: var(--ink); }
+    .demo-bar button:hover, #demo-close:hover { color: var(--ink); background: white; }
+    #demo-frame { display: block; width: 100%; height: 100%; border: 0; }
+    @media (max-width: 62rem), (max-height: 35rem) {
+      #demo { width: 100%; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
+      .demo-bar { gap: .2rem; padding: 0 .45rem; }
+      .demo-bar button { padding: .25rem .6rem; }
+      #demo-close { color: var(--gold); background: transparent; }
+    }
     @media (max-width: 62rem) {
       main { max-width: 43rem; }
       .opening, .earlier { display: block; }
@@ -59,7 +81,9 @@
       .clips figure { width: min(100%, 20rem); margin-inline: auto; }
       h1 br { display: initial; }
       .edition { font-size: .7rem; }
-      nav a { flex: 1 1 100%; }
+      #play-demo { width: 100%; }
+      nav a { flex: 1; padding-inline: .5rem; }
+      .demo-bar strong { font-size: .85rem; }
       .earlier figcaption a { margin-left: 0; }
     }
   </style>
@@ -71,11 +95,14 @@
         <div class="edition"><span class="sun" aria-hidden="true"></span>First Morning · Build 17</div>
         <h1>The Sun <br>Is Loaded</h1>
         <p>Every morning, you wake up in the same greenhouse. Throw the sun and step sideways to hit a second creature on its way back.</p>
-        <nav aria-label="Game downloads">
-          <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-macOS.zip">Play on Mac</a>
-          <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-Windows-x64.zip">Play on Windows</a>
+        <a id="play-demo" href="./demo/" aria-haspopup="dialog" aria-controls="demo">Play browser demo</a>
+        <p class="summary">Take on the jellies and the Eclipse Moth in a short demo. No installation needed.</p>
+        <nav aria-label="Full game downloads">
+          <strong>Download the full game</strong>
+          <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-macOS.zip" aria-label="Download for Mac"><span aria-hidden="true">↓</span> Mac</a>
+          <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-Windows-x64.zip" aria-label="Download for Windows"><span aria-hidden="true">↓</span> Windows</a>
         </nav>
-        <p class="small">Extract the ZIP and open the game. Choose <strong>Tutorial</strong> for nine short lessons that leave your save untouched.</p>
+        <p class="small">Extract the ZIP and choose <strong>Tutorial</strong> for nine short lessons that leave your save untouched.</p>
         <p class="small"><a href="https://github.com/izhechev/the-sun-is-loaded/releases/tag/v1.1.0-dev.17">Install notes &amp; downloads</a></p>
       </header>
       <section class="clips" aria-label="First Morning videos">
@@ -112,7 +139,59 @@
         <figcaption><strong>Second Collection</strong> Build 16 · 0:32 <a href="gameplay.mp4" download>Download gameplay</a></figcaption>
       </figure>
     </section>
-    <footer>Mac supports Apple silicon and Intel. This test build has no Apple notarization. On Windows x64, keep the EXE and PCK together.</footer>
+    <footer>Mac supports Apple silicon and Intel. This test build has no Apple notarization. On Windows x64, keep the EXE and PCK together. <a href="./demo/licenses.txt">Engine licenses</a></footer>
   </main>
+  <dialog id="demo" aria-label="The Sun Is Loaded browser demo" closedby="none">
+    <div id="demo-stage">
+      <div class="demo-bar">
+        <strong>First Morning</strong>
+        <button id="demo-fullscreen" type="button" hidden>Fullscreen</button>
+        <button id="demo-close" type="button" autofocus>Close demo</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    const play = document.getElementById('play-demo');
+    const demo = document.getElementById('demo');
+    const stage = document.getElementById('demo-stage');
+    const fullscreen = document.getElementById('demo-fullscreen');
+    play.addEventListener('click', event => {
+      if (!demo.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      document.querySelectorAll('video').forEach(video => video.pause());
+      demo.showModal();
+      const frame = document.createElement('iframe');
+      frame.id = 'demo-frame';
+      frame.title = demo.getAttribute('aria-label');
+      frame.allow = 'autoplay; fullscreen';
+      frame.src = play.href;
+      stage.append(frame);
+      frame.focus();
+    });
+
+    // Escape releases the mouse in the game. Keep the current round open.
+    demo.addEventListener('cancel', event => event.preventDefault());
+    document.getElementById('demo-close').addEventListener('click', () => {
+      if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
+      demo.close();
+    });
+    demo.addEventListener('close', () => {
+      document.getElementById('demo-frame')?.remove();
+      play.focus();
+    });
+
+    fullscreen.hidden = !document.fullscreenEnabled;
+    fullscreen.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement === stage) await document.exitFullscreen();
+        else await stage.requestFullscreen();
+      } catch {
+        fullscreen.hidden = true;
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fullscreen.textContent = document.fullscreenElement === stage ? 'Exit fullscreen' : 'Fullscreen';
+    });
+  </script>
 </body>
 </html>
