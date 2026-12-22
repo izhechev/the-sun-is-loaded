@@ -1,0 +1,48 @@
+config_version=5
+
+[application]
+config/name="The Sun Is Loaded - First Throw"
+config/version="0.10.0"
+config/icon="res://art/film-sun-icon.png"
+run/main_scene="res://first_throw.tscn"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.10,0.28,0.29,1)
+
+[autoload]
+WindowExit="*res://window_exit.gd"
+
+[display]
+window/size/viewport_width=1200
+window/size/viewport_height=750
+window/size/window_width_override=1080
+window/size/window_height_override=675
+window/stretch/mode="viewport"
+window/stretch/aspect="keep"
+
+[input]
+
+walk_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":65)]
+}
+walk_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":68)]
+}
+walk_forward={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":87)]
+}
+walk_back={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":83)]
+}
+
+[rendering]
+textures/vram_compression/import_etc2_astc=true
+renderer/rendering_method="forward_plus"
+rendering_device/driver.macos="metal"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+environment/defaults/default_clear_color=Color(0.50,0.75,0.75,1)
+

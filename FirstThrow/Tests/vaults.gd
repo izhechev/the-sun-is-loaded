@@ -1,0 +1,99 @@
+extends SceneTree
+
+var game
+var failed := 0
+var passed := 0
+
+func check(ok: bool, label: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+		push_error(label)
+
+func walk(key: String, seconds: float) -> void:
+	Input.action_press(key)
+	game.advance(seconds)
+	Input.action_release(key)
+	game.advance(.05)
+
+func use() -> void:
+	var press := InputEventKey.new()
+	press.pressed = true
+	press.keycode = KEY_Q
+	game._unhandled_input(press)
+
+func _initialize():
+	await process_frame
+	if exercise() != true:
+		check(false, "Incomplete room test")
+	game.queue_free()
+	await create_timer(.48).timeout
+	print("Vaults — %d passed, %d failed" % [passed, failed])
+	quit(0 if not failed else 1)
+
+func exercise() -> bool:
+	game = load("res://first_throw.tscn").instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	var h = game.health
+	check(game.chart.visible and game.chart.current==1 and h.map_flags()==0,"Map starts in Glasshouse")
+	h.prize = h.PILL
+	h.hit_player()
+	h.hit_player()
+	for i in 5:
+		h.hit_jelly()
+	game.advance(2.)
+	check(h.map_flags()==1 and game.treasure.visible and game.curse.visible,"Three routes unlock")
+	walk("walk_right",.94)
+	walk("walk_forward",2.4)
+	check(h.player==1 and h.level==1 and game.locked_curse(),"Cannot spend the final heart")
+	walk("walk_back",2.)
+	walk("walk_left",1.87)
+	walk("walk_forward",2.8)
+	check(h.level==3 and game.chart.current==3 and h.player==1,"Walk into treasure with one heart")
+	game.advance(1.)
+	check(not h.rewarded() and h.bonus==0,"Chest waits for approach")
+	walk("walk_forward",1.)
+	check(h.rewarded() and h.map_flags()==5 and game.vault.chest.visible,"Open chest")
+	game.advance(1.3)
+	walk("walk_forward",2.45)
+	check(h.level==1 and h.coins==3 and h.player==2 and h.bonus==h.PILL,"Collect three coins, heart and bonus")
+	h.enter_portal(3)
+	game.reward()
+	check(h.coins==3 and game.loot.size()==2,"Chest cannot be farmed")
+	h.enter_portal()
+	walk("walk_right",.94)
+	walk("walk_forward",1.95)
+	check(h.level==4 and h.player==1 and game.vault.jewel.visible,"Curse charges once on entry")
+	walk("walk_forward",1.1)
+	game.advance(1.2)
+	walk("walk_forward",2.4)
+	check(h.level==1 and h.coins==8 and h.xp==30 and h.player==1,"Curse gives five coins and 20 XP with a free exit")
+	h.enter_portal(4)
+	game.reward()
+	check(h.level==4 and h.coins==8 and h.xp==30 and h.player==1,"Return to spent vault without a charge or new rewards")
+	h.enter_portal()
+	h.enter_portal(2)
+	for i in 5:
+		h.substance=i
+		h.bonus=h.PILL
+		use()
+		check(h.bonus==0 and h.trip_seconds==10.,"Q consumes one pill")
+		game.advance(.6)
+		check(game.lens.visible and game.effect.get_shader_parameter("kind")==i and h.speed()!=1.,"Timed effect for "+h.NAMES[i])
+		use()
+		check(h.trip_seconds < 9.5,"Empty slot cannot retrigger")
+		game.advance(9.45)
+		check(not game.lens.visible and h.speed()==1.,"Movement and lens restore")
+	h.take(h.FLARE)
+	game.on_boop(true)
+	check(h.jelly==3,"Twinflare doubles return damage")
+	h.bonus=0
+	h.take(h.SHIELD)
+	game.on_lunge(true)
+	check(h.player==1 and h.bonus==0,"Shield absorbs exactly one lunge")
+	game.on_lunge(true)
+	game.advance(1.45)
+	check(h.coins==0 and h.xp==0 and h.map_flags()==0 and game.loot.is_empty(),"Death reset")
+	return true

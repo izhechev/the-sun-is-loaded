@@ -1,0 +1,710 @@
+extends Node3D
+
+const Shade = preload("res://shade.gdshader")
+const Garden = preload("res://lesson_garden.gd")
+const Glove = preload("res://throwing_glove.gd")
+const Jelly = preload("res://jelly.gd")
+const Sun = preload("res://sun.gd")
+const Hint = preload("res://hint.gd")
+const Footwork = preload("res://footwork.gd")
+const Motion = preload("res://jelly_motion.gd")
+const Sight = preload("res://sight.gd")
+const Lane = preload("res://charge_lane.gd")
+const Health = preload("res://health.gd")
+const HeartMeter = preload("res://heart_meter.gd")
+
+const WALK_SPEED := 2.0
+const SIDE_LIMIT := 1.55
+const NEAR_DISTANCE := 3.65
+const FAR_DISTANCE := 8.5
+const HAND_DEPTH := 1.54
+
+var garden := Garden.new()
+const Drop = preload("res://drop.gd")
+var release_forward := false
+var loot: Array[Drop] = []
+var lens := ColorRect.new()
+var effect := ShaderMaterial.new()
+var chart := preload("res://trip_map.gd").new()
+var vault := preload("res://vault.gd").new()
+var treasure := preload("res://portal.gd").new()
+var curse := preload("res://portal.gd").new()
+var bonus_label := Label.new()
+var tally := Label.new()
+var back_gate := preload("res://portal.gd").new()
+var portal := preload("res://portal.gd").new()
+var court := preload("res://moon_court.gd").new()
+var morning: Sky
+var spawn: Vector3
+var twin := Jelly.new()
+var twin_hearts := HeartMeter.new()
+var other := Motion.new()
+var twin_shadow := MeshInstance3D.new()
+var twin_mat := ShaderMaterial.new()
+var warning_motion := Motion.new()
+var final_enemy: Node3D
+var rose_time := 2.
+var blue_time := 2.
+var respawn_age := 2.
+var title := Label.new()
+var jelly := Jelly.new()
+var sun := Sun.new()
+var camera := Camera3D.new()
+var focus := CameraAttributesPractical.new()
+var shade := MeshInstance3D.new()
+var contact := ShaderMaterial.new()
+var glove := Glove.new()
+var hint := Hint.new()
+var sight := Sight.new()
+var lane := Lane.new()
+var health := Health.new()
+var player_hearts := HeartMeter.new()
+var vignette := ShaderMaterial.new()
+var death_length := 0.
+var death_progress := 0.
+var jelly_hearts := HeartMeter.new()
+var footwork := Footwork.new()
+var motion := Motion.new()
+var launch_sound: AudioStreamPlayer
+var bell: AudioStreamPlayer
+var catch_sound: AudioStreamPlayer
+var bump_sound: AudioStreamPlayer
+var jelly_hit_sound: AudioStreamPlayer
+var player_hit_sound: AudioStreamPlayer
+var jelly_death_sound: AudioStreamPlayer
+var player_death_sound: AudioStreamPlayer
+var hand: Vector3
+var input_word := "Click"
+var first := true
+var last_message := ""
+var feedback := ""
+var feedback_left := 0.
+var pad_id := -1
+
+func _ready() -> void:
+	add_child(garden)
+	garden.setup()
+	camera.environment = garden.daybreak()
+	morning = camera.environment.sky
+	add_child(treasure)
+	add_child(curse)
+	add_child(vault)
+	add_child(portal)
+	add_child(back_gate)
+	add_child(court)
+	court.hide()
+	focus.dof_blur_far_enabled = true
+	focus.dof_blur_far_distance = 7.5
+	focus.dof_blur_far_transition = 11.
+	focus.dof_blur_amount = .026
+	camera.attributes = focus
+	camera.position = Vector3(0,Footwork.EYE_HEIGHT,5.75)
+	camera.rotation_degrees.x = -4.5
+	camera.fov = 51.0
+	add_child(camera)
+	camera.make_current()
+	var frame := get_viewport().get_visible_rect().size
+	hand = camera.project_position(frame*Glove.GRIP,HAND_DEPTH)
+	jelly.position = camera.project_position(frame*Vector2(.455,.49),4.86)
+	spawn = jelly.position
+	motion.setup(spawn)
+	warning_motion = motion
+	add_child(twin)
+	twin.hide()
+	for material in [twin.skin,twin.bell]:
+		material.set_shader_parameter("moon",1.)
+	add_child(jelly)
+	var disc := PlaneMesh.new()
+	disc.size = Vector2(2.2,1.84)
+	shade.mesh = disc
+	shade.name = "Hover shadow"
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	contact.shader = Shade
+	shade.material_override = contact
+	add_child(shade)
+	twin_shadow.mesh = disc
+	twin_mat.shader = Shade
+	twin_shadow.material_override = twin_mat
+	twin_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(twin_shadow)
+	twin_shadow.hide()
+	add_child(lane)
+	add_child(sun)
+	sun.booped.connect(on_boop)
+	sun.twin_booped.connect(on_boop.bind(true))
+	sun.caught.connect(on_catch)
+	camera.add_child(glove)
+	setup_ui()
+	setup_sound()
+	motion.warned.connect(on_warning)
+	motion.resolved.connect(on_lunge)
+	other.warned.connect(on_warning.bind(true))
+	other.resolved.connect(on_lunge.bind(true))
+	if DisplayServer.is_touchscreen_available():
+		input_word = "Tap"
+	elif not Input.get_connected_joypads().is_empty():
+		select_pad(Input.get_connected_joypads()[0])
+	advance(0.)
+
+func setup_ui() -> void:
+	var ui := CanvasLayer.new()
+	add_child(ui)
+	lens.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	effect.shader = preload("res://trip_effect.gdshader")
+	lens.material = effect
+	ui.add_child(lens)
+	lens.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lens.hide()
+	var edge := ColorRect.new()
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette.shader = preload("res://edge_light.gdshader")
+	edge.material = vignette
+	ui.add_child(edge)
+	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(player_hearts)
+	ui.add_child(jelly_hearts)
+	player_hearts.setup("You", Health.PLAYER_MAX, false)
+	jelly_hearts.setup("Jelly", Health.JELLY_MAX, true)
+	ui.add_child(twin_hearts)
+	twin_hearts.setup("Blue", Health.JELLY_MAX,true)
+	twin_hearts.position.y += 65.
+	twin_hearts.hide()
+	ui.add_child(title)
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size",26)
+	title.add_theme_color_override("font_color",Color("fff1bf"))
+	title.add_theme_color_override("font_outline_color",Color("162039"))
+	title.add_theme_constant_override("outline_size",7)
+	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	title.position.y = 31.
+	for gate in [portal,treasure,curse,back_gate]:
+		ui.add_child(gate.caption)
+	ui.add_child(chart)
+	ui.add_child(bonus_label)
+	bonus_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bonus_label.position = Vector2(26,314)
+	bonus_label.add_theme_color_override("font_color",Color("fff2ca"))
+	bonus_label.add_theme_font_size_override("font_size",18)
+	bonus_label.add_theme_stylebox_override("normal",player_hearts.get_theme_stylebox("panel"))
+	ui.add_child(tally)
+	tally.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tally.position = Vector2(26,91)
+	tally.add_theme_color_override("font_color",Color("ffdf8c"))
+	tally.add_theme_font_size_override("font_size",19)
+	tally.add_theme_stylebox_override("normal",player_hearts.get_theme_stylebox("panel"))
+	update_tally()
+	health.entered.connect(start_round)
+	health.changed.connect(on_health_changed)
+	display_health(health.player, health.jelly)
+	ui.add_child(hint)
+	ui.add_child(sight)
+
+func on_health_changed(player_count: int, jelly_count: int) -> void:
+	display_health(player_count, jelly_count)
+	twin_hearts.display(health.twin)
+	update_tally()
+	if health.portal_open:
+		return
+	final_enemy = null
+	if jelly_count == 0 and jelly.visible and not jelly.model.top_level:
+		lose_jelly(false)
+		final_enemy = jelly
+	if health.level == 2 and health.twin == 0 and twin.visible and not twin.model.top_level:
+		lose_jelly(true)
+		final_enemy = twin
+	if health.depleted():
+		death_length = remaining_death_time()
+		# Slow the sound with the animation when the sun still has a long way back.
+		var cue := jelly_death_sound if player_count > 0 else player_death_sound
+		cue.pitch_scale = Health.EMPTY_SECONDS / death_length
+		cue.play()
+		feedback_left = 0.
+		lane.hide()
+
+func remaining_death_time() -> float:
+	var flight := Sun.DURATION - sun.elapsed if sun.active else 0.
+	return health.time_until_refill(flight)
+
+func display_health(player_count: int, jelly_count: int) -> void:
+	player_hearts.display(player_count)
+	jelly_hearts.display(jelly_count)
+
+func setup_sound() -> void:
+	launch_sound = sound(preload("res://art/foley/spool.wav"),-11)
+	bell = sound(preload("res://art/foley/bell.wav"),-7)
+	catch_sound = sound(preload("res://art/foley/catch.wav"),-8)
+	bump_sound = sound(preload("res://art/foley/bump.wav"),-11)
+	jelly_hit_sound = sound(preload("res://art/foley/jelly_hit.wav"),-8)
+	player_hit_sound = sound(preload("res://art/foley/player_hit.wav"),-9)
+	jelly_death_sound = sound(preload("res://art/foley/jelly_death.wav"),-7)
+	player_death_sound = sound(preload("res://art/foley/player_death.wav"),-10)
+	footwork.jumped.connect(sound(preload("res://art/foley/jump.wav"),-16).play)
+	footwork.landed.connect(sound(preload("res://art/foley/land.wav"),-20).play)
+	for brain in [motion,other]:
+		brain.hopped.connect(sound(preload("res://art/foley/bounce.wav"),-19).play)
+		brain.warned.connect(sound(preload("res://art/foley/warning.wav"),-11).play)
+		brain.lunged.connect(sound(preload("res://art/foley/rush.wav"),-14).play)
+
+func sound(clip: AudioStream, volume: float) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.stream = clip
+	player.volume_db = volume
+	add_child(player)
+	return player
+
+func select_pad(id: int) -> void:
+	if pad_id != id:
+		pad_id = id
+		input_word = "Press A"
+		sight.aim(get_viewport().get_visible_rect().get_center(),true)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		pad_id = -1
+		input_word = "Click"
+		sight.aim(event.position)
+		return
+	if event is InputEventJoypadMotion and absf(event.axis_value)>.22:
+		select_pad(event.device)
+		return
+	if not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventKey:
+		if event.keycode == KEY_ESCAPE:
+			WindowExit.request_close()
+		elif event.keycode == KEY_Q or event.physical_keycode == KEY_Q:
+			health.use_pill()
+			update_tally()
+		elif health.player > 0 and (event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE):
+			footwork.request_jump()
+		return
+	if health.player == 0:
+		return
+	if event is InputEventJoypadButton:
+		select_pad(event.device)
+		if event.button_index == JOY_BUTTON_B:
+			footwork.request_jump()
+			return
+	if sun.active or health.depleted():
+		return
+	var pointer: Vector2
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		pad_id = -1
+		input_word = "Click"
+		pointer = event.position
+		sight.aim(pointer)
+	elif event is InputEventScreenTouch:
+		pad_id = -1
+		input_word = "Tap"
+		pointer = event.position
+	elif event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A:
+		pointer = sight.mouse_at
+	else:
+		return
+	if not get_viewport().get_visible_rect().has_point(pointer):
+		return
+	# Sample the clicked ray once. The jelly can leave that line on either pass.
+	var ray := camera.project_ray_normal(pointer)
+	var origin := camera.project_ray_origin(pointer)
+	var target := jelly
+	if health.twin > 0:
+		var gap := pointer.distance_to(camera.unproject_position(twin.body_center()))
+		if health.jelly == 0 or gap < pointer.distance_to(camera.unproject_position(jelly.body_center())):
+			target = twin
+	var depth := minf(target.body_center().z,camera.position.z-1.82)
+	var aim := origin+ray*((depth-origin.z)/ray.z)
+	aim.y = maxf(.255,aim.y)
+	feedback_left = .0
+	glove.set_flight(true)
+	sun.launch(hand,aim)
+	if health.jelly > 0:
+		motion.begin(aim)
+	if health.twin > 0 and other.phase == Motion.Phase.IDLE:
+		other.begin(aim)
+		other.duration += 1.7
+	launch_sound.play()
+	update_hint()
+
+func on_boop(returning: bool, second := false) -> void:
+	if health.depleted() or (health.twin if second else health.jelly) == 0:
+		return
+	var actor := twin if second else jelly
+	actor.boop(returning)
+	health.hit_jelly(second,returning)
+	var impact := bell if (health.twin if second else health.jelly) == 0 else jelly_hit_sound
+	impact.pitch_scale = 1.26 if returning else .92
+	impact.play()
+	sight.hit_left = .15
+
+func on_catch() -> void:
+	first = false
+	glove.set_flight(false)
+	catch_sound.play()
+
+func on_warning(second := false) -> void:
+	warning_motion = other if second else motion
+	lane.aim_at(warning_motion.landing,warning_motion.destination,Motion.HALF_WIDTH)
+
+func on_lunge(connected: bool, second := false) -> void:
+	lane.hide()
+	if health.depleted() or (health.twin if second else health.jelly) == 0:
+		return
+	var attacker := other if second else motion
+	if connected:
+		if health.bonus == Health.SHIELD:
+			health.bonus = 0
+			update_tally()
+			feedback = "Blocked!"
+			feedback_left = .7
+			return
+		health.hit_player()
+		footwork.bump((camera.position.x-attacker.landing.x)*.2)
+		glove.bump()
+		var impact := bump_sound if health.player == 0 else player_hit_sound
+		impact.play()
+		feedback = "Bumped!"
+	else:
+		feedback = "Dodged!"
+	feedback_left = .66
+
+func _physics_process(dt: float) -> void:
+	advance(dt)
+
+func move_player(dt: float) -> void:
+	var direction := Input.get_vector("walk_left","walk_right","walk_forward","walk_back")
+	if pad_id >= 0:
+		var stick := Vector2(Input.get_joy_axis(pad_id,JOY_AXIS_LEFT_X),Input.get_joy_axis(pad_id,JOY_AXIS_LEFT_Y))
+		if stick.length()>.18:
+			direction = stick.limit_length()
+		var aim := Vector2(Input.get_joy_axis(pad_id,JOY_AXIS_RIGHT_X),Input.get_joy_axis(pad_id,JOY_AXIS_RIGHT_Y))
+		if aim.length()>.18:
+			var frame := get_viewport().get_visible_rect().size
+			sight.aim((sight.mouse_at+aim*dt*677.).clamp(Vector2.ONE,frame-Vector2.ONE),true)
+	if release_forward:
+		if direction.y >= -.05:
+			release_forward = false
+		else:
+			direction.y = 0.
+	var travel := direction*WALK_SPEED*health.speed()*dt + footwork.advance(dt)
+	var next := camera.position
+	var branching := health.portal_open and health.level == 1
+	next.x = clampf(next.x+travel.x,-2.14 if branching else spawn.x-SIDE_LIMIT,2.14 if branching else spawn.x+SIDE_LIMIT)
+	var near := NEAR_DISTANCE
+	if health.portal_open:
+		near = -1.52 if health.level >= 3 else .99
+		if branching and locked_curse() and next.x > .78:
+			near = 2.
+	elif back_gate.visible and not sun.active:
+		near -= 1.28*smoothstep(1.03,1.42,spawn.x-next.x)
+	next.z = clampf(next.z+travel.y,spawn.z+near,spawn.z+FAR_DISTANCE)
+	next.y = Footwork.EYE_HEIGHT + footwork.height
+	camera.position = next
+	camera.rotation_degrees.x = -4.5 - 7.5*footwork.height
+	hand = camera.project_position(get_viewport().get_visible_rect().size*Glove.GRIP,HAND_DEPTH)
+
+func update_tally() -> void:
+	tally.text = "%d %s    ·    %d XP" % [health.coins,"coin" if health.coins==1 else "coins",health.xp]
+	chart.refresh(health.level,health.map_flags())
+	bonus_label.text = health.bonus_text()
+	bonus_label.visible = not bonus_label.text.is_empty()
+	sun.set_powered(health.bonus == Health.FLARE)
+
+func scatter(at: Vector3, second: bool) -> void:
+	for heart in [false,true]:
+		var x := (.58 if heart else -.58) if health.level == 1 else (1. if second else -1.)*(.46 if heart else 1.27)
+		make_pickup(1 if heart else 0,at,Vector3(x,0.,spawn.z+2.99))
+
+func make_pickup(kind: int, at: Vector3, landing: Vector3) -> void:
+	var pick := Drop.new()
+	add_child(pick)
+	loot.append(pick)
+	pick.setup(health.level,kind,at,landing,Health.NAMES[health.substance])
+
+func reward() -> void:
+	if not health.claim():
+		return
+	var start := Vector3(0,1.42,2.42)
+	for i in 5:
+		var kind := 0
+		if health.level == 3:
+			if i == 2:
+				kind = health.prize
+			elif i == 3:
+				kind = 1
+		make_pickup(kind,start,Vector3((i-2)*.49,0.,1.60+.12*absf(i-2)))
+	update_tally()
+
+func pickups(dt: float, walked: bool) -> void:
+	for i in range(loot.size()-1,-1,-1):
+		var pick := loot[i]
+		if pick.visible and pick.advance(dt,camera.position,walked) and health.take(pick.kind):
+			player_hearts.display(health.player)
+			update_tally()
+			loot.remove_at(i)
+			pick.queue_free()
+
+func open_paths() -> void:
+	if health.level == 1:
+		portal.open_at(Vector3(0,0,spawn.z),2,true,"Moon Court")
+		treasure.open_at(Vector3(-1.54,0,spawn.z),3,true,"Treasure")
+		curse.open_at(Vector3(1.54,0,spawn.z),4,true,"Cursed" if health.claimed&8 else "Cursed  −1 HP")
+	else:
+		var exit_z := spawn.z if health.level == 2 else -1.68
+		portal.open_at(Vector3(0,0,exit_z),1,false,"Glasshouse")
+	for item in [jelly,twin,jelly.burst,twin.burst,shade,twin_shadow]:
+		item.hide()
+
+func travel(dt: float, walked: bool) -> void:
+	if not portal.visible:
+		open_paths()
+	for gate in [portal,treasure,curse]:
+		if not gate.visible:
+			continue
+		if gate.advance(dt,camera.position) and walked:
+			health.enter_portal(gate.destination)
+			return
+
+func locked_curse() -> bool:
+	return health.level == 1 and health.player <= 1 and (health.claimed&8) == 0
+
+func start_round(fresh_run: bool) -> void:
+	death_length = 0.
+	death_progress = 0.
+	final_enemy = null
+	for pick in loot:
+		if fresh_run:
+			pick.queue_free()
+		else:
+			pick.visible = pick.trip == health.level
+	if fresh_run:
+		loot.clear()
+	back_gate.hide()
+	portal.hide()
+	treasure.hide()
+	curse.hide()
+	vault.hide()
+	jelly_hearts.visible = health.level <= 2
+	if health.level >= 3:
+		vault.enter(health.level == 4,health.rewarded())
+	var pair := health.level == 2
+	garden.visible = health.level == 1
+	court.visible = pair
+	camera.environment.sky = court.sky if pair else morning
+	camera.environment.fog_density = 0. if pair else .0012
+	camera.position = Vector3(0,Footwork.EYE_HEIGHT,5.75)
+	camera.rotation_degrees.x = -4.5
+	footwork.airborne = false
+	footwork.buffer = 0.
+	footwork.height = 0.
+	footwork.push_time = Footwork.BUMP_DURATION
+	release_forward = not fresh_run
+	move_player(0.)
+	jelly.end_death()
+	twin.end_death()
+	jelly.visible = health.jelly > 0
+	shade.visible = jelly.visible
+	twin.visible = health.twin > 0
+	twin_shadow.visible = twin.visible
+	if pair and not health.portal_open:
+		back_gate.open_at(spawn)
+		back_gate.position = spawn + Vector3(-1.91,-.28,1.58)
+		back_gate.rotation.y = .57
+		back_gate.width = .65
+	twin_hearts.visible = pair
+	jelly_hearts.caption.text = "Rose" if pair else "Jelly"
+	jelly_hearts.owner_name = jelly_hearts.caption.text
+	jelly_hearts.caption.modulate = Color("ffa4ac") if pair else Color.WHITE
+	twin_hearts.caption.modulate = Color("79ebff")
+	twin_hearts.display(health.twin)
+	jelly_hearts.display(health.jelly)
+	motion.setup(Vector3(-1.18,spawn.y,spawn.z) if pair else spawn,-1. if pair else 0.)
+	other.setup(Vector3(1.18,spawn.y,spawn.z),1.)
+	jelly.position = motion.home
+	twin.position = other.home
+	jelly.since_boop = 1.
+	twin.since_boop = 1.
+	jelly.advance(0.,hand,motion)
+	twin.advance(0.,hand,other)
+	lane.hide()
+	feedback_left = 0.
+	warning_motion = motion
+	respawn_age = 0.
+	title.text = ["Trip 1   ·   Glasshouse","Trip 2   ·   Moon Court","Treasure   ·   Sun Vault","Cursed   ·   Thorn Vault"][health.level-1]
+	first = true
+
+func show_respawn() -> void:
+	var t := minf(1.,respawn_age/.72)
+	glove.revive = t
+	if respawn_age <= .8 or jelly.sparks[0].visible or twin.sparks[0].visible:
+		jelly.respawn(t if health.jelly > 0 else 1.)
+		if health.level == 2:
+			twin.respawn(t if health.twin > 0 else 1.)
+			twin_hearts.refill(t)
+		player_hearts.refill(t)
+		jelly_hearts.refill(t)
+	title.visible = respawn_age < 1.65
+	title.modulate.a = smoothstep(.02,.23,respawn_age)*(1.-smoothstep(1.1,1.65,respawn_age))
+	var fade := 1.-smoothstep(.0,.32,respawn_age)
+	if health.player == 0:
+		fade = smoothstep(.82,.99,death_progress)
+	else:
+		for gate in [portal,treasure,curse,back_gate]:
+			if gate.visible and absf(camera.position.x-gate.position.x) < gate.width and not (gate==curse and locked_curse()):
+				fade = maxf(fade,1.-smoothstep(.55,1.22,camera.position.z-gate.position.z))
+	vignette.set_shader_parameter("gate",fade)
+
+func lose_jelly(second: bool) -> void:
+	var actor := twin if second else jelly
+	var brain := other if second else motion
+	scatter(actor.body_center(),second)
+	actor.begin_death()
+	if brain == warning_motion:
+		lane.hide()
+	brain.enter(Motion.Phase.IDLE,1.)
+	if second:
+		blue_time = 0.
+	else:
+		rose_time = 0.
+	if not health.depleted():
+		jelly_death_sound.pitch_scale = 1.
+		jelly_death_sound.play()
+
+func animate_enemy(actor, brain, dead: bool, timer: float, disk, mat) -> void:
+	if not actor.visible:
+		return
+	if dead:
+		if actor == final_enemy and health.depleted():
+			actor.play_death(minf(.78,death_progress))
+		elif timer >= .93:
+			actor.hide()
+			actor.burst.hide()
+			disk.hide()
+			return
+		else:
+			actor.play_death(minf(.78,timer/Health.EMPTY_SECONDS))
+	actor.sidelight(sun.position,sun.active)
+	var anchor: Vector3 = actor.model.global_position if dead else actor.position
+	var height: float = actor.body_center().y-brain.home.y
+	disk.position = Vector3(anchor.x,.049,anchor.z)
+	disk.scale = Vector3.ONE*(1.+height*.32)*(1.-brain.dash*.2)
+	var weight: float = actor.burst.shadow_weight if dead else 1.
+	mat.set_shader_parameter("strength",clampf(.66-.37*height,.14,.78)*weight)
+
+func wait_for_lane(brain, peer) -> bool:
+	return brain.phase == Motion.Phase.SETTLE and (peer.charging() or peer.phase == Motion.Phase.RECOVER)
+
+func step(dt: float) -> void:
+	if health.tick_bonus(dt):
+		update_tally()
+	respawn_age += dt
+	rose_time += dt
+	blue_time += dt
+	feedback_left = maxf(.0,feedback_left-dt)
+	var old_body := jelly.body_center()
+	var old_twin := twin.body_center()
+	var previous := camera.position
+	move_player(dt)
+	var walked := previous.x != camera.position.x or previous.z != camera.position.z
+	if health.level >= 3:
+		if walked and camera.position.z <= 4.12 and absf(camera.position.x)<1.12:
+			reward()
+		vault.animate(dt,health.rewarded())
+	pickups(dt,walked and footwork.push_time >= Footwork.BUMP_DURATION)
+	if not health.depleted():
+		if health.jelly > 0 and not wait_for_lane(motion,other):
+			motion.advance(dt,camera.position,footwork.height)
+		if health.twin > 0 and not wait_for_lane(other,motion):
+			other.advance(dt,camera.position,footwork.height)
+	jelly.position = motion.position
+	twin.position = other.position
+	glove.revive = minf(1.,respawn_age/.72)
+	glove.advance(dt,false)
+	jelly.advance(dt,sun.position if sun.active else hand,motion)
+	if health.level == 2:
+		twin.advance(dt,sun.position if sun.active else hand,other)
+	if sun.active:
+		var a := jelly.body_radii() if health.jelly > 0 else Vector3.ZERO
+		var b := twin.body_radii() if health.twin > 0 else Vector3.ZERO
+		sun.advance(dt,hand,old_body,jelly.body_center(),a,old_twin,twin.body_center(),b)
+	health.advance(dt, sun.active)
+	if back_gate.visible:
+		back_gate.advance(dt,camera.position)
+		back_gate.scale *= .45
+		if health.depleted():
+			back_gate.hide()
+		elif not sun.active and walked and camera.position.x < spawn.x-1.36 and camera.position.z < spawn.z+2.55:
+			health.enter_portal()
+			return
+	if health.portal_open:
+		travel(dt,walked)
+	if death_length > 0.:
+		death_progress = clampf(1. - remaining_death_time() / death_length, 0., 1.)
+
+func advance(dt: float) -> void:
+	# Keep the collision sweep and the jump clock accurate during long frames.
+	var count := maxi(1,ceili(dt*60.-.00001))
+	for i in count:
+		step(dt/count)
+	if sun.active:
+		sun.draw_tail()
+	else:
+		sun.position = hand
+	lens.visible = health.trip_seconds > 0.
+	if lens.visible:
+		var elapsed := 10.-health.trip_seconds
+		effect.set_shader_parameter("strength", smoothstep(0.,.39,elapsed)*smoothstep(0.,.48,health.trip_seconds))
+		effect.set_shader_parameter("clock",elapsed)
+		effect.set_shader_parameter("kind",health.substance)
+		effect.set_shader_parameter("blend",health.mix_seed)
+	for gate in [portal,treasure,curse]:
+		gate.place_caption(camera)
+	show_respawn()
+	animate_enemy(jelly,motion,health.jelly==0,rose_time,shade,contact)
+	animate_enemy(twin,other,health.twin==0,blue_time,twin_shadow,twin_mat)
+	glove.set_fall(death_progress if health.player == 0 else 0.)
+	vignette.set_shader_parameter("hit",glove.hit_weight if health.player > 0 else 0.)
+	vignette.set_shader_parameter("fall", glove.fall)
+	sight.visible = not health.depleted()
+	focus.dof_blur_far_distance = camera.position.z+1.25
+	if lane.visible:
+		lane.timing(warning_motion.progress() if warning_motion.phase==Motion.Phase.WARNING else 1.)
+	var attacker := twin if warning_motion == other else jelly
+	var head := camera.unproject_position(attacker.target.to_global(Vector3(0,1.28,0)))
+	sight.advance(dt,not health.depleted() and warning_motion.phase==Motion.Phase.WARNING,head,warning_motion.progress(),not sun.active)
+	update_hint()
+
+func update_hint() -> void:
+	var state := "again"
+	if health.portal_open:
+		state = "Return to Glasshouse"
+		if health.level == 1:
+			state = "Walk through a portal"
+			if camera.position.x > .78:
+				state = "You need 2 hearts" if locked_curse() else "Cursed room"
+			elif camera.position.x < -.78:
+				state = "Treasure room"
+			elif camera.position.z < spawn.z+3.:
+				state = "Moon Court"
+		elif health.level >= 3 and not health.rewarded():
+			state = "Walk to the chest" if health.level == 3 else "Walk to the crystal"
+	elif health.depleted():
+		state = "flight"
+	elif warning_motion.phase == Motion.Phase.WARNING:
+		state = "warning"
+	elif warning_motion.phase == Motion.Phase.LUNGE:
+		state = "flight"
+	elif feedback_left>.0:
+		state = feedback
+	elif sun.active:
+		state = "return" if first and sun.elapsed>.35 and sun.elapsed<1.53 else "flight"
+	elif back_gate.visible and first:
+		state = "back"
+	elif first:
+		state = "start"
+	elif not sun.out_hit and not sun.back_hit:
+		state = "miss"
+	var text := state+input_word
+	if last_message != text:
+		hint.present(state,input_word)
+		last_message = text

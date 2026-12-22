@@ -1,0 +1,10 @@
+.godot/
+*.app/
+*.pck
+.DS_Store
+__pycache__/
+*.zip
+*.avi
+*.log
+export_credentials.cfg
+*.pyc
