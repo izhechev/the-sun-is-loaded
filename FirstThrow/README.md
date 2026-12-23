@@ -1,14 +1,14 @@
-# The Sun Is Loaded · First Throw 0.10.0
+# The Sun Is Loaded · First Throw 0.12.0
 
 Throw the sun through a jelly, then line up a second hit as it returns. Clear the Glasshouse to open three portals.
 
-[Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.10.0/First-Throw-macOS.zip) · [Watch gameplay](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.10.0/First-Throw-gameplay.mp4)
+[Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.12.0/First-Throw-macOS.zip) · [Watch the 16-second power showcase](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.12.0/Treasure-Powers.mp4)
 
 ![Moon Court](moon-court.jpg)
 
 ## Your first run
 
-Aim with the mouse and **left-click** to throw. The sun can hit on the way out and again on the way back. Move with **WASD**. When the jelly shows a red warning, jump with **Space** or sidestep the stripe. **Esc** closes the game.
+Move the mouse to turn and look up or down. Aim with the center crosshair and **left-click** to throw. The sun can hit on the way out and again on the way back. Move with **WASD** relative to your view. When the jelly shows a red warning, jump with **Space** or sidestep the stripe. **Esc** closes the game.
 
 You have three hearts. Each jelly has five. A kill earns 10 XP. Walk over coins to collect them and hearts to heal. A spare heart stays on the floor when you're full.
 
@@ -21,6 +21,14 @@ Clear the Glasshouse and walk into a portal. Release **W** after crossing, then 
 | Right · Thorn Vault | Bring at least two hearts. Pay one to enter and collect five coins and 20 XP. Leaving is free. |
 
 Your hearts carry over. Cleared rooms stay empty and each vault pays once per run. Lose your last heart and you respawn in the Glasshouse with fresh enemies and no loot or XP.
+
+## Treasure powers
+
+Opening the chest grants one random power alongside the usual loot. Look under the map to see which you got. Returning keeps the same power. Death resets it.
+
+- **Solar Eclipse** — Press **R** once per run to freeze enemies for three seconds. Keep throwing while they are frozen.
+- **Supernova** — Press **R** once per run to hit every living jelly for two hearts.
+- **Triple Sun** — Every throw sends three suns out and back automatically.
 
 ## Chest bonuses
 

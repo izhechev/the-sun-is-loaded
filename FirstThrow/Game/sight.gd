@@ -17,15 +17,26 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if DisplayServer.get_name() != "headless":
-		get_window().mouse_exited.connect(leave)
+		get_window().focus_entered.connect(capture)
+		resized.connect(center_mouse)
+		capture()
 		get_window().focus_exited.connect(leave)
+
+func capture() -> void:
+	if get_window().has_focus():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		center_mouse()
+
+func center_mouse() -> void:
+	if not using_pad:
+		aim(get_viewport_rect().get_center())
 
 func aim(point: Vector2, pad := false) -> void:
 	mouse_at = point
 	mouse_inside = true
 	using_pad = pad
 	if DisplayServer.get_name() != "headless" and get_window().has_focus():
-		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	queue_redraw()
 
 func leave() -> void:
@@ -47,7 +58,29 @@ func advance(dt: float, countdown: bool, head_position: Vector2, time: float, id
 	if changed:
 		queue_redraw()
 
+var ice_left := 0.
+var nova_left := 0.
+
+func show_power(ice: float, nova: float) -> void:
+	if ice != ice_left or nova != nova_left:
+		ice_left = ice
+		nova_left = nova
+		queue_redraw()
+
 func _draw() -> void:
+	var center := size*.5
+	if nova_left > 0.:
+		var t := 1.-nova_left/.55
+		var radius := 30.+size.x*.64*(1.-pow(1.-t,2.))
+		for band in 4:
+			draw_arc(center,radius*(1.-.05*band),0.,TAU,128,Color(1.,.51,.1,(1.-t)*.24),12.+band*7.,true)
+		draw_arc(center,radius,0.,TAU,128,Color(1.,.96,.68,1.-t),5.,true)
+	if ice_left > 0.:
+		var tint := Color(.48,.95,1.,minf(1.,ice_left*3.))
+		for i in 12:
+			var a := i*TAU/12.+ice_left*.16
+			draw_arc(center,37.,a,a+.24,10,tint,2.,true)
+		draw_arc(center,44.,-PI/2.,-PI/2.+TAU*ice_left/3.,96,tint,3.,true)
 	if warned:
 		var p := Vector2(clampf(above.x,32.,size.x-32.),clampf(above.y-26.,41.,size.y-65.))
 		var r := 22.+3.*sin(PI*progress)

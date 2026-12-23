@@ -2,11 +2,11 @@
 
 A first-person roguelike set in a greenhouse where the same morning keeps coming back. Throw the sun, step sideways and hit a second creature on the return.
 
-## First Throw 0.10.0 · Moon Court
+## First Throw 0.12.0 · Treasure Powers
 
-Clear the Glasshouse, explore two vaults and face two jellies in Moon Court. This Mac playtest includes visual distortion and drug references.
+Turn with the mouse, clear the Glasshouse and open the Sun Vault chest for one random power each run. This Mac playtest includes visual distortion and drug references.
 
-[Game source and controls](FirstThrow) · [Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.10.0/First-Throw-macOS.zip) · [Watch gameplay](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.10.0/First-Throw-gameplay.mp4)
+[Game source and controls](FirstThrow) · [Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.12.0/First-Throw-macOS.zip) · [Watch the 16-second power showcase](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.12.0/Treasure-Powers.mp4)
 
 ## Play First Morning
 

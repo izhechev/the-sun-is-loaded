@@ -88,14 +88,15 @@ func set_powered(powered: bool) -> void:
 	for bead in satellites:
 		bead.visible = powered
 
-func launch(hand: Vector3, aim: Vector3) -> void:
+func launch(hand: Vector3, aim: Vector3, yaw := 0.) -> void:
 	if active:
 		return
 	grip = hand
 	release_point = hand
 	center = aim
 	# The flight is committed on click. Only the return bends toward a moving hand.
-	turnaround = center + Vector3((center.x-hand.x)*.18,.18,-1.86)
+	var lateral := (center-hand).rotated(Vector3.UP,-yaw).x
+	turnaround = center + Vector3(lateral*.18,.18,-1.86).rotated(Vector3.UP,yaw)
 	elapsed = 0.
 	active = true
 	out_hit = false

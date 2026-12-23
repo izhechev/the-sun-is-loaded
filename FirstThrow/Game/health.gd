@@ -15,6 +15,34 @@ var level := 1
 const FLARE := 2
 const SHIELD := 3
 const PILL := 4
+enum Power { NONE, ECLIPSE, NOVA, TRIPLE }
+var power := Power.NONE
+var spent := false
+var freeze := 0.
+var blast := 0.
+
+func power_text() -> String:
+	match power:
+		Power.TRIPLE:
+			return "Triple Sun  ·  Passive"
+		Power.ECLIPSE:
+			if freeze > 0.:
+				return "Frozen  ·  %ds" % ceili(freeze)
+			return "Eclipse  ·  Used" if spent else "R   Solar Eclipse\nFreeze for 3s"
+		Power.NOVA:
+			return "Supernova  ·  Used" if spent else "R   Supernova\n2 damage to all"
+	return ""
+
+func activate() -> bool:
+	if depleted() or spent or power not in [Power.ECLIPSE,Power.NOVA]:
+		return false
+	spent = true
+	if power == Power.ECLIPSE:
+		freeze = 3.
+	else:
+		blast = .55
+	return true
+
 const NAMES := ["LSD","Shrooms","Ketamine","Cocaine","Pink cocaine"]
 const FEEL := ["Color shift","Moving patterns","Double vision","Racing pulse","Unstable mix"]
 var substance := randi_range(0,4)
@@ -43,10 +71,10 @@ func hit_player() -> void:
 	player -= 1
 	_after_hit()
 
-func hit_jelly(second := false, returning := false) -> void:
+func hit_jelly(second := false, returning := false, nova := false) -> void:
 	if depleted() or (twin if second else jelly) == 0:
 		return
-	var damage := 2 if returning and bonus == FLARE else 1
+	var damage := 2 if nova or (returning and bonus == FLARE) else 1
 	if second:
 		twin = maxi(0,twin-damage)
 	else:
@@ -118,6 +146,8 @@ func advance(dt: float, sun_away: bool) -> void:
 		return
 	player = PLAYER_MAX
 	claimed = 0
+	power = Power.NONE
+	spent = false
 	bonus = 0
 	trip_seconds = 0.
 	prize = randi_range(FLARE,PILL)
@@ -142,6 +172,8 @@ func claim() -> bool:
 	if level < 3 or rewarded():
 		return false
 	claimed |= 1<<(level-1)
+	if level == 3:
+		power = randi_range(Power.ECLIPSE,Power.TRIPLE) as Power
 	if level == 4:
 		xp += 20
 	return true
@@ -163,6 +195,8 @@ func enter_portal(destination := 0) -> void:
 	_arrive(destination,false)
 
 func _arrive(destination: int, fresh_run: bool) -> void:
+	freeze = 0.
+	blast = 0.
 	level = destination
 	jelly = _rooms[level-1].x
 	twin = _rooms[level-1].y

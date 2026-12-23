@@ -49,6 +49,10 @@ var respawn_age := 2.
 var title := Label.new()
 var jelly := Jelly.new()
 var sun := Sun.new()
+var wings: Array[Sun] = []
+const LOOK_SPEED := .0024
+var yaw := 0.
+var pitch := deg_to_rad(-4.5)
 var camera := Camera3D.new()
 var focus := CameraAttributesPractical.new()
 var shade := MeshInstance3D.new()
@@ -263,7 +267,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		pad_id = -1
 		input_word = "Click"
-		sight.aim(event.position)
+		if health.player > 0 and (DisplayServer.get_name() == "headless" or get_window().has_focus()):
+			var delta: Vector2 = event.screen_relative
+			yaw = wrapf(yaw-delta.x*LOOK_SPEED,-PI,PI)
+			pitch = clampf(pitch-delta.y*LOOK_SPEED,deg_to_rad(-76.),deg_to_rad(76.))
+			update_view()
+			sight.aim(get_viewport().get_visible_rect().get_center())
 		return
 	if event is InputEventJoypadMotion and absf(event.axis_value)>.22:
 		select_pad(event.device)
@@ -273,6 +282,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.keycode == KEY_ESCAPE:
 			WindowExit.request_close()
+		elif event.keycode == KEY_R or event.physical_keycode == KEY_R:
+			use_power()
 		elif event.keycode == KEY_Q or event.physical_keycode == KEY_Q:
 			health.use_pill()
 			update_tally()
@@ -292,7 +303,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		pad_id = -1
 		input_word = "Click"
-		pointer = event.position
+		pointer = get_viewport().get_visible_rect().get_center() if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else event.position
 		sight.aim(pointer)
 	elif event is InputEventScreenTouch:
 		pad_id = -1
@@ -312,12 +323,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		var gap := pointer.distance_to(camera.unproject_position(twin.body_center()))
 		if health.jelly == 0 or gap < pointer.distance_to(camera.unproject_position(jelly.body_center())):
 			target = twin
-	var depth := minf(target.body_center().z,camera.position.z-1.82)
-	var aim := origin+ray*((depth-origin.z)/ray.z)
+	# Use the jelly plane ahead and a finite reach when looking across or away from it.
+	var depth := maxf(origin.z-target.body_center().z,1.82)
+	var reach := depth/maxf(-ray.z,.65)
+	var aim := origin+ray*reach
 	aim.y = maxf(.255,aim.y)
 	feedback_left = .0
 	glove.set_flight(true)
-	sun.launch(hand,aim)
+	sun.launch(hand,aim,yaw)
+	if health.power == Health.Power.TRIPLE:
+		if wings.is_empty():
+			for i in 2:
+				var wing := Sun.new()
+				add_child(wing)
+				wing.booped.connect(on_boop)
+				wing.twin_booped.connect(on_boop.bind(true))
+				wings.append(wing)
+		for i in 2:
+			var offset := camera.basis.x*(1. if i else -1.)*reach*.235
+			wings[i].set_powered(health.bonus == Health.FLARE)
+			wings[i].launch(hand,aim+offset,yaw)
 	if health.jelly > 0:
 		motion.begin(aim)
 	if health.twin > 0 and other.phase == Motion.Phase.IDLE:
@@ -326,12 +351,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	launch_sound.play()
 	update_hint()
 
-func on_boop(returning: bool, second := false) -> void:
+func use_power() -> void:
+	if not health.activate():
+		return
+	launch_sound.play()
+	if health.power == Health.Power.NOVA:
+		on_boop(false,false,true)
+		on_boop(false,true,true)
+	update_tally()
+
+func on_boop(returning: bool, second := false, nova := false) -> void:
 	if health.depleted() or (health.twin if second else health.jelly) == 0:
 		return
 	var actor := twin if second else jelly
 	actor.boop(returning)
-	health.hit_jelly(second,returning)
+	health.hit_jelly(second,returning,nova)
 	var impact := bell if (health.twin if second else health.jelly) == 0 else jelly_hit_sound
 	impact.pitch_scale = 1.26 if returning else .92
 	impact.play()
@@ -386,7 +420,7 @@ func move_player(dt: float) -> void:
 			release_forward = false
 		else:
 			direction.y = 0.
-	var travel := direction*WALK_SPEED*health.speed()*dt + footwork.advance(dt)
+	var travel := direction.rotated(-yaw)*WALK_SPEED*health.speed()*dt + footwork.advance(dt)
 	var next := camera.position
 	var branching := health.portal_open and health.level == 1
 	next.x = clampf(next.x+travel.x,-2.14 if branching else spawn.x-SIDE_LIMIT,2.14 if branching else spawn.x+SIDE_LIMIT)
@@ -400,13 +434,16 @@ func move_player(dt: float) -> void:
 	next.z = clampf(next.z+travel.y,spawn.z+near,spawn.z+FAR_DISTANCE)
 	next.y = Footwork.EYE_HEIGHT + footwork.height
 	camera.position = next
-	camera.rotation_degrees.x = -4.5 - 7.5*footwork.height
+	update_view()
+
+func update_view() -> void:
+	camera.rotation = Vector3(maxf(pitch-deg_to_rad(7.5)*footwork.height,deg_to_rad(-85.)),yaw,0.)
 	hand = camera.project_position(get_viewport().get_visible_rect().size*Glove.GRIP,HAND_DEPTH)
 
 func update_tally() -> void:
 	tally.text = "%d %s    ·    %d XP" % [health.coins,"coin" if health.coins==1 else "coins",health.xp]
 	chart.refresh(health.level,health.map_flags())
-	bonus_label.text = health.bonus_text()
+	bonus_label.text = (health.power_text()+"\n"+health.bonus_text()).strip_edges()
 	bonus_label.visible = not bonus_label.text.is_empty()
 	sun.set_powered(health.bonus == Health.FLARE)
 
@@ -493,7 +530,9 @@ func start_round(fresh_run: bool) -> void:
 	camera.environment.sky = court.sky if pair else morning
 	camera.environment.fog_density = 0. if pair else .0012
 	camera.position = Vector3(0,Footwork.EYE_HEIGHT,5.75)
-	camera.rotation_degrees.x = -4.5
+	yaw = 0.
+	pitch = deg_to_rad(-4.5)
+	camera.rotation = Vector3(pitch,0.,0.)
 	footwork.airborne = false
 	footwork.buffer = 0.
 	footwork.height = 0.
@@ -595,7 +634,11 @@ func wait_for_lane(brain, peer) -> bool:
 	return brain.phase == Motion.Phase.SETTLE and (peer.charging() or peer.phase == Motion.Phase.RECOVER)
 
 func step(dt: float) -> void:
-	if health.tick_bonus(dt):
+	var seconds := ceili(health.freeze)
+	var frozen := health.freeze > 0.
+	health.freeze = maxf(0.,health.freeze-dt)
+	health.blast = maxf(0.,health.blast-dt)
+	if health.tick_bonus(dt) or seconds != ceili(health.freeze):
 		update_tally()
 	respawn_age += dt
 	rose_time += dt
@@ -611,7 +654,7 @@ func step(dt: float) -> void:
 			reward()
 		vault.animate(dt,health.rewarded())
 	pickups(dt,walked and footwork.push_time >= Footwork.BUMP_DURATION)
-	if not health.depleted():
+	if not frozen and not health.depleted():
 		if health.jelly > 0 and not wait_for_lane(motion,other):
 			motion.advance(dt,camera.position,footwork.height)
 		if health.twin > 0 and not wait_for_lane(other,motion):
@@ -626,6 +669,11 @@ func step(dt: float) -> void:
 	if sun.active:
 		var a := jelly.body_radii() if health.jelly > 0 else Vector3.ZERO
 		var b := twin.body_radii() if health.twin > 0 else Vector3.ZERO
+		for wing in wings:
+			if wing.active:
+				wing.advance(dt,hand,old_body,jelly.body_center(),a,old_twin,twin.body_center(),b)
+				if not wing.active:
+					wing.trail.clear_surfaces()
 		sun.advance(dt,hand,old_body,jelly.body_center(),a,old_twin,twin.body_center(),b)
 	health.advance(dt, sun.active)
 	if back_gate.visible:
@@ -648,6 +696,9 @@ func advance(dt: float) -> void:
 		step(dt/count)
 	if sun.active:
 		sun.draw_tail()
+		for wing in wings:
+			if wing.active:
+				wing.draw_tail()
 	else:
 		sun.position = hand
 	lens.visible = health.trip_seconds > 0.
@@ -670,7 +721,13 @@ func advance(dt: float) -> void:
 	if lane.visible:
 		lane.timing(warning_motion.progress() if warning_motion.phase==Motion.Phase.WARNING else 1.)
 	var attacker := twin if warning_motion == other else jelly
-	var head := camera.unproject_position(attacker.target.to_global(Vector3(0,1.28,0)))
+	var marker := attacker.target.to_global(Vector3(0,1.28,0))
+	var head := get_viewport().get_visible_rect().get_center()
+	if camera.is_position_behind(marker):
+		head.x = 0. if camera.to_local(marker).x < 0. else head.x*2.
+	else:
+		head = camera.unproject_position(marker)
+	sight.show_power(health.freeze,health.blast)
 	sight.advance(dt,not health.depleted() and warning_motion.phase==Motion.Phase.WARNING,head,warning_motion.progress(),not sun.active)
 	update_hint()
 

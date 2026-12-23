@@ -50,7 +50,7 @@ func advance(dt: float, viewer: Vector3) -> bool:
 	return absf(viewer.x-position.x) < width and viewer.z-position.z <= .55
 
 func place_caption(camera: Camera3D) -> void:
-	caption.visible = visible and age>.27 and not caption.text.is_empty() and camera.position.z-position.z>1.82
+	caption.visible = visible and not camera.is_position_behind(position+Vector3.UP*1.94*amplitude) and age>.27 and not caption.text.is_empty() and camera.position.z-position.z>1.82
 	if not caption.visible:
 		return
 	var pixel := camera.unproject_position(position+Vector3.UP*1.94*amplitude)
