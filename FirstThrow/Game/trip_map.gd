@@ -1,7 +1,7 @@
 extends Control
 
-const NODES := [Vector2(94,87),Vector2(94,33),Vector2(32,87),Vector2(156,87)]
-const COLORS := [Color("81edbb"),Color("88d9ff"),Color("ffcc5e"),Color("e898ff")]
+const NODES := [Vector2(94,87),Vector2(94,33),Vector2(32,87),Vector2(156,87),Vector2(156,33)]
+const COLORS := [Color("81edbb"),Color("88d9ff"),Color("ffcc5e"),Color("e898ff"),Color("ff9250")]
 const INK := Color("08202b")
 var current := 1
 var cleared := 0
@@ -26,7 +26,8 @@ func _draw() -> void:
 	draw_style_box(box,Rect2(Vector2.ZERO,size))
 	for i in [1,2,3]:
 		draw_line(NODES[0],NODES[i],Color("c39357") if cleared&1 else Color("476069"),4.,true)
-	for i in 4:
+	draw_line(NODES[1],NODES[4],Color("ff9250") if cleared&2 else Color("476069"),4.,true)
+	for i in NODES.size():
 		var at: Vector2 = NODES[i]
 		var color: Color = COLORS[i]
 		if i == current-1:
@@ -48,8 +49,12 @@ func _draw() -> void:
 			3:
 				draw_colored_polygon(PackedVector2Array([at+Vector2(0,-12),at+Vector2(9,0),at+Vector2(0,12),at+Vector2(-9,0)]),color)
 				draw_circle(at,3.,INK)
+			4:
+				for side in [-1,1]:
+					draw_colored_polygon(PackedVector2Array([at,at+Vector2(11*side,-9),at+Vector2(8*side,2),at+Vector2(4*side,8)]),color)
+				draw_line(at-Vector2(0,5),at+Vector2(0,7),color,3.)
 		if cleared & (1<<i):
 			var badge := at+Vector2(14,13)
 			draw_circle(badge,8.,Color("94ffb6"),true,-1.,true)
 			draw_polyline(PackedVector2Array([badge+Vector2(-4,0),badge+Vector2(-1,3),badge+Vector2(4,-3)]),INK,2.3,true)
-	draw_string(ThemeDB.fallback_font,Vector2(0,137),["Glasshouse","Moon Court","Treasure","Cursed"][current-1],HORIZONTAL_ALIGNMENT_CENTER,size.x,18,COLORS[current-1])
+	draw_string(ThemeDB.fallback_font,Vector2(0,137),["Glasshouse","Moon Court","Treasure","Cursed","Ember Forge"][current-1],HORIZONTAL_ALIGNMENT_CENTER,size.x,18,COLORS[current-1])

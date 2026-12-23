@@ -1,0 +1,87 @@
+# Walk the forge route and check locked shots, powers, and revisits.
+extends SceneTree
+
+var game
+var failed := 0
+var passed := 0
+
+func check(ok: bool, label: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+		push_error(label)
+
+func walk(keys: Array, seconds: float) -> void:
+	for key in keys:
+		Input.action_press(key)
+	game.advance(seconds)
+	for key in keys:
+		Input.action_release(key)
+	game.advance(.033)
+
+func _initialize():
+	await process_frame
+	game = load("res://first_throw.tscn").instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	var h = game.health
+	for i in 5:
+		h.hit_jelly()
+	game.advance(2.)
+	h.enter_portal(2)
+	h.enter_portal(5)
+	check(h.level == 2,"No shortcut to forge")
+	for i in 5:
+		h.hit_jelly()
+		h.hit_jelly(true)
+	game.advance(2.)
+	check(game.treasure.visible and game.treasure.destination == 5,"Unlock the forge gate")
+	walk(["walk_right"],.56)
+	walk(["walk_forward"],2.18)
+	check(h.level == 5 and game.forge.visible and game.moth.visible and not game.jelly.visible,"Walk to the forge")
+	check(game.chart.current == 5 and not h.claim(),"Forge is not a vault")
+	game.advance(2.)
+	check(game.moth.line.visible and game.moth.missile.visible,"Moth marks a target")
+	var target: Vector3 = game.moth.locked
+	walk(["walk_right"],.53)
+	check(game.moth.locked == target,"Aim stays locked")
+	game.advance(1.2)
+	check(h.player == 3 and not game.moth.missile.visible,"Sidestep")
+	game.advance(3.1)
+	check(h.player == 2,"Standing still costs one heart")
+	h.bonus = h.SHIELD
+	game.advance(3.1)
+	check(h.player == 2 and h.bonus == 0,"Shield absorbs a fireball")
+	h.power = h.Power.ECLIPSE
+	game.use_power()
+	var age: float = game.moth.age
+	game.advance(2.9)
+	check(game.moth.age == age,"Freeze the moth")
+	h.hit_jelly()
+	h.enter_portal()
+	check(h.level == 2 and h.portal_open and not game.moth.visible,"Retreat")
+	h.enter_portal(5)
+	check(h.jelly == 4 and h.player == 2,"Return to a wounded moth")
+	game.advance(2.15)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = game.camera.unproject_position(game.moth.body.position)
+	click.pressed = true
+	game._unhandled_input(click)
+	game.advance(.55)
+	check(h.jelly < 4,"Throw hits the flying target")
+	for i in 4:
+		h.hit_jelly()
+	game.advance(2.2)
+	check(h.xp == 40 and h.map_flags()&16 and not game.moth.visible and game.portal.destination==2,"Clear the forge")
+	check(game.loot.size()+h.coins==8,"Four unique pairs of drops")
+	walk(["walk_forward"],2.5)
+	check(h.level == 2 and h.portal_open,"Walk back to Moon Court")
+	h.enter_portal(5)
+	game.advance(.2)
+	check(h.portal_open and not game.moth.visible and h.xp==40,"No farming")
+	game.queue_free()
+	await create_timer(.48).timeout
+	print("Forge — %d passed, %d failed" % [passed, failed])
+	quit(0 if failed == 0 and passed == 17 else 1)

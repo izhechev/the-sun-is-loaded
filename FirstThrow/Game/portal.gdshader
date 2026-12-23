@@ -17,6 +17,7 @@ void fragment(){
 	c+=vec3(2.6,1.27,.33)*exp(-69.*abs(r-.866));
 	c+=vec3(2.1,1.32,.56)*exp(-112.*abs(r-.95))*(.6+.4*sin(48.*a+t));
 	c+=vec3(.84,.72,.36)*exp(-8.*r);
+	if(tint==5){c=vec3(c.b*1.6,c.g*.43,c.r*.14);}
 	if(tint==3){c=vec3(c.b*1.35,c.g*.79,c.r*.48);}
 	if(tint==4){c=vec3(c.b*.89,c.r*.38,c.b*1.17);}
 	if(tint==1){c=vec3(c.r*.43,c.b,c.g*.91);}

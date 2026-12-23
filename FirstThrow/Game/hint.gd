@@ -30,11 +30,11 @@ func present(state: String, input: String) -> void:
 		return
 	returning = state == "return"
 	warning = state == "warning"
-	at_top = state in ["Bumped!","Dodged!","Blocked!"]
+	at_top = state in ["Hit!","Bumped!","Dodged!","Blocked!"]
 	mouse = input == "Click" and state in ["start","again","miss"]
 	movement = state == "start" and mouse
 	shortcut = ""
-	if state in ["Walk through a portal", "Walk to the chest", "Walk to the crystal", "Return to Glasshouse", "You need 2 hearts", "Moon Court", "Treasure room", "Cursed room"]:
+	if state in ["Sidestep the fireball!", "Aim for the moth", "Return to Moon Court", "Right portal   ·   Ember Forge", "Walk through a portal", "Walk to the chest", "Walk to the crystal", "Return to Glasshouse", "You need 2 hearts", "Moon Court", "Treasure room", "Cursed room"]:
 		message = state
 	elif state == "back":
 		message = "Aim and throw    ·    Left portal returns to Glasshouse"

@@ -2,11 +2,11 @@
 
 A first-person roguelike set in a greenhouse where the same morning keeps coming back. Throw the sun, step sideways and hit a second creature on the return.
 
-## First Throw 0.12.0 · Treasure Powers
+## First Throw 0.14.0 · Ember Forge
 
-Turn with the mouse, clear the Glasshouse and open the Sun Vault chest for one random power each run. This Mac playtest includes visual distortion and drug references.
+Clear Moon Court and take the orange portal to Ember Forge. Sidestep the fire moth’s shots and press **Esc** to pause or resume. This Mac playtest includes visual distortion and drug references.
 
-[Game source and controls](FirstThrow) · [Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.12.0/First-Throw-macOS.zip) · [Watch the 16-second power showcase](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.12.0/Treasure-Powers.mp4)
+[Game source and controls](FirstThrow) · [Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.14.0/First-Throw-macOS.zip)
 
 ## Play First Morning
 

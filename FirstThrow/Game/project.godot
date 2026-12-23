@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="The Sun Is Loaded - First Throw"
-config/version="0.12.0"
+config/version="0.14.0"
 config/icon="res://art/film-sun-icon.png"
 run/main_scene="res://first_throw.tscn"
 boot_splash/show_image=false

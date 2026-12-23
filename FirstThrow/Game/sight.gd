@@ -23,12 +23,12 @@ func _ready() -> void:
 		get_window().focus_exited.connect(leave)
 
 func capture() -> void:
-	if get_window().has_focus():
+	if not get_tree().paused and get_window().has_focus():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		center_mouse()
 
 func center_mouse() -> void:
-	if not using_pad:
+	if not using_pad and not get_tree().paused:
 		aim(get_viewport_rect().get_center())
 
 func aim(point: Vector2, pad := false) -> void:

@@ -3,6 +3,7 @@ extends RefCounted
 signal changed(player: int, jelly: int)
 signal entered(fresh_run: bool)
 
+const FORGE := 5
 const PLAYER_MAX := 3
 const JELLY_MAX := 5
 const EMPTY_SECONDS := 1.25
@@ -57,7 +58,7 @@ var xp := 0
 var portal_open := false
 var _empty_left := 0.
 var _waiting_for_catch := false
-var _rooms := [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO]
+var _rooms := [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0)]
 
 func depleted() -> bool:
 	return player == 0 or (jelly == 0 and twin == 0)
@@ -154,12 +155,12 @@ func advance(dt: float, sun_away: bool) -> void:
 	substance = randi_range(0,NAMES.size()-1)
 	coins = 0
 	xp = 0
-	_rooms = [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO]
+	_rooms = [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0)]
 	_arrive(1,true)
 
 func map_flags() -> int:
 	var flags := claimed
-	for i in 2:
+	for i in [0,1,FORGE-1]:
 		var pair: Vector2i = Vector2i(jelly,twin) if level == i+1 else _rooms[i]
 		if pair == Vector2i.ZERO:
 			flags |= 1<<i
@@ -169,7 +170,7 @@ func rewarded() -> bool:
 	return (claimed & (1<<(level-1))) != 0
 
 func claim() -> bool:
-	if level < 3 or rewarded():
+	if level not in [3,4] or rewarded():
 		return false
 	claimed |= 1<<(level-1)
 	if level == 3:
@@ -179,13 +180,17 @@ func claim() -> bool:
 	return true
 
 func enter_portal(destination := 0) -> void:
-	if not portal_open and (level != 2 or depleted()):
+	if not portal_open and (level not in [2,FORGE] or depleted()):
 		return
 	if destination == 0:
-		destination = 2 if level == 1 else 1
+		destination = 2 if level in [1,FORGE] else 1
 	if level == 1 and destination not in [2,3,4]:
 		return
-	if level != 1 and destination != 1:
+	if level == 2 and destination != 1 and (destination != FORGE or not portal_open):
+		return
+	if level == FORGE and destination != 2:
+		return
+	if level in [3,4] and destination != 1:
 		return
 	if destination == 4 and (claimed & 8) == 0:
 		if player <= 1:
