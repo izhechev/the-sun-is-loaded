@@ -38,6 +38,9 @@ void fragment() {
 		float beat = .5+.5*wave;
 		color *= 1.-edge*(.11+.17*beat);
 		color.r += edge*(.06+.12*beat);
+	} else if (kind == 5) {
+			float mist = .5+.5*sin(p.y*11.+t+sin(7.*p.x-t));
+			color=mix(base,vec3(.16,.68,.39),edge*(.12+.25*mist));
 	} else {
 		// Vary the mix for each find.
 		float drift = sin(14.*r-t*(.7+blend))*.015;

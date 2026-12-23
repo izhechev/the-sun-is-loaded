@@ -33,6 +33,8 @@ var bonus_label := Label.new()
 var tally := Label.new()
 var back_gate := preload("res://portal.gd").new()
 var portal := preload("res://portal.gd").new()
+var shop := preload("res://shop.gd").new()
+var checkpoint := preload("res://checkpoint.gd").new()
 var forge := preload("res://forge.gd").new()
 var moth := preload("res://fire_moth.gd").new()
 var court := preload("res://moon_court.gd").new()
@@ -97,6 +99,8 @@ func _ready() -> void:
 	add_child(vault)
 	add_child(portal)
 	add_child(back_gate)
+	add_child(shop)
+	shop.hide()
 	add_child(forge)
 	forge.hide()
 	add_child(moth)
@@ -157,6 +161,8 @@ func _ready() -> void:
 		input_word = "Tap"
 	elif not Input.get_connected_joypads().is_empty():
 		select_pad(Input.get_connected_joypads()[0])
+	if get_tree().current_scene == self:
+		checkpoint.resume(self)
 	advance(0.)
 
 func setup_ui() -> void:
@@ -212,6 +218,7 @@ func setup_ui() -> void:
 	display_health(health.player, health.jelly)
 	ui.add_child(hint)
 	ui.add_child(sight)
+	ui.add_child(shop.menu)
 
 func on_health_changed(player_count: int, jelly_count: int) -> void:
 	display_health(player_count, jelly_count)
@@ -293,7 +300,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	if event is InputEventKey:
-		if event.keycode == KEY_R or event.physical_keycode == KEY_R:
+		if shop.visible and event.keycode in [KEY_UP,KEY_DOWN,KEY_E,KEY_ENTER]:
+			if shop.handle(event.keycode,health):
+				bell.play()
+				player_hearts.display(health.player)
+				update_tally()
+		elif event.keycode == KEY_R or event.physical_keycode == KEY_R:
 			use_power()
 		elif event.keycode == KEY_Q or event.physical_keycode == KEY_Q:
 			health.use_pill()
@@ -437,7 +449,7 @@ func move_player(dt: float) -> void:
 			direction.y = 0.
 	var travel := direction.rotated(-yaw)*WALK_SPEED*health.speed()*dt + footwork.advance(dt)
 	var next := camera.position
-	var branching := health.portal_open and health.level == 1
+	var branching := health.portal_open and health.level in [1,2]
 	next.x = clampf(next.x+travel.x,-2.14 if branching else spawn.x-SIDE_LIMIT,2.14 if branching else spawn.x+SIDE_LIMIT)
 	var near := NEAR_DISTANCE
 	if health.portal_open:
@@ -503,8 +515,11 @@ func open_paths() -> void:
 		curse.open_at(Vector3(1.54,0,spawn.z),4,true,"Cursed" if health.claimed&8 else "Cursed  −1 HP")
 	else:
 		if health.level == 2:
+			curse.open_at(Vector3(-1.54,0,spawn.z),Health.SHOP,true,"Shop")
 			portal.open_at(Vector3(0,0,spawn.z),1,true,"Glasshouse")
 			treasure.open_at(Vector3(1.54,0,spawn.z),Health.FORGE,true,"Ember Forge")
+		elif health.level == Health.SHOP:
+			portal.open_at(Vector3(-1.54,0,spawn.z),2,true,"Moon Court")
 		elif health.level == Health.FORGE:
 			moth.hide()
 			portal.open_at(Vector3(0,0,spawn.z),2,false,"Moon Court")
@@ -542,6 +557,7 @@ func start_round(fresh_run: bool) -> void:
 	treasure.hide()
 	curse.hide()
 	vault.hide()
+	shop.enter(health.level == Health.SHOP)
 	var fire := health.level == Health.FORGE
 	forge.visible = fire
 	moth.reset(Vector3(0,1.94,spawn.z),fire and health.jelly > 0)
@@ -593,7 +609,7 @@ func start_round(fresh_run: bool) -> void:
 	feedback_left = 0.
 	warning_motion = motion
 	respawn_age = 0.
-	title.text = ["Trip 1   ·   Glasshouse","Trip 2   ·   Moon Court","Treasure   ·   Sun Vault","Cursed   ·   Thorn Vault","Trip 3   ·   Ember Forge"][health.level-1]
+	title.text = ["Trip 1   ·   Glasshouse","Trip 2   ·   Moon Court","Treasure   ·   Sun Vault","Cursed   ·   Thorn Vault","Trip 3   ·   Ember Forge","Shop   ·   The Green Room"][health.level-1]
 	first = true
 
 func show_respawn() -> void:
@@ -665,7 +681,8 @@ func step(dt: float) -> void:
 	var frozen := health.freeze > 0.
 	health.freeze = maxf(0.,health.freeze-dt)
 	health.blast = maxf(0.,health.blast-dt)
-	if health.tick_bonus(dt) or seconds != ceili(health.freeze):
+	var fighting := moth.visible or motion.phase != Motion.Phase.IDLE or other.phase != Motion.Phase.IDLE
+	if health.tick_bonus(dt,fighting) or seconds != ceili(health.freeze):
 		update_tally()
 	respawn_age += dt
 	rose_time += dt
@@ -737,12 +754,12 @@ func advance(dt: float) -> void:
 				wing.draw_tail()
 	else:
 		sun.position = hand
-	lens.visible = health.trip_seconds > 0.
+	lens.visible = health.active_effect >= 0
 	if lens.visible:
-		var elapsed := 10.-health.trip_seconds
-		effect.set_shader_parameter("strength", smoothstep(0.,.39,elapsed)*smoothstep(0.,.48,health.trip_seconds))
+		var elapsed := health.effect_age
+		effect.set_shader_parameter("strength", smoothstep(0.,.39,elapsed)*(smoothstep(0.,.48,health.trip_seconds) if health.clear_met else 1.))
 		effect.set_shader_parameter("clock",elapsed)
-		effect.set_shader_parameter("kind",health.substance)
+		effect.set_shader_parameter("kind",health.active_effect)
 		effect.set_shader_parameter("blend",health.mix_seed)
 	for gate in [portal,treasure,curse]:
 		gate.place_caption(camera)
@@ -783,7 +800,9 @@ func update_hint() -> void:
 			elif camera.position.z < spawn.z+3.:
 				state = "Moon Court"
 		elif health.level == 2:
-			state = "Right portal   ·   Ember Forge"
+			state = "Left   ·   Shop      Right   ·   Ember Forge"
+		elif health.level == Health.SHOP:
+			state = "Left portal   ·   Moon Court"
 		elif health.level == Health.FORGE:
 			state = "Return to Moon Court"
 		elif health.level in [3,4] and not health.rewarded():

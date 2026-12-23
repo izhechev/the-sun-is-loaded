@@ -35,7 +35,7 @@ func _initialize() -> void:
 	h.enter_portal(5)
 	game.advance(3.1)
 	h.power = h.Power.NOVA
-	h.bonus = h.PILL
+	h.pocket = 0
 	var ball: Vector3 = game.moth.missile.position
 	var eye: Vector3 = game.camera.position
 	key(KEY_ESCAPE)
@@ -50,7 +50,7 @@ func _initialize() -> void:
 	check(paused and current_scene == game,"Holding Esc never quits or resumes")
 	check(game.moth.missile.visible and ball == game.moth.missile.position,"Fireball stays put")
 	check(game.camera.position == eye and not game.footwork.airborne,"No movement")
-	check(not h.spent and h.bonus == h.PILL,"No powers consumed")
+	check(not h.spent and h.pocket == 0,"No powers consumed")
 	key(KEY_ESCAPE)
 	check(not paused and not game.get_node("PauseMenu").visible,"Esc resumes")
 	await create_timer(.14).timeout
@@ -60,7 +60,7 @@ func _initialize() -> void:
 	for down in [true,false]:
 		var click := InputEventMouseButton.new()
 		click.button_index = MOUSE_BUTTON_LEFT
-		click.position = Vector2(600,411)
+		click.position = Vector2(600,378)
 		click.pressed = down
 		root.push_input(click,true)
 	check(not paused and not game.sun.active,"Resume button never throws")

@@ -58,7 +58,7 @@ func exercise() -> bool:
 	check(h.rewarded() and h.map_flags()==5 and game.vault.chest.visible,"Open chest")
 	game.advance(1.3)
 	walk("walk_forward",2.45)
-	check(h.level==1 and h.coins==3 and h.player==2 and h.bonus==h.PILL,"Collect three coins, heart and bonus")
+	check(h.level==1 and h.coins==3 and h.player==2 and h.pocket==h.substance,"Collect three coins, heart and bonus")
 	h.enter_portal(3)
 	game.reward()
 	check(h.coins==3 and game.loot.size()==2,"Chest cannot be farmed")
@@ -75,16 +75,18 @@ func exercise() -> bool:
 	check(h.level==4 and h.coins==8 and h.xp==30 and h.player==1,"Return to spent vault without a charge or new rewards")
 	h.enter_portal()
 	h.enter_portal(2)
-	for i in 5:
+	for i in h.NAMES.size():
 		h.substance=i
-		h.bonus=h.PILL
+		h.pocket=i
 		use()
-		check(h.bonus==0 and h.trip_seconds==10.,"Q consumes one pill")
+		check(h.pocket == -1 and h.trip_seconds==120.,"Q consumes one pill")
 		game.advance(.6)
 		check(game.lens.visible and game.effect.get_shader_parameter("kind")==i and h.speed()!=1.,"Timed effect for "+h.NAMES[i])
 		use()
-		check(h.trip_seconds < 9.5,"Empty slot cannot retrigger")
-		game.advance(9.45)
+		check(h.trip_seconds < 119.5,"Empty slot cannot retrigger")
+		h.clear_met = true
+		h.tick_bonus(119.45)
+		game.advance(.01)
 		check(not game.lens.visible and h.speed()==1.,"Movement and lens restore")
 	h.take(h.FLARE)
 	game.on_boop(true)

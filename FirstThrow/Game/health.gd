@@ -3,7 +3,10 @@ extends RefCounted
 signal changed(player: int, jelly: int)
 signal entered(fresh_run: bool)
 
+const DURATION := 120.
+const MIN_COMBAT := 5.
 const FORGE := 5
+const SHOP := 6
 const PLAYER_MAX := 3
 const JELLY_MAX := 5
 const EMPTY_SECONDS := 1.25
@@ -44,13 +47,19 @@ func activate() -> bool:
 		blast = .55
 	return true
 
-const NAMES := ["LSD","Shrooms","Ketamine","Cocaine","Pink cocaine"]
-const FEEL := ["Color shift","Moving patterns","Double vision","Racing pulse","Unstable mix"]
-var substance := randi_range(0,4)
+const NAMES := ["LSD","Shrooms","Ketamine","Cocaine","Pink cocaine","Weed"]
+const FEEL := ["Color shift","Moving patterns","Double vision","Racing pulse","Unstable mix","Green haze"]
+var substance := randi_range(0,NAMES.size()-1)
+var pocket := -1
+var active_effect := -1
 var mix_seed := 0.
 var prize := randi_range(FLARE,PILL)
 var bonus := 0
 var trip_seconds := 0.
+var effect_age := 0.
+var combat_time := 0.
+var clear_met := false
+var finish_pending := false
 var good := false
 var claimed := 0
 var coins := 0
@@ -58,7 +67,7 @@ var xp := 0
 var portal_open := false
 var _empty_left := 0.
 var _waiting_for_catch := false
-var _rooms := [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0)]
+var _rooms := [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0), Vector2i.ZERO]
 
 func depleted() -> bool:
 	return player == 0 or (jelly == 0 and twin == 0)
@@ -76,49 +85,97 @@ func hit_jelly(second := false, returning := false, nova := false) -> void:
 	if depleted() or (twin if second else jelly) == 0:
 		return
 	var damage := 2 if nova or (returning and bonus == FLARE) else 1
+	# The forge is the last fight. Bank an early lethal hit until the fifth second.
+	if level == FORGE and active_effect >= 0 and not clear_met and combat_time < MIN_COMBAT and jelly <= damage:
+		jelly = 1
+		finish_pending = true
+		changed.emit(player,jelly)
+		return
 	if second:
 		twin = maxi(0,twin-damage)
 	else:
 		jelly = maxi(0,jelly-damage)
 	if (twin if second else jelly) == 0:
 		xp += KILL_XP
+		if active_effect >= 0 and depleted():
+			if combat_time >= MIN_COMBAT:
+				clear_met = true
+				if trip_seconds <= 0.:
+					active_effect = -1
 	_after_hit()
 
 func take(kind: int) -> bool:
 	if kind < FLARE:
 		return collect(kind == 1)
+	if kind == PILL:
+		if player == 0 or pocket != -1:
+			return false
+		pocket = substance
+		return true
 	if player == 0 or bonus != 0:
 		return false
 	bonus = kind
 	return true
 
+func all_clear() -> bool:
+	const FIGHTS := 1 | 2 | (1 << (FORGE-1))
+	return (map_flags() & FIGHTS) == FIGHTS
+
 func use_pill() -> void:
-	if bonus != PILL or player == 0:
+	if pocket < 0 or player == 0 or active_effect >= 0 or all_clear():
 		return
-	bonus = 0
+	active_effect = pocket
+	pocket = -1
 	mix_seed = randf()
 	good = randf() < .5
-	trip_seconds = 10.
+	trip_seconds = DURATION
+	clear_met = false
+	combat_time = 0.
+	effect_age = 0.
 
 func speed() -> float:
-	if trip_seconds <= 0.:
+	if active_effect < 0:
 		return 1.
 	return 1.35 if good else .7
 
-func tick_bonus(dt: float) -> bool:
+func tick_bonus(dt: float, fighting := false) -> bool:
+	if active_effect < 0:
+		return false
 	var old := ceili(trip_seconds)
+	var before := floori(combat_time)
+	effect_age += dt
+	if fighting and not depleted() and not clear_met:
+		combat_time = minf(MIN_COMBAT,combat_time+dt)
+		if MIN_COMBAT-combat_time < .00001:
+			combat_time = MIN_COMBAT
+			if finish_pending:
+				finish_pending = false
+				hit_jelly()
 	trip_seconds = maxf(0.,trip_seconds-dt)
-	return old != ceili(trip_seconds)
+	if trip_seconds < .00001:
+		trip_seconds = 0.
+		if clear_met:
+			active_effect = -1
+	return old != ceili(trip_seconds) or before != floori(combat_time)
 
 func bonus_text() -> String:
-	if trip_seconds > 0.:
+	var lines := PackedStringArray()
+	if bonus == FLARE:
+		lines.append("Twinflare\n2 on return")
+	if bonus == SHIELD:
+		lines.append("Shield  ·  1 hit")
+	if active_effect >= 0:
 		var effect := "Good trip  +35%" if good else "Bad trip  −30%"
-		return "%s   %ds\n%s\n%s" % [NAMES[substance],ceili(trip_seconds),FEEL[substance],effect]
-	match bonus:
-		FLARE: return "Twinflare\n2 on return"
-		SHIELD: return "Shield  ·  1 hit"
-		PILL: return "Q  ·  " + NAMES[substance]
-	return ""
+		var seconds := ceili(trip_seconds)
+		var time := "%d:%02d" % [floori(seconds/60.),seconds%60] if seconds else "Overtime"
+		lines.append("%s   %s\n%s\n%s" % [NAMES[active_effect],time,FEEL[active_effect],effect])
+		if finish_pending:
+			lines.append("Survive %ds to win" % ceili(MIN_COMBAT-combat_time))
+		elif not clear_met:
+			lines.append("Win this fight" if combat_time >= MIN_COMBAT else "Fight %d/5s + win" % floori(combat_time))
+	if pocket >= 0:
+		lines.append(("Held  ·  " if active_effect >= 0 or all_clear() else "Q  ·  ")+NAMES[pocket])
+	return "\n".join(lines)
 
 func collect(heart: bool) -> bool:
 	if player == 0 or (heart and player == PLAYER_MAX):
@@ -147,6 +204,10 @@ func advance(dt: float, sun_away: bool) -> void:
 		return
 	player = PLAYER_MAX
 	claimed = 0
+	clear_met = false
+	effect_age = 0.
+	pocket = -1
+	active_effect = -1
 	power = Power.NONE
 	spent = false
 	bonus = 0
@@ -155,7 +216,7 @@ func advance(dt: float, sun_away: bool) -> void:
 	substance = randi_range(0,NAMES.size()-1)
 	coins = 0
 	xp = 0
-	_rooms = [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0)]
+	_rooms = [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0), Vector2i.ZERO]
 	_arrive(1,true)
 
 func map_flags() -> int:
@@ -183,12 +244,12 @@ func enter_portal(destination := 0) -> void:
 	if not portal_open and (level not in [2,FORGE] or depleted()):
 		return
 	if destination == 0:
-		destination = 2 if level in [1,FORGE] else 1
+		destination = 2 if level in [1,FORGE,SHOP] else 1
 	if level == 1 and destination not in [2,3,4]:
 		return
-	if level == 2 and destination != 1 and (destination != FORGE or not portal_open):
+	if level == 2 and destination != 1 and (destination not in [FORGE,SHOP] or not portal_open):
 		return
-	if level == FORGE and destination != 2:
+	if level in [FORGE,SHOP] and destination != 2:
 		return
 	if level in [3,4] and destination != 1:
 		return
@@ -202,6 +263,8 @@ func enter_portal(destination := 0) -> void:
 func _arrive(destination: int, fresh_run: bool) -> void:
 	freeze = 0.
 	blast = 0.
+	finish_pending = false
+	combat_time = 0.
 	level = destination
 	jelly = _rooms[level-1].x
 	twin = _rooms[level-1].y

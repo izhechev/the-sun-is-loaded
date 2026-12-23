@@ -34,7 +34,7 @@ func present(state: String, input: String) -> void:
 	mouse = input == "Click" and state in ["start","again","miss"]
 	movement = state == "start" and mouse
 	shortcut = ""
-	if state in ["Sidestep the fireball!", "Aim for the moth", "Return to Moon Court", "Right portal   ·   Ember Forge", "Walk through a portal", "Walk to the chest", "Walk to the crystal", "Return to Glasshouse", "You need 2 hearts", "Moon Court", "Treasure room", "Cursed room"]:
+	if state in ["Sidestep the fireball!", "Aim for the moth", "Return to Moon Court", "Left   ·   Shop      Right   ·   Ember Forge", "Left portal   ·   Moon Court", "Walk through a portal", "Walk to the chest", "Walk to the crystal", "Return to Glasshouse", "You need 2 hearts", "Moon Court", "Treasure room", "Cursed room"]:
 		message = state
 	elif state == "back":
 		message = "Aim and throw    ·    Left portal returns to Glasshouse"
