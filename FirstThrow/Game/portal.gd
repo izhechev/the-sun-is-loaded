@@ -31,7 +31,7 @@ func open_at(home: Vector3, to := 2, small := false, text := "") -> void:
 	position = Vector3(home.x,1.58,home.z+.72)
 	caption.text = text
 	caption.reset_size()
-	caption.modulate = [Color.WHITE,Color("98ffde"),Color("baeeff"),Color("ffdf80"),Color("ffa7f5"),Color("ffba6b"),Color("caff68")][to]
+	caption.modulate = [Color.WHITE,Color("98ffde"),Color("baeeff"),Color("ffdf80"),Color("ffa7f5"),Color("ffba6b"),Color("caff68"),Color("7dfffc")][to]
 	paint.set_shader_parameter("tint",to)
 	age = 0.
 	show()

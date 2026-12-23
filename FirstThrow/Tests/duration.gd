@@ -76,6 +76,12 @@ func _initialize():
 	check(h.combat_time == 0. and not h.clear_met,"Shop time does not count as a fight")
 	h.enter_portal()
 	h.enter_portal(5)
+	for i in 5:
+		h.hit_jelly()
+	h.advance(2.,false)
+	h.enter_portal(7)
+	for i in 5:
+		h.hit_jelly(true)
 	h.tick_bonus(1.,true)
 	for i in 5:
 		h.hit_jelly()
@@ -91,6 +97,9 @@ func _initialize():
 	check(h.speed()==1. and h.active_effect == -1,"Normal expiry at 120s")
 	var legacy = slot.snapshot(game)
 	legacy.version = 1
+	legacy.level = 5
+	legacy.rooms.resize(6)
+	legacy.loot = []
 	legacy.trip_seconds = 7.
 	legacy.active_effect = 4
 	var output := FileAccess.open(slot.path,FileAccess.WRITE)

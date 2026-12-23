@@ -67,8 +67,27 @@ func show_power(ice: float, nova: float) -> void:
 		nova_left = nova
 		queue_redraw()
 
+var wave_time := -1.
+
+func wave_countdown(seconds: float) -> void:
+	if seconds != wave_time:
+		wave_time = seconds
+		queue_redraw()
+
 func _draw() -> void:
 	var center := size*.5
+	if wave_time >= 0.:
+		var p := center + Vector2(0,81)
+		var ready := wave_time < .52
+		var text := "JUMP" if ready else "Wave  %.1fs" % wave_time
+		var color := Color("84ffed") if ready else HONEY
+		var shape := StyleBoxFlat.new()
+		shape.set_corner_radius_all(18)
+		shape.set_border_width_all(2)
+		shape.border_color = color
+		shape.bg_color = OUTLINE
+		draw_style_box(shape,Rect2(p-Vector2(70,21),Vector2(140,42)))
+		draw_string(ThemeDB.fallback_font,p+Vector2(-70,7),text,HORIZONTAL_ALIGNMENT_CENTER,140,21,color)
 	if nova_left > 0.:
 		var t := 1.-nova_left/.55
 		var radius := 30.+size.x*.64*(1.-pow(1.-t,2.))

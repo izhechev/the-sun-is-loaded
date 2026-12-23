@@ -7,6 +7,7 @@ const DURATION := 120.
 const MIN_COMBAT := 5.
 const FORGE := 5
 const SHOP := 6
+const TEMPLE := 7
 const PLAYER_MAX := 3
 const JELLY_MAX := 5
 const EMPTY_SECONDS := 1.25
@@ -67,7 +68,7 @@ var xp := 0
 var portal_open := false
 var _empty_left := 0.
 var _waiting_for_catch := false
-var _rooms := [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0), Vector2i.ZERO]
+var _rooms := [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0), Vector2i.ZERO, Vector2i(JELLY_MAX,JELLY_MAX)]
 
 func depleted() -> bool:
 	return player == 0 or (jelly == 0 and twin == 0)
@@ -85,9 +86,13 @@ func hit_jelly(second := false, returning := false, nova := false) -> void:
 	if depleted() or (twin if second else jelly) == 0:
 		return
 	var damage := 2 if nova or (returning and bonus == FLARE) else 1
-	# The forge is the last fight. Bank an early lethal hit until the fifth second.
-	if level == FORGE and active_effect >= 0 and not clear_met and combat_time < MIN_COMBAT and jelly <= damage:
-		jelly = 1
+	# Only the last surviving temple guardian needs the five-second finish rule.
+	var last := (jelly == 0 if second else twin == 0)
+	if level == TEMPLE and last and active_effect >= 0 and not clear_met and combat_time < MIN_COMBAT and jelly+twin <= damage:
+		if second:
+			twin = 1
+		else:
+			jelly = 1
 		finish_pending = true
 		changed.emit(player,jelly)
 		return
@@ -118,7 +123,7 @@ func take(kind: int) -> bool:
 	return true
 
 func all_clear() -> bool:
-	const FIGHTS := 1 | 2 | (1 << (FORGE-1))
+	const FIGHTS := 1 | 2 | (1 << (FORGE-1)) | (1 << (TEMPLE-1))
 	return (map_flags() & FIGHTS) == FIGHTS
 
 func use_pill() -> void:
@@ -150,7 +155,7 @@ func tick_bonus(dt: float, fighting := false) -> bool:
 			combat_time = MIN_COMBAT
 			if finish_pending:
 				finish_pending = false
-				hit_jelly()
+				hit_jelly(jelly == 0)
 	trip_seconds = maxf(0.,trip_seconds-dt)
 	if trip_seconds < .00001:
 		trip_seconds = 0.
@@ -216,12 +221,12 @@ func advance(dt: float, sun_away: bool) -> void:
 	substance = randi_range(0,NAMES.size()-1)
 	coins = 0
 	xp = 0
-	_rooms = [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0), Vector2i.ZERO]
+	_rooms = [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0), Vector2i.ZERO, Vector2i(JELLY_MAX,JELLY_MAX)]
 	_arrive(1,true)
 
 func map_flags() -> int:
 	var flags := claimed
-	for i in [0,1,FORGE-1]:
+	for i in [0,1,FORGE-1,TEMPLE-1]:
 		var pair: Vector2i = Vector2i(jelly,twin) if level == i+1 else _rooms[i]
 		if pair == Vector2i.ZERO:
 			flags |= 1<<i
@@ -241,15 +246,19 @@ func claim() -> bool:
 	return true
 
 func enter_portal(destination := 0) -> void:
-	if not portal_open and (level not in [2,FORGE] or depleted()):
+	if not portal_open and (level not in [2,FORGE,TEMPLE] or depleted()):
 		return
 	if destination == 0:
-		destination = 2 if level in [1,FORGE,SHOP] else 1
+		destination = FORGE if level == TEMPLE else (2 if level in [1,FORGE,SHOP] else 1)
 	if level == 1 and destination not in [2,3,4]:
 		return
 	if level == 2 and destination != 1 and (destination not in [FORGE,SHOP] or not portal_open):
 		return
-	if level in [FORGE,SHOP] and destination != 2:
+	if level == FORGE and destination != 2 and (destination != TEMPLE or not portal_open):
+		return
+	if level == TEMPLE and destination != FORGE:
+		return
+	if level == SHOP and destination != 2:
 		return
 	if level in [3,4] and destination != 1:
 		return

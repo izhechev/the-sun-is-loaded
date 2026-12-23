@@ -1,0 +1,70 @@
+# Exercise actual walking, portal thresholds, per-trip drops and run resets.
+extends SceneTree
+
+var game
+var failed := 0
+var passed := 0
+
+func check(ok: bool, label: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+		push_error(label)
+
+func walk(keys: Array, seconds: float) -> void:
+	for key in keys:
+		Input.action_press(key)
+	game.advance(seconds)
+	for key in keys:
+		Input.action_release(key)
+	game.advance(.033)
+
+func _initialize():
+	await process_frame
+	game = load("res://first_throw.tscn").instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	var h = game.health
+	for room in [1,2,5]:
+		for i in 5:
+			h.hit_jelly()
+			h.hit_jelly(true)
+		game.advance(2.)
+		h.enter_portal(2 if room == 1 else (5 if room == 2 else 7))
+	check(h.level == 7,"Reach temple")
+	h.power = h.Power.NOVA
+	game.use_power()
+	check(h.jelly == 3 and h.twin == 3,"Supernova hits both guardians")
+	walk(["walk_left"],1.05)
+	walk(["walk_forward"],1.99)
+	check(h.level==5 and not game.sea.visible,"Retreat to cleared Forge")
+	h.enter_portal(7)
+	check(h.jelly==3 and h.twin==3,"Preserve guardian hearts")
+	h.pocket = 3
+	h.use_pill()
+	for i in 3:
+		h.hit_jelly()
+		h.hit_jelly(true)
+	check(h.twin == 1 and h.finish_pending,"Hold the final squid hit")
+	game.advance(5.2)
+	check(h.twin == 0 and h.clear_met and h.xp == 60,"Finish squid after five seconds")
+	game.queue_free()
+	await process_frame
+	game = load("res://first_throw.tscn").instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	h = game.health
+	for room in [1,2,5]:
+		for i in 5:
+			h.hit_jelly()
+			h.hit_jelly(true)
+		game.advance(2.)
+		h.enter_portal(2 if room == 1 else (5 if room == 2 else 7))
+	game.advance(13.)
+	check(h.level==1 and h.player==3 and h.xp==0 and not game.sea.visible,"Death restarts in Glasshouse")
+	check(h._rooms[6]==Vector2i(5,5) and h.map_flags()==0,"Reset temple")
+	game.queue_free()
+	await create_timer(.48).timeout
+	print("Temple return — %d passed, %d failed" % [passed, failed])
+	quit(0 if failed == 0 and passed==8 else 1)

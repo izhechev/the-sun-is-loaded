@@ -35,6 +35,7 @@ var back_gate := preload("res://portal.gd").new()
 var portal := preload("res://portal.gd").new()
 var shop := preload("res://shop.gd").new()
 var checkpoint := preload("res://checkpoint.gd").new()
+var sea := preload("res://sea_pair.gd").new()
 var forge := preload("res://forge.gd").new()
 var moth := preload("res://fire_moth.gd").new()
 var court := preload("res://moon_court.gd").new()
@@ -101,6 +102,7 @@ func _ready() -> void:
 	add_child(back_gate)
 	add_child(shop)
 	shop.hide()
+	add_child(sea)
 	add_child(forge)
 	forge.hide()
 	add_child(moth)
@@ -153,6 +155,9 @@ func _ready() -> void:
 	moth.marked.connect(sound(preload("res://art/foley/warning.wav"),-13).play)
 	moth.fired.connect(sound(preload("res://art/foley/rush.wav"),-11).play)
 	moth.resolved.connect(on_lunge)
+	sea.warn.connect(sound(preload("res://art/foley/warning.wav"),-13).play)
+	sea.fire.connect(sound(preload("res://art/foley/rush.wav"),-12).play)
+	sea.impact.connect(on_lunge)
 	motion.warned.connect(on_warning)
 	motion.resolved.connect(on_lunge)
 	other.warned.connect(on_warning.bind(true))
@@ -227,6 +232,15 @@ func on_health_changed(player_count: int, jelly_count: int) -> void:
 	if health.portal_open:
 		return
 	final_enemy = null
+	if sea.visible:
+		for i in 2:
+			if sea.alive[i] and (health.twin if i else jelly_count) == 0:
+				var guardian := sea.squid if i else sea.crab
+				scatter(guardian.position,i==1)
+				sea.defeat(i)
+				final_enemy = guardian
+				if not health.depleted():
+					jelly_death_sound.play()
 	if health.level == Health.FORGE and jelly_count == 0 and moth.visible:
 		scatter(moth.body.position,false)
 		moth.cancel()
@@ -343,11 +357,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	var origin := camera.project_ray_origin(pointer)
 	var target := jelly
 	if health.twin > 0:
-		var gap := pointer.distance_to(camera.unproject_position(twin.body_center()))
-		if health.jelly == 0 or gap < pointer.distance_to(camera.unproject_position(jelly.body_center())):
+		var gap := pointer.distance_to(camera.unproject_position(secondary_center()))
+		if health.jelly == 0 or gap < pointer.distance_to(camera.unproject_position(primary_center())):
 			target = twin
 	# Use the jelly plane ahead and a finite reach when looking across or away from it.
-	var depth := maxf(origin.z-(moth.body.position.z if moth.visible else target.body_center().z),1.82)
+	var depth := maxf(origin.z-(secondary_center().z if target == twin else primary_center().z),1.82)
 	var reach := depth/maxf(-ray.z,.65)
 	var aim := origin+ray*reach
 	aim.y = maxf(.255,aim.y)
@@ -366,9 +380,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			var offset := camera.basis.x*(1. if i else -1.)*reach*.235
 			wings[i].set_powered(health.bonus == Health.FLARE)
 			wings[i].launch(hand,aim+offset,yaw)
-	if health.jelly > 0 and not moth.visible:
+	if health.jelly > 0 and not moth.visible and not sea.visible:
 		motion.begin(aim)
-	if health.twin > 0 and other.phase == Motion.Phase.IDLE:
+	if health.twin > 0 and not sea.visible and other.phase == Motion.Phase.IDLE:
 		other.begin(aim)
 		other.duration += 1.7
 	launch_sound.play()
@@ -387,7 +401,9 @@ func on_boop(returning: bool, second := false, nova := false) -> void:
 	if health.depleted() or (health.twin if second else health.jelly) == 0:
 		return
 	var actor := twin if second else jelly
-	if moth.visible:
+	if sea.visible:
+		sea.hurt[1 if second else 0] = .21
+	elif moth.visible:
 		moth.hurt = .24
 	else:
 		actor.boop(returning)
@@ -419,12 +435,12 @@ func on_lunge(connected: bool, second := false) -> void:
 			feedback_left = .7
 			return
 		health.hit_player()
-		if not moth.visible:
+		if not moth.visible and not sea.visible:
 			footwork.bump((camera.position.x-attacker.landing.x)*.2)
 		glove.bump()
 		var impact := bump_sound if health.player == 0 else player_hit_sound
 		impact.play()
-		feedback = "Hit!" if moth.visible else "Bumped!"
+		feedback = "Hit!" if moth.visible or sea.visible else "Bumped!"
 	else:
 		feedback = "Dodged!"
 	feedback_left = .66
@@ -476,7 +492,7 @@ func update_tally() -> void:
 
 func scatter(at: Vector3, second: bool) -> void:
 	for heart in [false,true]:
-		var x := (.58 if heart else -.58) if health.level != 2 else (1. if second else -1.)*(.46 if heart else 1.27)
+		var x := (.58 if heart else -.58) if health.level not in [2,Health.TEMPLE] else (1. if second else -1.)*(.46 if heart else 1.27)
 		make_pickup(1 if heart else 0,at,Vector3(x,0.,spawn.z+2.99))
 
 func make_pickup(kind: int, at: Vector3, landing: Vector3) -> void:
@@ -522,7 +538,10 @@ func open_paths() -> void:
 			portal.open_at(Vector3(-1.54,0,spawn.z),2,true,"Moon Court")
 		elif health.level == Health.FORGE:
 			moth.hide()
-			portal.open_at(Vector3(0,0,spawn.z),2,false,"Moon Court")
+			portal.open_at(Vector3(0,0,spawn.z),2,true,"Moon Court")
+			treasure.open_at(Vector3(1.54,0,spawn.z),Health.TEMPLE,true,"Sunken Temple")
+		elif health.level == Health.TEMPLE:
+			portal.open_at(Vector3(0,0,spawn.z),Health.FORGE,false,"Ember Forge")
 		else:
 			portal.open_at(Vector3(0,0,-1.68),1,false,"Glasshouse")
 	for item in [jelly,twin,jelly.burst,twin.burst,shade,twin_shadow]:
@@ -558,10 +577,12 @@ func start_round(fresh_run: bool) -> void:
 	curse.hide()
 	vault.hide()
 	shop.enter(health.level == Health.SHOP)
+	var temple := health.level == Health.TEMPLE
+	sea.enter(temple,health.jelly>0,health.twin>0)
 	var fire := health.level == Health.FORGE
 	forge.visible = fire
 	moth.reset(Vector3(0,1.94,spawn.z),fire and health.jelly > 0)
-	jelly_hearts.visible = fire or health.level <= 2
+	jelly_hearts.visible = temple or fire or health.level <= 2
 	if health.level in [3,4]:
 		vault.enter(health.level == 4,health.rewarded())
 	var pair := health.level == 2
@@ -569,6 +590,10 @@ func start_round(fresh_run: bool) -> void:
 	court.visible = pair
 	camera.environment.sky = forge.sky if fire else (court.sky if pair else morning)
 	camera.environment.fog_density = 0. if pair else .0012
+	camera.environment.fog_light_color = Color("106882") if temple else Color("b0dfdc")
+	if temple:
+		camera.environment.sky = sea.sky
+		camera.environment.fog_density = .036
 	camera.position = Vector3(0,Footwork.EYE_HEIGHT,5.75)
 	yaw = 0.
 	pitch = deg_to_rad(-4.5)
@@ -581,17 +606,21 @@ func start_round(fresh_run: bool) -> void:
 	move_player(0.)
 	jelly.end_death()
 	twin.end_death()
-	jelly.visible = not fire and health.jelly > 0
+	jelly.visible = not temple and not fire and health.jelly > 0
 	shade.visible = jelly.visible
-	twin.visible = health.twin > 0
+	twin.visible = not temple and health.twin > 0
 	twin_shadow.visible = twin.visible
-	if (fire or pair) and not health.portal_open:
+	if (fire or pair or temple) and not health.portal_open:
 		back_gate.open_at(spawn)
 		back_gate.position = spawn + Vector3(-1.91,-.28,1.58)
 		back_gate.rotation.y = .57
 		back_gate.width = .65
-	twin_hearts.visible = pair
+	twin_hearts.visible = pair or temple
+	twin_hearts.caption.text = "Squid" if temple else "Blue"
+	twin_hearts.owner_name = twin_hearts.caption.text
 	jelly_hearts.caption.text = "Moth" if fire else ("Rose" if pair else "Jelly")
+	if temple:
+		jelly_hearts.caption.text = "Crab"
 	jelly_hearts.owner_name = jelly_hearts.caption.text
 	jelly_hearts.caption.modulate = Color("ffa4ac") if pair else Color.WHITE
 	twin_hearts.caption.modulate = Color("79ebff")
@@ -609,7 +638,7 @@ func start_round(fresh_run: bool) -> void:
 	feedback_left = 0.
 	warning_motion = motion
 	respawn_age = 0.
-	title.text = ["Trip 1   ·   Glasshouse","Trip 2   ·   Moon Court","Treasure   ·   Sun Vault","Cursed   ·   Thorn Vault","Trip 3   ·   Ember Forge","Shop   ·   The Green Room"][health.level-1]
+	title.text = ["Trip 1   ·   Glasshouse","Trip 2   ·   Moon Court","Treasure   ·   Sun Vault","Cursed   ·   Thorn Vault","Trip 3   ·   Ember Forge","Shop   ·   The Green Room","Trip 4   ·   Sunken Temple"][health.level-1]
 	first = true
 
 func show_respawn() -> void:
@@ -673,7 +702,12 @@ func animate_enemy(actor, brain, dead: bool, timer: float, disk, mat) -> void:
 func wait_for_lane(brain, peer) -> bool:
 	return brain.phase == Motion.Phase.SETTLE and (peer.charging() or peer.phase == Motion.Phase.RECOVER)
 
+func secondary_center() -> Vector3:
+	return sea.squid.position if sea.visible else twin.body_center()
+
 func primary_center() -> Vector3:
+	if sea.visible:
+		return sea.crab.position
 	return moth.body.position if moth.visible else jelly.body_center()
 
 func step(dt: float) -> void:
@@ -681,7 +715,7 @@ func step(dt: float) -> void:
 	var frozen := health.freeze > 0.
 	health.freeze = maxf(0.,health.freeze-dt)
 	health.blast = maxf(0.,health.blast-dt)
-	var fighting := moth.visible or motion.phase != Motion.Phase.IDLE or other.phase != Motion.Phase.IDLE
+	var fighting := sea.visible or moth.visible or motion.phase != Motion.Phase.IDLE or other.phase != Motion.Phase.IDLE
 	if health.tick_bonus(dt,fighting) or seconds != ceili(health.freeze):
 		update_tally()
 	respawn_age += dt
@@ -689,7 +723,7 @@ func step(dt: float) -> void:
 	blue_time += dt
 	feedback_left = maxf(.0,feedback_left-dt)
 	var old_body := primary_center()
-	var old_twin := twin.body_center()
+	var old_twin := secondary_center()
 	var previous := camera.position
 	move_player(dt)
 	var walked := previous.x != camera.position.x or previous.z != camera.position.z
@@ -698,7 +732,13 @@ func step(dt: float) -> void:
 			reward()
 		vault.animate(dt,health.rewarded())
 	pickups(dt,walked and footwork.push_time >= Footwork.BUMP_DURATION)
-	if moth.visible:
+	if sea.visible:
+		if health.depleted():
+			sea.cancel(2.)
+			sea.pose(dt)
+		elif not frozen:
+			sea.advance(dt,camera.position,footwork.height)
+	elif moth.visible:
 		if health.depleted():
 			moth.cancel()
 			if health.jelly == 0:
@@ -722,12 +762,15 @@ func step(dt: float) -> void:
 		if moth.visible and health.jelly > 0:
 			a = Vector3(.74,.68,.44)
 		var b := twin.body_radii() if health.twin > 0 else Vector3.ZERO
+		if sea.visible:
+			a = Vector3(.72,.51,.54) if health.jelly > 0 else Vector3.ZERO
+			b = Vector3(.55,.7,.52) if health.twin > 0 else Vector3.ZERO
 		for wing in wings:
 			if wing.active:
-				wing.advance(dt,hand,old_body,primary_center(),a,old_twin,twin.body_center(),b)
+				wing.advance(dt,hand,old_body,primary_center(),a,old_twin,secondary_center(),b)
 				if not wing.active:
 					wing.trail.clear_surfaces()
-		sun.advance(dt,hand,old_body,primary_center(),a,old_twin,twin.body_center(),b)
+		sun.advance(dt,hand,old_body,primary_center(),a,old_twin,secondary_center(),b)
 	health.advance(dt, sun.active)
 	if back_gate.visible:
 		back_gate.advance(dt,camera.position)
@@ -782,6 +825,7 @@ func advance(dt: float) -> void:
 		head.x = 0. if camera.to_local(marker).x < 0. else head.x*2.
 	else:
 		head = camera.unproject_position(marker)
+	sight.wave_countdown(sea.wave_eta(camera.position))
 	sight.show_power(health.freeze,health.blast)
 	var fire_warning := moth.visible and moth.line.visible
 	sight.advance(dt,not health.depleted() and (fire_warning or warning_motion.phase==Motion.Phase.WARNING),head,moth.clock/moth.WINDUP if fire_warning else warning_motion.progress(),not sun.active)
@@ -804,11 +848,15 @@ func update_hint() -> void:
 		elif health.level == Health.SHOP:
 			state = "Left portal   ·   Moon Court"
 		elif health.level == Health.FORGE:
-			state = "Return to Moon Court"
+			state = "Right portal   ·   Sunken Temple"
+		elif health.level == Health.TEMPLE:
+			state = "Return to Ember Forge"
 		elif health.level in [3,4] and not health.rewarded():
 			state = "Walk to the chest" if health.level == 3 else "Walk to the crystal"
 	elif health.depleted():
 		state = "flight"
+	elif sea.visible:
+		state = feedback if feedback_left > 0. else sea.instruction(camera.position)
 	elif moth.visible:
 		state = "Sidestep the fireball!" if moth.missile.visible else (feedback if feedback_left > 0. else "Aim for the moth")
 	elif warning_motion.phase == Motion.Phase.WARNING:

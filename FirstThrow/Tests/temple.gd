@@ -1,0 +1,132 @@
+# Exercise actual walking, portal thresholds, per-trip drops and run resets.
+extends SceneTree
+
+var game
+var failed := 0
+var passed := 0
+
+func check(ok: bool, label: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+		push_error(label)
+
+func walk(keys: Array, seconds: float) -> void:
+	for key in keys:
+		Input.action_press(key)
+	game.advance(seconds)
+	for key in keys:
+		Input.action_release(key)
+	game.advance(.033)
+
+func _initialize():
+	await process_frame
+	game = load("res://first_throw.tscn").instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	var h = game.health
+	for i in 5:
+		h.hit_jelly()
+	game.advance(2.)
+	h.enter_portal(2)
+	for i in 5:
+		h.hit_jelly()
+		h.hit_jelly(true)
+	game.advance(2.)
+	h.enter_portal(5)
+	h.enter_portal(7)
+	check(h.level == 5,"Temple locked until the moth dies")
+	for i in 5:
+		h.hit_jelly()
+	game.advance(2.)
+	check(not h.all_clear() and h.xp == 40,"One remaining fight")
+	var slot = game.checkpoint
+	slot.path = OS.get_temp_dir().path_join("temple-%d.json"%OS.get_process_id())
+	var old = slot.snapshot(game)
+	old.version = 2
+	old.rooms.resize(6)
+	old.level = 2
+	old.power = 3
+	old.bonus = 2
+	old.coins = 1
+	old.active_effect = 1
+	old.trip_seconds = 97.4
+	old.good = true
+	old.clear_met = true
+	var file := FileAccess.open(slot.path,FileAccess.WRITE)
+	file.store_string(JSON.stringify(old))
+	file.close()
+	game.free()
+	game = load("res://first_throw.tscn").instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	h = game.health
+	check(slot.resume(game) and h.level==2 and h.portal_open and h.xp==40 and h.coins==1,"Upgrade old run")
+	check(h.power==3 and h.bonus==2 and h.active_effect==1,"Keep power, gear and timer")
+	for room in [5,7]:
+		game.advance(.8)
+		walk(["walk_right"],.56)
+		walk(["walk_forward"],1.43)
+		check(h.level == room,"Walk to room "+str(room))
+	check(game.sea.visible and game.sea.alive==[true,true] and not game.jelly.visible and not game.twin.visible,"Only temple enemies")
+	check(game.chart.current==7 and h.jelly==5 and h.twin==5,"Two sets of hearts")
+	game.advance(3.43)
+	check(game.sea.wave.visible and game.sight.wave_time > 0.,"Wave warning")
+	game.footwork.request_jump()
+	game.advance(.7)
+	check(h.player==3 and game.feedback=="Dodged!","Jump the wave")
+	game.advance(1.3)
+	check(game.sea.bubble.visible,"Bubble telegraph")
+	walk(["walk_right"],.46)
+	game.advance(1.45)
+	check(h.player==3,"Dodge bubble")
+	game.advance(3.1)
+	check(h.player==2,"Standing wave damage")
+	game.advance(3.1)
+	check(h.player==1,"Bubble damage")
+	h.player = 3
+	h.power = h.Power.ECLIPSE
+	game.use_power()
+	var age: float = game.sea.age
+	game.advance(.4)
+	check(game.sea.age==age,"Freeze")
+	shoot(game.sea.crab.position)
+	game.advance(2.)
+	check(h.jelly < 5,"Sun hits crab")
+	if h.jelly > 0:
+		for i in 5:
+			h.hit_jelly()
+	check(h.xp==50 and not game.sea.alive[0],"One crab reward")
+	game.advance(.4)
+	check(slot.save(game),"Mid-fight save")
+	game.free()
+	game = load("res://first_throw.tscn").instantiate()
+	root.add_child(game)
+	game.set_physics_process(false)
+	h = game.health
+	check(slot.resume(game) and h.level==7 and game.sea.alive==[false,true],"Only squid resumes")
+	game.advance(1.)
+	shoot(game.sea.squid.position)
+	game.advance(.6)
+	check(h.twin < 5,"Sun hits squid")
+	for i in 5:
+		h.hit_jelly(true)
+	game.advance(2.4)
+	check(h.all_clear() and h.xp==60 and game.portal.destination==5 and h.map_flags()&64,"Temple complete")
+	walk(["walk_forward"],2.1)
+	check(h.level==5 and h.portal_open,"Return to Ember Forge")
+	h.enter_portal(7)
+	game.advance(1.)
+	check(h.portal_open and h.xp==60 and not game.sea.crab.visible and not game.sea.squid.visible,"Revisit without farming")
+	game.queue_free()
+	await create_timer(.48).timeout
+	print("Temple — %d passed, %d failed" % [passed, failed])
+	quit(0 if failed == 0 else 1)
+
+func shoot(at: Vector3) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.position = game.camera.unproject_position(at)
+	game._unhandled_input(event)

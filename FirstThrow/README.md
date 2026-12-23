@@ -1,8 +1,8 @@
-# The Sun Is Loaded · First Throw 0.16.0
+# The Sun Is Loaded · First Throw 0.17.0
 
 Throw the sun through a jelly, then line up a second hit as it returns. Clear the Glasshouse to open three portals.
 
-[Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.16.0/First-Throw-macOS.zip)
+[Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.17.0/First-Throw-macOS.zip)
 
 ![Moon Court](moon-court.jpg)
 
@@ -10,7 +10,7 @@ Throw the sun through a jelly, then line up a second hit as it returns. Clear th
 
 Move the mouse to turn and look up or down. Aim with the center crosshair and **left-click** to throw. The sun can hit on the way out and again on the way back. Move with **WASD** relative to your view. When the jelly shows a red warning, jump with **Space** or sidestep the stripe. **Esc** pauses the game. Press **Esc** again or click **Resume** to continue. Choose **Save & Exit** to resume at this room’s entrance on your next launch. Hearts, enemy health, drops, inventory, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving.
 
-You have three hearts. Each jelly and the fire moth have five. A kill earns 10 XP. Walk over coins to collect them and hearts to heal. A spare heart stays on the floor when you're full.
+You have three hearts. Each monster has five. A kill earns 10 XP. Walk over coins to collect them and hearts to heal. A spare heart stays on the floor when you're full.
 
 Clear the Glasshouse and walk into a portal. Release **W** after crossing, then press it again to move. The map shows where you are.
 
@@ -42,6 +42,15 @@ Clear Moon Court and walk through the orange portal on the right. When the moth 
 
 Aim at its body between the wings. You can retreat through the left portal during the fight or walk through the center portal after you win. Both return to Moon Court.
 
+## Trip 4 · Sunken Temple
+
+After the fire moth falls, walk through the cyan portal on the right. If your save starts in Moon Court, use the orange portal first. You can return through the left portal during the fight or the center portal after both monsters fall.
+
+- **Coral crab** raises its pincers and sends a wave across the floor. Wait for **JUMP** and press **Space**.
+- **Lantern squid** marks your position and fires a bubble. Move sideways with **A** or **D** once it takes aim.
+
+The [Blender script](Sculpt/reef.py) generates the three temple models. The game includes the exported assets, so you can play without running Blender.
+
 ## Treasure powers
 
 Opening the chest grants one random power alongside the usual loot. Look under the map to see which you got. Returning keeps the same power. Death resets it.
@@ -58,7 +67,7 @@ Opening the chest grants one random power alongside the usual loot. Look under t
 
 Each effect lasts at least **two minutes of play**. To end it, win a room after fighting there for at least **five seconds** under the effect. Win early and the clock keeps running. If the clock reaches zero first, the display reads **Overtime** until you win a qualifying fight.
 
-Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets its five-second count. The shop, vaults and already cleared rooms give no combat credit. If you still need a clear and land the final hit on the moth early, survive until five seconds and the hit finishes it automatically. Once all fights are over, you cannot buy or use another consumable. Death resets the run.
+Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets its five-second count. The shop, vaults and already cleared rooms give no combat credit. If you still need a clear and land the final hit in the temple early, survive until five seconds and the hit finishes it automatically. Once all fights are over, you cannot buy or use another consumable. Death resets the run.
 
 The six effects are fictional game visuals. LSD splits colors at the edges, Shrooms adds breathing patterns, Ketamine creates a drifting double image, Cocaine adds a red pulse and Pink cocaine varies the pink ripples each time. Weed adds green haze.
 

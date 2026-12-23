@@ -2,7 +2,7 @@ extends RefCounted
 
 const Health = preload("res://health.gd")
 const LIMITS := {
-	"level":[1,6], "player":[1,3], "coins":[0,9999], "xp":[0,9999],
+	"level":[1,7], "player":[1,3], "coins":[0,9999], "xp":[0,9999],
 	"power":[0,3], "prize":[2,4], "bonus":[0,3], "claimed":[0,12],
 	"substance":[0,5], "pocket":[-1,5], "active_effect":[-1,5]
 }
@@ -10,7 +10,7 @@ var path := "user://first_throw_run.json"
 
 func snapshot(game) -> Dictionary:
 	var h: Health = game.health
-	var data := {"version":2,"finish_pending":h.finish_pending,"clear_met":h.clear_met,"combat_time":h.combat_time,"spent":h.spent,"good":h.good,"freeze":h.freeze,
+	var data := {"version":3,"finish_pending":h.finish_pending,"clear_met":h.clear_met,"combat_time":h.combat_time,"spent":h.spent,"good":h.good,"freeze":h.freeze,
 		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"rooms":[],"loot":[]}
 	for key in LIMITS:
 		data[key] = h.get(key)
@@ -25,7 +25,7 @@ func number(value: Variant, low: float, high: float, whole := true) -> bool:
 	return (value is float or value is int) and value >= low and value <= high and (not whole or value == floor(value))
 
 func valid(d: Variant) -> bool:
-	if not d is Dictionary or not number(d.get("version"),1,2):
+	if not d is Dictionary or not number(d.get("version"),1,3):
 		return false
 	for key in LIMITS:
 		if not number(d.get(key),LIMITS[key][0],LIMITS[key][1]):
@@ -34,21 +34,23 @@ func valid(d: Variant) -> bool:
 		return false
 	if not number(d.get("freeze"),0,3,false) or not number(d.get("mix_seed"),0,1,false):
 		return false
-	if d.version == 2:
+	if d.version >= 2:
 		if not d.get("finish_pending") is bool:
 			return false
 		if not d.get("clear_met") is bool or not number(d.get("combat_time"),0,Health.MIN_COMBAT,false):
 			return false
 	if not number(d.get("trip_seconds"),0,10 if d.version == 1 else Health.DURATION,false) or (d.trip_seconds > 0 and d.active_effect < 0):
 		return false
-	if not d.get("rooms") is Array or d.rooms.size()!=6 or not d.get("loot") is Array or d.loot.size()>32:
+	if not d.get("rooms") is Array or d.rooms.size()!=(7 if d.version==3 else 6) or not d.get("loot") is Array or d.loot.size()>32:
 		return false
-	for i in 6:
+	if d.level > d.rooms.size():
+		return false
+	for i in d.rooms.size():
 		var pair: Variant = d.rooms[i]
-		if not pair is Array or pair.size()!=2 or not number(pair[0],0,5 if i in [0,1,4] else 0) or not number(pair[1],0,5 if i==1 else 0):
+		if not pair is Array or pair.size()!=2 or not number(pair[0],0,5 if i in [0,1,4,6] else 0) or not number(pair[1],0,5 if i in [1,6] else 0):
 			return false
 	for drop in d.loot:
-		if not drop is Array or drop.size()!=4 or not number(drop[0],1,6) or not number(drop[1],0,4):
+		if not drop is Array or drop.size()!=4 or not number(drop[0],1,d.rooms.size()) or not number(drop[1],0,4):
 			return false
 		if not number(drop[2],-5,5,false) or not number(drop[3],-5,10,false):
 			return false
@@ -91,7 +93,7 @@ func resume(game) -> bool:
 	var h: Health = game.health
 	for key in LIMITS:
 		h.set(key,int(d[key]))
-	for i in 6:
+	for i in d.rooms.size():
 		h._rooms[i] = Vector2i(int(d.rooms[i][0]),int(d.rooms[i][1]))
 	h.spent = d.spent
 	h.good = d.good
@@ -107,7 +109,7 @@ func resume(game) -> bool:
 	else:
 		h.combat_time = d.combat_time
 		h.clear_met = d.clear_met
-		h.finish_pending = d.finish_pending and h.level == Health.FORGE and h.jelly == 1 and not h.clear_met
+		h.finish_pending = d.finish_pending and h.level in [Health.FORGE,Health.TEMPLE] and h.jelly+h.twin == 1 and not h.clear_met
 	h.effect_age = Health.DURATION-h.trip_seconds
 	if h.all_clear():
 		h.clear_met = true
