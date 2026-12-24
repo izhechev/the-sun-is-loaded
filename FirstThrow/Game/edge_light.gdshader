@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform float gate = 0.;
+uniform vec3 gate_tint = vec3(1.,.86,.57);
 uniform float hit = 0.;
 uniform float fall : hint_range(0.,1.) = 0.;
 
@@ -28,7 +29,16 @@ void fragment() {
     float hurt = hit*smoothstep(.31,.77,d);
     tone=mix(tone,vec3(.86,.095,.075),hurt);
     shade+=.48*hurt;
+    // Going through a portal: streaks in the colour of the next room close in from the edges.
     float flood=smoothstep(.0,1.,gate);
-    tone=mix(tone,vec3(1.,.86,.57),flood);
+    if (flood>0.) {
+        vec2 p=(UV-.5)*vec2(1.6,1.);
+        float r=length(p);
+        float a=atan(p.y,p.x);
+        float streak=.5+.5*sin(a*17.+2.2*sin(a*5.+gate*2.)+r*3.);
+        float half_way=flood*(1.-flood)*4.;
+        flood=clamp(flood+half_way*(r*.62-.34+.22*(streak-.5)),0.,1.);
+        tone=mix(tone,mix(vec3(1.),gate_tint,clamp(.52+r*.62-.16*streak*half_way,0.,1.)),flood);
+    }
     COLOR=vec4(tone,mix(shade,1.,flood));
 }

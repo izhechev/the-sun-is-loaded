@@ -12,7 +12,7 @@ Move the mouse to turn and look up or down. Aim with the center crosshair and **
 
 You have three hearts. Each monster has five. A kill earns 10 XP. Walk over coins to collect them and hearts to heal. A spare heart stays on the floor when you're full.
 
-Clear the Glasshouse and walk into a portal. Release **W** after crossing, then press it again to move. The map shows where you are.
+Clear the Glasshouse and walk into a portal. Release **W** after crossing, then press it again to move. The map in the lower left shows where you are, and each portal shows the room behind it.
 
 | Portal | What you'll find |
 | --- | --- |
@@ -46,14 +46,14 @@ Aim at its body between the wings. You can retreat through the left portal durin
 
 After the fire moth falls, walk through the cyan portal on the right. If your save starts in Moon Court, use the orange portal first. You can return through the left portal during the fight or the center portal after both monsters fall.
 
-- **Coral crab** raises its pincers and sends a wave across the floor. Wait for **JUMP** and press **Space**.
+- **Coral crab** raises its pincers and sends a wave across the floor. Wait for **Jump!** and press **Space**.
 - **Lantern squid** marks your position and fires a bubble. Move sideways with **A** or **D** once it takes aim.
 
-The [Blender script](Sculpt/reef.py) generates the three temple models. The game includes the exported assets, so you can play without running Blender.
+The models are included, so you can play without running Blender. [How they are made](#models-and-type) is at the end of this page.
 
 ## Treasure powers
 
-Opening the chest grants one random power alongside the usual loot. Look under the map to see which you got. Returning keeps the same power. Death resets it.
+Opening the chest grants one random power alongside the usual loot. It appears on the left, under your coins. Returning keeps the same power. Death resets it.
 
 - **Solar Eclipse** — Press **R** once per run to freeze enemies for three seconds. Keep throwing while they are frozen.
 - **Supernova** — Press **R** once per run to hit every living enemy for two hearts.
@@ -81,3 +81,23 @@ for suite in Tests/*.gd; do
   godot --headless --path Game --script "$PWD/$suite" || exit 1
 done
 ```
+
+## Models and type
+
+The rooms, portals, pickups and mouths are modelled by Python scripts in [Sculpt](Sculpt). Each one writes its models straight into `Game/art`. With Python 3.13, install Blender as a package with `pip install bpy`, then run the script you changed, for example `python3 Sculpt/court.py`.
+
+| Script | What it makes |
+| --- | --- |
+| `orangery.py` | The far end of the Glasshouse, the garden behind it and the butterflies |
+| `court.py` | Moon Court and its paper lanterns |
+| `vaults.py` | Sun Vault and Thorn Vault |
+| `greenroom.py` | The Green Room and its shopkeeper |
+| `smithy.py` | Ember Forge |
+| `temple.py` | Sunken Temple, its fish and its rays |
+| `reef.py` | The coral crab and the lantern squid |
+| `jaws.py` | The mouths of all four monsters |
+| `treasures.py` | The portal frame, its emblems and everything you can pick up |
+
+The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd).
+
+The lettering is [Fraunces](https://github.com/undercasetype/Fraunces) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License. The licenses are in `Game/art/type`.

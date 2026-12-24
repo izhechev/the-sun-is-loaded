@@ -5,6 +5,10 @@ uniform float brass = 0.0;
 uniform float stone = 0.0;
 uniform float plant = 0.0;
 uniform float glow = 0.0;
+// Copies of the planting only show inside this box, and never across the path.
+uniform vec3 plot_from = vec3(-999.);
+uniform vec3 plot_to = vec3(999.);
+uniform float path = 0.;
 varying vec3 world;
 
 float grain(vec2 p) {
@@ -26,7 +30,9 @@ void vertex() {
     }
 }
 void fragment() {
-    vec3 tone=COLOR.rgb;
+    if (any(lessThan(world,plot_from)) || any(greaterThan(world,plot_to)) || (path>0. && world.y<2.6 && abs(world.x)<path)) { discard; }
+    // Clamped, because a leaf seen exactly edge-on stretches its painted colour far past white, and the glow then flares.
+    vec3 tone=clamp(COLOR.rgb,0.,1.);
     vec2 tile=world.xz+world.y*vec2(.34,1.);
     float patina = noise2(tile*3.7)*.53+noise2(tile*13.)*.32+noise2(tile*67.)*.15;
     vec3 base=mix(tone*.77,tone*1.14,patina);

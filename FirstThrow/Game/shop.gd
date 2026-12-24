@@ -1,13 +1,24 @@
 extends Node3D
-const Shapes = preload("res://shapes.gd")
+const Decor := preload("res://decor.gd")
 const Health = preload("res://health.gd")
+const Trim := preload("res://trim.gd")
+const Goods := preload("res://goods.gd")
 const STOCK := ["Heart", "Shield", "Twinflare", "Mystery pill"] + Health.NAMES
 const PRICES := [2,3,5,1,2,2,2,2,2,2]
-const DETAILS := ["Heal one heart", "Block one hit", "Double return damage", "Random effect   ·   Q"]
+const DETAILS := ["Heals one heart", "Blocks one hit", "Doubles damage on the return", "Could be anything"]
+const TRAY := Vector3(-.28,1.47,1.70)
 var menu := Control.new()
 var selection := 0
 var note := ""
-var head := Node3D.new()
+var coins := 0
+var wares := {}
+var head: Node3D
+var keeper: Node3D
+var rest := Vector3.ZERO
+var nod := 0.
+var face := preload("res://evil_face.gd").new()
+var mood := preload("res://menace.gd").new(2)
+var sky := Sky.new()
 var smoke: Array[MeshInstance3D] = []
 var age := 0.
 
@@ -16,6 +27,8 @@ func enter(open: bool) -> void:
 	menu.visible = open
 	selection = 0
 	note = ""
+	if open:
+		present()
 	menu.queue_redraw()
 
 func handle(key: Key, h: Health) -> bool:
@@ -24,6 +37,7 @@ func handle(key: Key, h: Health) -> bool:
 	note = ""
 	if key == KEY_UP or key == KEY_DOWN:
 		selection = wrapi(selection+(1 if key == KEY_DOWN else -1),0,STOCK.size())
+		present()
 	else:
 		var price: int = PRICES[selection]
 		if h.coins < price:
@@ -40,119 +54,169 @@ func handle(key: Key, h: Health) -> bool:
 			if selection >= 3:
 				h.pocket = randi_range(0,Health.NAMES.size()-1) if selection == 3 else selection-4
 			h.coins -= price
+			nod = .55
 			note = "Bought "+(Health.NAMES[h.pocket] if selection >= 3 else STOCK[selection])
 			menu.queue_redraw()
 			return true
 	menu.queue_redraw()
 	return false
 
-func label(text: String, x: int, y: int, size: int, color: String) -> void:
-	menu.draw_string(ThemeDB.fallback_font,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(color))
+func count(owned: int) -> void:
+	coins = owned
+	menu.queue_redraw()
+
+# What stands on the brass tray: the thing you are looking at in the list.
+func present() -> void:
+	for ware in wares.values():
+		ware.hide()
+	if not wares.has(selection):
+		var kind: int = Health.PILL if selection >= 3 else [1,Health.SHIELD,Health.FLARE][selection]
+		var ware := Goods.make(kind,maxi(0,selection-3))
+		add_child(ware)
+		ware.position = TRAY
+		ware.scale = Vector3.ONE*.92
+		wares[selection] = ware
+	wares[selection].show()
 
 func draw_menu() -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color("092824f7")
-	box.set_border_width_all(2)
-	box.border_color = Color("deae67")
-	box.set_corner_radius_all(19)
-	menu.draw_style_box(box,Rect2(0,0,295,514))
-	label("Green Room",19,40,27,"ffda8a")
-	label("COINS",225,39,14,"ffda8a")
+	const WIDE := 306.
+	Trim.panel(menu,Rect2(0,0,WIDE,532),20,Color("b9d96a"),Color("0b221ef2"))
+	Trim.say(menu,Trim.TITLE,Vector2(22,44),"The Green Room",27,Color("e9f7c9"))
+	Trim.coin(menu,Vector2(WIDE-52.,35),9.5)
+	Trim.say(menu,Trim.BOLD,Vector2(WIDE-37.,41.5),str(coins),19,Trim.CREAM)
+	menu.draw_line(Vector2(22,60),Vector2(WIDE-22.,60),Color("b9d96a55"),1.)
 	for i in STOCK.size():
-		var y := 79+i*35
-		if i == selection:
-			menu.draw_rect(Rect2(10,y-25,275,33),Color("b6ed81"))
-		var ink := "10312d" if i == selection else "fff4d8"
-		label(STOCK[i],20,y,20,ink)
-		label(str(PRICES[i]),250,y,20,ink)
-	var detail: String = DETAILS[selection] if selection < 4 else Health.FEEL[selection-4]+"   ·   Q"
-	label(note if note != "" else detail,19,447,18,"ffce83")
-	label("↑ ↓  Browse      E  Buy",19,487,20,"b6ed81")
+		var y := 72.+i*35.5
+		var here := i == selection
+		var able: bool = coins >= PRICES[i]
+		if here:
+			menu.draw_style_box(Trim.box(Color("c6ea72"),11,Color("f0ffc2")),Rect2(12,y,WIDE-24.,33))
+		elif i%2 == 1:
+			menu.draw_style_box(Trim.box(Color("ffffff08"),11),Rect2(12,y,WIDE-24.,33))
+		var ink := Color("17301c") if here else (Trim.CREAM if able else Color(Trim.MIST,.62))
+		var at := Vector2(36,y+16.5)
+		match i:
+			0: Trim.heart(menu,at,11.)
+			1: Trim.shield(menu,at,10.)
+			2: Trim.flare(menu,at,11.5)
+			_: Trim.capsule(menu,at,11.5,Goods.CAPS[i-3])
+		if i == 3:
+			menu.draw_string(Trim.BOLD,at+Vector2(-8,5.5),"?",HORIZONTAL_ALIGNMENT_CENTER,16,15,Color("1a2838"))
+		Trim.say(menu,Trim.BOLD,Vector2(58,y+23.),STOCK[i],18,ink)
+		Trim.coin(menu,Vector2(WIDE-52.,y+16.5),7.5,able or here)
+		Trim.say(menu,Trim.BOLD,Vector2(WIDE-39.,y+23.),str(PRICES[i]),18,ink)
+	menu.draw_line(Vector2(22,438),Vector2(WIDE-22.,438),Color("b9d96a55"),1.)
+	var detail: String = DETAILS[selection] if selection < 4 else Health.FEEL[selection-4]
+	Trim.say(menu,Trim.TEXT,Vector2(22,463),note if note else detail,17,Trim.PALE if note else Trim.MIST)
+	var x := 22.
+	for cap in ["↑","↓"]:
+		x += Trim.key(menu,Vector2(x,484),cap,25.)+4.
+	Trim.say(menu,Trim.TEXT,Vector2(x+5.,502),"Pick",16,Trim.CREAM)
+	x += Trim.wide(Trim.TEXT,"Pick",16)+20.
+	x += Trim.key(menu,Vector2(x,484),"E",25.)+4.
+	Trim.say(menu,Trim.TEXT,Vector2(x+5.,502),"Buy",16,Trim.CREAM)
+	if selection >= 3:
+		x += Trim.wide(Trim.TEXT,"Buy",16)+20.
+		x += Trim.key(menu,Vector2(x,484),"Q",25.)+4.
+		Trim.say(menu,Trim.TEXT,Vector2(x+5.,502),"Take",16,Trim.CREAM)
 
-func ball(parent: Node3D, at: Vector3, dims: Vector3, color: String) -> MeshInstance3D:
-	var part := Shapes.ball(parent,at,1.,color)
-	part.scale = dims
-	return part
-
-func box(at: Vector3, dims: Vector3, color: String) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = dims
-	Shapes.model(self,mesh,at,color)
+func place() -> void:
+	menu.position = Vector2(get_viewport().get_visible_rect().size.x-332.,34.)
 
 func _ready() -> void:
-	menu.position = Vector2(882,45)
+	get_viewport().size_changed.connect(place)
+	place()
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.draw.connect(draw_menu)
 	menu.hide()
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-35,-29,0)
-	light.light_color = Color("ffe6bf")
-	light.light_energy = 1.65
-	add_child(light)
-	box(Vector3(0,-.12,2),Vector3(32,.23,32),"55312e")
-	for side in [-1,1]:
-		box(Vector3(0,3,side*9),Vector3(20,9,.5),"143e36")
-		box(Vector3(side*6,3,0),Vector3(.4,9,20),"143e36")
-	box(Vector3(0,3,-2.5),Vector3(13,7,.25),"113431")
-	for i in 12:
-		box(Vector3(-5.5+i,2.1,-2.21),Vector3(.91,6,.22),"325c45")
-	for i in 3:
-		box(Vector3(0,.75+i*1.12,-1.62),Vector3(12,.14,.95),"824933")
-		for j in 17:
-			var at := Vector3((j-8)*.66,.86+i*1.12,-1.68)
-			var jar := CylinderMesh.new()
-			jar.top_radius = .16
-			jar.bottom_radius = .23
-			jar.height = .34+.12*((i+j)%3)
-			Shapes.model(self,jar,at+Vector3.UP*jar.height*.5,["49bd81","ae5871","e68640","6e79bb"][(i+j*3)%4])
-			box(at+Vector3.UP*jar.height,Vector3(.32,.08,.32),"d89a50")
-	for j in 15:
-		var lamp := ball(self,Vector3((j-7)*.53,3.98-.43*cos(j*1.2),-.4),Vector3.ONE*.085,"ffcc61")
-		lamp.material_override.emission_enabled = true
-		lamp.material_override.emission = Color(2.,.95,.16)
-	box(Vector3(.75,.49,1.66),Vector3(2.85,1.,.52),"74412d")
-	box(Vector3(.75,1.04,1.66),Vector3(3.05,.15,.69),"cc8742")
-	box(Vector3(.75,.89,1.94),Vector3(2.87,.054,.04),"ffbb53")
-	ball(self,Vector3(.64,1.12,.93),Vector3(.8,.71,.44),"704279")
-	for side in [-1,1]:
-		ball(self,Vector3(.64+side*.61,1.28,1.14),Vector3(.28,.29,.49),"734179")
-		ball(self,Vector3(.64+side*.57,1.2,1.62),Vector3(.225,.135,.21),"c7764d")
-	add_child(head)
-	head.position = Vector3(.64,2.06,1.12)
-	ball(head,Vector3.ZERO,Vector3(.656,.68,.52),"c97e55")
-	for side in [-1,1]:
-		for i in 6:
-			ball(head,Vector3(side*(.53+.073*sin(i*3.)),.43-i*.15,.06),Vector3.ONE*.205,"3d2132")
-		var eye := Vector3(.25*side,.03,.478)
-		ball(head,eye,Vector3(.224,.146,.094),"f15757")
-		ball(head,eye+Vector3(-.031,-.018,.083),Vector3(.074,.093,.028),"29162a")
-		ball(head,eye+Vector3(-.059,.002,.107),Vector3.ONE*.019,"fffad7")
-		ball(head,eye+Vector3(0,.103,.057),Vector3(.236,.109,.066),"b9674a").rotation.z = side*.11
-		ball(head,eye+Vector3(0,.232,.023),Vector3(.19,.035,.038),"452333").rotation.z = side*.17
-		ball(head,Vector3(side*.15,-.246,.486),Vector3(.183,.08,.08),"422030").rotation.z = -side*.24
-	ball(head,Vector3(0,-.126,.54),Vector3(.119,.109,.126),"e78c61")
-	ball(head,Vector3(0,-.343,.45),Vector3(.184,.036,.048),"431728").rotation.z = .19
-	ball(head,Vector3(0,.506,.02),Vector3(.684,.45,.59),"338754")
-	ball(head,Vector3(0,.383,.061),Vector3(.786,.129,.685),"83bd4c")
-	ball(head,Vector3(0,.571,.596),Vector3(.131,.128,.03),"ffbd52")
-	for i in range(-2,3):
-		ball(head,Vector3(.035*i,.577-.012*abs(i),.628),Vector3(.018,.074,.009),"217544").rotation.z = -.55*i
-	ball(head,Vector3(-.321,-.32,.596),Vector3(.255,.035,.04),"fff2d6").rotation.z = -.14
-	ball(head,Vector3(-.558,-.287,.598),Vector3.ONE*.042,"ff531b")
-	for i in 6:
-		var puff := ball(head,Vector3.ZERO,Vector3.ONE*.05,"ccdbcc")
-		puff.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var ground := PlaneMesh.new()
+	ground.size = Vector2(12.,13.)
+	var parquet := MeshInstance3D.new()
+	parquet.mesh = ground
+	var oak := ShaderMaterial.new()
+	oak.shader = preload("res://parquet.gdshader")
+	parquet.material_override = oak
+	parquet.position = Vector3(0,.004,3.75)
+	add_child(parquet)
+	var room := Decor.place(self,preload("res://art/green_room.glb"),{},{"Glow":{"power":2.1,"flicker":.03}})
+	keeper = room.find_child("Keeper",true,false)
+	head = room.find_child("Head",true,false)
+	rest = head.position
+	add_child(face)
+	for side in [-1.,1.]:
+		var eye := Vector3(.225*side,.075,.415)
+		var ball := MeshInstance3D.new()
+		ball.mesh = SphereMesh.new()
+		ball.mesh.radius = 1.
+		ball.mesh.height = 2.
+		ball.scale = Vector3(.158,.150,.118)
+		var white := StandardMaterial3D.new()
+		white.albedo_color = Color("f0c4b4")
+		white.roughness = .2
+		ball.material_override = white
+		head.add_child(ball)
+		ball.position = eye
+		face.add_eye(head,eye,Vector3(.158,.150,.118),Color(.36,.20,.05),face.leather(),Color("9c5932"),Color("4a2214"))
+	var air := ShaderMaterial.new()
+	air.shader = preload("res://room_sky.gdshader")
+	air.set_shader_parameter("warm",Vector3(1.6,.86,.32))
+	air.set_shader_parameter("cool",Vector3(.03,.10,.07))
+	sky.sky_material = air
+	for spot in [Vector3(-.62,2.82,1.95),Vector3(2.02,2.82,1.95)]:
+		Decor.lamp(self,spot,"ffb765",2.2,4.2)
+	Decor.lamp(self,Vector3(.64,2.7,-1.2),"ffab4a",2.4,4.)
+	Decor.lamp(self,Vector3(-3.4,3.0,4.6),"ffb765",2.6,6.)
+	Decor.lamp(self,Vector3(4.2,3.0,4.6),"ffb765",2.6,6.)
+	Decor.lamp(self,Vector3(5.1,2.8,3.0),"54f0c0",1.2,2.6)
+	Decor.lamp(self,Vector3(0,3.4,8.2),"ffc27a",2.0,6.)
+	var key := SpotLight3D.new()
+	key.spot_range = 9.
+	key.spot_angle = 34.
+	key.light_color = Color("ffe2b8")
+	key.light_energy = 7.5
+	key.shadow_enabled = true
+	key.shadow_blur = 1.8
+	add_child(key)
+	key.look_at_from_position(Vector3(-1.3,4.5,5.2),Vector3(.62,1.55,1.2))
+	for i in 7:
+		var puff := MeshInstance3D.new()
+		var card := QuadMesh.new()
+		puff.mesh = card
+		var haze := ShaderMaterial.new()
+		haze.shader = preload("res://smoke.gdshader")
+		haze.set_shader_parameter("seed",float(i))
+		puff.material_override = haze
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		head.add_child(puff)
 		smoke.append(puff)
 
 func _process(dt: float) -> void:
 	if not visible:
 		return
 	age += dt
-	head.rotation.z = .055*sin(age*1.3)-.065
-	head.position.y = 2.06+.026*sin(2.*age)
+	nod = maxf(0.,nod-dt)
+	var viewer := get_viewport().get_camera_3d()
+	# He takes his time: a slow sway, a slower blink, and one nod when you buy.
+	var yes := sin(PI*clampf(1.-nod/.55,0.,1.)) if nod > 0. else 0.
+	head.rotation = Vector3(.05*sin(age*.7)+.26*yes,0.,.055*sin(age*1.3)-.05)
+	head.position = rest+Vector3(0,.022*sin(2.*age),0)
+	keeper.scale.y = 1.+.006*sin(age*1.6)
+	if wares.has(selection):
+		wares[selection].rotation.y = age*.9
+		wares[selection].position.y = TRAY.y+.018*sin(age*1.7)
+	if viewer:
+		var to := viewer.global_position-head.global_position
+		head.rotation.y = clampf(atan2(to.x,to.z),-.5,.5)*.75
+		var blink := smoothstep(.10,.0,absf(fposmod(age,4.6)-.12))
+		mood.lids = lerpf(.50+.04*sin(age*.5),1.,blink)
+		mood.squint = .30
+		mood.scowl = -.10
+		mood.slit = 1.
+		mood.grin = 0.
+		face.express(mood,viewer.global_position)
 	for i in smoke.size():
-		var u := fposmod(age*.52+i/6.,1.)
+		var u := fposmod(age*.30+i/7.,1.)
 		var puff := smoke[i]
-		puff.position = Vector3(-.56-.39*u+.055*sin(9.*u+age),-.27+u*1.12,.6)
-		puff.scale = Vector3.ONE*(.025+.102*u)
-		puff.material_override.albedo_color.a = .23*(1.-u)
+		puff.position = Vector3(.42+.16*u+.05*sin(6.*u+age),-.34+u*1.35,.75)
+		puff.scale = Vector3.ONE*(.05+.30*u)
+		puff.material_override.set_shader_parameter("fade",smoothstep(0.,.14,u)*(1.-u)*.42)

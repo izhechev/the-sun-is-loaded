@@ -11,11 +11,15 @@ void fragment(){
     float swell=sin(a.y*1.52+sin(a.x*.6+t*.47)+.77*t);
     float r=sin(a.y*3.15+sin(a.x-.6*t)*1.6+t*.9)+sin(a.y*5.45+cos(a.x*1.68+t*.71)*1.77-.91*t);
     float shore = smoothstep(.0,1.35,max(abs(p.x)-3.60,-p.z-2.75));
+    shore *= smoothstep(0.,1.0,7.85-abs(p.x))*.75+.25;
     float rear = smoothstep(.0,2.50,p.z+7.5);
     // Follow the reflected sightline back to the piers, then break it with tiny waves.
     vec3 reflection = vec3(ray.x,-ray.y,ray.z);
-    vec3 wall = p+reflection*max(0.,(7.55+p.z)/max(.001,-ray.z));
-    float u=wall.x+.052*r+.048*swell+.087*sin(a.y-1.6*t);
+    // Whichever wall it meets first, front, back or side, has a pier every 3.75.
+    float to_end = ((reflection.z<0. ? -7.55 : 11.20)-p.z)/(abs(reflection.z)<.001 ? .001 : reflection.z);
+    float to_side = ((reflection.x<0. ? -11.25 : 11.25)-p.x)/(abs(reflection.x)<.001 ? .001 : reflection.x);
+    vec3 wall = p+reflection*max(0.,min(to_end,to_side));
+    float u=(to_end<to_side ? wall.x : wall.z+7.55)+.052*r+.048*swell+.087*sin(a.y-1.6*t);
     float v=wall.y+.048*swell+.039*r;
     float pier=abs(mod(u+1.875,3.75)-1.875);
     float depth=mix(.25,1.,smoothstep(.2,.82,pier))*mix(.56,1.,smoothstep(.1,.66,v));

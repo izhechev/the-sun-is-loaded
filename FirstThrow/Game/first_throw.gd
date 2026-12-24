@@ -18,19 +18,23 @@ const SIDE_LIMIT := 1.55
 const NEAR_DISTANCE := 3.65
 const FAR_DISTANCE := 8.5
 const HAND_DEPTH := 1.54
+const FIELD := 51.
+const Trim = preload("res://trim.gd")
+const MORNING := Color(1.,.86,.57)
 
 var garden := Garden.new()
 const Drop = preload("res://drop.gd")
 var release_forward := false
 var loot: Array[Drop] = []
 var lens := ColorRect.new()
+var miracle := preload("res://miracle.gd").new()
 var effect := ShaderMaterial.new()
 var chart := preload("res://trip_map.gd").new()
 var vault := preload("res://vault.gd").new()
 var treasure := preload("res://portal.gd").new()
 var curse := preload("res://portal.gd").new()
-var bonus_label := Label.new()
-var tally := Label.new()
+var bonus_label := preload("res://satchel.gd").new()
+var tally := preload("res://purse.gd").new()
 var back_gate := preload("res://portal.gd").new()
 var portal := preload("res://portal.gd").new()
 var shop := preload("res://shop.gd").new()
@@ -51,13 +55,23 @@ var final_enemy: Node3D
 var rose_time := 2.
 var blue_time := 2.
 var respawn_age := 2.
-var title := Label.new()
+var passage := MORNING
+var title := preload("res://title_card.gd").new()
 var jelly := Jelly.new()
 var sun := Sun.new()
 var wings: Array[Sun] = []
 const LOOK_SPEED := .0024
 var yaw := 0.
 var pitch := deg_to_rad(-4.5)
+const AIR := {
+	1: {"ambient":"bce3ff","light":.41,"haze":"b0dfdc","fog":.0012,"exposure":.90,"contrast":1.,"colour":1.},
+	2: {"ambient":"b6b8ff","light":.42,"haze":"3a2a66","fog":0.,"exposure":.94,"contrast":1.03,"colour":1.05},
+	3: {"ambient":"ffdcae","light":.40,"haze":"ffd9a0","fog":.0008,"exposure":.90,"contrast":1.07,"colour":1.08},
+	4: {"ambient":"8a6bff","light":.42,"haze":"3a0f4a","fog":.022,"exposure":.95,"contrast":1.06,"colour":1.08},
+	5: {"ambient":"a99cff","light":.30,"haze":"4a1420","fog":.006,"exposure":.95,"contrast":1.04,"colour":1.04},
+	6: {"ambient":"a8e0b4","light":.34,"haze":"2f5a40","fog":.0,"exposure":.95,"contrast":1.05,"colour":1.06},
+	7: {"ambient":"9fd4ff","light":.40,"haze":"0d3f6c","fog":.030,"exposure":.94,"contrast":1.05,"colour":1.08},
+}
 var camera := Camera3D.new()
 var focus := CameraAttributesPractical.new()
 var shade := MeshInstance3D.new()
@@ -115,19 +129,20 @@ func _ready() -> void:
 	camera.attributes = focus
 	camera.position = Vector3(0,Footwork.EYE_HEIGHT,5.75)
 	camera.rotation_degrees.x = -4.5
-	camera.fov = 51.0
 	add_child(camera)
 	camera.make_current()
+	fit_window()
+	get_viewport().size_changed.connect(fit_window)
 	var frame := get_viewport().get_visible_rect().size
-	hand = camera.project_position(frame*Glove.GRIP,HAND_DEPTH)
-	jelly.position = camera.project_position(frame*Vector2(.455,.49),4.86)
+	jelly.position = camera.project_position(frame*.5-Vector2(.072,.01)*minf(frame.y,frame.x/Glove.SHAPE),4.86)
 	spawn = jelly.position
 	motion.setup(spawn)
 	warning_motion = motion
 	add_child(twin)
 	twin.hide()
-	for material in [twin.skin,twin.bell]:
+	for material in [twin.skin,twin.bell,twin.face.lips]:
 		material.set_shader_parameter("moon",1.)
+	twin.face.recolor(Color(1.,.10,.16))
 	add_child(jelly)
 	var disc := PlaneMesh.new()
 	disc.size = Vector2(2.2,1.84)
@@ -150,6 +165,7 @@ func _ready() -> void:
 	sun.caught.connect(on_catch)
 	camera.add_child(glove)
 	setup_ui()
+	add_child(preload("res://clarity.gd").new())
 	add_child(preload("res://pause_menu.gd").new(sight))
 	setup_sound()
 	moth.marked.connect(sound(preload("res://art/foley/warning.wav"),-13).play)
@@ -179,6 +195,7 @@ func setup_ui() -> void:
 	ui.add_child(lens)
 	lens.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lens.hide()
+	ui.add_child(miracle)
 	var edge := ColorRect.new()
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vignette.shader = preload("res://edge_light.gdshader")
@@ -191,32 +208,15 @@ func setup_ui() -> void:
 	jelly_hearts.setup("Jelly", Health.JELLY_MAX, true)
 	ui.add_child(twin_hearts)
 	twin_hearts.setup("Blue", Health.JELLY_MAX,true)
-	twin_hearts.position.y += 65.
+	twin_hearts.position.y += 56.
 	twin_hearts.hide()
-	ui.add_child(title)
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size",26)
-	title.add_theme_color_override("font_color",Color("fff1bf"))
-	title.add_theme_color_override("font_outline_color",Color("162039"))
-	title.add_theme_constant_override("outline_size",7)
-	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	title.position.y = 31.
 	for gate in [portal,treasure,curse,back_gate]:
 		ui.add_child(gate.caption)
 	ui.add_child(chart)
 	ui.add_child(bonus_label)
-	bonus_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bonus_label.position = Vector2(26,314)
-	bonus_label.add_theme_color_override("font_color",Color("fff2ca"))
-	bonus_label.add_theme_font_size_override("font_size",18)
-	bonus_label.add_theme_stylebox_override("normal",player_hearts.get_theme_stylebox("panel"))
+	bonus_label.position = Vector2(26,128)
 	ui.add_child(tally)
-	tally.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tally.position = Vector2(26,91)
-	tally.add_theme_color_override("font_color",Color("ffdf8c"))
-	tally.add_theme_font_size_override("font_size",19)
-	tally.add_theme_stylebox_override("normal",player_hearts.get_theme_stylebox("panel"))
+	tally.position = Vector2(26,82)
 	update_tally()
 	health.entered.connect(start_round)
 	health.changed.connect(on_health_changed)
@@ -224,6 +224,7 @@ func setup_ui() -> void:
 	ui.add_child(hint)
 	ui.add_child(sight)
 	ui.add_child(shop.menu)
+	ui.add_child(title)
 
 func on_health_changed(player_count: int, jelly_count: int) -> void:
 	display_health(player_count, jelly_count)
@@ -433,6 +434,7 @@ func on_lunge(connected: bool, second := false) -> void:
 			update_tally()
 			feedback = "Blocked!"
 			feedback_left = .7
+			nerves_of(second).seethe(.8)
 			return
 		health.hit_player()
 		if not moth.visible and not sea.visible:
@@ -441,9 +443,25 @@ func on_lunge(connected: bool, second := false) -> void:
 		var impact := bump_sound if health.player == 0 else player_hit_sound
 		impact.play()
 		feedback = "Hit!" if moth.visible or sea.visible else "Bumped!"
+		nerves_of(second).gloat(1.1)
 	else:
 		feedback = "Dodged!"
+		nerves_of(second).seethe(.7)
 	feedback_left = .66
+
+func nerves_of(second := false) -> RefCounted:
+	if sea.visible:
+		return sea.nerves[1 if second else 0]
+	return moth.nerves if moth.visible else (twin if second else jelly).nerves
+
+# They smell the last heart, and they all laugh when you fall.
+func set_mood(frozen: bool) -> void:
+	for nerves in [jelly.nerves,twin.nerves,moth.nerves,sea.nerves[0],sea.nerves[1]]:
+		nerves.hunger = 1. if health.player == 1 else 0.
+		if health.player == 0:
+			nerves.gloat(.3)
+	jelly.held = frozen
+	twin.held = frozen
 
 func _physics_process(dt: float) -> void:
 	advance(dt)
@@ -481,13 +499,23 @@ func move_player(dt: float) -> void:
 
 func update_view() -> void:
 	camera.rotation = Vector3(maxf(pitch-deg_to_rad(7.5)*footwork.height,deg_to_rad(-85.)),yaw,0.)
-	hand = camera.project_position(get_viewport().get_visible_rect().size*Glove.GRIP,HAND_DEPTH)
+	hand = camera.project_position(Glove.grip(get_viewport().get_visible_rect().size),HAND_DEPTH)
+
+# A wide window shows more of the room to the sides, a tall one more floor and ceiling. Nothing gets cut off.
+func fit_window() -> void:
+	var frame := get_viewport().get_visible_rect().size
+	var tall := frame.x/frame.y < Glove.SHAPE-.001
+	camera.keep_aspect = Camera3D.KEEP_WIDTH if tall else Camera3D.KEEP_HEIGHT
+	camera.fov = rad_to_deg(2.*atan(tan(deg_to_rad(FIELD*.5))*Glove.SHAPE)) if tall else FIELD
+	if glove.is_node_ready():
+		glove.settle()
+	update_view()
 
 func update_tally() -> void:
-	tally.text = "%d %s    ·    %d XP" % [health.coins,"coin" if health.coins==1 else "coins",health.xp]
+	tally.refresh(health.coins,health.xp)
 	chart.refresh(health.level,health.map_flags())
-	bonus_label.text = (health.power_text()+"\n"+health.bonus_text()).strip_edges()
-	bonus_label.visible = not bonus_label.text.is_empty()
+	bonus_label.refresh(health)
+	shop.count(health.coins)
 	sun.set_powered(health.bonus == Health.FLARE)
 
 func scatter(at: Vector3, second: bool) -> void:
@@ -561,6 +589,7 @@ func locked_curse() -> bool:
 	return health.level == 1 and health.player <= 1 and (health.claimed&8) == 0
 
 func start_round(fresh_run: bool) -> void:
+	passage = MORNING if fresh_run else passage_to(health.level)
 	death_length = 0.
 	death_progress = 0.
 	final_enemy = null
@@ -594,6 +623,7 @@ func start_round(fresh_run: bool) -> void:
 	if temple:
 		camera.environment.sky = sea.sky
 		camera.environment.fog_density = .036
+	set_air()
 	camera.position = Vector3(0,Footwork.EYE_HEIGHT,5.75)
 	yaw = 0.
 	pitch = deg_to_rad(-4.5)
@@ -611,7 +641,7 @@ func start_round(fresh_run: bool) -> void:
 	twin.visible = not temple and health.twin > 0
 	twin_shadow.visible = twin.visible
 	if (fire or pair or temple) and not health.portal_open:
-		back_gate.open_at(spawn)
+		back_gate.open_at(spawn,{2:1,Health.FORGE:2,Health.TEMPLE:Health.FORGE}[health.level])
 		back_gate.position = spawn + Vector3(-1.91,-.28,1.58)
 		back_gate.rotation.y = .57
 		back_gate.width = .65
@@ -638,8 +668,25 @@ func start_round(fresh_run: bool) -> void:
 	feedback_left = 0.
 	warning_motion = motion
 	respawn_age = 0.
-	title.text = ["Trip 1   ·   Glasshouse","Trip 2   ·   Moon Court","Treasure   ·   Sun Vault","Cursed   ·   Thorn Vault","Trip 3   ·   Ember Forge","Shop   ·   The Green Room","Trip 4   ·   Sunken Temple"][health.level-1]
+	title.arrive(health.level,health.map_flags() & (1<<(health.level-1)) != 0)
 	first = true
+
+# Each room has its own ambient colour, haze and grade, so no two trips share a mood.
+func set_air() -> void:
+	var air := camera.environment
+	var mood: Dictionary = AIR.get(health.level,AIR[1])
+	if health.level in [3,4]:
+		air.sky = vault.sky
+	elif health.level == Health.SHOP:
+		air.sky = shop.sky
+	air.ambient_light_color = Color(mood.ambient)
+	air.ambient_light_energy = mood.light
+	air.fog_light_color = Color(mood.haze)
+	air.fog_density = mood.fog
+	air.tonemap_exposure = mood.exposure
+	air.adjustment_enabled = true
+	air.adjustment_contrast = mood.contrast
+	air.adjustment_saturation = mood.colour
 
 func show_respawn() -> void:
 	var t := minf(1.,respawn_age/.72)
@@ -651,16 +698,25 @@ func show_respawn() -> void:
 			twin_hearts.refill(t)
 		player_hearts.refill(t)
 		jelly_hearts.refill(t)
-	title.visible = respawn_age < 1.65
-	title.modulate.a = smoothstep(.02,.23,respawn_age)*(1.-smoothstep(1.1,1.65,respawn_age))
+	title.play(respawn_age)
 	var fade := 1.-smoothstep(.0,.32,respawn_age)
+	var tint := passage
 	if health.player == 0:
 		fade = smoothstep(.82,.99,death_progress)
+		tint = MORNING
 	else:
 		for gate in [portal,treasure,curse,back_gate]:
 			if gate.visible and absf(camera.position.x-gate.position.x) < gate.width and not (gate==curse and locked_curse()):
-				fade = maxf(fade,1.-smoothstep(.55,1.22,camera.position.z-gate.position.z))
+				var close := 1.-smoothstep(.55,1.22,camera.position.z-gate.position.z)
+				if close > fade:
+					fade = close
+					tint = passage_to(gate.destination)
 	vignette.set_shader_parameter("gate",fade)
+	vignette.set_shader_parameter("gate_tint",Vector3(tint.r,tint.g,tint.b))
+
+# The light you walk through is the light of the room on the other side.
+func passage_to(level: int) -> Color:
+	return (Trim.ROOMS[level] as Color).lerp(Color.WHITE,.18)
 
 func lose_jelly(second: bool) -> void:
 	var actor := twin if second else jelly
@@ -743,6 +799,8 @@ func step(dt: float) -> void:
 			moth.cancel()
 			if health.jelly == 0:
 				moth.collapse(death_progress)
+			else:
+				moth.linger(dt,camera.position)
 		elif not frozen:
 			moth.advance(dt,camera.position)
 	elif not frozen and not health.depleted():
@@ -752,6 +810,7 @@ func step(dt: float) -> void:
 			other.advance(dt,camera.position,footwork.height)
 	jelly.position = motion.position
 	twin.position = other.position
+	set_mood(frozen)
 	glove.revive = minf(1.,respawn_age/.72)
 	glove.advance(dt,false)
 	jelly.advance(dt,sun.position if sun.active else hand,motion)
@@ -804,9 +863,11 @@ func advance(dt: float) -> void:
 		effect.set_shader_parameter("clock",elapsed)
 		effect.set_shader_parameter("kind",health.active_effect)
 		effect.set_shader_parameter("blend",health.mix_seed)
-	for gate in [portal,treasure,curse]:
-		gate.place_caption(camera)
 	show_respawn()
+	for gate in [portal,treasure,curse]:
+		gate.place_caption(camera,bonus_label.get_rect() if bonus_label.visible else Rect2())
+		if title.covers(gate.caption.get_rect()):
+			gate.caption.hide()
 	animate_enemy(jelly,motion,health.jelly==0,rose_time,shade,contact)
 	animate_enemy(twin,other,health.twin==0,blue_time,twin_shadow,twin_mat)
 	glove.set_fall(death_progress if health.player == 0 else 0.)
@@ -826,7 +887,8 @@ func advance(dt: float) -> void:
 	else:
 		head = camera.unproject_position(marker)
 	sight.wave_countdown(sea.wave_eta(camera.position))
-	sight.show_power(health.freeze,health.blast)
+	sight.show_power(health.freeze)
+	miracle.play(health.freeze,health.blast)
 	var fire_warning := moth.visible and moth.line.visible
 	sight.advance(dt,not health.depleted() and (fire_warning or warning_motion.phase==Motion.Phase.WARNING),head,moth.clock/moth.WINDUP if fire_warning else warning_motion.progress(),not sun.active)
 	update_hint()

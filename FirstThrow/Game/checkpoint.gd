@@ -121,7 +121,7 @@ func resume(game) -> bool:
 		pick.visible = pick.trip == h.level
 		pick.age = 1.1
 	game.update_tally()
-	game.title.text = "Recovered backup" if backup else "Run resumed   ·   "+game.title.text
+	game.title.welcome("Recovered backup" if backup else "Run resumed")
 	# Consume the checkpoint so death cannot restore an older run.
 	for file in [path+".bak",path]:
 		if FileAccess.file_exists(file):

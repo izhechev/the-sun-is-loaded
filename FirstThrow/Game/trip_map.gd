@@ -1,71 +1,86 @@
 extends Control
-
-const NODES := [Vector2(94,87),Vector2(94,33),Vector2(32,87),Vector2(156,87),Vector2(156,33),Vector2(32,33),Vector2(216,33)]
-const COLORS := [Color("81edbb"),Color("88d9ff"),Color("ffcc5e"),Color("e898ff"),Color("ff9250"),Color("bbf574"),Color("7dfffc")]
-const INK := Color("08202b")
+# The way through the run, in the corner where it covers nothing you need to see.
+const Trim := preload("res://trim.gd")
+const SIZE := Vector2(212,132)
+const NODES := [Vector2(81,76),Vector2(81,30),Vector2(31,76),Vector2(131,76),Vector2(131,30),Vector2(31,30),Vector2(181,30)]
+const LINKS := [[0,1,1],[0,2,1],[0,3,1],[1,4,2],[1,5,2],[4,6,16]]
+const INK := Color("0b1b2d")
 var current := 1
 var cleared := 0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	position = Vector2(26,151)
-	size = Vector2(246,151)
+	size = SIZE
+	get_viewport().size_changed.connect(place)
+	place()
+
+func place() -> void:
+	position = Vector2(26.,get_viewport().get_visible_rect().size.y-SIZE.y-26.)
 
 func refresh(room: int, flags: int) -> void:
 	if current != room or cleared != flags:
 		current = room
 		cleared = flags
+		accessibility_name = "Map. You are in "+Trim.ROOM_NAMES[room]
 		queue_redraw()
 
 func _draw() -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color("071f2bee")
-	box.set_corner_radius_all(17)
-	box.set_border_width_all(1)
-	box.border_color = Color("d59e5c")
-	draw_style_box(box,Rect2(Vector2.ZERO,size))
-	for i in [1,2,3]:
-		draw_line(NODES[0],NODES[i],Color("c39357") if cleared&1 else Color("476069"),4.,true)
-	draw_line(NODES[1],NODES[4],Color("ff9250") if cleared&2 else Color("476069"),4.,true)
-	draw_line(NODES[1],NODES[5],Color("bbf574") if cleared&2 else Color("476069"),4.,true)
-	draw_line(NODES[4],NODES[6],Color("7dfffc") if cleared&16 else Color("476069"),4.,true)
+	Trim.panel(self,Rect2(Vector2.ZERO,size),16)
+	for link in LINKS:
+		var a: Vector2 = NODES[link[0]]
+		var b: Vector2 = NODES[link[1]]
+		if cleared & link[2]:
+			draw_line(a,b,Color(Trim.GOLD,.95),2.6,true)
+		else:
+			draw_dashed_line(a,b,Color(Trim.MIST,.42),2.,5.,true,true)
 	for i in NODES.size():
 		var at: Vector2 = NODES[i]
-		var color: Color = COLORS[i]
-		if i == current-1:
-			draw_circle(at,24.,Color("fff6cd"),false,3.,true)
-			draw_colored_polygon(PackedVector2Array([at+Vector2(-5,-31),at+Vector2(5,-31),at+Vector2(0,-25)]),Color.WHITE)
-		draw_circle(at,19.,INK,true,-1.,true)
-		draw_circle(at,18.,color,false,2.,true)
-		match i:
-			0:
-				draw_polyline(PackedVector2Array([at+Vector2(-9,8),at+Vector2(-9,-2),at+Vector2(0,-10),at+Vector2(9,-2),at+Vector2(9,8),at+Vector2(-9,8)]),color,2.4,true)
-				draw_line(at+Vector2(0,-9),at+Vector2(0,8),color,2.,true)
-			1:
-				draw_circle(at,10.,color,true,-1.,true)
-				draw_circle(at+Vector2(5,-4),8.8,INK,true,-1.,true)
-			2:
-				draw_rect(Rect2(at-Vector2(10,7),Vector2(20,15)),color)
-				draw_line(at-Vector2(10,1),at+Vector2(10,-1),INK,2.)
-				draw_rect(Rect2(at-Vector2(2,2),Vector2(4,5)),INK)
-			3:
-				draw_colored_polygon(PackedVector2Array([at+Vector2(0,-12),at+Vector2(9,0),at+Vector2(0,12),at+Vector2(-9,0)]),color)
-				draw_circle(at,3.,INK)
-			4:
-				for side in [-1,1]:
-					draw_colored_polygon(PackedVector2Array([at,at+Vector2(11*side,-9),at+Vector2(8*side,2),at+Vector2(4*side,8)]),color)
-				draw_line(at-Vector2(0,5),at+Vector2(0,7),color,3.)
-			5:
-				draw_rect(Rect2(at-Vector2(8,3),Vector2(16,12)),color,false,2.)
-				draw_rect(Rect2(at-Vector2(10,9),Vector2(20,6)),color)
-				draw_rect(Rect2(at-Vector2(2,0),Vector2(4,9)),color)
-			6:
-				for x in [-7,0,7]:
-					draw_line(at+Vector2(x,-5),at+Vector2(x,7),color,2.)
-				draw_polyline(PackedVector2Array([at+Vector2(-11,-5),at+Vector2(0,-11),at+Vector2(11,-5),at+Vector2(-11,-5)]),color,2.)
-				draw_line(at+Vector2(-10,8),at+Vector2(10,8),color,2.)
+		var hue: Color = Trim.ROOMS[i+1]
+		var here := i == current-1
+		if here:
+			for ring in 4:
+				draw_circle(at,16.+ring*2.6,Color(hue,.17-.035*ring),true,-1.,true)
+		draw_circle(at,16.,INK,true,-1.,true)
+		draw_circle(at,16.,hue if here else Color(hue,.62),false,2.6 if here else 1.5,true)
+		icon(i,at,hue if here or cleared & (1<<i) else Color(hue,.80))
 		if cleared & (1<<i):
-			var badge := at+Vector2(14,13)
-			draw_circle(badge,8.,Color("94ffb6"),true,-1.,true)
-			draw_polyline(PackedVector2Array([badge+Vector2(-4,0),badge+Vector2(-1,3),badge+Vector2(4,-3)]),INK,2.3,true)
-	draw_string(ThemeDB.fallback_font,Vector2(0,137),["Glasshouse","Moon Court","Treasure","Cursed","Ember Forge","Shop","Sunken Temple"][current-1],HORIZONTAL_ALIGNMENT_CENTER,size.x,18,COLORS[current-1])
+			var badge := at+Vector2(12,11)
+			draw_circle(badge,6.6,INK,true,-1.,true)
+			draw_circle(badge,5.4,Trim.GOOD,true,-1.,true)
+			draw_polyline(PackedVector2Array([badge+Vector2(-2.6,.1),badge+Vector2(-.7,2.1),badge+Vector2(2.8,-2.1)]),INK,1.7,true)
+	draw_string(Trim.NAME,Vector2(0,118),Trim.ROOM_NAMES[current],HORIZONTAL_ALIGNMENT_CENTER,size.x,17,(Trim.ROOMS[current] as Color).lerp(Color.WHITE,.35))
+
+func icon(i: int, at: Vector2, tint: Color) -> void:
+	draw_set_transform(at,0.,Vector2.ONE*.84)
+	var o := Vector2.ZERO
+	match i:
+		0:
+			draw_polyline(PackedVector2Array([o+Vector2(-9,8),o+Vector2(-9,-2),o+Vector2(0,-10),o+Vector2(9,-2),o+Vector2(9,8),o+Vector2(-9,8)]),tint,2.4,true)
+			draw_line(o+Vector2(0,-9),o+Vector2(0,8),tint,2.,true)
+			draw_line(o+Vector2(-9,1),o+Vector2(9,1),tint,1.6,true)
+		1:
+			draw_circle(o,10.,tint,true,-1.,true)
+			draw_circle(o+Vector2(5,-4),8.8,INK,true,-1.,true)
+		2:
+			Trim.sun(self,o,12.,tint,tint.lightened(.35),12)
+		3:
+			draw_colored_polygon(PackedVector2Array([o+Vector2(0,-12),o+Vector2(8,-2),o+Vector2(5,9),o+Vector2(0,13),o+Vector2(-5,9),o+Vector2(-8,-2)]),tint)
+			draw_polyline(PackedVector2Array([o+Vector2(-8,-2),o+Vector2(0,2),o+Vector2(8,-2)]),INK,1.4,true)
+			draw_line(o+Vector2(0,2),o+Vector2(0,12),INK,1.4,true)
+		4:
+			draw_colored_polygon(PackedVector2Array([o+Vector2(0,-13),o+Vector2(4,-6),o+Vector2(3,-3),o+Vector2(7,-5),o+Vector2(9,3),o+Vector2(6,9),o+Vector2(0,12),o+Vector2(-6,9),o+Vector2(-9,3),o+Vector2(-6,-4),o+Vector2(-3,-1),o+Vector2(-3,-7)]),tint)
+			draw_circle(o+Vector2(0,5),3.6,INK,true,-1.,true)
+		5:
+			for k in 7:
+				var a := -PI*.5+(k-3)*.47
+				var way := Vector2.from_angle(a)
+				var side := way.orthogonal()
+				var long := 15.-1.9*absf(k-3)
+				draw_colored_polygon(PackedVector2Array([o+Vector2(0,5),o+Vector2(0,5)+way*long*.5+side*2.1,o+Vector2(0,5)+way*long,o+Vector2(0,5)+way*long*.5-side*2.1]),tint)
+			draw_line(o+Vector2(0,5),o+Vector2(0,12),tint,1.8,true)
+		6:
+			for x in [-7,0,7]:
+				draw_line(o+Vector2(x,-5),o+Vector2(x,7),tint,2.)
+			draw_colored_polygon(PackedVector2Array([o+Vector2(-11,-5),o+Vector2(0,-12),o+Vector2(11,-5)]),tint)
+			draw_line(o+Vector2(-11,9),o+Vector2(11,9),tint,2.4,true)
+	draw_set_transform(Vector2.ZERO)

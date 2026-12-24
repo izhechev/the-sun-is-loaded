@@ -1,14 +1,29 @@
 shader_type sky;
-void sky(){
+// Under the sea: bright and broken overhead, indigo below, with slow shafts of light.
+float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 x) {
+	vec2 i = floor(x), f = fract(x);
+	f = f*f*(3.-2.*f);
+	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
+}
+void sky() {
 	vec3 d = EYEDIR;
-	float elevation = max(d.y,0.);
-	vec3 deep = vec3(.005,.047,.142);
-	vec3 water = mix(deep,vec3(.008,.44,.55),smoothstep(-.15,.42,d.y));
-	float beam = d.x+.28*d.y+.008*sin(d.y*11.+TIME*.8);
-	float rays = .46+.29*sin(beam*31.+d.z*3.)+.15*sin(beam*83.)+.1*cos(beam*179.);
-	water += vec3(.18,.49,.42)*rays*smoothstep(-.14,.59,d.y);
-	vec2 uv = d.xz/max(elevation,.035);
-	float surface = sin(uv.x*6.+sin(uv.y*4.+TIME)) + cos(uv.y*5.+sin(uv.x*4.+TIME*.42));
-	water += vec3(.51,.89,.76)*(.3+.7*pow(1.-abs(sin(surface)),3.))*smoothstep(.19,.95,elevation);
-	COLOR=water;
+	float up = d.y;
+	vec3 water = mix(vec3(.006,.030,.120),vec3(.010,.170,.310),smoothstep(-.25,.20,up));
+	water = mix(water,vec3(.035,.52,.58),smoothstep(.12,.85,up));
+	// Everything glows a little around the drowned sun.
+	vec3 sun = normalize(vec3(-.30,.82,-.55));
+	float near = max(0.,dot(d,sun));
+	water += vec3(.36,.62,.46)*pow(near,5.)*.55+vec3(1.1,1.2,.8)*pow(near,60.);
+	// Shafts fan out from it.
+	vec3 side = normalize(cross(sun,vec3(0.,0.,1.)));
+	vec3 other = cross(sun,side);
+	float a = atan(dot(d,other),dot(d,side));
+	float shaft = noise(vec2(a*7.+TIME*.05,3.))*.6+noise(vec2(a*17.-TIME*.07,8.))*.4;
+	water += vec3(.16,.42,.36)*smoothstep(.48,.82,shaft)*smoothstep(-.25,.6,up)*(.35+.65*near);
+	// The surface, seen from below.
+	vec2 uv = d.xz/max(up,.05);
+	float w = noise(uv*2.2+TIME*.12)+noise(uv*4.7-TIME*.17)*.5;
+	water += vec3(.40,.85,.72)*pow(1.-abs(sin(w*6.)),4.)*smoothstep(.38,.98,up)*.7;
+	COLOR = water;
 }

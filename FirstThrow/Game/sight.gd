@@ -1,5 +1,6 @@
 extends Control
 
+const Trim := preload("res://trim.gd")
 const OUTLINE := Color("16222e")
 const HONEY := Color("ffd16e")
 const LIGHT := Color("fff7db")
@@ -59,12 +60,10 @@ func advance(dt: float, countdown: bool, head_position: Vector2, time: float, id
 		queue_redraw()
 
 var ice_left := 0.
-var nova_left := 0.
 
-func show_power(ice: float, nova: float) -> void:
-	if ice != ice_left or nova != nova_left:
+func show_power(ice: float) -> void:
+	if ice != ice_left:
 		ice_left = ice
-		nova_left = nova
 		queue_redraw()
 
 var wave_time := -1.
@@ -77,31 +76,32 @@ func wave_countdown(seconds: float) -> void:
 func _draw() -> void:
 	var center := size*.5
 	if wave_time >= 0.:
-		var p := center + Vector2(0,81)
-		var ready := wave_time < .52
-		var text := "JUMP" if ready else "Wave  %.1fs" % wave_time
-		var color := Color("84ffed") if ready else HONEY
-		var shape := StyleBoxFlat.new()
-		shape.set_corner_radius_all(18)
-		shape.set_border_width_all(2)
-		shape.border_color = color
-		shape.bg_color = OUTLINE
-		draw_style_box(shape,Rect2(p-Vector2(70,21),Vector2(140,42)))
-		draw_string(ThemeDB.fallback_font,p+Vector2(-70,7),text,HORIZONTAL_ALIGNMENT_CENTER,140,21,color)
-	if nova_left > 0.:
-		var t := 1.-nova_left/.55
-		var radius := 30.+size.x*.64*(1.-pow(1.-t,2.))
-		for band in 4:
-			draw_arc(center,radius*(1.-.05*band),0.,TAU,128,Color(1.,.51,.1,(1.-t)*.24),12.+band*7.,true)
-		draw_arc(center,radius,0.,TAU,128,Color(1.,.96,.68,1.-t),5.,true)
+		var p := center+Vector2(0,104)
+		var now := wave_time < .52
+		if now:
+			var wide := Trim.key_width("Space",30.)+12.+Trim.wide(Trim.TITLE,"Jump!",30)
+			Trim.panel(self,Rect2(p-Vector2(wide*.5+18.,25),Vector2(wide+36.,50)),17,Color("7dffe6"),Color("0b3f44ee"))
+			Trim.key(self,p+Vector2(-wide*.5,-15),"Space",30.)
+			Trim.say(self,Trim.TITLE,p+Vector2(-wide*.5+Trim.key_width("Space",30.)+12.,11),"Jump!",30,Color("a8fff0"))
+		else:
+			Trim.panel(self,Rect2(p-Vector2(68,19),Vector2(136,38)),15)
+			draw_string(Trim.BOLD,p+Vector2(-68,6.5),"Wave in %.1f s" % wave_time,HORIZONTAL_ALIGNMENT_CENTER,136,18,Trim.PALE)
 	if ice_left > 0.:
-		var tint := Color(.48,.95,1.,minf(1.,ice_left*3.))
-		for i in 12:
-			var a := i*TAU/12.+ice_left*.16
-			draw_arc(center,37.,a,a+.24,10,tint,2.,true)
-		draw_arc(center,44.,-PI/2.,-PI/2.+TAU*ice_left/3.,96,tint,3.,true)
+		# A small eclipse around the crosshair: the bright rim is the time that is left.
+		var tint := Color(.66,.95,1.,minf(1.,ice_left*3.))
+		draw_arc(center,36.,0.,TAU,96,Color(.02,.06,.12,.60*tint.a),11.,true)
+		draw_arc(center,36.,0.,TAU,96,Color(tint,.28*tint.a),1.2,true)
+		draw_arc(center,36.,-PI/2.,-PI/2.+TAU*ice_left/3.,96,tint,4.,true)
+		var tip := center+Vector2.from_angle(-PI/2.+TAU*ice_left/3.)*36.
+		draw_circle(tip,7.,Color(tint,.30*tint.a),true,-1,true)
+		draw_circle(tip,3.6,Color(1.,1.,1.,tint.a),true,-1,true)
 	if warned:
-		var p := Vector2(clampf(above.x,32.,size.x-32.),clampf(above.y-26.,41.,size.y-65.))
+		var p := Vector2(clampf(above.x,38.,size.x-38.),clampf(above.y-26.,41.,size.y-65.))
+		# Never on top of the hearts, the satchel or the map.
+		if p.x < 330.:
+			p.y = clampf(p.y,size.y*.60,size.y*.72)
+		elif p.x > size.x-330.:
+			p.y = maxf(p.y,190.)
 		var r := 22.+3.*sin(PI*progress)
 		draw_circle(p,r+4.,OUTLINE,true,-1,true)
 		draw_circle(p,r+1.,HONEY,true,-1,true)

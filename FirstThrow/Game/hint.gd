@@ -1,13 +1,10 @@
 extends Control
 
-const INK := Color("102b30")
-const BRASS := Color("edbd68")
-const IVORY := Color("fff3d4")
-const COPY_SIZE := 22
-const MARGIN := 24.
-const HEIGHT := 60.
-var copy := FontVariation.new()
-var key_type := FontVariation.new()
+const Trim := preload("res://trim.gd")
+const COPY_SIZE := 20
+const MARGIN := 22.
+const HEIGHT := 50.
+const LOUD := 44
 var message := ""
 var shortcut := ""
 var movement := false
@@ -18,10 +15,6 @@ var at_top := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	copy.base_font = ThemeDB.fallback_font
-	copy.variation_embolden = .28
-	key_type.base_font = ThemeDB.fallback_font
-	key_type.variation_embolden = .93
 	get_viewport().size_changed.connect(place)
 
 func present(state: String, input: String) -> void:
@@ -57,99 +50,119 @@ func present(state: String, input: String) -> void:
 		message = "Missed!  Aim and try again"
 	else:
 		message = "Aim & throw" if movement else "Throw again"
-	var width := measure(message)+MARGIN*2.
-	if movement:
-		width += 144.+measure("Move")+42.+key_width("Space")+12.+measure("Jump")+42.
-	if mouse:
-		width += 40.
-	elif shortcut:
-		width += key_width(shortcut)+12.
-	elif returning:
-		width += 37.
-	size = Vector2(ceilf(width),HEIGHT)
+	if at_top:
+		# Feedback on a throw is a word in the air, not a panel.
+		size = Vector2(Trim.wide(Trim.TITLE,message,LOUD)+40.,68.)
+	else:
+		var width := spread(message,-1.)+MARGIN*2.
+		if movement:
+			width += keys(-1.,0.)+6.+measure("Move")+37.+Trim.key_width("Space")+10.+measure("Jump")+37.
+		if mouse:
+			width += 37.
+		elif shortcut:
+			width += Trim.key_width(shortcut)+11.
+		elif returning:
+			width += 34.
+		size = Vector2(ceilf(width),HEIGHT)
+	accessibility_name = message
 	place()
 	show()
 	queue_redraw()
 
-func divider(x: float) -> void:
-	draw_line(Vector2(x,15),Vector2(x,45),Color("d49f5e9f"),1.,true)
-	diamond(Vector2(x,30),4.,BRASS)
-
 func place() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	position = Vector2(roundf((screen.x-size.x)*.5),31. if at_top else screen.y-HEIGHT-33.)
+	position = Vector2(roundf((screen.x-size.x)*.5),86. if at_top else screen.y-HEIGHT-30.)
+
+func keys(x: float, top: float) -> float:
+	var used := 0.
+	for letter in ["W","A","S","D"]:
+		if x >= 0.:
+			Trim.key(self,Vector2(x+used,top),letter)
+		used += Trim.key_width(letter)+4.
+	return used
 
 func measure(words: String) -> float:
-	return ceilf(copy.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,COPY_SIZE).x)
+	return Trim.wide(Trim.BOLD,words,COPY_SIZE)
 
-func key_width(text: String) -> float:
-	return maxf(29.,ceilf(key_type.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x)+15.)
+# Writes "A · B      C · D" with small gold marks between the pieces. With x < 0 it only measures.
+func spread(words: String, x: float) -> float:
+	var start := maxf(0.,x)
+	var at := start
+	var groups := words.split("      ",false)
+	for g in groups.size():
+		if g > 0:
+			if x >= 0.:
+				divider(at+19.)
+			at += 38.
+		var parts := groups[g].split("·",false)
+		for i in parts.size():
+			if i > 0:
+				if x >= 0.:
+					Trim.star(self,Vector2(at+13.,HEIGHT*.5),4.5,Trim.GOLD)
+				at += 26.
+			var part := parts[i].strip_edges()
+			# "B   Jump" is a button and what it does.
+			if part.substr(1,3) == "   ":
+				if x >= 0.:
+					Trim.key(self,Vector2(at,HEIGHT*.5-14.),part[0])
+				at += Trim.key_width(part[0])+10.
+				part = part.substr(4)
+			if x >= 0.:
+				var quiet := parts.size() == 2 and i == 0 and groups.size() > 1
+				Trim.say(self,Trim.BOLD,Vector2(at,HEIGHT*.5+7.),part,COPY_SIZE,Trim.MIST if quiet else Trim.CREAM)
+			at += measure(part)
+	return at-start
 
-func box(rect: Rect2, tone: Color, radius: int, border: Color = Color.TRANSPARENT) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = tone
-	style.set_corner_radius_all(radius)
-	if border.a>0:
-		style.set_border_width_all(1)
-		style.border_color = border
-	draw_style_box(style,rect)
-
-func key(at: float, width: float, text: String) -> void:
-	box(Rect2(at,16,width,30),Color("b89b6e"),6)
-	box(Rect2(at,14,width,29),IVORY,6)
-	draw_string(key_type,Vector2(at,35),text,HORIZONTAL_ALIGNMENT_CENTER,width,18,INK)
+func divider(x: float) -> void:
+	draw_line(Vector2(x,14),Vector2(x,HEIGHT-14.),Color(Trim.GOLD,.42),1.2,true)
 
 func pointer(x: float) -> void:
-	box(Rect2(x+2,13,23,34),IVORY,11)
-	box(Rect2(x+4,15,19,30),INK,10)
+	var y := HEIGHT*.5-15.
+	draw_style_box(Trim.box(Color("fffaf0"),11),Rect2(x,y,22,31))
+	draw_style_box(Trim.box(Color("1b2c3c"),10),Rect2(x+2,y+2,18,27))
 	var bright := StyleBoxFlat.new()
-	bright.bg_color = Color("ffc355")
-	bright.corner_radius_top_left = 10
+	bright.bg_color = Color("ffbf4a")
+	bright.corner_radius_top_left = 9
 	bright.corner_radius_bottom_left = 2
-	draw_style_box(bright,Rect2(x+4,15,9,13))
-	draw_line(Vector2(x+13.5,14),Vector2(x+13.5,29),IVORY,1.5,true)
-	draw_line(Vector2(x+3,29),Vector2(x+24,29),IVORY,1.65,true)
-	box(Rect2(x+11.5,19,4,7),IVORY,2)
+	draw_style_box(bright,Rect2(x+2,y+2,8.6,12))
+	draw_line(Vector2(x+11,y+1),Vector2(x+11,y+15),Color("fffaf0"),1.5,true)
+	draw_line(Vector2(x+2,y+15),Vector2(x+20,y+15),Color("fffaf0"),1.6,true)
+	draw_style_box(Trim.box(Color("fffaf0"),2),Rect2(x+9,y+5,4,7))
 
 func return_symbol(x: float) -> void:
-	var center := Vector2(x+11,30)
-	draw_arc(center,10.,-PI*.37,PI*1.14,30,BRASS,2.4,true)
-	draw_colored_polygon(PackedVector2Array([center+Vector2(-13,-7),center+Vector2(-3,-6),center+Vector2(-10,1)]),BRASS)
-	draw_circle(center,3.8,IVORY,true,-1,true)
-
-func diamond(p: Vector2, width: float, tone: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([p+Vector2.UP*width*1.4,p+Vector2.RIGHT*width,p+Vector2.DOWN*width*1.4,p+Vector2.LEFT*width]),tone)
+	var center := Vector2(x+11,HEIGHT*.5)
+	draw_arc(center,9.,-PI*.37,PI*1.14,30,Trim.GOLD,2.3,true)
+	draw_colored_polygon(PackedVector2Array([center+Vector2(-12,-6),center+Vector2(-3,-5),center+Vector2(-9,1)]),Trim.GOLD)
+	Trim.sun(self,center,5.5,Trim.GOLD,Trim.CREAM,8)
 
 func _draw() -> void:
 	if message.is_empty():
 		return
-	box(Rect2(1,4,size.x-2,HEIGHT),Color("051c24a9"),20)
-	box(Rect2(Vector2.ZERO,size),Color("7d2923fc") if warning else Color("07282afa"),18,Color("ffcc60") if warning else Color("d5ab61"))
-	box(Rect2(Vector2(4,4),size-Vector2(8,8)),Color("12333788"),14,Color("76b69b4b"))
+	if at_top:
+		var tint: Color = {"Hit!":Trim.PALE,"Dodged!":Trim.GOOD,"Bumped!":Trim.BAD,"Blocked!":Color("8fd8ff")}[message]
+		Trim.glow(self,Trim.TITLE,Vector2(20,50),message,LOUD,tint)
+		return
+	if warning:
+		Trim.panel(self,Rect2(Vector2.ZERO,size),16,Color("ffc84f"),Color("6d1a20f2"))
+	else:
+		Trim.panel(self,Rect2(Vector2.ZERO,size),16)
 	var x := MARGIN
+	var top := HEIGHT*.5-14.
 	if movement:
-		for letter in ["W","A","S","D"]:
-			key(x,29.,letter)
-			x += 33.
-		x += 12.
-		draw_string(copy,Vector2(x,38),"Move",HORIZONTAL_ALIGNMENT_LEFT,-1,COPY_SIZE,IVORY)
-		x += measure("Move")+21.
+		x += keys(x,top)+6.
+		x += spread("Move",x)+18.5
 		divider(x)
-		x += 21.
-		key(x,key_width("Space"),"Space")
-		x += key_width("Space")+12.
-		draw_string(copy,Vector2(x,38),"Jump",HORIZONTAL_ALIGNMENT_LEFT,-1,COPY_SIZE,IVORY)
-		x += measure("Jump")+21.
+		x += 18.5
+		x += Trim.key(self,Vector2(x,top),"Space")+10.
+		x += spread("Jump",x)+18.5
 		divider(x)
-		x += 21.
+		x += 18.5
 	if mouse:
 		pointer(x)
-		x += 40.
+		x += 37.
 	elif shortcut:
-		var width := key_width(shortcut)
-		key(x,width,shortcut)
-		x += width+12.
+		x += Trim.key(self,Vector2(x,top),shortcut)+11.
 	elif returning:
 		return_symbol(x)
-		x += 37.
-	draw_string(copy,Vector2(x,38),message,HORIZONTAL_ALIGNMENT_LEFT,-1,COPY_SIZE,IVORY)
+		x += 34.
+	spread(message,x)

@@ -3,6 +3,7 @@ extends PanelContainer
 const FULL := preload("res://art/heart.svg")
 const EMPTY := preload("res://art/heart_empty.svg")
 const INSET := 26
+const Trim := preload("res://trim.gd")
 
 var hearts: Array[TextureRect] = []
 var owner_name: String
@@ -14,17 +15,11 @@ func setup(title: String, maximum: int, on_right: bool) -> void:
 	# A throw should still start when the cursor is over a heart or its label.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = Color("08292cf8")
-	plate.border_color = Color("e4b46d")
-	plate.set_border_width_all(1)
-	plate.set_corner_radius_all(17)
-	plate.set_content_margin_all(10.)
-	plate.content_margin_left = 16
-	plate.content_margin_right = 16
-	plate.shadow_color = Color("031b20a8")
-	plate.shadow_offset = Vector2(0, 3)
-	plate.shadow_size = 3
+	var plate := Trim.plate(18)
+	plate.content_margin_left = 17
+	plate.content_margin_right = 17
+	plate.content_margin_top = 7
+	plate.content_margin_bottom = 8
 	add_theme_stylebox_override("panel", plate)
 
 	var row := HBoxContainer.new()
@@ -33,8 +28,9 @@ func setup(title: String, maximum: int, on_right: bool) -> void:
 	var label := Label.new()
 	caption = label
 	label.text = title
+	label.add_theme_font_override("font",Trim.NAME)
 	label.add_theme_font_size_override("font_size", 21)
-	label.add_theme_color_override("font_color", Color("fff3d4"))
+	label.add_theme_color_override("font_color", Trim.CREAM)
 	row.add_child(label)
 
 	var slots := HBoxContainer.new()
@@ -42,7 +38,7 @@ func setup(title: String, maximum: int, on_right: bool) -> void:
 	row.add_child(slots)
 	for i in maximum:
 		var heart := TextureRect.new()
-		heart.custom_minimum_size = Vector2(32, 32)
+		heart.custom_minimum_size = Vector2(30, 30)
 		heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		heart.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR

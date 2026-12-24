@@ -22,6 +22,14 @@ float pillows(vec2 p){
     }
     return cloud;
 }
+// The cloud map is flat, so behind you its two ends did not meet. Cross-fade into a second one there.
+float clouds(vec2 st, vec2 shift, vec3 d){
+    float ahead=pillows(st*vec2(6.3,12.4)+vec2(20.3,6.6)+shift);
+    float turn=smoothstep(1.75,2.45,abs(st.x));
+    if (turn<=0.) { return ahead; }
+    float behind=pillows(vec2(atan(-d.x,d.z),st.y)*vec2(6.3,12.4)+vec2(71.7,31.2)+shift);
+    return mix(ahead,behind,turn);
+}
 void sky(){
     if (AT_HALF_RES_PASS || AT_CUBEMAP_PASS) {
         vec3 d=EYEDIR;
@@ -29,9 +37,8 @@ void sky(){
         float beam=clamp(dot(d,normalize(vec3(-.382,.29,-1.))),0.,1.);
         vec3 blue=mix(vec3(1.68,.814,.32),vec3(.083,.52,.89),smoothstep(.08,.31,d.y));
         blue=mix(blue,vec3(.018,.19,.46),smoothstep(.26,.64,d.y));
-        vec2 q=st*vec2(6.3,12.4)+vec2(20.3,6.6);
-        float p=pillows(q);
-        float light=pillows(q+vec2(-.15,.42));
+        float p=clouds(st,vec2(0.),d);
+        float light=clouds(st,vec2(-.15,.42),d);
         float a=smoothstep(.509,.547,p);
         float tops=clamp((p-light)*2.65+.6,0.,1.);
         vec3 cumulus=mix(vec3(.427,.612,.91),vec3(1.72,1.26,.866),tops);

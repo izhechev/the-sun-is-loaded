@@ -4,6 +4,7 @@ const Glove := preload("res://art/glove.glb")
 const Finish := preload("res://gauntlet.gdshader")
 const HAND_PLANE := .779
 const GRIP := Vector2(.802,.783)
+const SHAPE := 1.6
 const CAST_TIME := preload("res://sun.gd").DURATION
 const FACES := ["Gunmetal", "Brass", "Leather", "Amber", "Ray"]
 var rig: Node3D
@@ -23,10 +24,7 @@ var embers := Node3D.new()
 var glints: Array[MeshInstance3D] = []
 
 func _ready() -> void:
-	var lens := get_parent() as Camera3D
-	base = lens.to_local(lens.project_position(get_viewport().get_visible_rect().size*GRIP,HAND_PLANE))
-	position = base
-	basis = Basis.looking_at(base,Vector3.UP)
+	settle()
 	rig = Glove.instantiate()
 	add_child(rig)
 	embers.name = "Last light"
@@ -50,6 +48,21 @@ func _ready() -> void:
 	animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	animation.play(&"Cast")
 	advance(0.,false)
+
+# Always the same distance from the lower right corner, whatever the shape of the window.
+static func grip(frame: Vector2) -> Vector2:
+	var unit := minf(frame.x,frame.y*SHAPE)
+	return frame-(Vector2.ONE-GRIP)*Vector2(unit,unit/SHAPE)
+
+func settle() -> void:
+	var lens := get_parent() as Camera3D
+	base = lens.to_local(lens.project_position(grip(get_viewport().get_visible_rect().size),HAND_PLANE))
+	position = base
+	basis = Basis.looking_at(base,Vector3.UP)
+	for token in materials:
+		materials[token].set_shader_parameter("reel_center",base)
+	if animation:
+		advance(0.,false)
 
 func set_fall(progress: float) -> void:
 	if fall == progress:

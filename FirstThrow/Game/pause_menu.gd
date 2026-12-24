@@ -1,7 +1,10 @@
 extends CanvasLayer
-
+# Everything stops, the room goes soft behind glass, and the controls are there if you forgot them.
+const Trim := preload("res://trim.gd")
+const CONTROLS := [[["W","A","S","D"],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[["R"],"Use your power"],[["Q"],"Take a capsule"],[["Esc"],"Pause"]]
 var sight: Control
 var exit := Button.new()
+var card := Control.new()
 
 func _init(reticle: Control) -> void:
 	sight = reticle
@@ -12,56 +15,69 @@ func _init(reticle: Control) -> void:
 
 func _ready() -> void:
 	var veil := ColorRect.new()
-	veil.color = Color("041120a8")
+	var soft := ShaderMaterial.new()
+	soft.shader = preload("res://frost.gdshader")
+	veil.material = soft
 	add_child(veil)
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
 	veil.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = Color("08262ef8")
-	frame.border_color = Color("e6ad58")
-	frame.set_border_width_all(2)
-	frame.set_corner_radius_all(24)
-	frame.set_content_margin_all(32)
-	panel.add_theme_stylebox_override("panel",frame)
-	var stack := VBoxContainer.new()
-	panel.add_child(stack)
-	stack.add_theme_constant_override("separation",16)
-	var title := Label.new()
-	title.text = "Paused"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size",46)
-	title.add_theme_color_override("font_color",Color("fff3cf"))
-	stack.add_child(title)
-	var resume := Button.new()
-	resume.text = "Resume    ·    Esc"
-	resume.custom_minimum_size = Vector2(260,56)
-	resume.add_theme_font_size_override("font_size",22)
-	for state in ["normal","hover","pressed","focus"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("ffd070") if state == "normal" else Color("fff0b5")
-		style.set_corner_radius_all(13)
-		resume.add_theme_stylebox_override(state,style)
-		resume.add_theme_color_override("font_"+state+"_color",Color("072631"))
-	resume.add_theme_color_override("font_color",Color("072631"))
-	resume.focus_mode = Control.FOCUS_NONE
+	card.custom_minimum_size = Vector2(452,524)
+	center.add_child(card)
+	card.draw.connect(draw_card)
+	var resume := button("Resume",Rect2(76,206,300,62),true)
 	resume.pressed.connect(set_paused.bind(false))
-	stack.add_child(resume)
-	exit.text = "Save & Exit"
-	exit.custom_minimum_size = Vector2(260,50)
-	exit.focus_mode = Control.FOCUS_NONE
-	exit.add_theme_font_size_override("font_size",21)
-	exit.add_theme_color_override("font_color",Color("fff0b5"))
-	for state in ["normal","hover","pressed"]:
-		var border := StyleBoxFlat.new()
-		border.bg_color = Color("143a40") if state == "normal" else Color("23565b")
-		border.set_corner_radius_all(13)
-		exit.add_theme_stylebox_override(state,border)
-	stack.add_child(exit)
+	exit = button("Save & Exit",Rect2(76,280,300,48),false)
 	exit.pressed.connect(save_and_exit)
+
+func button(words: String, place: Rect2, bright: bool) -> Button:
+	var item := Button.new()
+	item.text = words
+	item.focus_mode = Control.FOCUS_NONE
+	item.add_theme_font_override("font",Trim.BOLD)
+	item.add_theme_font_size_override("font_size",21 if bright else 19)
+	for state in ["normal","hover","pressed","disabled"]:
+		var style: StyleBoxFlat
+		if bright:
+			style = Trim.box({"normal":Color("f3c063"),"hover":Color("ffdc93"),"pressed":Color("d9a146"),"disabled":Color("8d8268")}[state],16,Color("fff0c4"),1)
+			style.shadow_color = Color(.95,.66,.20,.26 if state == "hover" else .12)
+			style.shadow_size = 14
+		else:
+			style = Trim.box({"normal":Color("14303fcc"),"hover":Color("24506299"),"pressed":Color("0d2230"),"disabled":Color("14202c")}[state],15,Color(Trim.GOLD,.85 if state == "hover" else .42),1)
+		item.add_theme_stylebox_override(state,style)
+	for tone in ["font_color","font_hover_color","font_pressed_color"]:
+		item.add_theme_color_override(tone,Color("2a1c08") if bright else Trim.CREAM)
+	item.add_theme_color_override("font_disabled_color",Trim.MIST)
+	card.add_child(item)
+	item.position = place.position
+	item.size = place.size
+	return item
+
+func draw_card() -> void:
+	var game := get_parent()
+	var wide := card.size.x
+	Trim.panel(card,Rect2(Vector2.ZERO,card.size),28,Trim.GOLD,Color("0a1a2bf2"))
+	# A sun rises over the edge of the card.
+	for i in 5:
+		card.draw_circle(Vector2(wide*.5,8),34.+i*9.,Color(1.,.72,.28,.055),true,-1.,true)
+	Trim.sun(card,Vector2(wide*.5,8),33.,Trim.GOLD,Trim.CREAM,16)
+	card.draw_string(Trim.TITLE,Vector2(0,106),"Paused",HORIZONTAL_ALIGNMENT_CENTER,wide,54,Trim.CREAM)
+	var h = game.health
+	var hue: Color = Trim.ROOMS[h.level]
+	card.draw_string(Trim.NAME,Vector2(0,139),Trim.ROOM_NAMES[h.level],HORIZONTAL_ALIGNMENT_CENTER,wide,20,hue.lerp(Color.WHITE,.3))
+	var middle := wide*.5
+	Trim.coin(card,Vector2(middle-56.,168),8.)
+	Trim.say(card,Trim.BOLD,Vector2(middle-42.,174),str(h.coins),17,Trim.CREAM)
+	Trim.star(card,Vector2(middle+18.,168),8.,Color("9fe4ff"))
+	Trim.say(card,Trim.BOLD,Vector2(middle+32.,174),"%d XP" % h.xp,17,Trim.CREAM)
+	card.draw_line(Vector2(40,350),Vector2(wide-40,350),Color(Trim.GOLD,.28),1.)
+	for i in CONTROLS.size():
+		var x := 36.+(i%2)*214.
+		var y := 371.+floorf(i/2.)*44.
+		for cap in CONTROLS[i][0]:
+			x += Trim.key(card,Vector2(x,y),cap,25.)+4.
+		Trim.say(card,Trim.TEXT,Vector2(x+6.,y+18.),CONTROLS[i][1],16,Trim.MIST)
 
 func save_and_exit() -> void:
 	var game := get_parent()
@@ -84,6 +100,7 @@ func set_paused(value: bool) -> void:
 	if value:
 		exit.disabled = get_parent().health.player <= 0
 		exit.text = "Run ended" if exit.disabled else "Save & Exit"
+		card.queue_redraw()
 		sight.leave()
 	else:
 		sight.capture()

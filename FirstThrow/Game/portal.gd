@@ -1,11 +1,18 @@
 extends Node3D
+# A carved ring you can look through. The frame is modelled in Sculpt/treasures.py, the pictures come from Sculpt/views.gd.
+const Decor := preload("res://decor.gd")
+const VIEWS := [null,preload("res://art/views/1.webp"),preload("res://art/views/2.webp"),preload("res://art/views/3.webp"),preload("res://art/views/4.webp"),preload("res://art/views/5.webp"),preload("res://art/views/6.webp"),preload("res://art/views/7.webp")]
+const HUES := [Color.WHITE,Color("4df0a8"),Color("5ab8ff"),Color("ffc23a"),Color("e548ff"),Color("ff7424"),Color("a4ec3a"),Color("36e4e0")]
 var paint := ShaderMaterial.new()
+var gems := {}
+var frame: Node3D
+var glow := OmniLight3D.new()
 var stars: Array[MeshInstance3D]
 var age := 0.
 var destination := 2
 var width := 1.03
 var amplitude := 1.
-var caption := Label.new()
+var caption := preload("res://signpost.gd").new()
 
 func _ready() -> void:
 	var face := MeshInstance3D.new()
@@ -14,14 +21,16 @@ func _ready() -> void:
 	face.mesh = quad
 	paint.shader = preload("res://portal.gdshader")
 	face.material_override = paint
+	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(face)
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.add_theme_font_size_override("font_size",22)
-	caption.add_theme_constant_override("outline_size",6)
-	caption.add_theme_color_override("font_outline_color",Color("08182b"))
+	frame = Decor.place(self,preload("res://art/portal.glb"),gems,{"Glow":{"power":1.7},"Gilt":{"rough":.24,"glow":.10}})
+	frame.position.z = .02
+	glow.omni_range = 3.4
+	glow.light_energy = 1.5
+	glow.position = Vector3(0,-.3,.7)
+	add_child(glow)
 	caption.hide()
-	stars = preload("res://shapes.gd").make_glints(self,18)
+	stars = preload("res://shapes.gd").make_glints(self,12)
 	hide()
 
 func open_at(home: Vector3, to := 2, small := false, text := "") -> void:
@@ -29,10 +38,15 @@ func open_at(home: Vector3, to := 2, small := false, text := "") -> void:
 	width = .76 if small else 1.03
 	amplitude = .5 if small else 1.
 	position = Vector3(home.x,1.58,home.z+.72)
-	caption.text = text
-	caption.reset_size()
-	caption.modulate = [Color.WHITE,Color("98ffde"),Color("baeeff"),Color("ffdf80"),Color("ffa7f5"),Color("ffba6b"),Color("caff68"),Color("7dfffc")][to]
-	paint.set_shader_parameter("tint",to)
+	var hue: Color = HUES[to]
+	caption.label(text,hue)
+	paint.set_shader_parameter("view",VIEWS[to])
+	var ink := hue.srgb_to_linear()
+	paint.set_shader_parameter("hue",Vector3(ink.r,ink.g,ink.b))
+	gems["Glow"].set_shader_parameter("tint",Vector3(ink.r,ink.g,ink.b))
+	glow.light_color = hue
+	for i in range(1,8):
+		frame.find_child("Emblem%d" % i,true,false).visible = i == to
 	age = 0.
 	show()
 
@@ -41,18 +55,22 @@ func advance(dt: float, viewer: Vector3) -> bool:
 	paint.set_shader_parameter("age",age)
 	scale = Vector3.ONE*amplitude*maxf(.001,smoothstep(.0,.39,age)+.075*sin(PI*smoothstep(.28,.65,age)))
 	for i in stars.size():
-		var a := i*2.4+age*.49
+		var a := i*2.4+age*.22
 		var point := stars[i]
-		var radius := 1.48+.17*sin(age*2.1+i)
-		point.position = Vector3(radius*cos(a),1.16*radius*sin(a),.08)
-		point.scale = Vector3.ONE*(.048+.036*sin(age*4.+i*1.76))
+		var radius := 1.62+.10*sin(age*1.1+i)
+		point.position = Vector3(radius*cos(a),1.17*radius*sin(a),.12)
+		point.scale = Vector3.ONE*(.030+.026*sin(age*1.8+i*1.76))
 		point.rotation.z = a
 	return absf(viewer.x-position.x) < width and viewer.z-position.z <= .55
 
-func place_caption(camera: Camera3D) -> void:
-	caption.visible = visible and not camera.is_position_behind(position+Vector3.UP*1.94*amplitude) and age>.27 and not caption.text.is_empty() and camera.position.z-position.z>1.82
+# `taken` is the part of the screen your items already use.
+func place_caption(camera: Camera3D, taken := Rect2()) -> void:
+	var crown := position+Vector3.UP*2.42*amplitude
+	caption.visible = visible and not camera.is_position_behind(crown) and age>.27 and not caption.text.is_empty() and camera.position.z-position.z>1.82
 	if not caption.visible:
 		return
-	var pixel := camera.unproject_position(position+Vector3.UP*1.94*amplitude)
-	caption.position = Vector2(pixel.x-caption.size.x*.5,pixel.y-caption.size.y)
-	caption.visible = pixel.y > 55. and pixel.x > 0. and pixel.x < 1200.
+	var pixel := camera.unproject_position(crown)
+	caption.position = Vector2(roundf(pixel.x-caption.size.x*.5),roundf(maxf(18.,pixel.y-caption.size.y)))
+	if taken.has_area() and caption.get_rect().grow(6.).intersects(taken):
+		caption.position.x = taken.end.x+8.
+	caption.visible = pixel.y > 55. and pixel.x > 0. and pixel.x < camera.get_viewport().get_visible_rect().size.x

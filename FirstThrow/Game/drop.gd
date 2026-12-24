@@ -1,12 +1,13 @@
 extends Node3D
-const Shapes = preload("res://shapes.gd")
-const HEART := preload("res://art/heart.svg")
+const Goods := preload("res://goods.gd")
+const Health := preload("res://health.gd")
 var trip := 1
 var kind := 0
 var origin: Vector3
 var landing: Vector3
 var age := 0.
 var item := Node3D.new()
+var label: Label3D
 
 func setup(level: int, type: int, at: Vector3, to: Vector3, pill_name: String) -> void:
 	trip = level
@@ -15,62 +16,45 @@ func setup(level: int, type: int, at: Vector3, to: Vector3, pill_name: String) -
 	landing = to
 	position = at
 	add_child(item)
+	item.add_child(Goods.make(kind,Health.NAMES.find(pill_name)+1))
 	if kind >= 2:
-		var tint: String = ["ff921f","36deef","fb4b9e"][kind-2]
-		if kind == 4:
-			item.rotation.z = .66
-			for i in [-1,1]:
-				var cap := CapsuleMesh.new()
-				cap.radius = .112
-				cap.height = .34
-				var half := Shapes.model(item,cap,Vector3(0,i*.083,0),tint if i==1 else "fff4c2")
-				half.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		else:
-			var core := Shapes.ball(item,Vector3.ZERO,.245,tint)
-			core.scale.z = .46
-			core.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			var star := Shapes.make_glints(item,1)[0]
-			star.position.z = .129
-			star.scale = Vector3.ONE*.2
 		var text := Label3D.new()
 		text.text = ["Twinflare","Shield",pill_name][kind-2]
-		text.font_size = 48
+		text.font = preload("res://art/type/figtree_bold.tres")
+		text.font_size = 44
 		text.pixel_size = .0028
-		text.outline_size = 14
+		text.outline_size = 16
+		# Drawn after the portals, which would otherwise cover the dark edge.
+		text.outline_render_priority = 4
+		text.render_priority = 5
+		text.outline_modulate = Color("0a1626")
+		text.modulate = Goods.HUES[kind].lerp(Color.WHITE,.55)
 		text.position.y = .43
 		text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		item.add_child(text)
-	elif kind == 1:
-		var heart := Sprite3D.new()
-		heart.texture = HEART
-		heart.pixel_size = .0056
-		heart.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		item.add_child(heart)
-	else:
-		for i in 3:
-			var disc := CylinderMesh.new()
-			disc.radial_segments = 32
-			disc.bottom_radius = [.183,.156,.129][i]
-			disc.top_radius = disc.bottom_radius
-			disc.height = .055+i*.009
-			var part := Shapes.model(item,disc,Vector3.ZERO,["ffdf70","bc580e","ffad17"][i])
-			part.rotation.x = PI*.5
-			part.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		var mark := Shapes.make_glints(item,1)[0]
-		mark.position.z = .041
-		mark.scale = Vector3.ONE*.111
-	var ring := TorusMesh.new()
-	ring.inner_radius = .188
-	ring.outer_radius = .212
-	var glow := Shapes.model(self,ring,Vector3(0,.035,0),"ff7d69" if kind == 1 else "ffda63")
-	glow.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		add_child(text)
+		label = text
+	var pool := MeshInstance3D.new()
+	var disc := PlaneMesh.new()
+	disc.size = Vector2(.78,.78)
+	pool.mesh = disc
+	var light := ShaderMaterial.new()
+	light.shader = preload("res://halo.gdshader")
+	var hue: Color = Goods.HUES[kind]
+	light.set_shader_parameter("hue",Vector3(hue.r,hue.g,hue.b))
+	pool.material_override = light
+	pool.position.y = .035
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(pool)
 
 func advance(dt: float, viewer: Vector3, walked: bool) -> bool:
 	age += dt
 	var t := smoothstep(.47,1.04,age)
 	position = origin.lerp(landing,t)
-	item.position.y = sin(t*PI)*.74 + t*(1.17+.055*sin(4.*age))
-	item.rotation.y = .77*sin(age*4.)
+	item.position.y = sin(t*PI)*.74 + t*(1.17+.045*sin(1.9*age))
+	# A slow, full turn, so every side gets seen.
+	item.rotation.y = age*1.25 if kind != 1 else .62*sin(age*1.3)
+	if label:
+		label.position.y = item.position.y+.36
 	var delta := Vector2(viewer.x-landing.x,viewer.z-landing.z)
 	var near := delta.length()
 	var size := .85*smoothstep(.43,.64,age)*clampf(near*.64,.22,1.)

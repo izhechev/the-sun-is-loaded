@@ -10,6 +10,7 @@ uniform vec3 source = vec3(.5,.2,.3);
 uniform float flat_color = 0.;
 uniform float shadow = 1.;
 uniform float detail = 0.;
+uniform float hollow = 0.;
 varying vec3 local_pos;
 
 void vertex() {
@@ -25,7 +26,7 @@ void fragment() {
     float view_dot = max(0.,dot(n,VIEW));
     float fresnel = pow(1.-view_dot,2.4);
     float back = max(0.,dot(n,normalize(vec3(.79,.49,-.41))));
-    vec3 ink = COLOR.rgb;
+    vec3 ink = clamp(COLOR.rgb,0.,1.);
     vec3 result = ink * mix(vec3(.50,.225,.59),vec3(1.20,.95,.94),diffuse);
     result += vec3(.065,.015,.046)*wetness*max(0.,-n.y);
     result += wetness*(vec3(.31,.14,.088)*fresnel + vec3(1.25,.68,.26)*pow(back,3.8));
@@ -42,6 +43,7 @@ void fragment() {
         result += vec3(.25,.029,.006)*(1.-smoothstep(.155,.28,length((uv-vec2(.515,-.07))*vec2(.83,1.79))));
     }
     result = mix(result,vec3(.024,.20,.46)*result.r+vec3(.04,.77,.94)*result.rrr+result.ggb*.48,moon);
-    result = mix(result,result*vec3(1.42,.39,.2)+vec3(.39,.085,.007)*fresnel,charge);
+    result = mix(result,result*mix(vec3(1.42,.39,.2),vec3(1.12,.13,.34),moon)+vec3(.39,.085,.007)*fresnel,charge);
     ALBEDO = mix(mix(result*shadow,ink,flat_color),vec3(1.75,1.08,.72)+result*.32,hit*.78);
+    ALBEDO = mix(ALBEDO,vec3(.030,.002,.022),hollow);
 }

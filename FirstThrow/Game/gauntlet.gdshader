@@ -16,7 +16,7 @@ void fragment() {
     vec3 top=normalize(vec3(.32,.68,-.34));
     float diffuse = smoothstep(-.49,.89,dot(n,key));
     float rim = pow(1.-clamp(dot(n,eye),0.,1.),3.);
-    vec3 ink=COLOR.rgb;
+    vec3 ink=clamp(COLOR.rgb,0.,1.);
     vec3 reflected=reflect(-eye,n);
     float slant=reflected.y + .17*reflected.x;
     float band=smoothstep(.09,.22,slant)*(1.-smoothstep(.24,.56,slant));
