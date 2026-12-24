@@ -1,0 +1,310 @@
+/* The Sun Is Loaded. Colours and lettering come from the game's own menus. */
+@font-face {
+  font-family: Fraunces;
+  src: url(type/fraunces.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Figtree;
+  src: url(type/figtree.woff2) format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --green: #0b3b37;
+  --deep: #062b29;
+  --cream: #fff6e2;
+  --soft: #d3e2d3;
+  --brass: #e6b459;
+  --gold: #f3c063;
+  --bark: #2a1c08;
+  --edge: clamp(1.25rem, 5vw, 5rem);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--green); -webkit-text-size-adjust: 100%; }
+body {
+  color: var(--cream);
+  font: 450 1.0625rem/1.55 Figtree, "Avenir Next", system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+img, video { display: block; max-width: 100%; }
+picture { display: contents; }
+source { display: none; }
+a { color: inherit; text-decoration-color: var(--brass); text-decoration-thickness: .12em; text-underline-offset: .2em; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; border-radius: .4rem; }
+
+h1, h2, h3, .name {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 640;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  line-height: 1;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(3.9rem, 17.5vw, 6rem); letter-spacing: -.025em; line-height: .9; }
+h2 { font-size: clamp(2.6rem, 11vw, 3.4rem); letter-spacing: -.015em; }
+h3 { font-size: 1.4rem; font-variation-settings: "SOFT" 100, "WONK" 0; line-height: 1.2; }
+p { text-wrap: pretty; }
+
+/* The Glasshouse */
+.hero { position: relative; isolation: isolate; }
+.hero img, .hero video {
+  width: 100%;
+  height: min(150vw, 60vh);
+  height: min(150vw, 60svh);
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.hero video { position: absolute; z-index: 1; top: 0; left: 0; opacity: 0; }
+.hero video.on { opacity: 1; }
+.hero .words {
+  position: relative;
+  z-index: 2;
+  margin-top: -9.5rem;
+  padding: 1.5rem var(--edge) 3.5rem;
+  background:
+    linear-gradient(to bottom, #0b3b3700 6.5rem, var(--green) 9.5rem),
+    radial-gradient(ellipse 85% 100% at 0 100%, #062b29f2 30%, #062b2900) 0 0 / 100% 9.5rem no-repeat;
+}
+.hero p { margin-top: 1.1rem; max-width: 34rem; font-size: 1.125rem; }
+.doors { display: flex; flex-wrap: wrap; gap: .75rem; }
+.hero .doors { margin-top: 1.6rem; }
+.go, .look {
+  display: inline-block;
+  padding: .8rem 1.1rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.go { color: var(--bark); background: var(--gold); box-shadow: inset 0 0 0 1px #fff0c4; }
+.go:hover { background: #ffdc93; }
+.go:active { background: #d9a146; }
+.look { background: #062b29b3; box-shadow: inset 0 0 0 1.5px #e6b45999; }
+.look:hover { box-shadow: inset 0 0 0 1.5px var(--brass); background: var(--deep); }
+.hold {
+  position: absolute;
+  z-index: 3;
+  top: max(.75rem, env(safe-area-inset-top));
+  right: .75rem;
+  min-height: 2.75rem;
+  padding: .4rem .9rem;
+  border: 0;
+  border-radius: 1rem;
+  color: var(--cream);
+  background: #062b29b3;
+  font: 600 .9375rem/1.2 Figtree, system-ui, sans-serif;
+  cursor: pointer;
+}
+.hold:hover { background: var(--deep); }
+.hold[hidden] { display: none; }
+
+/* The way through the rooms, drawn like the map in the game */
+.map {
+  --across: .6rem;
+  --down: 1.6rem;
+  --label: 2.1rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--down) var(--across);
+  padding: 3.5rem .75rem 4.5rem;
+  isolation: isolate;
+}
+.map ul { display: contents; list-style: none; }
+.intro { grid-area: 1 / 1 / 2 / -1; padding: 0 calc(var(--edge) - .75rem) .75rem; }
+.intro p { margin-top: 1rem; max-width: 34rem; font-size: 1.125rem; }
+.lose { grid-area: 4 / 1 / 5 / 3; align-self: center; padding-left: calc(var(--edge) - .75rem); max-width: 17rem; font-size: 1.125rem; }
+.map a { display: block; text-decoration: none; }
+.portal { display: block; position: relative; aspect-ratio: 480 / 568; }
+.portal > * { position: absolute; }
+.portal .view, .portal canvas { z-index: 1; left: 5.53%; top: 7.04%; width: 88.95%; height: 88.44%; }
+.portal .view { clip-path: ellipse(45% 45%); }
+.portal .frame { z-index: 2; inset: 0; width: 100%; height: 100%; }
+.portal::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 51.26%;
+  left: 50%;
+  width: 0;
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--brass);
+}
+.at-sun .portal::before, .at-glass .portal::before, .at-green .portal::before, .at-moon .portal::before { width: calc(100% + var(--across)); }
+.at-moon .portal::after, .at-temple .portal::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  bottom: 48.74%;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: calc(100% + var(--label) + var(--down));
+  background: var(--brass);
+}
+.name {
+  position: relative;
+  z-index: 2;
+  display: block;
+  left: 50%;
+  width: max-content;
+  padding: 0 .3em;
+  transform: translateX(-50%);
+  line-height: var(--label);
+  background: var(--green);
+  font-size: clamp(.9rem, 3.85vw, 1.35rem);
+  font-weight: 620;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  white-space: nowrap;
+}
+.map a:hover .name, .map a:focus-visible .name { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: .12em; text-underline-offset: .25em; }
+.at-sun { grid-area: 2 / 1; }
+.at-glass { grid-area: 2 / 2; }
+.at-thorn { grid-area: 2 / 3; }
+.at-green { grid-area: 3 / 1; }
+.at-moon { grid-area: 3 / 2; }
+.at-forge { grid-area: 3 / 3; }
+.at-temple { grid-area: 4 / 3; }
+
+/* The rooms */
+.room { position: relative; background: var(--tint); }
+.room img { width: 100%; height: min(125vw, 78vh); height: min(125vw, 78svh); object-fit: cover; object-position: 50% 30%; }
+.room .words {
+  position: relative;
+  margin-top: -7rem;
+  padding: 5rem var(--edge) 4rem;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--tint) 85%, transparent) 4.5rem, var(--tint) 7rem);
+}
+.room p { margin-top: 1rem; max-width: 36rem; font-size: 1.125rem; }
+.room a { text-decoration-color: var(--hue); }
+.room a:hover { text-decoration-color: currentColor; }
+#sun-vault { --tint: #4f2a06; --hue: #ffcb57; }
+#thorn-vault { --tint: #2b0740; --hue: #ee8bff; }
+#moon-court { --tint: #1f1850; --hue: #8accff; }
+#green-room { --tint: #0c2417; --hue: #bdf36c; }
+#ember-forge { --tint: #2c0a09; --hue: #ff9450; }
+#sunken-temple { --tint: #073e55; --hue: #6ff2ee; }
+
+table { border-collapse: collapse; text-align: left; }
+th { font-weight: 700; }
+th, td { padding: .7rem 0; vertical-align: baseline; }
+tr + tr > *, thead + tbody > tr:first-child > * { border-top: 1px solid #fff6e22e; }
+.room table { margin-top: 1.4rem; width: 100%; max-width: 36rem; }
+.room thead th { font-weight: 450; color: var(--soft); font-size: .9375rem; padding-top: 0; }
+.room tbody th { white-space: nowrap; padding-right: 1.25rem; }
+.room td:last-child, .room th:last-child { text-align: right; padding-left: 1rem; font-variant-numeric: tabular-nums; }
+
+/* The film */
+.watch { padding: 4.5rem var(--edge); }
+.watch video { width: 100%; height: auto; margin-top: 1.75rem; border-radius: 1rem; background: var(--deep); }
+.watch p { margin-top: .9rem; color: var(--soft); }
+
+/* How to play */
+.play { padding: 4.5rem var(--edge); }
+.play ol { list-style: none; counter-reset: step; padding: 0; margin-top: 2rem; display: grid; gap: 1.75rem; }
+.play li { counter-increment: step; display: grid; grid-template-columns: 2.6rem 1fr; }
+.play li::before { content: counter(step); grid-row: span 2; font: 640 1.4rem/1.2 Fraunces, Georgia, serif; color: var(--brass); }
+.play li p { margin-top: .35rem; max-width: 32rem; }
+.play li a { margin-top: .85rem; }
+code { font: 600 .95em/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--cream); overflow-wrap: anywhere; }
+.keys { margin-top: 3rem; width: 100%; max-width: 34rem; }
+.keys caption { text-align: left; font: 640 1.4rem/1.2 Fraunces, Georgia, serif; font-variation-settings: "SOFT" 100, "WONK" 0; padding-bottom: .6rem; }
+.keys th { width: 11.5rem; white-space: nowrap; }
+kbd {
+  display: inline-block;
+  min-width: 2rem;
+  padding: .22rem .55rem .28rem;
+  border-radius: .45rem;
+  text-align: center;
+  color: #33270f;
+  background: linear-gradient(#fffaf0, #f6e8c9);
+  box-shadow: 0 .16rem 0 #8d7650;
+  font: 700 .9375rem/1.3 Figtree, system-ui, sans-serif;
+}
+
+footer { padding: 2rem var(--edge) max(3rem, env(safe-area-inset-bottom)); background: var(--deep); color: var(--soft); }
+footer p + p { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+
+/* Wide screens */
+@media (min-aspect-ratio: 1/1) and (min-width: 48rem) {
+  :root { --edge: max(5vw, (100vw - 96rem)/2); }
+  body { font-size: 1.125rem; }
+  h1 { font-size: clamp(4.5rem, 8.7vw, 10rem); }
+  h2 { font-size: clamp(2.75rem, 4.25vw, 5rem); }
+  .hero, .room { display: grid; min-height: max(34rem, 100vh); min-height: max(34rem, 100svh); overflow: hidden; }
+  .hero > *, .room > * { grid-area: 1 / 1; }
+  .hero img, .hero video, .room img { position: absolute; inset: 0; width: 100%; height: 100%; object-position: 50% 45%; }
+  .hero .words {
+    margin: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: 6rem var(--edge) clamp(3rem, 8vh, 6rem);
+    background:
+      linear-gradient(to top, var(--green), #0b3b3700 9rem),
+      linear-gradient(to top right, #062b29f2, #062b29bf 24%, #062b2900 54%);
+  }
+  .hero p { font-size: clamp(1.2rem, 1.35vw, 1.6rem); max-width: min(25em, 37vw); }
+  .hold { top: auto; bottom: 1.5rem; right: 1.5rem; }
+
+  .room p { font-size: clamp(1.2rem, 1.35vw, 1.6rem); }
+  .room table { font-size: clamp(1.0625rem, 1.15vw, 1.4rem); max-width: none; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; }
+  .room .words { margin: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 5rem var(--edge); }
+  .pair .words { justify-content: flex-end; padding: 6rem clamp(1.5rem, 4vw, 4rem) clamp(2.5rem, 7vh, 5rem); background: linear-gradient(to top, var(--tint) 4%, color-mix(in srgb, var(--tint) 82%, transparent) 24%, transparent 46%); }
+  .left .words { padding-right: 63.5%; background: linear-gradient(to right, color-mix(in srgb, var(--tint) 92%, transparent), color-mix(in srgb, var(--tint) 74%, transparent) 26%, transparent 52%); }
+  .right .words { padding-left: 61%; background: linear-gradient(to left, color-mix(in srgb, var(--tint) 94%, transparent), color-mix(in srgb, var(--tint) 80%, transparent) 30%, transparent 56%); }
+
+  .watch { padding-block: 7rem; }
+  .watch video { width: min(100%, 128vh); }
+  .play { padding-block: 7rem; display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 6rem; }
+  .play h2 { grid-column: 1 / -1; }
+  .keys { margin-top: 1.4rem; }
+  footer { padding-block: 2.5rem; display: flex; flex-wrap: wrap; gap: .75rem 3rem; justify-content: space-between; }
+  footer p + p { margin: 0; }
+}
+
+/* The map beside its own words */
+@media (min-aspect-ratio: 1/1) and (min-width: 72rem) {
+  .map {
+    --across: clamp(1.5rem, 4vw, 4.5rem);
+    --down: 1.75rem;
+    --label: 3rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 5rem var(--edge) 7rem;
+  }
+  .intro { grid-area: 1 / 4; padding: 0; }
+  .intro h2 { font-size: clamp(1.7rem, 2.45vw, 2.3rem); }
+  .intro p, .lose { font-size: clamp(1rem, 1.25vw, 1.35rem); }
+  .lose { grid-area: 2 / 4; align-self: end; padding: 0 0 var(--label); max-width: none; }
+  .at-sun { grid-area: 1 / 1 / 3 / 2; }
+  .at-glass { grid-area: 1 / 2 / 3 / 3; }
+  .at-thorn { grid-area: 1 / 3 / 3 / 4; }
+  .at-green { grid-area: 3 / 1; }
+  .at-moon { grid-area: 3 / 2; }
+  .at-forge { grid-area: 3 / 3; }
+  .at-temple { grid-area: 3 / 4; }
+  .at-forge .portal::before { width: calc(100% + var(--across)); }
+  .at-temple .portal::after { content: none; }
+  .name { font-size: clamp(1.2rem, 1.7vw, 1.6rem); }
+}
+@media (min-width: 40rem) and (max-aspect-ratio: 1/1) {
+  .hero img, .hero video { height: min(150vw, 74vh); height: min(150vw, 74svh); }
+}
+@media (min-width: 56rem) and (max-width: 71.99rem) {
+  .map { max-width: 48rem; margin: auto; padding-block: 5rem; }
+}
+
+/* Going through a portal */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* The page for wrong addresses */
+.lost main { min-height: 100vh; min-height: 100svh; display: grid; justify-items: center; align-content: center; gap: 1.25rem; padding: 2rem var(--edge); text-align: center; }
+.lost img { width: min(11rem, 45vw); height: auto; }
+.lost h1 { font-size: clamp(2.4rem, 7vw, 4rem); }
+.lost .go { margin-top: .5rem; }

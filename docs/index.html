@@ -2,196 +2,169 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:,">
-  <meta name="theme-color" content="#0a2e33">
-  <meta name="description" content="Play a short demo of The Sun Is Loaded in your browser. Watch the trailer or download the full greenhouse roguelike for Mac and Windows.">
-  <meta property="og:image" content="https://izhechev.github.io/the-sun-is-loaded/cover.jpg">
-  <title>The Sun Is Loaded · First Morning</title>
-  <style>
-    * { box-sizing: border-box; }
-    :root { color-scheme: dark; --gold: #ffda7c; --mint: #c1eec2; --paper: #fff3d4; --ink: #0a2e33; }
-    body {
-      margin: 0;
-      background: radial-gradient(ellipse at 12% 0%, #195756, transparent 46rem), var(--ink);
-      background-repeat: no-repeat;
-      color: var(--paper);
-      font: 1rem/1.5 system-ui, sans-serif;
-    }
-    main { width: min(91%, 75rem); margin: auto; padding: clamp(1.7rem, 6vw, 5rem) 0 3rem; }
-    .opening { display: grid; grid-template-columns: 1.27fr 2fr; gap: 5%; align-items: center; }
-    .edition { display: flex; align-items: center; gap: .8rem; color: var(--mint); font-weight: 700; font-size: .79rem; letter-spacing: .12em; text-transform: uppercase; }
-    .sun { display: inline-block; flex: none; width: 2rem; height: 2rem; margin: 0 .45rem; border-radius: 50%; background: radial-gradient(circle at 30% 26%, #fffbbe, #ffad52 53%, #ec6660); transform: rotate(-24deg); }
-    .sun::after { content: ""; display: block; position: relative; top: .66rem; left: -.57rem; width: 2.98rem; height: .6rem; border: 2px solid #fff3bd; border-top-color: transparent; border-radius: 50%; }
-    h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-style: italic; line-height: .96; letter-spacing: -.05em; }
-    h1 { font-size: clamp(3.9rem, 7.3vw, 6.4rem); margin: .26em 0; }
-    h2 { font-size: clamp(2.4rem, 5vw, 4.1rem); margin: 0 0 1.5rem; }
-    header p { max-width: 39ch; font-size: 1.08rem; margin: 1.25rem 0; }
-    a { color: var(--gold); text-underline-offset: .21em; }
-    a:hover { color: white; }
-    :focus-visible { outline: 3px solid white; outline-offset: 4px; }
-    #play-demo, nav a { display: inline-flex; align-items: center; justify-content: center; gap: .56rem; padding: .7rem 1.2rem; border-radius: 2rem; font-weight: 750; text-decoration: none; }
-    #play-demo { padding: .87rem 1.8rem; color: var(--ink); background: var(--gold); font-size: 1.1rem; }
-    #play-demo::before { content: ""; border: .42rem solid transparent; border-left: .72rem solid currentColor; border-right: 0; }
-    #play-demo:hover, #play-demo:focus-visible { background: white; }
-    nav { display: flex; gap: .62rem; flex-wrap: wrap; }
-    nav strong { flex-basis: 100%; color: var(--mint); font-size: .79rem; letter-spacing: .12em; text-transform: uppercase; }
-    nav a { color: var(--mint); border: 1px solid #86bfb0; }
-    nav a:hover, nav a:focus-visible { background: var(--mint); color: var(--ink); }
-    header .summary { font-size: .95rem; margin: .75rem 0 1.6rem; }
-    .small, figcaption, footer { font-size: .92rem; color: #d0e7dc; }
-    .small { max-width: 46ch; margin: .85rem 0 0; }
-    .clips { display: grid; gap: clamp(.85rem, 2vw, 1.6rem); grid-template-columns: 1fr 1fr; }
-    figure { min-width: 0; margin: 0; scroll-margin-top: 1.5rem; }
-    video { display: block; width: 100%; height: auto; background: #041d21; border: 1px solid #59867c; border-radius: 1rem; }
-    figcaption { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .6rem; padding: .65rem .15rem 0; }
-    figcaption strong { color: var(--paper); }
-    figcaption a { margin-left: auto; }
-    .earlier { border-top: 1px solid #437271; margin-top: clamp(2.5rem, 6vw, 5rem); padding-top: 2.6rem; display: grid; grid-template-columns: 1.27fr 2fr; gap: 5%; }
-    .earlier p { max-width: 41ch; }
-    footer { margin-top: 2rem; }
-    html:has(#demo[open]) { overflow: hidden; }
-    #demo { width: min(94vw, 80rem); height: min(92vh, 54rem); height: min(92dvh, 54rem); max-width: none; max-height: none; padding: 0; border: 1px solid #59867c; border-radius: 1rem; overflow: hidden; color: var(--paper); background: var(--ink); }
-    #demo::backdrop { background: #041d21ed; }
-    #demo-stage { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; background: #041d21; }
-    .demo-bar { display: flex; align-items: center; gap: .75rem; background: var(--ink); padding: .42rem 1rem; }
-    .demo-bar strong { margin-right: auto; }
-    .demo-bar button { min-height: 44px; padding: .45rem .8rem; color: var(--mint); font: inherit; font-size: .92rem; font-weight: 650; cursor: pointer; border: 0; border-radius: 2rem; background: transparent; }
-    #demo-close { background: var(--mint); color: var(--ink); }
-    .demo-bar button:hover, #demo-close:hover { color: var(--ink); background: white; }
-    #demo-frame { display: block; width: 100%; height: 100%; border: 0; }
-    @media (max-width: 62rem), (max-height: 35rem) {
-      #demo { width: 100%; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
-      .demo-bar { gap: .2rem; padding: 0 .45rem; }
-      .demo-bar button { padding: .25rem .6rem; }
-      #demo-close { color: var(--gold); background: transparent; }
-    }
-    @media (max-width: 62rem) {
-      main { max-width: 43rem; }
-      .opening, .earlier { display: block; }
-      .clips { margin-top: 2.25rem; }
-      h1 { font-size: clamp(3.45rem, 12vw, 5.3rem); }
-      h1 br { display: none; }
-      header p, .small, .earlier p { max-width: none; }
-      nav a { padding-inline: 1rem; }
-    }
-    @media (max-width: 35rem) {
-      main { width: 88%; }
-      .clips { grid-template-columns: 1fr; gap: 2rem; }
-      .clips figure { width: min(100%, 20rem); margin-inline: auto; }
-      h1 br { display: initial; }
-      .edition { font-size: .7rem; }
-      #play-demo { width: 100%; }
-      nav a { flex: 1; padding-inline: .5rem; }
-      .demo-bar strong { font-size: .85rem; }
-      .earlier figcaption a { margin-left: 0; }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Sun Is Loaded</title>
+  <meta name="description" content="A psychedelic first-person roguelike. Throw the sun, step sideways and hit a second monster on the return.">
+  <meta name="theme-color" content="#0b3b37">
+  <link rel="canonical" href="https://izhechev.github.io/the-sun-is-loaded/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://izhechev.github.io/the-sun-is-loaded/">
+  <meta property="og:title" content="The Sun Is Loaded">
+  <meta property="og:description" content="A psychedelic first-person roguelike. Throw the sun, step sideways and hit a second monster on the return.">
+  <meta property="og:image" content="https://izhechev.github.io/the-sun-is-loaded/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="sun.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="sun.png">
+  <link rel="preload" href="type/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <main>
-    <div class="opening">
-      <header>
-        <div class="edition"><span class="sun" aria-hidden="true"></span>First Morning · Build 17</div>
-        <h1>The Sun <br>Is Loaded</h1>
-        <p>Every morning, you wake up in the same greenhouse. Throw the sun and step sideways to hit a second creature on its way back.</p>
-        <a id="play-demo" href="./demo/" aria-haspopup="dialog" aria-controls="demo">Play browser demo</a>
-        <p class="summary">Take on the jellies and the Eclipse Moth in a short demo. No installation needed.</p>
-        <nav aria-label="Full game downloads">
-          <strong>Download the full game</strong>
-          <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-macOS.zip" aria-label="Download for Mac"><span aria-hidden="true">↓</span> Mac</a>
-          <a href="https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-Windows-x64.zip" aria-label="Download for Windows"><span aria-hidden="true">↓</span> Windows</a>
-        </nav>
-        <p class="small">Extract the ZIP and choose <strong>Tutorial</strong> for nine short lessons that leave your save untouched.</p>
-        <p class="small"><a href="https://github.com/izhechev/the-sun-is-loaded/releases/tag/v1.1.0-dev.17">Install notes &amp; downloads</a></p>
-      </header>
-      <section class="clips" aria-label="First Morning videos">
-        <figure id="trailer">
-          <video controls playsinline preload="none" width="1080" height="1920" poster="first-morning.jpg" aria-label="First Morning trailer">
-            <source src="first-morning.mp4" type="video/mp4">
-            <track kind="captions" src="first-morning.vtt" srclang="en" label="English">
-            <a href="first-morning.mp4">Open trailer</a>
-          </video>
-          <figcaption><strong>Trailer</strong> 0:34 <a href="first-morning.mp4" download aria-label="Download the trailer">Download</a></figcaption>
-        </figure>
-        <figure id="how-to-play">
-          <video controls playsinline preload="none" width="1080" height="1920" poster="how-to-play.jpg" aria-label="How to play The Sun Is Loaded">
-            <source src="how-to-play.mp4" type="video/mp4">
-            <track kind="captions" src="how-to-play.vtt" srclang="en" label="English">
-            <a href="how-to-play.mp4">Open how-to-play video</a>
-          </video>
-          <figcaption><strong>How to play</strong> 0:33 <a href="how-to-play.mp4" download aria-label="Download the how-to-play video">Download</a></figcaption>
-        </figure>
-      </section>
-    </div>
-    <section class="earlier" id="gameplay">
-      <div>
-        <h2>Into the<br>greenhouse</h2>
-        <p>In <strong>Single cut</strong>, cross 56 rooms on your way to the Afterimage Pool. Move with WASD, aim with the mouse, left-click to throw and press Space to jump.</p>
-        <p>Open <strong>Unlocked items</strong> from the title or pause menu to see what you’ve collected so far.</p>
-      </div>
-      <figure>
-        <video controls playsinline preload="none" width="1080" height="680" poster="cover.jpg" aria-label="Second Collection gameplay">
-          <source src="gameplay.mp4?v=16" type="video/mp4">
-          <track kind="captions" src="gameplay.vtt" srclang="en" label="English">
-          <a href="gameplay.mp4">Open gameplay video</a>
-        </video>
-        <figcaption><strong>Second Collection</strong> Build 16 · 0:32 <a href="gameplay.mp4" download>Download gameplay</a></figcaption>
-      </figure>
-    </section>
-    <footer>Mac supports Apple silicon and Intel. This test build has no Apple notarization. On Windows x64, keep the EXE and PCK together. <a href="./demo/licenses.txt">Engine licenses</a></footer>
-  </main>
-  <dialog id="demo" aria-label="The Sun Is Loaded browser demo" closedby="none">
-    <div id="demo-stage">
-      <div class="demo-bar">
-        <strong>First Morning</strong>
-        <button id="demo-fullscreen" type="button" hidden>Fullscreen</button>
-        <button id="demo-close" type="button" autofocus>Close demo</button>
-      </div>
-    </div>
-  </dialog>
-  <script>
-    const play = document.getElementById('play-demo');
-    const demo = document.getElementById('demo');
-    const stage = document.getElementById('demo-stage');
-    const fullscreen = document.getElementById('demo-fullscreen');
-    play.addEventListener('click', event => {
-      if (!demo.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      document.querySelectorAll('video').forEach(video => video.pause());
-      demo.showModal();
-      const frame = document.createElement('iframe');
-      frame.id = 'demo-frame';
-      frame.title = demo.getAttribute('aria-label');
-      frame.allow = 'autoplay; fullscreen';
-      frame.src = play.href;
-      stage.append(frame);
-      frame.focus();
-    });
 
-    // Escape releases the mouse in the game. Keep the current round open.
-    demo.addEventListener('cancel', event => event.preventDefault());
-    document.getElementById('demo-close').addEventListener('click', () => {
-      if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
-      demo.close();
-    });
-    demo.addEventListener('close', () => {
-      document.getElementById('demo-frame')?.remove();
-      play.focus();
-    });
+<header class="hero" id="glasshouse">
+  <picture>
+    <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="hero-wide.webp" width="1920" height="1200">
+    <img src="hero-tall.webp" width="864" height="1296" fetchpriority="high" alt="A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet">
+  </picture>
+  <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div class="words">
+    <h1>The Sun <br>Is Loaded</h1>
+    <p>A first-person roguelike set in a greenhouse where the same morning keeps coming back. Throw the sun, step sideways and hit a second monster on the return.</p>
+    <p class="doors"><a class="go" href="#play">How to play it</a></p>
+  </div>
+  <button class="hold" type="button" hidden>Pause video</button>
+</header>
 
-    fullscreen.hidden = !document.fullscreenEnabled;
-    fullscreen.addEventListener('click', async () => {
-      try {
-        if (document.fullscreenElement === stage) await document.exitFullscreen();
-        else await stage.requestFullscreen();
-      } catch {
-        fullscreen.hidden = true;
-      }
-    });
-    document.addEventListener('fullscreenchange', () => {
-      fullscreen.textContent = document.fullscreenElement === stage ? 'Exit fullscreen' : 'Fullscreen';
-    });
-  </script>
+<main>
+
+<nav class="map" id="rooms" aria-labelledby="rooms-title">
+  <div class="intro">
+    <h2 id="rooms-title">Seven rooms, joined by portals</h2>
+    <p>Clear a room and its portals open. Each one shows you what’s behind it, so pick one and go through.</p>
+  </div>
+  <ul role="list">
+    <li class="at-sun"><a href="#sun-vault"><span class="portal" data-hue="ffc23a"><img class="view" src="portals/view-3.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-3.webp" width="480" height="568" alt=""></span><span class="name">Sun Vault</span></a></li>
+    <li class="at-glass"><a href="#glasshouse"><span class="portal" data-hue="4df0a8"><img class="view" src="portals/view-1.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-1.webp" width="480" height="568" alt=""></span><span class="name">Glasshouse</span></a></li>
+    <li class="at-thorn"><a href="#thorn-vault"><span class="portal" data-hue="e548ff"><img class="view" src="portals/view-4.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-4.webp" width="480" height="568" alt=""></span><span class="name">Thorn Vault</span></a></li>
+    <li class="at-green"><a href="#green-room"><span class="portal" data-hue="a4ec3a"><img class="view" src="portals/view-6.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-6.webp" width="480" height="568" alt=""></span><span class="name">Green Room</span></a></li>
+    <li class="at-moon"><a href="#moon-court"><span class="portal" data-hue="5ab8ff"><img class="view" src="portals/view-2.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-2.webp" width="480" height="568" alt=""></span><span class="name">Moon Court</span></a></li>
+    <li class="at-forge"><a href="#ember-forge"><span class="portal" data-hue="ff7424"><img class="view" src="portals/view-5.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-5.webp" width="480" height="568" alt=""></span><span class="name">Ember Forge</span></a></li>
+    <li class="at-temple"><a href="#sunken-temple"><span class="portal" data-hue="36e4e0"><img class="view" src="portals/view-7.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-7.webp" width="480" height="568" alt=""></span><span class="name">Sunken Temple</span></a></li>
+  </ul>
+  <p class="lose">Lose your last heart and you wake up in the Glasshouse.</p>
+</nav>
+
+<div class="pair">
+  <section class="room" id="sun-vault">
+    <img src="rooms/sun-vault-tall.webp" width="1080" height="1350" loading="lazy" alt="An open chest full of gold stands on a round step between two fires">
+    <div class="words">
+      <h2>Sun Vault</h2>
+      <p>The portal on the left. The chest is free: three coins, a heart, a random bonus and one of three powers. Freeze the monsters, hit them all at once, or throw three suns at a time.</p>
+    </div>
+  </section>
+  <section class="room" id="thorn-vault">
+    <img src="rooms/thorn-vault-tall.webp" width="1080" height="1350" loading="lazy" alt="A crystal heart hangs in a cage of thorns under an arch of roses">
+    <div class="words">
+      <h2>Thorn Vault</h2>
+      <p>The portal on the right. Getting in costs you one heart. The crystal inside is worth five coins, and leaving is free.</p>
+    </div>
+  </section>
+</div>
+
+<section class="room left" id="moon-court">
+  <picture>
+    <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="rooms/moon-court-wide.webp" width="2000" height="1250">
+    <img src="rooms/moon-court-tall.webp" width="1080" height="1350" loading="lazy" alt="A pink jelly and a blue jelly glare at you over a lake under a full moon">
+  </picture>
+  <div class="words">
+    <h2>Moon Court</h2>
+    <p>Two jellies at once. Line them up, and the sun hits one on the way out and the other on the way back.</p>
+    <p>Beat both and two portals open, one to the <a href="#green-room">Green Room</a> and one to <a href="#ember-forge">Ember Forge</a>.</p>
+  </div>
+</section>
+
+<section class="room right" id="green-room">
+  <picture>
+    <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="rooms/green-room-wide.webp" width="2000" height="1250">
+    <img src="rooms/green-room-tall.webp" width="1080" height="1350" loading="lazy" alt="A shopkeeper in a green beanie leans on his counter beside a heart on a plate">
+  </picture>
+  <div class="words">
+    <h2>The Green Room</h2>
+    <p>The shop. You can carry one item and one pill at a time.</p>
+    <table>
+      <thead><tr><th scope="col">Item</th><th scope="col">What it does</th><th scope="col">Coins</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Mystery pill</th><td>Bends what you see and how fast you move</td><td>1</td></tr>
+        <tr><th scope="row">Heart</th><td>Gives back one heart</td><td>2</td></tr>
+        <tr><th scope="row">Shield</th><td>Blocks one hit</td><td>3</td></tr>
+        <tr><th scope="row">Twinflare</th><td>Doubles the damage on the return</td><td>5</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="room left" id="ember-forge">
+  <picture>
+    <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="rooms/ember-forge-wide.webp" width="2000" height="1250">
+    <img src="rooms/ember-forge-tall.webp" width="1080" height="1350" loading="lazy" alt="A giant moth bares its fangs and holds a fireball in front of a furnace">
+  </picture>
+  <div class="words">
+    <h2>Ember Forge</h2>
+    <p>The fire moth shoots at the spot where you stood when its warning lit up, so keep moving. Aim for the body, between the wings.</p>
+    <p>Beat it and the portal to the <a href="#sunken-temple">Sunken Temple</a> opens.</p>
+  </div>
+</section>
+
+<section class="room right" id="sunken-temple">
+  <picture>
+    <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="rooms/sunken-temple-wide.webp" width="2000" height="1250">
+    <img src="rooms/sunken-temple-tall.webp" width="1080" height="1350" loading="lazy" alt="A red crab grins with sharp teeth while a purple squid floats behind it in a sunken temple">
+  </picture>
+  <div class="words">
+    <h2>Sunken Temple</h2>
+    <p>The last room, and two monsters that take turns. The coral crab sends a wave across the floor, so jump. The lantern squid takes aim with a bubble, so step sideways.</p>
+  </div>
+</section>
+
+<section class="play" id="play" aria-labelledby="play-title">
+  <h2 id="play-title">How to play it</h2>
+  <ol>
+    <li>
+      <h3>Install Godot 4.7.2</h3>
+      <p>It’s the free engine the game runs in, for Mac, Windows and Linux.<br><a class="look" href="https://godotengine.org/download/archive/4.7.2-stable/">Get Godot 4.7.2</a></p>
+    </li>
+    <li>
+      <h3>Download the game</h3>
+      <p>It comes as a zip file. Unpack it anywhere you like.<br><a class="go" href="https://github.com/izhechev/the-sun-is-loaded/archive/refs/heads/main.zip">Download the game</a></p>
+    </li>
+    <li>
+      <h3>Open it and press F5</h3>
+      <p>In Godot, import <code>FirstThrow/Game/project.godot</code>. The first start takes a little longer while Godot prepares the models.</p>
+    </li>
+  </ol>
+  <table class="keys">
+    <caption>Controls</caption>
+    <tbody>
+      <tr><th scope="row"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></th><td>Move</td></tr>
+      <tr><th scope="row"><kbd>Mouse</kbd></th><td>Look around and aim</td></tr>
+      <tr><th scope="row"><kbd>Left-click</kbd></th><td>Throw the sun</td></tr>
+      <tr><th scope="row"><kbd>Space</kbd></th><td>Jump</td></tr>
+      <tr><th scope="row"><kbd>R</kbd></th><td>Use your power</td></tr>
+      <tr><th scope="row"><kbd>Q</kbd></th><td>Take a pill</td></tr>
+      <tr><th scope="row"><kbd>Esc</kbd></th><td>Pause, or save and exit</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  <p>The game includes visual distortion and drug references.</p>
+  <p><a href="https://github.com/izhechev/the-sun-is-loaded">Code on GitHub</a> <a href="https://github.com/izhechev/the-sun-is-loaded/blob/main/FirstThrow/README.md">Guide to every room and monster</a></p>
+</footer>
+
+<script src="site.js" defer></script>
 </body>
 </html>
