@@ -203,7 +203,7 @@ tr + tr > *, thead + tbody > tr:first-child > * { border-top: 1px solid #fff6e22
 .watch p { margin-top: .9rem; color: var(--soft); }
 
 /* How to play */
-.play { padding: 4.5rem var(--edge); }
+.play { padding: 0 var(--edge) 4.5rem; }
 .play ol { list-style: none; counter-reset: step; padding: 0; margin-top: 2rem; display: grid; gap: 1.75rem; }
 .play li { counter-increment: step; display: grid; grid-template-columns: 2.6rem 1fr; }
 .play li::before { content: counter(step); grid-row: span 2; font: 640 1.4rem/1.2 Fraunces, Georgia, serif; font-variation-settings: "opsz" 36, "SOFT" 100, "WONK" 0; color: var(--brass); }
@@ -263,7 +263,7 @@ footer p + p { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1.
 
   .watch { padding-block: 7rem; }
   .watch video { width: min(100%, 128vh); }
-  .play { padding-block: 7rem; display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 6rem; }
+  .play { padding-bottom: 7rem; display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 6rem; }
   .play h2 { grid-column: 1 / -1; }
   .keys { margin-top: 1.4rem; }
   footer { padding-block: 2.5rem; display: flex; flex-wrap: wrap; gap: .75rem 3rem; justify-content: space-between; }
