@@ -1,29 +1,35 @@
 # The Sun Is Loaded
 
+![A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet](FirstThrow/pictures/glasshouse.jpg)
+
 A first-person roguelike set in a greenhouse where the same morning keeps coming back. Throw the sun, step sideways and hit a second creature on the return.
 
-## First Throw 0.17.0 · Sunken Temple
+## Play
 
-Clear Ember Forge and take the cyan portal to Trip 4. Jump over the coral crab’s waves and sidestep the lantern squid’s bubbles. This Mac playtest includes visual distortion and drug references.
+Install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) and download this repository. Open `FirstThrow/Game/project.godot` in Godot and press **F5**. The first start takes a little longer while Godot prepares the models.
 
-[Game source and controls](FirstThrow) · [Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/first-throw-v0.17.0/First-Throw-macOS.zip)
+| Control | What it does |
+| --- | --- |
+| **W A S D** | Move |
+| **Mouse** | Look around and aim |
+| **Left-click** | Throw the sun |
+| **Space** | Jump |
+| **R** | Use your treasure power |
+| **Q** | Take a pill |
+| **Esc** | Pause, or save and exit |
 
-## Play First Morning
+The game includes visual distortion and drug references.
 
-**[Play the browser demo](https://izhechev.github.io/the-sun-is-loaded/demo/)** · No installation needed
+## The rooms
 
-Take on the jellies and the Eclipse Moth in a short greenhouse fight. Move with **WASD**, aim with the **mouse**, **left-click** to throw and press **Space** to jump. Press **E** to face a target and **Esc** to pause. On a phone, turn it sideways and tap **Target** to aim.
+Clear the Glasshouse and three portals open. Every portal shows the room behind it.
 
-## Download the full game
+| ![Two jellies hover over a lake under a full moon](FirstThrow/pictures/moon-court.jpg) | ![A treasure chest in front of golden mosaics](FirstThrow/pictures/sun-vault.jpg) |
+| :---: | :---: |
+| **Moon Court**<br>Two jellies at once, over a lake at night | **Sun Vault**<br>A free chest with loot and a random power |
+| ![A crystal heart held by thorns](FirstThrow/pictures/thorn-vault.jpg) | ![A shopkeeper in a green beanie behind his counter](FirstThrow/pictures/green-room.jpg) |
+| **Thorn Vault**<br>Costs one heart to enter, pays five coins | **The Green Room**<br>A shop for hearts, shields and stranger things |
+| ![A giant moth with fangs in front of a furnace](FirstThrow/pictures/ember-forge.jpg) | ![A red crab and a purple squid in a sunken temple](FirstThrow/pictures/sunken-temple.jpg) |
+| **Ember Forge**<br>A fire moth that aims at where you stand | **Sunken Temple**<br>A coral crab and a lantern squid, together |
 
-[Download for macOS](https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-macOS.zip) · [Download for Windows x64](https://github.com/izhechev/the-sun-is-loaded/releases/download/v1.1.0-dev.17/The-Sun-Is-Loaded-Windows-x64.zip) · [Build 17 notes](https://github.com/izhechev/the-sun-is-loaded/releases/tag/v1.1.0-dev.17)
-
-Extract the ZIP. On Windows, keep the EXE beside the PCK file. The Mac app supports Apple silicon and Intel. This test build is ad hoc signed and has no Apple notarization. Native Windows testing is still open.
-
-Choose **Tutorial** to practise without changing your save. Then try **Single cut**, a 56-room trip across eight regions. Open **Unlocked items** from the title or pause menu to see what you’ve collected.
-
-## Watch
-
-[![Gameplay in The Sun Is Loaded](docs/cover.jpg)](https://izhechev.github.io/the-sun-is-loaded/)
-
-[First Morning trailer · 34 seconds](https://izhechev.github.io/the-sun-is-loaded/#trailer) · [How to play · 33 seconds](https://izhechev.github.io/the-sun-is-loaded/#how-to-play) · [Second Collection gameplay · 32 seconds](https://izhechev.github.io/the-sun-is-loaded/#gameplay)
+The [guide](FirstThrow/README.md) covers every monster, power and price, along with the tests and how the models are made.
