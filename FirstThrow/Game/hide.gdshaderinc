@@ -56,7 +56,7 @@ void fragment() {
 	NORMAL = n;
 	float shade = least+(1.-least)*mix(form.a,form.b,gape);
 	float edge = 1.-clamp(dot(n,VIEW),0.,1.);
-	ALBEDO = mix(paint.rgb*mix(.40,1.,shade),vec3(.95,.62,.50),hit*.45);
+	ALBEDO = paint.rgb*mix(.40,1.,shade);
 	ROUGHNESS = rough;
 	SPECULAR = shine;
 	AO = shade;
@@ -72,7 +72,8 @@ void fragment() {
 	EMISSION += rim_tone*rim*edge*edge*edge*shade;
 	EMISSION += paint.rgb*under*soak*(.30+.70*edge)*shade;
 	EMISSION += heat*vec3(1.9,.42,.05)*(.012+.22*smoothstep(.75,.15,form.b)*step(form.b,.75));
-	EMISSION += hit*vec3(.9,.16,.06)*.32;
+	// A hit runs along its edges like hot light. The hide underneath stays what it is.
+	EMISSION += hit*(paint.rgb*.8*shade+vec3(1.,.34,.09)*(.05+1.5*edge*edge*edge));
 #ifdef THIN
 	BACKLIGHT = paint.rgb*through;
 	EMISSION += paint.rgb*through*.16;

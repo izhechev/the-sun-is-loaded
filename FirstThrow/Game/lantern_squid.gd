@@ -144,8 +144,8 @@ func stalk(dt: float) -> void:
 	hides["Lamp"].set_shader_parameter("power",.85+.10*sin(age*1.7)+1.1*gather+1.3*fling)
 	hides["Skin"].set_shader_parameter("power",.55+.25*sin(age*1.7)+1.5*gather)
 	for paint in hides.values():
-		paint.set_shader_parameter("hit",flinch*.7)
-	face.express(nerves,prey,flinch*.45)
+		paint.set_shader_parameter("hit",flare())
+	face.express(nerves,prey,flare()*.45)
 
 func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 	prey = viewer

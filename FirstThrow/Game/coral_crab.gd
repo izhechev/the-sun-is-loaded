@@ -127,8 +127,8 @@ func stalk(dt: float) -> void:
 		var open := .10+.34*(.5-.5*cos(age*.75+i*2.7))
 		snaps[i].rotation.z = side*lerpf(open,.62,rise)*(1.-slam)
 	for paint in hides.values():
-		paint.set_shader_parameter("hit",flinch*.7)
-	face.express(nerves,prey,flinch*.45)
+		paint.set_shader_parameter("hit",flare())
+	face.express(nerves,prey,flare()*.45)
 
 func advance(dt: float, viewer: Vector3, height: float, turn: bool) -> void:
 	prey = viewer

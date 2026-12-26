@@ -619,7 +619,7 @@ func light_up(dt: float, flinch: float) -> void:
 	dress("power",(.75+.10*sin(age*1.3)+.55*blood+1.9*lit+1.4*flinch+.6*nerves.rage))
 	dress("tint",Vector3(1.,1.+.5*lit,1.+.8*lit))
 	dress("heat",lit+.35*gulp)
-	dress("hit",flinch)
+	dress("hit",flare())
 	dress("blaze",maxf(maxf(.95*gulp,1.2*lit),.55*nerves.rage*nerves.jaw))
 	# The fire in its throat does not reach its hands.
 	hides["Claw"].set_shader_parameter("blaze",0.)

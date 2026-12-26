@@ -48,8 +48,8 @@ void fragment() {
 	// The sun shines right through it.
 	float cast = pow(max(0.,dot(n,normalize(source+vec3(.01,0.,.2)))),3.);
 	own += (body*.9+vec3(.55,.22,.03))*(cast+.25*edge)*light_up;
-	ALBEDO = mix(lit,vec3(1.,.80,.62),hit*.6);
-	EMISSION = own+hit*vec3(.75,.40,.22);
+	ALBEDO = lit;
+	EMISSION = own+hit*(body*.7+vec3(1.,.50,.24)*(.06+1.2*edge*edge*edge));
 	ROUGHNESS = rough;
 	SPECULAR = .55;
 	AO = shade;

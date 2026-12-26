@@ -9,6 +9,7 @@ const Shapes = preload("res://shapes.gd")
 const Decor := preload("res://decor.gd")
 const Nerves := preload("res://menace.gd")
 const Face := preload("res://evil_face.gd")
+const SORE := .24
 
 var nerves: Nerves
 var face := Face.new()
@@ -18,7 +19,7 @@ var alone := true
 var alive := false
 var age := 0.
 var clock := 0.       # time in the current attack
-var hurt := 0.
+var hurt := 0.        # time left to feel the last hit
 var fallen := 0.      # 0 to 1 while it falls apart
 var shoves := false   # its last attack was its own body, so it pushes you back
 
@@ -54,8 +55,12 @@ func cancel() -> void:
 	pass
 
 func strike() -> void:
-	hurt = .24
+	hurt = SORE
 	nerves.wound()
+
+# A hit lights it up at once and is gone in a tenth of a second. The body takes longer to get over it.
+func flare() -> float:
+	return pow(hurt/SORE,3.)
 
 func defeat() -> void:
 	alive = false

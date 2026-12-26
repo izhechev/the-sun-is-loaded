@@ -151,8 +151,8 @@ func stalk(dt: float, viewer: Vector3, aim := 0., strike := 0.) -> void:
 	hides["Wing"].set_shader_parameter("power",.78+.75*hold+.8*flinch)
 	hides["Chitin"].set_shader_parameter("power",.9+2.2*hold+1.5*clap)
 	for paint in hides.values():
-		paint.set_shader_parameter("hit",flinch*.7)
-	face.express(nerves,viewer,flinch*.45)
+		paint.set_shader_parameter("hit",flare())
+	face.express(nerves,viewer,flare()*.45)
 
 func linger(dt: float, viewer: Vector3) -> void:
 	if missile.visible:
