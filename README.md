@@ -2,7 +2,7 @@
 
 ![A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet](FirstThrow/pictures/glasshouse.jpg)
 
-A first-person roguelike set in a greenhouse where the same morning keeps coming back. Throw the sun, step sideways and hit a second creature on the return.
+A first-person roguelike set in a greenhouse where the morning keeps starting over. Throw the sun, step sideways and hit a second creature on the return. At the far end waits Umbra, a dead moon that swallows suns.
 
 ## Play
 
@@ -20,16 +20,28 @@ Install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) an
 
 The game includes visual distortion and drug references.
 
+## The monsters
+
+![A pink jelly, a fire moth, a red crab with raised claws and a purple squid with a lantern](FirstThrow/pictures/monsters.jpg)
+
+Every morning deals new fights, one monster or two at a time. Each keeps to its own ground. The crab and the squid stay near water, the fire moth goes to flowers, lanterns and fire, and the jelly turns up anywhere and takes on the look of the room.
+
 ## The rooms
 
 Clear the Glasshouse and three portals open. Every portal shows the room behind it.
 
 | ![Two jellies hover over a lake under a full moon](FirstThrow/pictures/moon-court.jpg) | ![A treasure chest in front of golden mosaics](FirstThrow/pictures/sun-vault.jpg) |
 | :---: | :---: |
-| **Moon Court**<br>Two jellies at once, over a lake at night | **Sun Vault**<br>A free chest with loot and a random power |
+| **Moon Court**<br>A lake at night, where any monster can turn up | **Sun Vault**<br>A free chest with loot and a random power |
 | ![A crystal heart held by thorns](FirstThrow/pictures/thorn-vault.jpg) | ![A shopkeeper in a green beanie behind his counter](FirstThrow/pictures/green-room.jpg) |
 | **Thorn Vault**<br>Costs one heart to enter, pays five coins | **The Green Room**<br>A shop for hearts, shields and stranger things |
-| ![A giant moth with fangs in front of a furnace](FirstThrow/pictures/ember-forge.jpg) | ![A red crab and a purple squid in a sunken temple](FirstThrow/pictures/sunken-temple.jpg) |
-| **Ember Forge**<br>A fire moth that aims at where you stand | **Sunken Temple**<br>A coral crab and a lantern squid, together |
+| ![A moth with burning wings in front of a furnace](FirstThrow/pictures/ember-forge.jpg) | ![A red crab and a purple squid in a sunken temple](FirstThrow/pictures/sunken-temple.jpg) |
+| **Ember Forge**<br>Fire moths and molten jellies | **Sunken Temple**<br>Home of the coral crab and the lantern squid |
+
+## The boss
+
+![A cracked black moon with burning eyes and a mouth full of teeth, in front of an eclipse](FirstThrow/pictures/eclipse-hall.jpg)
+
+Umbra lives in Eclipse Hall, behind the Sunken Temple. Jump over its shockwaves, sidestep its comets, and when it opens its mouth to breathe in, throw the sun inside. Beat it and the next morning begins with new fights, while you keep everything you carry.
 
 The [guide](FirstThrow/README.md) covers every monster, power and price, along with the tests and how the models are made.

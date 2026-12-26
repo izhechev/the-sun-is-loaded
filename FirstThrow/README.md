@@ -1,53 +1,66 @@
 # The Sun Is Loaded · Guide
 
-Every room, monster and power, then how to test and change the game. To start playing, see [the front page](../README.md#play).
+Every monster, room and power, then how to test and change the game. To start playing, see [the front page](../README.md#play).
 
 ## Throw and dodge
 
-Aim with the center crosshair and **left-click** to throw. The sun can hit on the way out and again on the way back, so line up a second monster for the return. Move with **WASD** relative to your view.
-
-When a jelly shows a red warning, jump with **Space** or sidestep the stripe on the floor.
+Aim with the center crosshair and **left-click** to throw. The sun can hit on the way out and again on the way back, so line up a second monster for the return. Move with **WASD** relative to your view. Nobody in the Glasshouse attacks before your first throw.
 
 You have three hearts. Each monster has five. A kill earns 10 XP and drops a coin and a heart. Walk over them to pick them up. A spare heart stays on the floor when you're full.
 
-Your hearts carry over from room to room. Cleared rooms stay empty, and each vault pays once per run. Lose your last heart and you wake up in the Glasshouse with fresh monsters and no loot or XP.
+Your hearts carry over from room to room, and cleared rooms stay empty until the next morning. Lose your last heart and you wake up in the Glasshouse on the first day, with new fights and no loot or XP.
 
-## Save and exit
+## One morning
 
-**Esc** pauses the game. Press it again or click **Resume** to continue.
+```text
+Green Room ─── Moon Court ─── Ember Forge ─── Sunken Temple
+                   │                                │
+Sun Vault ─── Glasshouse ─── Thorn Vault       Eclipse Hall
+```
 
-**Save & Exit** brings you back to the entrance of the same room on your next launch. Hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving.
+Four rooms hold a fight: the Glasshouse, Moon Court, Ember Forge and the Sunken Temple. Each morning deals them anew. The Glasshouse always has one monster, and never the same kind two mornings in a row. Of the other three rooms, one has a single monster and two have a pair, so there are always six to beat before the boss. The map in the lower left shows where you are and what you've cleared.
+
+## The monsters
+
+![A pink jelly, a fire moth, a red crab with raised claws and a purple squid with a lantern](pictures/monsters.jpg)
+
+| Monster | Attack | How to dodge | Where it lives |
+| --- | --- | --- | --- |
+| **Jelly** | Lunges along a red stripe on the floor | Jump with **Space** or sidestep the stripe | Everywhere |
+| **Fire moth** | Marks the spot where you stand and throws a fireball there | Move sideways with **A** or **D** | Ember Forge, the flowers in the Glasshouse, the lanterns at Moon Court |
+| **Coral crab** | Raises its claws and sends a wave across the floor | Wait for **Jump!** and press **Space** | Sunken Temple, now and then the lake shore at Moon Court |
+| **Lantern squid** | Marks the spot where you stand and fires a bubble there | Move sideways with **A** or **D** | Sunken Temple, the lake at Moon Court |
+
+Aim at the moth's body, between the wings. In a pair, only one monster attacks at a time.
+
+![The same jelly in pink, blue, molten black and sea green](pictures/jellies.jpg)
+
+The jelly takes on the look of its room: pink or blue in the Glasshouse and at Moon Court, molten or ashen in the forge, sea green or blue in the temple. It fights the same way everywhere.
 
 ## Glasshouse
 
 ![Three open portals in the Glasshouse: treasure, Moon Court and cursed](pictures/portals.jpg)
 
-Beat the jelly to open three portals. Each one shows the room behind it, and the map in the lower left shows where you are. Release **W** after crossing, then press it again to move.
+Win the fight to open three portals. Each one shows the room behind it. Release **W** after crossing, then press it again to move.
 
 | Portal | Leads to | What's inside |
 | --- | --- | --- |
 | Left | [Sun Vault](#sun-vault) | A free chest |
-| Center | [Moon Court](#moon-court) | Two jellies |
+| Center | [Moon Court](#moon-court) | The next fight |
 | Right | [Thorn Vault](#thorn-vault) | Five coins and 20 XP, for one heart |
-
-## Moon Court
-
-![Two jellies hover over a lake under a full moon](pictures/moon-court.jpg)
-
-Fight two jellies at once. Beat both and two more portals open: the lime one on the left leads to the [Green Room](#the-green-room), the orange one on the right to [Ember Forge](#ember-forge). The green portal takes you back to the Glasshouse, even during the fight.
 
 ## Sun Vault
 
 ![A treasure chest in front of golden mosaics](pictures/sun-vault.jpg)
 
-Walk up to the chest. It holds three coins, a heart, one random power and one random bonus.
+Walk up to the chest. It holds three coins, a heart, one random power and one random bonus. It fills up again every morning, and it never holds the power you already have.
 
-Your power appears on the left, under your coins. It stays the same when you return and resets when you die.
+Your power appears on the left, under your coins. It lasts until you die.
 
 | Power | What it does |
 | --- | --- |
-| **Solar Eclipse** | Press **R** once per run to freeze enemies for three seconds. Keep throwing while they are frozen. |
-| **Supernova** | Press **R** once per run to hit every living enemy for two hearts. |
+| **Solar Eclipse** | Press **R** once per morning to freeze enemies for three seconds. Keep throwing while they are frozen. |
+| **Supernova** | Press **R** once per morning to hit every living enemy for two hearts. |
 | **Triple Sun** | Every throw sends out three suns and brings them back. |
 
 | Bonus | What it does |
@@ -60,7 +73,13 @@ Your power appears on the left, under your coins. It stays the same when you ret
 
 ![A crystal heart held by thorns](pictures/thorn-vault.jpg)
 
-Bring at least two hearts, because entering costs one. Walk up to the crystal for five coins and 20 XP. Leaving is free. Once you've taken the reward, coming back is free too.
+Bring at least two hearts, because entering costs one. Walk up to the crystal for five coins and 20 XP. Leaving is free. Once you've taken the reward, coming back is free too, until the next morning.
+
+## Moon Court
+
+![Two jellies hover over a lake under a full moon](pictures/moon-court.jpg)
+
+Any monster can turn up here. Win the fight and two more portals open: the lime one on the left leads to the [Green Room](#the-green-room), the orange one on the right to [Ember Forge](#ember-forge). The green portal takes you back to the Glasshouse, even during the fight.
 
 ## The Green Room
 
@@ -80,24 +99,35 @@ You can carry one item and one pill together. A full slot or full health blocks 
 
 ## Ember Forge
 
-![A giant moth with fangs in front of a furnace](pictures/ember-forge.jpg)
+![A moth with burning wings in front of a furnace](pictures/ember-forge.jpg)
 
-Aim at the fire moth's body, between the wings. When it shows a red exclamation mark, move sideways with **A** or **D**. The fireball flies to the spot where you stood when the warning appeared.
-
-The left portal takes you back to Moon Court during the fight. Beat the moth and two portals open: the cyan one on the right leads to the [Sunken Temple](#sunken-temple), the blue one in the center back to Moon Court.
+Fire moths and molten jellies live here. The left portal takes you back to Moon Court during the fight. Win it and two portals open: the cyan one on the right leads to the [Sunken Temple](#sunken-temple), the blue one in the center back to Moon Court.
 
 ## Sunken Temple
 
 ![A red crab and a purple squid in a sunken temple](pictures/sunken-temple.jpg)
 
-Two monsters attack in turn.
+Home of the coral crab and the lantern squid. The left portal takes you back to Ember Forge during the fight. Win it and two portals open: the one on the right leads to the boss in [Eclipse Hall](#eclipse-hall), the one in the center back to Ember Forge. Nobody leaves Eclipse Hall before the fight is over, so visit the shop first.
 
-| Monster | Attack | How to dodge |
+## Eclipse Hall
+
+![A cracked black moon with burning eyes and a mouth full of teeth, in front of an eclipse](pictures/eclipse-hall.jpg)
+
+Umbra is a dead moon that swallows suns. It has 30 hearts, shown as a bar at the top.
+
+| Attack | What you see | What to do |
 | --- | --- | --- |
-| **Coral crab** | Raises its pincers and sends a wave across the floor | Wait for **Jump!** and press **Space** |
-| **Lantern squid** | Marks your position and fires a bubble | Move sideways with **A** or **D** once it takes aim |
+| **Slam** | It brings its claws down and a ring of black fire runs across the floor, later two in a row | Jump over each ring |
+| **Comets** | It marks the spot where you stand and throws a comet there, later up to three in a row | Move sideways each time |
+| **Gulp** | It opens its mouth, breathes in and bites | Throw the sun inside for three damage and it chokes. Otherwise get out of its lane before it bites. |
 
-You can go back to Ember Forge through the left portal during the fight, or through the center portal after both monsters fall.
+Three suns burn in its crown. It loses one at two thirds of its health and one at one third. Each time it gets faster and drops a heart, or a coin if you're at full health.
+
+Beating Umbra earns 50 XP, four coins, two hearts and a Shield or a Twinflare. Then the portal to the next morning opens.
+
+### The next morning
+
+Every room fills up again with new fights, both vaults pay again and your power is ready to use again. You keep your hearts, coins, XP, power, item and pill. Later days are no harder than the first.
 
 ## Pills
 
@@ -116,7 +146,13 @@ These effects are fictional game visuals.
 
 An effect lasts at least **two minutes of play**. To end it, win a room after fighting there for at least **five seconds**. Win sooner and the clock keeps running. If the clock runs out first, the display reads **Overtime** until you win such a fight. You can take the next pill once the effect ends.
 
-Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets the five seconds. The shop, the vaults and cleared rooms don't count as fights. If you land the final hit in the Sunken Temple too early, survive until five seconds and the hit finishes it for you. Once every fight is won, you can't buy or take another pill.
+Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets the five seconds. The shop, the vaults and cleared rooms don't count as fights.
+
+## Save and exit
+
+**Esc** pauses the game. Press it again or click **Resume** to continue.
+
+**Save & Exit** brings you back to the entrance of the same room on your next launch. The day and its fights, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving.
 
 ## Run the tests
 
@@ -129,11 +165,15 @@ for suite in Tests/*.gd; do
 done
 ```
 
-## Models and lettering
+## Models, sounds and lettering
 
 The models are in the repository, so you only need this section to change them.
 
-The rooms, portals, pickups and mouths are modelled by Python scripts in [Sculpt](Sculpt). Each one writes its models straight into `Game/art`. With Python 3.13, install Blender as a package with `pip install bpy`, then run the script you changed, for example `python3 Sculpt/court.py`.
+Everything is modelled in Blender by the Python scripts in [Sculpt](Sculpt). Each one writes its models straight into `Game/art`. With Python 3.13, install Blender as a package, then run the script you changed, for example `python3 Sculpt/court.py`:
+
+```sh
+pip install bpy
+```
 
 | Script | What it makes |
 | --- | --- |
@@ -143,10 +183,26 @@ The rooms, portals, pickups and mouths are modelled by Python scripts in [Sculpt
 | `greenroom.py` | The Green Room and its shopkeeper |
 | `smithy.py` | Ember Forge |
 | `temple.py` | Sunken Temple, its fish and its rays |
-| `reef.py` | The coral crab and the lantern squid |
-| `jaws.py` | The mouths of all four monsters |
+| `eclipse.py` | Eclipse Hall |
 | `treasures.py` | The portal frame, its emblems and everything you can pick up |
+| `jaws.py` | The mouths of the four small monsters |
+
+The monsters are sculpted. [clay.py](Sculpt/clay.py) shapes a body on a grid, carves folds, veins and craters into a very fine surface, then bakes that detail into the textures of a much lighter model. These scripts need a few more packages and take several minutes each. Add `--draft` for a quick, coarser result.
+
+```sh
+pip install numba scipy scikit-image fast-simplification xatlas opencv-python-headless pillow
+```
+
+| Script | What it makes |
+| --- | --- |
+| `jelly.py` | The jelly |
+| `moth.py` | The fire moth |
+| `crab.py` | The coral crab |
+| `squid.py` | The lantern squid |
+| `umbra.py` | Umbra, its hands and its crown |
 
 The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd).
+
+The sounds of hits, deaths and the boss come from the scripts in [Audio](Audio), which need nothing but Python.
 
 The lettering is [Fraunces](https://github.com/undercasetype/Fraunces) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License. The licenses are in `Game/art/type`.
