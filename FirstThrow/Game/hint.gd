@@ -5,6 +5,8 @@ const COPY_SIZE := 20
 const MARGIN := 22.
 const HEIGHT := 50.
 const LOUD := 44
+# These have pictures of keys, or words that depend on what you play with. Any other text is shown as it is.
+const SPECIAL := ["start","again","miss","portal","repeat","warning","return","Hit!","Bumped!","Dodged!","Blocked!","Swallowed!"]
 var message := ""
 var shortcut := ""
 var movement := false
@@ -18,19 +20,17 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(place)
 
 func present(state: String, input: String) -> void:
-	if state == "flight":
+	if state == "flight" or state.is_empty():
 		hide()
 		return
 	returning = state == "return"
 	warning = state == "warning"
-	at_top = state in ["Hit!","Bumped!","Dodged!","Blocked!"]
+	at_top = state in ["Hit!","Bumped!","Dodged!","Blocked!","Swallowed!"]
 	mouse = input == "Click" and state in ["start","again","miss"]
 	movement = state == "start" and mouse
 	shortcut = ""
-	if state in ["Aim at the crab or squid","Keep throwing","Bubble   ·   Sidestep now","Wave   ·   Jump now!","Wave coming   ·   Get ready","Right portal   ·   Sunken Temple","Return to Ember Forge","Sidestep the fireball!", "Aim for the moth", "Return to Moon Court", "Left   ·   Shop      Right   ·   Ember Forge", "Left portal   ·   Moon Court", "Walk through a portal", "Walk to the chest", "Walk to the crystal", "Return to Glasshouse", "You need 2 hearts", "Moon Court", "Treasure room", "Cursed room"]:
+	if state not in SPECIAL:
 		message = state
-	elif state == "back":
-		message = "Aim and throw    ·    Left portal returns to Glasshouse"
 	elif state == "portal" or state == "repeat":
 		message = "Walk to Moon Court" if state == "portal" else "Return to Glasshouse"
 		shortcut = "W" if input == "Click" else ""
@@ -139,7 +139,7 @@ func _draw() -> void:
 	if message.is_empty():
 		return
 	if at_top:
-		var tint: Color = {"Hit!":Trim.PALE,"Dodged!":Trim.GOOD,"Bumped!":Trim.BAD,"Blocked!":Color("8fd8ff")}[message]
+		var tint: Color = {"Hit!":Trim.PALE,"Dodged!":Trim.GOOD,"Bumped!":Trim.BAD,"Blocked!":Color("8fd8ff"),"Swallowed!":Color("ffcf5e")}[message]
 		Trim.glow(self,Trim.TITLE,Vector2(20,50),message,LOUD,tint)
 		return
 	if warning:

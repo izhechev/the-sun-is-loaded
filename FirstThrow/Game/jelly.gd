@@ -1,15 +1,32 @@
 extends Node3D
 
 const Shapes = preload("res://shapes.gd")
-const Rose = preload("res://art/rose.glb")
-const Pigment = preload("res://rose.gdshader")
+const Body := preload("res://art/jelly.glb")
+const Decor := preload("res://decor.gd")
 const Motion := preload("res://jelly_motion.gd")
 const Nerves := preload("res://menace.gd")
 static var hatched := 0
+# One body, but it turns into what its room is made of. Colours are sRGB here; `hot` and `cool` are light.
+const KINDS := {
+	"Rose": {"dark":"48061c","middle":"d81742","light":"ff7f80","vein":"7a0c38","freckle":"ffeed6","cool":Vector3(.95,.16,.10),"hot":Vector3(2.5,1.05,.55),
+		"inner":.40,"molten":0.,"rough":.18,"lid":"8e1c38","lips":"a81c3a","iris":Color(1.,.55,.02),"name":"ffa4ac"},
+	"Blue": {"dark":"0a0f3c","middle":"2563cf","light":"b4ecff","vein":"1a1c78","freckle":"f4feff","cool":Vector3(.06,.42,1.1),"hot":Vector3(.75,1.9,2.6),
+		"inner":.42,"molten":0.,"rough":.16,"lid":"223a92","lips":"1f3f9c","iris":Color(1.,.10,.16),"name":"79ebff"},
+	"Ember": {"dark":"2a0703","middle":"8c1f0c","light":"f08a34","vein":"1a0605","freckle":"ffd08a","cool":Vector3(1.15,.085,.008),"hot":Vector3(2.7,.92,.11),
+		"inner":.14,"molten":.80,"rough":.38,"lid":"5a1a10","lips":"4a120a","iris":Color(1.,.72,.05),"name":"ffb873"},
+	"Ash": {"dark":"0c0a0d","middle":"3a363c","light":"a49a96","vein":"120c0e","freckle":"dcd0c4","cool":Vector3(1.0,.05,.02),"hot":Vector3(2.4,.55,.08),
+		"inner":.06,"molten":.60,"rough":.62,"lid":"2c272c","lips":"1c1618","iris":Color(1.,.24,.03),"name":"c9bdb8"},
+	"Tide": {"dark":"04222c","middle":"128a86","light":"c4ffd2","vein":"06414e","freckle":"f6ffe0","cool":Vector3(.10,.75,.30),"hot":Vector3(1.2,2.5,.95),
+		"inner":.38,"molten":0.,"rough":.16,"lid":"145a5c","lips":"0f5c60","iris":Color(1.,.86,.10),"name":"8ff2d4"}}
+# Alone or next to somebody else, and as one of two.
+const NATIVE := {1:["Rose","Rose","Blue"],2:["Blue","Rose","Blue"],5:["Ember","Ember","Ash"],7:["Tide","Tide","Blue"]}
+var kind := ""
 
 var nerves: Nerves
 var face := preload("res://evil_face.gd").new()
-var whites: ShaderMaterial
+var simple_mouth: Node3D
+var whites := ShaderMaterial.new()
+var lids := ShaderMaterial.new()
 var prowl := Node3D.new()
 var held := false
 var stoop := .17
@@ -29,7 +46,7 @@ var feet: Array[Node3D] = []
 var petals: Array[Node3D] = []
 var eyes: Array[Node3D] = []
 var ticks: Array[MeshInstance3D] = []
-var skin := ShaderMaterial.new()
+var skin: ShaderMaterial
 var bell: ShaderMaterial
 var age := 0.0
 var since_boop := 1.0
@@ -44,50 +61,41 @@ func _ready() -> void:
 	# The animated model can leave the moving hit volume on the final hit.
 	target.name = "Jelly body"
 	add_child(target)
-	model = Rose.instantiate()
+	model = Body.instantiate()
 	# The stalking pose sits between the hit volume and the model, so it never moves the target.
 	target.add_child(prowl)
 	prowl.add_child(rise)
 	rise.add_child(model)
 	sparks = Shapes.make_glints(self,12)
 	respawn(1.)
-	skin.shader = Pigment
-	bell = finish(1., 0.)
-	bell.set_shader_parameter("detail",1.)
-	var cream := finish(.15,.43)
-	whites = cream
-	var dark := finish(0.,.78)
-	var glint := finish(0.,1.)
-	for part in model.get_children():
-		var id := String(part.name)
-		if id == "Bell":
-			part.material_override = bell
-		elif id.begins_with("Frond"):
-			feet.append(part)
-			part.material_override = skin
-		elif id.begins_with("Petal"):
-			petals.append(part)
-			part.material_override = skin
-		elif id.begins_with("Eye"):
-			part.material_override = cream
-		elif id.begins_with("Gaze") or id == "Mouth":
-			part.material_override = dark
-		elif id.begins_with("Glint") or id == "Markings":
-			part.material_override = glint
+	bell = gel()
+	skin = gel()
+	whites.shader = preload("res://sclera.gdshader")
+	lids.shader = preload("res://lid.gdshader")
+	var ink := StandardMaterial3D.new()
+	ink.albedo_color = Color("1d0815")
+	ink.roughness = .3
+	for part in model.find_children("*","MeshInstance3D",true,false):
+		var id := String(part.get_parent().name)
+		if id.begins_with("Eye"):
+			part.material_override = whites
+		elif id == "Mouth":
+			part.material_override = ink
 		else:
-			part.material_override = skin
+			part.material_override = bell if id == "Bell" else skin
+	for i in 7:
+		feet.append(model.find_child("Frond%d" % i,true,false))
+	for i in 5:
+		petals.append(model.find_child("Petal%d" % i,true,false))
 	for suffix in ["L","R"]:
-		var eye := model.get_node("Eye" + suffix)
-		var gaze := model.get_node("Gaze" + suffix)
-		var point := model.get_node("Glint" + suffix)
+		var eye: Node3D = model.find_child("Eye"+suffix,true,false)
 		eyes.append(eye)
-		gaze.reparent(eye)
-		point.reparent(gaze)
-		gaze.hide()
-		face.add_eye(eye,Vector3(0,.004,-.004),Vector3(.172,.198,.128),Color(1.,.55,.02),skin,Color(.90,.15,.23),Color(.15,.006,.05))
+		face.add_eye(eye,Vector3(0,.004,-.004),Vector3(.172,.198,.128),Color(1.,.55,.02),lids,Color("ffffff"),Color("453a40"))
 	face.add_mouth(model,preload("res://art/jaws_rose.glb"),Vector2(0,-.140),.285,Vector3(.70,.857,.75),Vector3(0,-.235,.009),
-		{"gape":.70,"curve":.36,"chin":Vector3(-.16,-.27,.046)},true)
-	model.get_node("Mouth").hide()
+		{"gape":.70,"curve":.36,"chin":Vector3(-.16,-.27,.046)})
+	simple_mouth = model.find_child("Mouth",true,false)
+	simple_mouth.hide()
+	become("Rose")
 	add_child(face)
 	add_child(burst)
 	burst.setup(model,eyes)
@@ -97,6 +105,32 @@ func _ready() -> void:
 		tick.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		tick.hide()
 		ticks.append(tick)
+
+# What a jelly in this room is made of. `place` is 0 for one that is alone or with another creature, 1 and 2 for a pair.
+static func native(room: int, place: int) -> String:
+	return NATIVE.get(room,NATIVE[1])[place]
+
+func become(what: String) -> void:
+	kind = what
+	var looks: Dictionary = KINDS[what]
+	for material in [bell,skin]:
+		for key in ["dark","middle","light","vein","freckle"]:
+			var c := Color(looks[key]).srgb_to_linear()
+			material.set_shader_parameter(key,Vector3(c.r,c.g,c.b))
+		for key in ["cool","hot","inner","molten","rough"]:
+			material.set_shader_parameter(key,looks[key])
+	var lid := Color(looks.lid).srgb_to_linear()
+	lids.set_shader_parameter("tint",Vector3(lid.r,lid.g,lid.b))
+	var lip := Color(looks.lips).srgb_to_linear()
+	face.lips.set_shader_parameter("skin",Vector3(lip.r,lip.g,lip.b))
+	face.lips.set_shader_parameter("inner",Vector3(lip.r,lip.g,lip.b)*.22)
+	face.recolor(looks.iris)
+	burst.recolor(Color(looks.dark),Color(looks.middle),Color(looks.light),looks.molten)
+
+func gel() -> ShaderMaterial:
+	var material := Decor.hide("jelly")
+	material.shader = preload("res://gel.gdshader")
+	return material
 
 func respawn(t: float) -> void:
 	# Rise out of a crouch in one slow movement, with the eyes shut until the end.
@@ -120,7 +154,7 @@ func respawn(t: float) -> void:
 func begin_death() -> void:
 	respawn(1.)
 	face.mouth.hide()
-	model.get_node("Mouth").show()
+	simple_mouth.show()
 	model.transform = Transform3D.IDENTITY
 	for material in [bell,skin]:
 		material.set_shader_parameter("hit",0.)
@@ -133,16 +167,9 @@ func play_death(t: float) -> void:
 
 func end_death() -> void:
 	face.mouth.show()
-	model.get_node("Mouth").hide()
+	simple_mouth.hide()
 	if model.top_level:
 		burst.finish(model,eyes)
-
-func finish(wet: float, matte: float) -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = Pigment
-	mat.set_shader_parameter("wetness",wet)
-	mat.set_shader_parameter("flat_color",matte)
-	return mat
 
 func sidelight(source: Vector3, glowing: bool) -> void:
 	var local_source := model.to_local(source)
@@ -171,7 +198,7 @@ func advance(dt: float, focus: Vector3, motion: RefCounted) -> void:
 	var bounce := sin(clampf(since_boop / .52, 0.0, 1.0) * PI)
 	var size_y: float = clampf(1.-pulse*.32+.014*sin(age*2.85+.9)-.23*motion.crouch,.63,1.27)
 	target.scale = Vector3(1.0/sqrt(size_y),size_y,1.0/sqrt(size_y))*(1.-.32*motion.dash)
-	for material in [bell,skin,face.lips]:
+	for material in [bell,skin]:
 		material.set_shader_parameter("charge",motion.tension)
 	target.position.y = .056*sin(age*2.85)+.21*bounce
 	# Recoil only the visible body so the sun still follows the same collision path.

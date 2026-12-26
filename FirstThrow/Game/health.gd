@@ -8,14 +8,37 @@ const MIN_COMBAT := 5.
 const FORGE := 5
 const SHOP := 6
 const TEMPLE := 7
+const ECLIPSE := 8
 const PLAYER_MAX := 3
 const JELLY_MAX := 5
+const BOSS_MAX := 30
 const EMPTY_SECONDS := 1.25
+const BOSS_SECONDS := 3.6
 const KILL_XP := 10
+# Where the portals of each room lead. The first one is the way back.
+const WAYS := {1:[2,3,4],2:[1,FORGE,SHOP],3:[1],4:[1],FORGE:[2,TEMPLE],SHOP:[2],TEMPLE:[FORGE,ECLIPSE],ECLIPSE:[1]}
+
+# Who you can meet. A fight has one monster or two; they stand on the left and on the right.
+enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA }
+const POOL := [[JELLY,NOBODY],[MOTH,NOBODY],[CRAB,NOBODY],[SQUID,NOBODY],
+	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID]]
+const LONE := 4                      # the first four fights have one monster
+const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms that draw a fight from the pool
+# Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
+# the crab and the squid stay by the water, the moth goes to flowers, lanterns and fire. A jelly turns into whatever its room is made of.
+const HOMES := {
+	1: {0:1,1:1},
+	2: {0:2,1:2,2:1,3:3,4:3,5:1,6:3,7:4,8:1,9:1,10:4},
+	FORGE: {0:2,1:3,4:2,6:3},
+	TEMPLE: {0:1,2:5,3:3,5:6,7:2,8:5}}
+const CLASSIC := [0,4,1,5]           # what stood in them before there was a pool
+static var rigged: Array = []        # the tests put four fights here to get the same ones every time
+var fights: Array = []
+var day := 1
 
 var player := PLAYER_MAX
-var jelly := JELLY_MAX
-var twin := 0
+var jelly := 0       # hearts of the first monster in this room
+var twin := 0        # and of the second
 var level := 1
 const FLARE := 2
 const SHIELD := 3
@@ -60,7 +83,6 @@ var trip_seconds := 0.
 var effect_age := 0.
 var combat_time := 0.
 var clear_met := false
-var finish_pending := false
 var good := false
 var claimed := 0
 var coins := 0
@@ -68,7 +90,56 @@ var xp := 0
 var portal_open := false
 var _empty_left := 0.
 var _waiting_for_catch := false
-var _rooms := [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0), Vector2i.ZERO, Vector2i(JELLY_MAX,JELLY_MAX)]
+var _rooms: Array[Vector2i] = []
+
+func _init() -> void:
+	roll()
+	fill()
+	jelly = _rooms[0].x
+	twin = _rooms[0].y
+
+static func full(who: int) -> int:
+	return 0 if who == NOBODY else (BOSS_MAX if who == UMBRA else JELLY_MAX)
+
+func cast_in(room: int) -> Array:
+	if room == ECLIPSE:
+		return [UMBRA,NOBODY]
+	var place := ARENAS.find(room)
+	return [NOBODY,NOBODY] if place < 0 else POOL[fights[place]]
+
+# Every morning draws four fights. The first is a single monster, and not the one you started with last time.
+# After it come one more single and two pairs, in any order, and never the same fight twice.
+func roll() -> void:
+	if not rigged.is_empty():
+		fights = rigged.duplicate()
+		return
+	var hand := {1:draw(1,false,fights.slice(0,1))}
+	var quiet: int = [2,FORGE,TEMPLE].pick_random()
+	for room in [FORGE,TEMPLE,2]:
+		hand[room] = draw(room,room != quiet,hand.values())
+	fights = ARENAS.map(func(room: int) -> int: return hand[room])
+
+# One fight that belongs in this room.
+func draw(room: int, pair: bool, taken: Array) -> int:
+	var hat := []
+	for fight in HOMES[room]:
+		if (fight >= LONE) == pair and fight not in taken:
+			for i in HOMES[room][fight]:
+				hat.append(fight)
+	return hat.pick_random()
+
+# Put everybody back on their feet.
+func fill() -> void:
+	_rooms.clear()
+	for room in range(1,ECLIPSE+1):
+		var cast := cast_in(room)
+		_rooms.append(Vector2i(full(cast[0]),full(cast[1])))
+
+# Start over with a chosen set of fights.
+func deal(hand: Array) -> void:
+	fights = hand.duplicate()
+	fill()
+	_arrive(1,true)
 
 func depleted() -> bool:
 	return player == 0 or (jelly == 0 and twin == 0)
@@ -83,25 +154,17 @@ func hit_player() -> void:
 	_after_hit()
 
 func hit_jelly(second := false, returning := false, nova := false) -> void:
+	wound(2 if nova or (returning and bonus == FLARE) else 1,second)
+
+func wound(damage: int, second := false) -> void:
 	if depleted() or (twin if second else jelly) == 0:
-		return
-	var damage := 2 if nova or (returning and bonus == FLARE) else 1
-	# Only the last surviving temple guardian needs the five-second finish rule.
-	var last := (jelly == 0 if second else twin == 0)
-	if level == TEMPLE and last and active_effect >= 0 and not clear_met and combat_time < MIN_COMBAT and jelly+twin <= damage:
-		if second:
-			twin = 1
-		else:
-			jelly = 1
-		finish_pending = true
-		changed.emit(player,jelly)
 		return
 	if second:
 		twin = maxi(0,twin-damage)
 	else:
 		jelly = maxi(0,jelly-damage)
 	if (twin if second else jelly) == 0:
-		xp += KILL_XP
+		xp += KILL_XP*(5 if level == ECLIPSE else 1)
 		if active_effect >= 0 and depleted():
 			if combat_time >= MIN_COMBAT:
 				clear_met = true
@@ -122,12 +185,8 @@ func take(kind: int) -> bool:
 	bonus = kind
 	return true
 
-func all_clear() -> bool:
-	const FIGHTS := 1 | 2 | (1 << (FORGE-1)) | (1 << (TEMPLE-1))
-	return (map_flags() & FIGHTS) == FIGHTS
-
 func use_pill() -> void:
-	if pocket < 0 or player == 0 or active_effect >= 0 or all_clear():
+	if pocket < 0 or player == 0 or active_effect >= 0:
 		return
 	active_effect = pocket
 	pocket = -1
@@ -153,9 +212,6 @@ func tick_bonus(dt: float, fighting := false) -> bool:
 		combat_time = minf(MIN_COMBAT,combat_time+dt)
 		if MIN_COMBAT-combat_time < .00001:
 			combat_time = MIN_COMBAT
-			if finish_pending:
-				finish_pending = false
-				hit_jelly(jelly == 0)
 	trip_seconds = maxf(0.,trip_seconds-dt)
 	if trip_seconds < .00001:
 		trip_seconds = 0.
@@ -174,12 +230,10 @@ func bonus_text() -> String:
 		var seconds := ceili(trip_seconds)
 		var time := "%d:%02d" % [floori(seconds/60.),seconds%60] if seconds else "Overtime"
 		lines.append("%s   %s\n%s\n%s" % [NAMES[active_effect],time,FEEL[active_effect],effect])
-		if finish_pending:
-			lines.append("Survive %ds to win" % ceili(MIN_COMBAT-combat_time))
-		elif not clear_met:
+		if not clear_met:
 			lines.append("Win this fight" if combat_time >= MIN_COMBAT else "Fight %d/5s + win" % floori(combat_time))
 	if pocket >= 0:
-		lines.append(("Held  ·  " if active_effect >= 0 or all_clear() else "Q  ·  ")+NAMES[pocket])
+		lines.append(("Held  ·  " if active_effect >= 0 else "Q  ·  ")+NAMES[pocket])
 	return "\n".join(lines)
 
 func collect(heart: bool) -> bool:
@@ -193,7 +247,7 @@ func collect(heart: bool) -> bool:
 
 func _after_hit() -> void:
 	if depleted():
-		_empty_left = EMPTY_SECONDS
+		_empty_left = BOSS_SECONDS if level == ECLIPSE and player > 0 else EMPTY_SECONDS
 		_waiting_for_catch = true
 	changed.emit(player, jelly)
 
@@ -208,25 +262,35 @@ func advance(dt: float, sun_away: bool) -> void:
 		portal_open = true
 		return
 	player = PLAYER_MAX
-	claimed = 0
+	day = 1
 	clear_met = false
 	effect_age = 0.
 	pocket = -1
 	active_effect = -1
 	power = Power.NONE
-	spent = false
 	bonus = 0
 	trip_seconds = 0.
-	prize = randi_range(FLARE,PILL)
-	substance = randi_range(0,NAMES.size()-1)
 	coins = 0
 	xp = 0
-	_rooms = [Vector2i(JELLY_MAX,0), Vector2i(JELLY_MAX,JELLY_MAX), Vector2i.ZERO, Vector2i.ZERO, Vector2i(JELLY_MAX,0), Vector2i.ZERO, Vector2i(JELLY_MAX,JELLY_MAX)]
+	new_morning()
+
+# Umbra is gone and the sun is up. You keep what you carry; every room starts over.
+func sunrise() -> void:
+	day += 1
+	new_morning()
+
+func new_morning() -> void:
+	claimed = 0
+	spent = false
+	prize = randi_range(FLARE,PILL)
+	substance = randi_range(0,NAMES.size()-1)
+	roll()
+	fill()
 	_arrive(1,true)
 
 func map_flags() -> int:
 	var flags := claimed
-	for i in [0,1,FORGE-1,TEMPLE-1]:
+	for i in [0,1,FORGE-1,TEMPLE-1,ECLIPSE-1]:
 		var pair: Vector2i = Vector2i(jelly,twin) if level == i+1 else _rooms[i]
 		if pair == Vector2i.ZERO:
 			flags |= 1<<i
@@ -240,27 +304,25 @@ func claim() -> bool:
 		return false
 	claimed |= 1<<(level-1)
 	if level == 3:
-		power = randi_range(Power.ECLIPSE,Power.TRIPLE) as Power
+		# On a later day the chest never holds the power you already have.
+		var old := power
+		while power == old:
+			power = randi_range(Power.ECLIPSE,Power.TRIPLE) as Power
 	if level == 4:
 		xp += 20
 	return true
 
 func enter_portal(destination := 0) -> void:
-	if not portal_open and (level not in [2,FORGE,TEMPLE] or depleted()):
-		return
+	var ways: Array = WAYS[level]
 	if destination == 0:
-		destination = FORGE if level == TEMPLE else (2 if level in [1,FORGE,SHOP] else 1)
-	if level == 1 and destination not in [2,3,4]:
+		destination = ways[0]
+	if destination not in ways:
 		return
-	if level == 2 and destination != 1 and (destination not in [FORGE,SHOP] or not portal_open):
+	# In the middle of a fight only the way back is open, and Umbra's door is shut.
+	if not portal_open and (depleted() or level not in [2,FORGE,TEMPLE] or destination != ways[0]):
 		return
-	if level == FORGE and destination != 2 and (destination != TEMPLE or not portal_open):
-		return
-	if level == TEMPLE and destination != FORGE:
-		return
-	if level == SHOP and destination != 2:
-		return
-	if level in [3,4] and destination != 1:
+	if level == ECLIPSE:
+		sunrise()
 		return
 	if destination == 4 and (claimed & 8) == 0:
 		if player <= 1:
@@ -272,7 +334,6 @@ func enter_portal(destination := 0) -> void:
 func _arrive(destination: int, fresh_run: bool) -> void:
 	freeze = 0.
 	blast = 0.
-	finish_pending = false
 	combat_time = 0.
 	level = destination
 	jelly = _rooms[level-1].x

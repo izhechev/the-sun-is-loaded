@@ -25,6 +25,7 @@ func use() -> void:
 
 func _initialize():
 	await process_frame
+	preload("res://health.gd").rigged = [0,4,1,5]
 	if exercise() != true:
 		check(false, "Incomplete room test")
 	game.queue_free()

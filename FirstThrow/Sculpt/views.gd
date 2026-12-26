@@ -1,5 +1,5 @@
 # Takes the pictures you see through the portals. Run it again after changing a room, from this folder's parent:
-#   godot --path Game --script "$PWD/Sculpt/views.gd" -- <folder for the PNGs>
+#   godot --path Game --script "$PWD/Sculpt/views.gd" -- <folder for the PNGs> [number of one room]
 # Then save each one as a 576 × 672 WebP in Game/art/views.
 extends SceneTree
 
@@ -12,13 +12,18 @@ func _initialize() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	var h = game.health
-	for level in 7:
+	var only := int(OS.get_cmdline_user_args()[1]) if OS.get_cmdline_user_args().size() > 1 else 0
+	for level in 8:
+		if only and only != level+1:
+			continue
 		h.level = level+1
-		h.jelly = 5
-		h.twin = 5
+		h.jelly = h.full(h.cast_in(level+1)[0])
+		h.twin = h.full(h.cast_in(level+1)[1])
 		game.start_round(false)
-		game.advance(1.2)
-		for thing in [game.jelly,game.twin,game.moth,game.shade,game.twin_shadow,game.sea.crab,game.sea.squid,game.glove,game.sun,game.back_gate,game.portal,game.treasure,game.curse]:
+		# Rooms are empty in their pictures. Only the boss looks back at you.
+		game.umbra.pause = 99.
+		game.advance(4.2 if level == 7 else 1.2)
+		for thing in [game.jelly,game.twin,game.moth,game.crab,game.squid,game.shade,game.twin_shadow,game.glove,game.sun,game.back_gate,game.portal,game.treasure,game.curse]:
 			if thing is Node3D:
 				thing.hide()
 		for layer in root.find_children("*","CanvasLayer",true,false):

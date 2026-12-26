@@ -22,6 +22,7 @@ func walk(keys: Array, seconds: float) -> void:
 
 func _initialize():
 	await process_frame
+	preload("res://health.gd").rigged = [0,4,1,5]
 	game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -83,14 +84,12 @@ func _initialize():
 	for i in 5:
 		h.hit_jelly(true)
 	h.tick_bonus(1.,true)
+	h.tick_bonus(3.99,true)
+	check(not h.clear_met and not h.depleted(),"Still in combat before five seconds")
+	h.tick_bonus(.01,true)
 	for i in 5:
 		h.hit_jelly()
-	check(h.finish_pending and h.jelly == 1 and not h.clear_met,"Hold early final hit")
-	h.tick_bonus(3.99,true)
-	check(not h.depleted(),"Still in combat before five seconds")
-	h.tick_bonus(.01,true)
-	check(h.depleted() and not h.finish_pending,"Automatic last hit after five seconds")
-	check(h.clear_met and h.active_effect == 1,"Winning early retains timer")
+	check(h.depleted() and h.clear_met and h.active_effect == 1,"Winning after five seconds keeps the timer")
 	h.tick_bonus(102.9)
 	check(h.speed()!=1.,"Still active at 119.9s")
 	h.tick_bonus(.1)
@@ -109,4 +108,4 @@ func _initialize():
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Duration — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 19 else 1)
+	quit(0 if failed == 0 and passed == 17 else 1)

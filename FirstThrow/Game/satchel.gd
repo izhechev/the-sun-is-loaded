@@ -30,13 +30,11 @@ func refresh(h: Health) -> void:
 		var seconds := ceili(h.trip_seconds)
 		var time := "%d:%02d" % [floori(seconds/60.),seconds%60] if seconds else "Overtime"
 		row("pill%d" % (h.active_effect+1),Health.NAMES[h.active_effect]+"   "+time,"Good trip   +35%" if h.good else "Bad trip   −30%","",Trim.GOOD if h.good else Trim.BAD,h.trip_seconds/Health.DURATION)
-		if h.finish_pending:
-			row("goal","Hold on","Survive %d s to win" % ceili(Health.MIN_COMBAT-h.combat_time),"",Trim.PALE)
-		elif not h.clear_met:
+		if not h.clear_met:
 			var fought := h.combat_time >= Health.MIN_COMBAT
 			row("goal","Win this fight" if fought else "Fight, then win","It wears off after" if fought else "%d of 5 s" % floori(h.combat_time),"",Trim.PALE,1. if fought else h.combat_time/Health.MIN_COMBAT)
 	if h.pocket >= 0:
-		var held := h.active_effect >= 0 or h.all_clear()
+		var held := h.active_effect >= 0
 		row("pill%d" % (h.pocket+1),Health.NAMES[h.pocket],"In your pocket" if held else Health.FEEL[h.pocket],"" if held else "Q")
 	visible = not rows.is_empty()
 	var said := PackedStringArray()

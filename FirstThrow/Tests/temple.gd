@@ -22,6 +22,7 @@ func walk(keys: Array, seconds: float) -> void:
 
 func _initialize():
 	await process_frame
+	preload("res://health.gd").rigged = [0,4,1,5]
 	game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -40,7 +41,7 @@ func _initialize():
 	for i in 5:
 		h.hit_jelly()
 	game.advance(2.)
-	check(not h.all_clear() and h.xp == 40,"One remaining fight")
+	check(h.map_flags()&64 == 0 and h.xp == 40,"One remaining fight")
 	var slot = game.checkpoint
 	slot.path = OS.get_temp_dir().path_join("temple-%d.json"%OS.get_process_id())
 	var old = slot.snapshot(game)
@@ -69,15 +70,15 @@ func _initialize():
 		walk(["walk_right"],.56)
 		walk(["walk_forward"],1.43)
 		check(h.level == room,"Walk to room "+str(room))
-	check(game.sea.visible and game.sea.alive==[true,true] and not game.jelly.visible and not game.twin.visible,"Only temple enemies")
+	check(game.temple.visible and game.crab.alive and game.squid.alive and not game.jelly.visible and not game.twin.visible,"Only temple enemies")
 	check(game.chart.current==7 and h.jelly==5 and h.twin==5,"Two sets of hearts")
 	game.advance(3.43)
-	check(game.sea.wave.visible and game.sight.wave_time > 0.,"Wave warning")
+	check(game.crab.wave.visible and game.sight.wave_time > 0.,"Wave warning")
 	game.footwork.request_jump()
 	game.advance(.7)
 	check(h.player==3 and game.feedback=="Dodged!","Jump the wave")
 	game.advance(1.3)
-	check(game.sea.bubble.visible,"Bubble telegraph")
+	check(game.squid.bubble.visible,"Bubble telegraph")
 	walk(["walk_right"],.46)
 	game.advance(1.45)
 	check(h.player==3,"Dodge bubble")
@@ -88,16 +89,16 @@ func _initialize():
 	h.player = 3
 	h.power = h.Power.ECLIPSE
 	game.use_power()
-	var age: float = game.sea.age
+	var age: float = game.crab.age
 	game.advance(.4)
-	check(game.sea.age==age,"Freeze")
-	shoot(game.sea.crab.position)
+	check(game.crab.age==age,"Freeze")
+	shoot(game.crab.center())
 	game.advance(2.)
 	check(h.jelly < 5,"Sun hits crab")
 	if h.jelly > 0:
 		for i in 5:
 			h.hit_jelly()
-	check(h.xp==50 and not game.sea.alive[0],"One crab reward")
+	check(h.xp==50 and not game.crab.alive,"One crab reward")
 	game.advance(.4)
 	check(slot.save(game),"Mid-fight save")
 	game.free()
@@ -105,20 +106,20 @@ func _initialize():
 	root.add_child(game)
 	game.set_physics_process(false)
 	h = game.health
-	check(slot.resume(game) and h.level==7 and game.sea.alive==[false,true],"Only squid resumes")
+	check(slot.resume(game) and h.level==7 and not game.crab.alive and game.squid.alive,"Only squid resumes")
 	game.advance(1.)
-	shoot(game.sea.squid.position)
+	shoot(game.squid.center())
 	game.advance(.6)
 	check(h.twin < 5,"Sun hits squid")
 	for i in 5:
 		h.hit_jelly(true)
 	game.advance(2.4)
-	check(h.all_clear() and h.xp==60 and game.portal.destination==5 and h.map_flags()&64,"Temple complete")
+	check(h.xp==60 and game.portal.destination==5 and h.map_flags()&64,"Temple complete")
 	walk(["walk_forward"],2.1)
 	check(h.level==5 and h.portal_open,"Return to Ember Forge")
 	h.enter_portal(7)
 	game.advance(1.)
-	check(h.portal_open and h.xp==60 and not game.sea.crab.visible and not game.sea.squid.visible,"Revisit without farming")
+	check(h.portal_open and h.xp==60 and not game.crab.visible and not game.squid.visible,"Revisit without farming")
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Temple — %d passed, %d failed" % [passed, failed])

@@ -54,6 +54,23 @@ static func place(parent: Node, set_piece: PackedScene, paints := {}, extra := {
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return model
 
+# The hide of a sculpted monster: two textures from art/hides and a few numbers. See Sculpt/clay.py.
+static func hide(name: String, looks := {}, thin := false) -> ShaderMaterial:
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://wing.gdshader") if thin else preload("res://hide.gdshader")
+	paint.set_shader_parameter("tone",load("res://art/hides/%s_tone.webp" % name))
+	paint.set_shader_parameter("relief",load("res://art/hides/%s_relief.webp" % name))
+	for key in looks:
+		paint.set_shader_parameter(key,looks[key])
+	return paint
+
+# Give every part of a model the hide its Blender material is named after.
+static func dress(model: Node3D, hides: Dictionary) -> void:
+	for part in model.find_children("*","MeshInstance3D",true,false):
+		var paint: Material = part.mesh.surface_get_material(0)
+		if paint and hides.has(paint.resource_name):
+			part.material_override = hides[paint.resource_name]
+
 static func flame(parent: Node, at: Vector3, size: Vector2, hot := Vector3(2.6,1.7,.55), cool := Vector3(1.7,.28,.03)) -> MeshInstance3D:
 	var card := QuadMesh.new()
 	card.center_offset = Vector3(0,.5,0)

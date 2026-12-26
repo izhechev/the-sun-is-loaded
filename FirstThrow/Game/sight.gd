@@ -73,10 +73,35 @@ func wave_countdown(seconds: float) -> void:
 		wave_time = seconds
 		queue_redraw()
 
+var bait_at := Vector2(-1,-1)
+var bait_time := 0.
+
+# The boss's mouth is open: a golden ring closes around it while the chance lasts.
+func bait(open: bool, at: Vector2, time: float) -> void:
+	var next := at if open else Vector2(-1,-1)
+	if next != bait_at or open:
+		bait_at = next
+		bait_time = maxf(0.,time)
+		queue_redraw()
+
 func _draw() -> void:
 	var center := size*.5
+	if bait_at.x >= 0.:
+		var unit := size.y/750.
+		var r := lerpf(118.,64.,bait_time)*unit
+		var tint := Color("ffd15c")
+		for ring in [[7.,.16],[3.2,.95]]:
+			for k in 4:
+				var a := TAU*k/4.+bait_time*1.3
+				draw_arc(bait_at,r,a+.20,a+TAU/4.-.20,28,Color(tint,ring[1]),ring[0]*unit,true)
+		for k in 4:
+			var a := TAU*k/4.+bait_time*1.3
+			var way := Vector2.from_angle(a)
+			var tip := bait_at+way*(r-9.*unit)
+			draw_colored_polygon(PackedVector2Array([tip,tip+(way*15.+way.orthogonal()*7.)*unit,tip+(way*15.-way.orthogonal()*7.)*unit]),tint)
 	if wave_time >= 0.:
-		var p := center+Vector2(0,104)
+		# Low enough to leave the crab's face free.
+		var p := center+Vector2(0,size.y*.255)
 		var now := wave_time < .52
 		if now:
 			var wide := Trim.key_width("Space",30.)+12.+Trim.wide(Trim.TITLE,"Jump!",30)

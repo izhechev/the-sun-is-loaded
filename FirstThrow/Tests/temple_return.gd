@@ -22,6 +22,7 @@ func walk(keys: Array, seconds: float) -> void:
 
 func _initialize():
 	await process_frame
+	preload("res://health.gd").rigged = [0,4,1,5]
 	game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -38,7 +39,7 @@ func _initialize():
 	check(h.jelly == 3 and h.twin == 3,"Supernova hits both guardians")
 	walk(["walk_left"],1.05)
 	walk(["walk_forward"],1.99)
-	check(h.level==5 and not game.sea.visible,"Retreat to cleared Forge")
+	check(h.level==5 and not game.temple.visible,"Retreat to cleared Forge")
 	h.enter_portal(7)
 	check(h.jelly==3 and h.twin==3,"Preserve guardian hearts")
 	h.pocket = 3
@@ -46,9 +47,9 @@ func _initialize():
 	for i in 3:
 		h.hit_jelly()
 		h.hit_jelly(true)
-	check(h.twin == 1 and h.finish_pending,"Hold the final squid hit")
-	game.advance(5.2)
-	check(h.twin == 0 and h.clear_met and h.xp == 60,"Finish squid after five seconds")
+	check(h.depleted() and h.xp == 60 and not h.clear_met,"Beat both guardians at once")
+	game.advance(2.)
+	check(h.portal_open and h.active_effect == 3 and h.speed() != 1.,"A quick win leaves the pill running")
 	game.queue_free()
 	await process_frame
 	game = load("res://first_throw.tscn").instantiate()
@@ -62,7 +63,7 @@ func _initialize():
 		game.advance(2.)
 		h.enter_portal(2 if room == 1 else (5 if room == 2 else 7))
 	game.advance(13.)
-	check(h.level==1 and h.player==3 and h.xp==0 and not game.sea.visible,"Death restarts in Glasshouse")
+	check(h.level==1 and h.player==3 and h.xp==0 and not game.temple.visible,"Death restarts in Glasshouse")
 	check(h._rooms[6]==Vector2i(5,5) and h.map_flags()==0,"Reset temple")
 	game.queue_free()
 	await create_timer(.48).timeout

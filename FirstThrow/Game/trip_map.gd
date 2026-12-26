@@ -2,11 +2,12 @@ extends Control
 # The way through the run, in the corner where it covers nothing you need to see.
 const Trim := preload("res://trim.gd")
 const SIZE := Vector2(212,132)
-const NODES := [Vector2(81,76),Vector2(81,30),Vector2(31,76),Vector2(131,76),Vector2(131,30),Vector2(31,30),Vector2(181,30)]
-const LINKS := [[0,1,1],[0,2,1],[0,3,1],[1,4,2],[1,5,2],[4,6,16]]
+const NODES := [Vector2(81,76),Vector2(81,30),Vector2(31,76),Vector2(131,76),Vector2(131,30),Vector2(31,30),Vector2(181,30),Vector2(181,76)]
+const LINKS := [[0,1,1],[0,2,1],[0,3,1],[1,4,2],[1,5,2],[4,6,16],[6,7,64]]
 const INK := Color("0b1b2d")
 var current := 1
 var cleared := 0
+var day := 1
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -17,11 +18,12 @@ func _ready() -> void:
 func place() -> void:
 	position = Vector2(26.,get_viewport().get_visible_rect().size.y-SIZE.y-26.)
 
-func refresh(room: int, flags: int) -> void:
-	if current != room or cleared != flags:
+func refresh(room: int, flags: int, morning := 1) -> void:
+	if current != room or cleared != flags or day != morning:
 		current = room
 		cleared = flags
-		accessibility_name = "Map. You are in "+Trim.ROOM_NAMES[room]
+		day = morning
+		accessibility_name = "Map. You are in %s, day %d" % [Trim.ROOM_NAMES[room],day]
 		queue_redraw()
 
 func _draw() -> void:
@@ -48,7 +50,10 @@ func _draw() -> void:
 			draw_circle(badge,6.6,INK,true,-1.,true)
 			draw_circle(badge,5.4,Trim.GOOD,true,-1.,true)
 			draw_polyline(PackedVector2Array([badge+Vector2(-2.6,.1),badge+Vector2(-.7,2.1),badge+Vector2(2.8,-2.1)]),INK,1.7,true)
-	draw_string(Trim.NAME,Vector2(0,118),Trim.ROOM_NAMES[current],HORIZONTAL_ALIGNMENT_CENTER,size.x,17,(Trim.ROOMS[current] as Color).lerp(Color.WHITE,.35))
+	var words: String = Trim.ROOM_NAMES[current]
+	if day > 1:
+		words += "  ·  Day %d" % day
+	draw_string(Trim.NAME,Vector2(0,118),words,HORIZONTAL_ALIGNMENT_CENTER,size.x,17 if day == 1 else 14,(Trim.ROOMS[current] as Color).lerp(Color.WHITE,.35))
 
 func icon(i: int, at: Vector2, tint: Color) -> void:
 	draw_set_transform(at,0.,Vector2.ONE*.84)
@@ -83,4 +88,11 @@ func icon(i: int, at: Vector2, tint: Color) -> void:
 				draw_line(o+Vector2(x,-5),o+Vector2(x,7),tint,2.)
 			draw_colored_polygon(PackedVector2Array([o+Vector2(-11,-5),o+Vector2(0,-12),o+Vector2(11,-5)]),tint)
 			draw_line(o+Vector2(-11,9),o+Vector2(11,9),tint,2.4,true)
+		7:
+			# A covered sun with two slanted eyes.
+			draw_colored_polygon(Trim.ring_points(o,12,14.,9.5),tint)
+			draw_circle(o,9.2,INK,true,-1.,true)
+			for side in [-1.,1.]:
+				draw_colored_polygon(PackedVector2Array([o+Vector2(side*1.4,-.6),o+Vector2(side*6.8,-4.4),o+Vector2(side*5.6,.8)]),tint)
+			draw_colored_polygon(PackedVector2Array([o+Vector2(-5.6,2.6),o+Vector2(-3.4,5.4),o+Vector2(-1.7,3.2),o+Vector2(0,6.2),o+Vector2(1.7,3.2),o+Vector2(3.4,5.4),o+Vector2(5.6,2.6)]),tint)
 	draw_set_transform(Vector2.ZERO)

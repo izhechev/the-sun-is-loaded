@@ -1,0 +1,92 @@
+extends Node3D
+# What the moth, the crab, the squid and the boss have in common. A fight puts one or two of them on stage.
+# Each has its own attacks and timing. `turn` in advance() says whether it may start a new attack now.
+signal marked
+signal fired
+signal resolved(hit: bool)
+
+const Shapes = preload("res://shapes.gd")
+const Decor := preload("res://decor.gd")
+const Nerves := preload("res://menace.gd")
+const Face := preload("res://evil_face.gd")
+
+var nerves: Nerves
+var face := Face.new()
+var body := Node3D.new()
+var home := Vector3.ZERO
+var alone := true
+var alive := false
+var age := 0.
+var clock := 0.       # time in the current attack
+var hurt := 0.
+var fallen := 0.      # 0 to 1 while it falls apart
+var shoves := false   # its last attack was its own body, so it pushes you back
+
+# Step on stage. `living` is false in a room that is already cleared.
+func enter(at: Vector3, living: bool, single := true) -> void:
+	home = at
+	alive = living
+	alone = single
+	visible = living
+	age = 0.
+	clock = 0.
+	hurt = 0.
+	fallen = 0. if living else 1.
+	nerves.reset()
+	cancel()
+
+# A dark, wet ball for the iris to slide over.
+func eyeball(parent: Node3D, size: Vector3) -> void:
+	var ball := Shapes.ball(parent,Vector3.ZERO,1.,"1a0a18")
+	ball.scale = size
+	ball.material_override.roughness = .18
+
+func leave() -> void:
+	alive = false
+	hide()
+	cancel()
+
+# Something is on its way to you.
+func busy() -> bool:
+	return false
+
+func cancel() -> void:
+	pass
+
+func strike() -> void:
+	hurt = .24
+	nerves.wound()
+
+func defeat() -> void:
+	alive = false
+	cancel()
+
+func center() -> Vector3:
+	return body.position
+
+# Where the exclamation mark goes, and how far along the warning is. Below zero there is none.
+func crest() -> Vector3:
+	return center()+Vector3.UP*1.22
+
+func warning() -> float:
+	return -1.
+
+func wave_eta(_viewer: Vector3) -> float:
+	return -1.
+
+func instruction(_viewer: Vector3) -> String:
+	return ""
+
+func radii() -> Vector3:
+	return Vector3.ONE
+
+func advance(_dt: float, _viewer: Vector3, _height: float, _turn: bool) -> void:
+	pass
+
+# Nothing left to aim at. Stay and enjoy it.
+func linger(_dt: float, _viewer: Vector3) -> void:
+	pass
+
+# Fall apart. `t` runs from 0 to 1.
+func perish(_t: float) -> void:
+	pass

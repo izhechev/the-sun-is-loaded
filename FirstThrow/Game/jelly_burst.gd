@@ -9,6 +9,7 @@ var glints: Array[MeshInstance3D] = []
 var start_pose: Transform3D
 var direction := 1.
 var shadow_weight := 1.
+var gel := ShaderMaterial.new()
 
 func setup(model: Node3D, eyes: Array[Node3D]) -> void:
 	name = "Jelly burst"
@@ -39,11 +40,17 @@ func setup(model: Node3D, eyes: Array[Node3D]) -> void:
 	pearl.height = 2.
 	pearl.radial_segments = 24
 	pearl.rings = 12
-	var gel := ShaderMaterial.new()
 	gel.shader = DropShader
 	for i in COUNT:
 		drops.append(mesh_part(self,pearl,gel))
 	glints = preload("res://shapes.gd").make_glints(self,7)
+
+# The drops are made of the same stuff as the body.
+func recolor(dark: Color, middle: Color, light: Color, molten: float) -> void:
+	for entry in [["dark",dark],["middle",middle],["light",light]]:
+		var c: Color = entry[1].srgb_to_linear()
+		gel.set_shader_parameter(entry[0],Vector3(c.r,c.g,c.b))
+	gel.set_shader_parameter("molten",molten)
 
 func mesh_part(parent: Node3D, mesh: Mesh, surface: Material) -> MeshInstance3D:
 	var piece := MeshInstance3D.new()

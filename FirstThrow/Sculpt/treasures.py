@@ -1,4 +1,4 @@
-# The portal frame with its seven emblems, and everything you can pick up.
+# The portal frame with its eight emblems, the horns of the boss's door, and everything you can pick up.
 from math import exp
 from kit import *
 
@@ -77,9 +77,41 @@ def frame():
     em[6] = lf+tube('Gilt', [(0, -.03, .02), (.01, -.14, .02)], .010, GOLD, 6)
     # 7 Sunken Temple: a scallop.
     em[7] = grid('Gilt', lambda u, v: (.150*v*sin(pi*(u-.5)*1.15)*(1+.05*cos(u*pi*13)), -.10+.245*v*cos(pi*(u-.5)*1.15), .030*sin(pi*v*.8)+.010*cos(u*pi*13)*v), 52, 5, GOLD)+box('Gilt', .11, .035, .03, GOLD, .008).move(0, -.105, .01)
+    # 8 Boss: a covered sun with slanted eyes.
+    b = ring('Gilt', .098, .017, GOLD, 36, 6).turn(x=pi/2)
+    for i in range(14):
+        b += spike('Gilt', .062 if i % 2 == 0 else .040, .024, .016, GOLD, 0., 4).move(0, .108, 0).turn(z=tau*i/14)
+    for k in (-1, 1):
+        b += extrude([(k*.012, -.006), (k*.070, .040), (k*.058, -.014)], .018, RED, .010, .006, 'Glow')
+    b += extrude([(-.058, -.034), (-.036, -.066), (-.018, -.042), (0, -.074), (.018, -.042), (.036, -.066), (.058, -.034)], .016, GOLD, .008, .005)
+    em[8] = b
     for k, shape in em.items():
         r.node('Emblem%d' % k, (0, z, .118)); r.put(shape, 'Emblem%d' % k)
     r.write('portal.glb', bake=True, reach=.25)
+
+
+def horns():
+    """What marks the way to the boss: two horns on the frame and teeth all the way around the opening."""
+    r = Room('Horns')
+    X, Y = 1.50, 1.77
+    bone = lambda v: mix('#efe2c4', '#8a6a48', ease(.55, 1.0, np.hypot(v[:, 0]/X, v[:, 1]/Y)))
+    for i in range(34):
+        a = tau*(i+.5)/34
+        x, y = X*.955*cos(a), Y*.955*sin(a)
+        # Long at the top and the bottom, short at the sides, like a mouth.
+        length = (.15+.30*abs(sin(a))**1.6)*(1. if i % 2 == 0 else .68)
+        inward = math.atan2(-sin(a)/X, -cos(a)/Y)
+        w = .062+.050*abs(sin(a))
+        pts = [(0, -.04, 0), (0, length*.30, .045), (0, length*.68, .040), (0, length, -.020)]
+        r.put(tube('Gloss', smooth_path(pts, 9), w*(1-np.linspace(0, 1, 10)**1.6)+.004, '#ffffff', 9).turn(z=inward-pi/2).move(x, y, .03).tint(lambda v, c: bone(v)))
+        r.put(ball('Gloss', w*1.12, w*.8, w*.95, '#7a1420', 10, 7).turn(z=inward-pi/2).move(x, y, .025))
+    for s in (-1, 1):
+        path = smooth_path([(s*.62, 1.62, .02), (s*.98, 1.98, .06), (s*1.50, 2.24, .10), (s*1.98, 2.16, .22), (s*2.12, 1.80, .36)], 30)
+        rad = .175*(1-np.linspace(0, 1, 31)**1.7)+.006
+        rad = rad*(1+.07*np.sin(np.linspace(0, 1, 31)*64))
+        r.put(tube('Bark', path, rad, lambda v: mix('#2a1a22', '#cbb48c', ease(1.35, 2.10, np.abs(v[:, 0]))), 14))
+        r.put(ring('Gilt', .185, .034, GOLD, 26, 7).turn(z=s*-.75).move(s*.80, 1.79, .035))
+    r.write('horns.glb', reach=.3)
 
 
 def heart_outline(s, n=40):
@@ -161,4 +193,4 @@ def studs8(rad):
 
 
 if __name__ == '__main__':
-    frame(); pickups()
+    frame(); horns(); pickups()

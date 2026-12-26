@@ -46,8 +46,6 @@ func handle(key: Key, h: Health) -> bool:
 			note = "Hearts already full"
 		elif selection in [1,2] and not h.take(Health.SHIELD if selection == 1 else Health.FLARE):
 			note = "Item slot full"
-		elif selection >= 3 and h.all_clear():
-			note = "No fights left"
 		elif selection >= 3 and h.pocket >= 0:
 			note = "Pocket full"
 		else:

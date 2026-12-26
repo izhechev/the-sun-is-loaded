@@ -1,7 +1,7 @@
 extends Control
 # The name of the place, for a moment, when you arrive. The very first time, the name of the game.
 const Trim := preload("res://trim.gd")
-const LINES := ["","Trip one","Trip two","Treasure","Cursed","Trip three","Shop","Trip four"]
+const LINES := ["","Trip one","Trip two","Treasure","Cursed","Trip three","Shop","Trip four","Boss"]
 const HOLD := 2.5
 const OPENING := 3.6
 var room := 1
@@ -15,9 +15,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 # A room you have already finished needs no introduction.
-func arrive(level: int, known := false) -> void:
+func arrive(level: int, known := false, day := 1) -> void:
 	room = level
-	line = LINES[level]
+	line = "Day %d" % day if level == 1 and day > 1 else LINES[level]
 	quiet = known
 
 # Coming back to a saved run skips the opening and says so instead.
@@ -29,7 +29,7 @@ func welcome(words: String) -> void:
 func play(t: float) -> void:
 	if opening and t >= OPENING:
 		opening = false
-	var length := OPENING if opening else HOLD
+	var length := OPENING if opening else (2.2 if room == 8 else HOLD)
 	age = t
 	# The shop has its own sign over the counter.
 	visible = t < length and (opening or room != 6 and not quiet)
@@ -52,7 +52,8 @@ func _draw() -> void:
 		caps("First Throw",Vector2(middle,y+36.),17,Trim.PALE)
 		return
 	var hue: Color = Trim.ROOMS[room]
-	var name: String = Trim.ROOM_NAMES[room]
+	# Eclipse Hall belongs to its boss.
+	var name: String = Trim.ROOM_NAMES[room] if room != 8 or line != "Boss" else "Umbra"
 	var wide := Trim.wide(Trim.TITLE,name,58)
 	var y := size.y*.225+rise
 	caps(line,Vector2(middle,y-56.),16,hue)

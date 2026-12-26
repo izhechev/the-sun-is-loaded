@@ -5,7 +5,6 @@ const Nerves := preload("res://menace.gd")
 const EyeInk := preload("res://evil_eye.gdshader")
 const MouthInk := preload("res://mouth.gdshader")
 const SkinLips := preload("res://lips.gdshader")
-const BellLips := preload("res://lips_bell.gdshader")
 const RIM := deg_to_rad(62.)
 const SHUT := deg_to_rad(-40.)
 
@@ -71,12 +70,10 @@ func part(parent: Node3D, shape: Mesh, paint: Material) -> MeshInstance3D:
 	parent.add_child(piece)
 	return piece
 
-# Lids for creatures whose bodies use ordinary lit materials.
-static func leather() -> StandardMaterial3D:
-	var paint := StandardMaterial3D.new()
-	paint.vertex_color_use_as_albedo = true
-	paint.vertex_color_is_srgb = true
-	paint.roughness = .46
+# Lids for creatures whose bodies are lit by the room.
+static func leather() -> ShaderMaterial:
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://lid.gdshader")
 	return paint
 
 # `size` is the radius of the eyeball on each axis; `skin` paints the lids from their vertex colours.
@@ -96,12 +93,12 @@ func recolor(tone: Color) -> void:
 		eye.ink.set_shader_parameter("tone",Vector3(tone.r,tone.g,tone.b))
 
 # A real set of jaws behind a pair of lips. `spot` and `size` place it on the face; `shell` and `core` say how the face curves.
-func add_mouth(parent: Node3D, jaws: PackedScene, spot: Vector2, size: float, shell: Vector3, core: Vector3, looks := {}, bell := false) -> void:
+func add_mouth(parent: Node3D, jaws: PackedScene, spot: Vector2, size: float, shell: Vector3, core: Vector3, looks := {}) -> void:
 	mouth = Node3D.new()
 	mouth.name = "Mouth set"
 	parent.add_child(mouth)
 	maw.shader = MouthInk
-	lips.shader = BellLips if bell else SkinLips
+	lips.shader = SkinLips
 	for paint in [maw,lips]:
 		for entry in [["spot",spot],["size",size],["shell",shell],["core",core]]:
 			paint.set_shader_parameter(entry[0],entry[1])

@@ -1,31 +1,27 @@
-extends Node3D
-signal marked
-signal fired
-signal resolved(hit: bool)
-const Shapes = preload("res://shapes.gd")
+extends "res://creature.gd"
+# It hangs on slow, heavy wingbeats, marks where you stand and spits fire at that spot.
 const WINDUP := .98
 const FLIGHT := .72
-var body := Node3D.new()
 var wings: Array[Node3D] = []
 var missile := Node3D.new()
 var line := preload("res://charge_lane.gd").new()
-var age := 0.
-var clock := 0.
 var recovery := 0.
 var origin := Vector3.ZERO
 var locked := Vector3.ZERO
-var hurt := 0.
 var embers: Array[MeshInstance3D] = []
-var nerves := preload("res://menace.gd").new(7)
-var face := preload("res://evil_face.gd").new()
 var blades: Array[Node3D] = []
 var feelers: Array[Node3D] = []
-var tail := Node3D.new()
+var legs: Array[Node3D] = []
+var tail: Node3D
+var hides := {}
 var beat := 0.
 var kick := 0.
 var drift := 0.
 var heading := 0.
 var bank := 0.
+
+func _init() -> void:
+	nerves = Nerves.new(7)
 
 func oval(parent: Node3D, at: Vector3, dims: Vector3, color: String, glow := 0.) -> MeshInstance3D:
 	var part := Shapes.ball(parent,at,1.,color)
@@ -47,52 +43,30 @@ func _ready() -> void:
 	flame.omni_range = 1.65
 	flame.light_energy = 2.1
 	missile.add_child(flame)
+	var model: Node3D = preload("res://art/moth.glb").instantiate()
+	body.add_child(model)
+	hides = {
+		"Chitin":Decor.hide("moth",{"rough":.44,"shine":.50,"rim":.22,"rim_tone":Vector3(1.,.55,.25),"least":.10}),
+		"Fur":Decor.hide("moth",{"rough":.92,"shine":.10,"rim":.50,"rim_tone":Vector3(1.,.66,.34),"soak":.25,"under":Vector3(1.,.45,.15),"least":.16}),
+		"Wing":Decor.hide("moth",{"rough":.70,"shine":.25,"flutter":.075,"root":.75,"through":.55,"flicker":.55,"power":1.5,"least":.3},true)}
+	Decor.dress(model,hides)
 	# The abdomen curls forward like a wasp's when it takes aim.
-	body.add_child(tail)
-	tail.position = Vector3(0,.06,-.02)
-	oval(tail,Vector3(0,-.23,.02),Vector3(.32,.54,.29),"371732")
-	for i in 3:
-		oval(tail,Vector3(0,-.30-.15*i,.02),Vector3(.33-i*.038,.076,.307-i*.034),"ff7e18",.64)
-	oval(tail,Vector3(0,-.80,.03),Vector3(.045,.17,.045),"ffdb75",1.6)
-	for side in [-1,1]:
-		var wing := Node3D.new()
-		wings.append(wing)
-		body.add_child(wing)
-		wing.position = Vector3(.18*side,0,-.15)
-		for j in 2:
-			var blade := Node3D.new()
-			wing.add_child(blade)
-			blade.rotation.z = side*(.59 if j==0 else -.73)
-			blades.append(blade)
-			blade.scale = Vector3(1.,1.,1.) if j==0 else Vector3(.71,.81,.9)
-			oval(blade,Vector3(.77*side,0,0),Vector3(.84,.41,.091),"381436")
-			oval(blade,Vector3(.73*side,0,.027),Vector3(.75,.35,.08),"e12c32",.5)
-			for k in range(-1,2):
-				var vein := oval(blade,Vector3(.66*side,.15*k,.089),Vector3(.59,.077,.034),"ff9d1c",1.3)
-				vein.rotation.z = side*k*.19
-			for i in 3:
-				var rad := .238-i*.073
-				oval(blade,Vector3(1.11*side,0,.12+i*.027),Vector3(rad,rad,.041),["4b1034","ffcb44","611241"][i],.44)
-			for k in range(-2,3):
-				oval(blade,Vector3(side*(1.51-.046*k*k),.119*k,.055),Vector3(.039,.032,.025),"ffdb75",1.)
-		var feeler := Node3D.new()
-		feelers.append(feeler)
-		body.add_child(feeler)
-		feeler.position = Vector3(.15*side,.42,0)
-		var antenna := oval(feeler,Vector3(.14*side,.23,0),Vector3(.04,.33,.041),"41162e")
-		antenna.rotation.z = -side*.49
-		oval(feeler,Vector3(.29*side,.50,0),Vector3(.079,.098,.08),"ffb72c",1.6)
-		for j in 3:
-			var tuft := oval(body,Vector3(side*(.13+.135*j),-.086+.061*j,.16),Vector3(.175,.22,.19),"ffc372",.42)
-			tuft.rotation.z = -.63*side
-	oval(body,Vector3(0,.27,.12),Vector3(.48,.374,.375),"58213c",.15)
+	tail = model.find_child("Tail",true,false)
+	for side in ["L","R"]:
+		wings.append(model.find_child("Wing"+side,true,false))
+		blades.append(model.find_child("Fore"+side,true,false))
+		blades.append(model.find_child("Hind"+side,true,false))
+		blades[-1].scale = Vector3(.71,.81,.9)
+		feelers.append(model.find_child("Feeler"+side,true,false))
+		for i in 3:
+			legs.append(model.find_child("Leg%s%d" % [side,i],true,false))
 	for side in [-1,1]:
 		var eye := Vector3(.213*side,.275,.425)
 		var size := Vector3(.155,.172,.112)
 		oval(body,eye,size,"17060f")
-		face.add_eye(body,eye,size*1.01,Color(1.,.46,.02),face.leather(),Color("70284a"),Color("1c0713"),Color(1.,.10,.01))
+		face.add_eye(body,eye,size*1.01,Color(1.,.46,.02),face.leather(),Color("5e2a34"),Color("1c0713"),Color(1.,.10,.01))
 	face.add_mouth(body,preload("res://art/jaws_moth.glb"),Vector2(0,.085),.205,Vector3(.48,.42,.37),Vector3(0,.20,.12),
-		{"gape":.70,"curve":.36,"skin":Vector3(.085,.022,.045),"inner":Vector3(.045,.004,.012),"room":Vector3(.85,.42,.18)})
+		{"gape":.70,"curve":.36,"skin":Vector3(.060,.016,.030),"inner":Vector3(.045,.004,.012),"room":Vector3(.85,.42,.18)})
 	add_child(face)
 	oval(missile,Vector3.ZERO,Vector3.ONE*.225,"ff3904",2.)
 	oval(missile,Vector3(0,0,.075),Vector3.ONE*.181,"ffda49",3.)
@@ -102,21 +76,18 @@ func _ready() -> void:
 	embers = Shapes.make_glints(self,28)
 	hide()
 
-func reset(at: Vector3, alive: bool) -> void:
-	visible = alive
-	body.position = at
+func enter(at: Vector3, living: bool, single := true) -> void:
+	super(at,living,single)
+	# Its wings need room.
+	home.x *= 1.22
+	body.position = home
 	body.rotation = Vector3.ZERO
 	body.scale = Vector3.ONE*.01
-	age = 0.
-	clock = 0.
-	hurt = 0.
 	kick = 0.
 	drift = 0.
 	heading = 0.
 	bank = 0.
-	nerves.reset()
 	recovery = 2.
-	cancel()
 	for ember in embers:
 		ember.hide()
 
@@ -124,7 +95,19 @@ func cancel() -> void:
 	line.hide()
 	missile.hide()
 
-func collapse(t: float) -> void:
+func busy() -> bool:
+	return missile.visible
+
+func radii() -> Vector3:
+	return Vector3(.74,.68,.44)
+
+func warning() -> float:
+	return clock/WINDUP if line.visible else -1.
+
+func instruction(_viewer: Vector3) -> String:
+	return "Sidestep the fireball!" if missile.visible else "Aim for the moth"
+
+func perish(t: float) -> void:
 	cancel()
 	body.scale = Vector3.ONE*maxf(.001,1.-smoothstep(.0,.48,t))
 	body.rotation.z = t*4.
@@ -136,11 +119,9 @@ func collapse(t: float) -> void:
 		point.scale = Vector3.ONE*maxf(.001,.12*sin(PI*t))
 		point.rotation.z = a+t*5.
 
-# It hangs on slow, heavy wingbeats. To aim, the wings open wide and stay there. To fire, they close once.
+# To aim, the wings open wide and stay there. To fire, they close once.
 func stalk(dt: float, viewer: Vector3, aim := 0., strike := 0.) -> void:
 	age += dt
-	if hurt > .23:
-		nerves.wound()
 	hurt = maxf(0.,hurt-dt)
 	nerves.advance(dt,aim,strike)
 	var hold := nerves.ease_to("hold",smoothstep(0.,.45,aim),.20,dt)
@@ -161,24 +142,36 @@ func stalk(dt: float, viewer: Vector3, aim := 0., strike := 0.) -> void:
 		blades[i*2].rotation.z = -side*(.42+.32*hold)
 		blades[i*2+1].rotation.z = -side*(-.63-.22*hold)
 		feelers[i].rotation = Vector3(-.50+.72*hold+.08*sin(age*.8+i),0.,side*.12*sin(age*.65+i*1.4))
+	for i in 6:
+		# The legs hang and pluck at the air, then reach for you.
+		var side := -1. if i < 3 else 1.
+		var pluck := sin(age*.9-i*.8)
+		legs[i].rotation = Vector3(.10*pluck-.55*hold+.50*clap,side*(.08*pluck-.20*hold),side*(.10*sin(age*.6+i)+.22*hold-.30*clap))
+	# The fire in its wings wakes up while it takes aim.
+	hides["Wing"].set_shader_parameter("power",.78+.75*hold+.8*flinch)
+	hides["Chitin"].set_shader_parameter("power",.9+2.2*hold+1.5*clap)
+	for paint in hides.values():
+		paint.set_shader_parameter("hit",flinch*.7)
 	face.express(nerves,viewer,flinch*.45)
 
-# Nothing left to aim at. Stay and enjoy it.
 func linger(dt: float, viewer: Vector3) -> void:
+	if missile.visible:
+		cancel()
+		recovery = 1.36
 	stalk(dt,viewer)
 
-func advance(dt: float, viewer: Vector3) -> void:
+func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 	var aiming := recovery <= 0. and clock < WINDUP
 	stalk(dt,viewer,clampf(clock/WINDUP*2.2,0.,1.) if aiming else 0.,1. if recovery <= 0. and not aiming and clock < WINDUP+.35 else 0.)
 	if recovery > 0.:
-		# It drifts across the room and slows down at each end. The path waits while it takes aim.
+		# It drifts across the room and slows down at each end, also while it waits for its turn. The path stops while it takes aim.
 		var pace := nerves.ease_to("pace",1. if recovery > .50 else 0.,.38,dt)
 		drift += dt*pace
 		var old := body.position.x
-		body.position.x = .92*sin(1.15*drift+.22*sin(2.3*drift))
+		body.position.x = home.x+(.92 if alone else .34)*sin(1.15*drift+.22*sin(2.3*drift))
 		bank = lerpf(bank,-.13*clampf((body.position.x-old)/maxf(dt,.0001)/1.4,-1.,1.),1.-exp(-dt*3.5))
 		body.position.y = 1.92+.16*sin(drift*.95)-.035*sin(beat+.45*sin(beat))*pace+2.3*(1.-smoothstep(0.,1.05,age))
-		recovery = maxf(0.,recovery-dt)
+		recovery = maxf(0. if turn else .51,recovery-dt)
 		if recovery > 0.:
 			return
 		clock = 0.

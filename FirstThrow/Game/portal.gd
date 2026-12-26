@@ -1,11 +1,12 @@
 extends Node3D
 # A carved ring you can look through. The frame is modelled in Sculpt/treasures.py, the pictures come from Sculpt/views.gd.
 const Decor := preload("res://decor.gd")
-const VIEWS := [null,preload("res://art/views/1.webp"),preload("res://art/views/2.webp"),preload("res://art/views/3.webp"),preload("res://art/views/4.webp"),preload("res://art/views/5.webp"),preload("res://art/views/6.webp"),preload("res://art/views/7.webp")]
-const HUES := [Color.WHITE,Color("4df0a8"),Color("5ab8ff"),Color("ffc23a"),Color("e548ff"),Color("ff7424"),Color("a4ec3a"),Color("36e4e0")]
+const VIEWS := [null,preload("res://art/views/1.webp"),preload("res://art/views/2.webp"),preload("res://art/views/3.webp"),preload("res://art/views/4.webp"),preload("res://art/views/5.webp"),preload("res://art/views/6.webp"),preload("res://art/views/7.webp"),preload("res://art/views/8.webp")]
+const HUES := [Color.WHITE,Color("4df0a8"),Color("5ab8ff"),Color("ffc23a"),Color("e548ff"),Color("ff7424"),Color("a4ec3a"),Color("36e4e0"),Color("ff2038")]
 var paint := ShaderMaterial.new()
 var gems := {}
 var frame: Node3D
+var horns: Node3D
 var glow := OmniLight3D.new()
 var stars: Array[MeshInstance3D]
 var age := 0.
@@ -25,6 +26,8 @@ func _ready() -> void:
 	add_child(face)
 	frame = Decor.place(self,preload("res://art/portal.glb"),gems,{"Glow":{"power":1.7},"Gilt":{"rough":.24,"glow":.10}})
 	frame.position.z = .02
+	horns = Decor.place(self,preload("res://art/horns.glb"),{},{"Gloss":{"rough":.24,"velvet":.10}})
+	horns.position.z = .02
 	glow.omni_range = 3.4
 	glow.light_energy = 1.5
 	glow.position = Vector3(0,-.3,.7)
@@ -45,8 +48,10 @@ func open_at(home: Vector3, to := 2, small := false, text := "") -> void:
 	paint.set_shader_parameter("hue",Vector3(ink.r,ink.g,ink.b))
 	gems["Glow"].set_shader_parameter("tint",Vector3(ink.r,ink.g,ink.b))
 	glow.light_color = hue
-	for i in range(1,8):
+	for i in range(1,9):
 		frame.find_child("Emblem%d" % i,true,false).visible = i == to
+	# You can tell the boss's door from across the room.
+	horns.visible = to == 8
 	age = 0.
 	show()
 

@@ -19,6 +19,7 @@ func key(code: Key, echo := false) -> void:
 
 func _initialize() -> void:
 	await process_frame
+	preload("res://health.gd").rigged = [0,4,1,5]
 	var game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	current_scene = game
