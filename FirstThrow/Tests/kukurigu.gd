@@ -34,7 +34,7 @@ func _initialize() -> void:
 	Health.rigged = {}
 	await create_timer(.48).timeout
 	print("Kukurigu — %d passed, %d failed" % [passed,failed])
-	quit(0 if failed == 0 and passed == 93 else 1)
+	quit(0 if failed == 0 and passed == 95 else 1)
 
 # --- Which boss, on which day ---
 
@@ -323,6 +323,19 @@ func extras() -> void:
 	attack(k.Act.VANE)
 	game.advance(2.4)
 	check(h.player == 3 and h.bag.is_empty(),"A shield takes the arrow")
+	top(21)
+	h.bag = {h.Items.CACTUS:1}
+	attack(k.Act.PECK)
+	for i in 100:
+		game.advance(DT)
+		if h.player < 3:
+			break
+	check(h.jelly == 19 and k.stage == 1 and k.act == k.Act.ROAR,"A cactus in his beak can cost him two feathers, and he is not stuck then")
+	top(2)
+	h.bag = {h.Items.CACTUS:1}
+	attack(k.Act.PECK)
+	game.advance(2.2)
+	check(h.depleted() and h.player == 3 and not k.alive,"Or his last hearts, before he can take one of yours")
 
 func saving() -> void:
 	top(17)

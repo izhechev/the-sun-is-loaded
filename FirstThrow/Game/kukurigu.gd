@@ -408,6 +408,9 @@ func peck(dt: float, viewer: Vector3) -> void:
 	scatter()
 	made.emit("kuku_peck")
 	land(absf(viewer.x-locked.x) < HALF and viewer.z <= locked.z+.7 and viewer.z > locked.z-3.2,true)
+	# A cactus can hurt him so much that he has other things on his mind now.
+	if act != Act.PECK or not alive:
+		return
 	if launched == volley:
 		act = Act.STUCK
 		made.emit("kuku_stuck")
