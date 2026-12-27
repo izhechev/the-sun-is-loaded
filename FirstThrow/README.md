@@ -33,7 +33,7 @@ No room stands where it stood on the last floor you saw or looks the same, and t
 
 The map in the lower left shows the way to the boss. A question mark is a room you know nothing about yet, and side rooms appear once you've found their door.
 
-Press **Esc** to see your seed. Type another one to play that floor, or click **New run** and let the game pick.
+Press **Esc** to see your seed. Type another one to play that floor, or click **New run** and let the game pick. The [website](https://izhechev.github.io/the-sun-is-loaded/#rooms) draws the map of any seed.
 
 ## Twelve places
 

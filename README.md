@@ -2,7 +2,7 @@
 
 ![A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet](FirstThrow/pictures/glasshouse.jpg)
 
-A first-person roguelike where the morning keeps starting over and the rooms never come in the same order twice. Throw the sun, step sideways and hit a second creature on the return. At the far end waits Umbra, a dead moon that swallows suns.
+A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun, step sideways and hit a second creature on the return. At the far end waits Umbra, a dead moon that swallows suns.
 
 ## Play
 

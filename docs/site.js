@@ -83,13 +83,12 @@ function portals() {
   const gates = [...document.querySelectorAll('.portal')].map((box, i) => {
     const view = box.querySelector('.view');
     const link = box.closest('a');
-    const gate = { box, view, link, canvas: document.createElement('canvas'), open: 0, wanted: 0, age: 3+i*2.7, ready: false,
-      hue: [0, 2, 4].map(n => (parseInt(box.dataset.hue.slice(n, n+2), 16)/255)**2.2) };
+    const gate = { box, view, link, canvas: document.createElement('canvas'), open: 0, wanted: 0, age: 3+i*2.7, ready: false, texture: gl.createTexture() };
     gate.ink = gate.canvas.getContext('2d');
     for (const [name, wanted] of [['pointerenter', 1], ['focus', 1], ['pointerleave', 0], ['blur', 0]])
       link.addEventListener(name, () => { gate.wanted = wanted; wake(); });
     const load = () => {
-      gate.texture = gl.createTexture();
+      gate.hue = [0, 2, 4].map(n => (parseInt(box.dataset.hue.slice(n, n+2), 16)/255)**2.2);
       gl.bindTexture(gl.TEXTURE_2D, gate.texture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, view);
       for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
@@ -97,7 +96,9 @@ function portals() {
       gate.ready = true;
       wake();
     };
-    if (view.complete && view.naturalWidth) load(); else view.addEventListener('load', load);
+    // Another floor puts another picture behind the portal.
+    view.addEventListener('load', load);
+    if (view.complete && view.naturalWidth) load();
     return gate;
   });
 
@@ -137,7 +138,135 @@ function portals() {
   addEventListener('resize', wake);
   new IntersectionObserver(([entry]) => { near = entry.isIntersecting; wake(); }, { rootMargin: '10%' }).observe(document.querySelector('.map'));
 }
+const seats = [...document.querySelectorAll('.map li')].map(item => ({ item, room: Number(item.dataset.room), box: item.querySelector('.portal'), view: item.querySelector('.view') }));
 portals();
+
+// ---- The seed: these are the game's own dice (seed.gd and health.gd), so a seed gives the same floor here and there ----
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const HOMES = {
+  1: [[0, 1], [1, 1], [4, 2], [6, 3]],
+  2: [[0, 2], [1, 2], [2, 1], [3, 3], [4, 3], [5, 1], [6, 3], [7, 4], [8, 1], [9, 1], [10, 4]],
+  5: [[0, 2], [1, 3], [4, 2], [6, 3]],
+  7: [[0, 1], [2, 5], [3, 3], [5, 6], [7, 2], [8, 5]] };
+
+function dice(text, day = 1) {
+  const cut = n => BigInt.asUintN(64, n);
+  const more = (1442695040888963407n << 1n) | 1n;
+  const number = [...text].reduce((sum, letter) => sum*32n+BigInt(LETTERS.indexOf(letter)), 0n);
+  let state = cut(more);
+  state = cut(cut(state+number*1000003n+BigInt(day)*7919n)*6364136223846793005n+cut(more));
+  const roll = () => {
+    const old = state;
+    state = cut(old*6364136223846793005n+cut(more));
+    const x = Number(BigInt.asUintN(32, ((old >> 18n) ^ old) >> 27n)), turn = Number(old >> 59n);
+    return ((x >>> turn) | (x << (-turn & 31))) >>> 0;
+  };
+  // A whole number from 0 to `top`, all equally likely. With one choice there is no roll.
+  const upTo = top => {
+    if (!top) return 0;
+    const count = top+1, least = (2**32-count)%count;
+    let n;
+    do n = roll(); while (n < least);
+    return n%count;
+  };
+  const pick = list => list[upTo(list.length-1)];
+  const shuffle = list => {
+    const deck = [...list];
+    for (let i = deck.length-1; i > 0; i--) {
+      const j = upTo(i);
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  };
+  return { upTo, pick, shuffle };
+}
+
+function deal(text) {
+  const { upTo, pick, shuffle } = dice(text);
+  const order = shuffle([1, 2, 5, 7]), later = order.slice(1);
+  const doors = { 6: pick(later) };
+  [doors[3], doors[4]] = shuffle([order[0], ...order].filter(room => room !== doors[6]));
+  const looks = {}, fights = {};
+  for (const room of [1, 2, 5, 7]) looks[room] = upTo(2);
+  const draw = (room, pair) => pick(HOMES[room].flatMap(([fight, often]) =>
+    (fight >= 4) === pair && !Object.values(fights).includes(fight) ? Array(often).fill(fight) : []));
+  fights[order[0]] = draw(order[0], false);
+  const quiet = pick(later);
+  for (const room of [1, 5, 7, 2]) if (room !== order[0]) fights[room] = draw(room, room !== quiet);
+  const prize = 2+upTo(2), pill = upTo(5), gifts = shuffle([1, 2, 3]);
+  return { order, doors, looks, fights, prize, pill, gifts, traps: shuffle([...later, 4]).slice(0, 2) };
+}
+
+const PLACES = {
+  1: ['Glasshouse', '4df0a8'], 11: ['Night Garden', '28e8c4'], 21: ['Frost House', '9cd8ff'],
+  2: ['Moon Court', '5ab8ff'], 12: ['Blood Moon', 'ff3222'], 22: ['Blossom Court', 'ff9cc4'],
+  5: ['Ember Forge', 'ff7424'], 15: ['Ghost Forge', '3c9cff'], 25: ['Poison Forge', '8cf01c'],
+  7: ['Sunken Temple', '36e4e0'], 17: ['Black Abyss', '5a5cff'], 27: ['Kelp Forest', 'e0b428'] };
+const form = document.querySelector('.seed');
+const field = form.querySelector('input');
+const list = document.querySelector('.map ul');
+let shown = 'VHXP4ARV';
+let round = 0;
+
+const tidy = words => {
+  const text = words.toUpperCase().replace(/[\s-]/g, '');
+  return text.length === 8 && [...text].every(letter => LETTERS.includes(letter)) ? text : '';
+};
+const pretty = text => text.slice(0, 4)+' '+text.slice(4);
+
+// Put every room in its place: the four fights and the boss in a row, the chest and the shop on one side, the cursed room on the other.
+function arrange(floor) {
+  for (const seat of seats) {
+    const { item, room, box, view } = seat;
+    const hangs = floor.doors[room];
+    const step = room === 8 ? 5 : floor.order.indexOf(hangs || room)+1;
+    seat.turn = step*3+(hangs ? (room === 4 ? 2 : 1) : 0);
+    item.style.setProperty('--step', step);
+    item.dataset.side = hangs ? (room === 4 ? 1 : -1) : 0;
+    const name = item.querySelector('.name');
+    if (floor.looks[room] !== undefined) {
+      const place = room+10*floor.looks[room];
+      name.textContent = PLACES[place][0];
+      box.dataset.hue = PLACES[place][1];
+      view.src = `portals/view-${place}.webp`;
+    }
+    name.querySelector('.mark')?.remove();
+    if (floor.traps.includes(room)) {
+      const mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.textContent = ' (trapped)';
+      name.append(mark);
+    }
+  }
+  list.append(...seats.sort((a, b) => a.turn-b.turn).map(seat => seat.item));
+}
+
+async function turnTo(text) {
+  shown = text;
+  const mine = ++round;
+  const floor = deal(text);
+  if (calm.matches) return arrange(floor);
+  const rings = () => seats.flatMap(({ box, turn }) => [...box.children].map(part => ({ part, turn })));
+  await Promise.allSettled(rings().map(({ part }) => part.animate([{ transform: 'scale(0)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished));
+  if (mine !== round) return;   // somebody dealt again in the meantime
+  arrange(floor);
+  for (const { part, turn } of rings()) {
+    for (const old of part.getAnimations()) old.cancel();
+    part.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.07)', offset: .65 }, { transform: 'scale(1)' }], { duration: 430, delay: (turn-3)*32, easing: 'ease-out', fill: 'backwards' });
+  }
+}
+form.hidden = false;
+form.addEventListener('submit', event => { event.preventDefault(); field.blur(); });
+field.addEventListener('input', () => {
+  const text = tidy(field.value);
+  if (text && text !== shown) turnTo(text);
+});
+field.addEventListener('blur', () => { field.value = pretty(shown); });
+form.querySelector('button').addEventListener('click', () => {
+  const text = [...crypto.getRandomValues(new Uint8Array(8))].map(n => LETTERS[n%32]).join('');
+  field.value = pretty(text);
+  turnTo(text);
+});
 
 // ---- Going through: the portal you pick opens until you are in the next room ----
 document.addEventListener('click', async event => {

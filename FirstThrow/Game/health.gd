@@ -171,6 +171,7 @@ static func lay_out(text: String, morning: int, before := {}) -> Dictionary:
 			break
 	return plan
 
+# The website draws the map of any seed with a copy of this in docs/site.js. Change both together.
 static func one_floor(dice: RandomNumberGenerator) -> Dictionary:
 	var path := Seed.shuffle(dice,ARENAS)
 	# The first room has space for two doors at its sides, the others for one. The shop waits until you have earned something.

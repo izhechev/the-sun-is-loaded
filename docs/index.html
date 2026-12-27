@@ -31,7 +31,7 @@
   <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="words">
     <h1>The Sun <br>Is Loaded</h1>
-    <p>A first-person roguelike where the morning keeps starting over and the rooms never come in the same order twice. Throw the sun, step sideways and hit a second monster on the return.</p>
+    <p>A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun, step sideways and hit a second monster on the return.</p>
     <p class="doors"><a class="go" href="#play">How to play it</a> <a class="look" href="#watch">Watch a full run</a></p>
   </div>
   <button class="hold" type="button" hidden>Pause video</button>
@@ -41,26 +41,49 @@
 
 <nav class="map" id="rooms" aria-labelledby="rooms-title">
   <div class="intro">
-    <h2 id="rooms-title">Eight rooms, joined by portals</h2>
-    <p>Clear a room and its portals open. Each one shows you what’s behind it, so pick one and go through.</p>
-    <p>Every run deals the rooms in another order. Lose your last heart and a new run begins.</p>
+    <h2 id="rooms-title">Another floor every run</h2>
+    <p>Every run grows from a seed of eight letters and numbers. It deals the order of the rooms, what they look like, who waits inside and which two of them are <span class="tied">trapped<span class="mark" aria-hidden="true"></span>.</span></p>
+    <form class="seed" hidden>
+      <label for="seed">Seed</label>
+      <input id="seed" type="text" value="VHXP 4ARV" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="seed-note">
+      <button class="look" type="button">Deal another floor</button>
+      <p id="seed-note">Type it into the game’s pause menu to play this floor, or type your own here to see its map.</p>
+    </form>
   </div>
   <ul role="list">
-    <li class="at-sun"><a href="#sun-vault"><span class="portal" data-hue="ffc23a"><img class="view" src="portals/view-3.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-3.webp" width="480" height="568" alt=""></span><span class="name">Sun Vault</span></a></li>
-    <li class="at-glass"><a href="#glasshouse"><span class="portal" data-hue="4df0a8"><img class="view" src="portals/view-1.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-1.webp" width="480" height="568" alt=""></span><span class="name">Glasshouse</span></a></li>
-    <li class="at-thorn"><a href="#thorn-vault"><span class="portal" data-hue="e548ff"><img class="view" src="portals/view-4.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-4.webp" width="480" height="568" alt=""></span><span class="name">Thorn Vault</span></a></li>
-    <li class="at-green"><a href="#green-room"><span class="portal" data-hue="a4ec3a"><img class="view" src="portals/view-6.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-6.webp" width="480" height="568" alt=""></span><span class="name">Green Room</span></a></li>
-    <li class="at-moon"><a href="#moon-court"><span class="portal" data-hue="5ab8ff"><img class="view" src="portals/view-2.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-2.webp" width="480" height="568" alt=""></span><span class="name">Moon Court</span></a></li>
-    <li class="at-forge"><a href="#ember-forge"><span class="portal" data-hue="ff7424"><img class="view" src="portals/view-5.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-5.webp" width="480" height="568" alt=""></span><span class="name">Ember Forge</span></a></li>
-    <li class="at-temple"><a href="#sunken-temple"><span class="portal" data-hue="36e4e0"><img class="view" src="portals/view-7.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-7.webp" width="480" height="568" alt=""></span><span class="name">Sunken Temple</span></a></li>
-    <li class="at-eclipse"><a href="#eclipse-hall"><span class="portal" data-hue="ff2038"><img class="view" src="portals/view-8.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-8.webp" width="552" height="653" alt=""></span><span class="name">Eclipse Hall</span></a></li>
+    <li data-room="7" data-side="0" style="--step: 1"><a href="#sunken-temple"><span class="portal" data-hue="e0b428"><img class="view" src="portals/view-27.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-7.webp" width="480" height="568" alt=""></span><span class="name">Kelp Forest</span></a></li>
+    <li data-room="3" data-side="-1" style="--step: 1"><a href="#sun-vault"><span class="portal" data-hue="ffc23a"><img class="view" src="portals/view-3.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-3.webp" width="480" height="568" alt=""></span><span class="name">Sun Vault</span></a></li>
+    <li data-room="4" data-side="1" style="--step: 1"><a href="#thorn-vault"><span class="portal" data-hue="e548ff"><img class="view" src="portals/view-4.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-4.webp" width="480" height="568" alt=""></span><span class="name">Thorn Vault</span></a></li>
+    <li data-room="1" data-side="0" style="--step: 2"><a href="#glasshouse"><span class="portal" data-hue="28e8c4"><img class="view" src="portals/view-11.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-1.webp" width="480" height="568" alt=""></span><span class="name">Night Garden<span class="mark"> (trapped)</span></span></a></li>
+    <li data-room="5" data-side="0" style="--step: 3"><a href="#ember-forge"><span class="portal" data-hue="8cf01c"><img class="view" src="portals/view-25.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-5.webp" width="480" height="568" alt=""></span><span class="name">Poison Forge</span></a></li>
+    <li data-room="6" data-side="-1" style="--step: 3"><a href="#green-room"><span class="portal" data-hue="a4ec3a"><img class="view" src="portals/view-6.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-6.webp" width="480" height="568" alt=""></span><span class="name">Green Room</span></a></li>
+    <li data-room="2" data-side="0" style="--step: 4"><a href="#moon-court"><span class="portal" data-hue="ff3222"><img class="view" src="portals/view-12.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-2.webp" width="480" height="568" alt=""></span><span class="name">Blood Moon<span class="mark"> (trapped)</span></span></a></li>
+    <li data-room="8" data-side="0" style="--step: 5"><a href="#eclipse-hall"><span class="portal" data-hue="ff2038"><img class="view" src="portals/view-8.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-8.webp" width="552" height="653" alt=""></span><span class="name">Eclipse Hall</span></a></li>
   </ul>
 </nav>
 
+<section class="places" aria-labelledby="places-title">
+  <h2 id="places-title">Four rooms, twelve places</h2>
+  <ul role="list">
+    <li><img src="places/glasshouse.webp" width="600" height="750" loading="lazy" alt="A pink jelly in a sunny glasshouse"><h3>Glasshouse</h3></li>
+    <li><img src="places/night-garden.webp" width="600" height="750" loading="lazy" alt="A dark green jelly between glowing mushrooms"><h3>Night Garden</h3></li>
+    <li><img src="places/frost-house.webp" width="600" height="750" loading="lazy" alt="A pale blue jelly in the snow, beside a snowman"><h3>Frost House</h3></li>
+    <li><img src="places/moon-court.webp" width="600" height="750" loading="lazy" alt="A blue jelly over a lake under a full moon"><h3>Moon Court</h3></li>
+    <li><img src="places/blood-moon.webp" width="600" height="750" loading="lazy" alt="A dark red jelly under a red moon"><h3>Blood Moon</h3></li>
+    <li><img src="places/blossom-court.webp" width="600" height="750" loading="lazy" alt="A pink and white jelly between cherry trees"><h3>Blossom Court</h3></li>
+    <li><img src="places/ember-forge.webp" width="600" height="750" loading="lazy" alt="A jelly of molten rock in front of a furnace"><h3>Ember Forge</h3></li>
+    <li><img src="places/ghost-forge.webp" width="600" height="750" loading="lazy" alt="An icy blue jelly between skulls and ghosts"><h3>Ghost Forge</h3></li>
+    <li><img src="places/poison-forge.webp" width="600" height="750" loading="lazy" alt="A bright green jelly between tanks of slime"><h3>Poison Forge</h3></li>
+    <li><img src="places/sunken-temple.webp" width="600" height="750" loading="lazy" alt="A sea green jelly among sunken pillars"><h3>Sunken Temple</h3></li>
+    <li><img src="places/black-abyss.webp" width="600" height="750" loading="lazy" alt="A glowing jelly in the dark, under giant jellyfish"><h3>Black Abyss</h3></li>
+    <li><img src="places/kelp-forest.webp" width="600" height="750" loading="lazy" alt="A golden jelly between tall kelp"><h3>Kelp Forest</h3></li>
+  </ul>
+</section>
+
 <section class="monsters" id="monsters" aria-labelledby="monsters-title">
   <div class="intro">
-    <h2 id="monsters-title">New fights every morning</h2>
-    <p>One monster or two, and never the same set twice in a row. Each of them keeps to its own ground.</p>
+    <h2 id="monsters-title">One monster or two</h2>
+    <p>Each of them keeps to its own ground. When there are two, they take turns.</p>
   </div>
   <ul role="list">
     <li>
@@ -93,6 +116,50 @@
         <h3>Lantern squid</h3>
         <p>Takes aim at you and fires a bubble. Step sideways.</p>
         <p>It lives in the temple and over the lake.</p>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<section class="monsters traps" id="traps" aria-labelledby="traps-title">
+  <div class="intro">
+    <h2 id="traps-title">Two rooms bite back</h2>
+    <p>Two rooms on every floor hold a trap. You’re warned when you walk in, and it never strikes while a monster attacks.</p>
+  </div>
+  <ul role="list">
+    <li>
+      <img src="traps/blade.webp" width="900" height="1076" loading="lazy" alt="A golden crescent with a hooked mouth full of fangs hangs over the floor">
+      <div>
+        <h3>The blade</h3>
+        <p>The crescent in the floor of Moon Court gets up, flies at you and comes back. Step out of its lane.</p>
+      </div>
+    </li>
+    <li>
+      <img src="traps/fire.webp" width="900" height="1076" loading="lazy" alt="Fire shoots out of two gutters in the floor of the forge">
+      <div>
+        <h3>The fire</h3>
+        <p>Two of the three gutters in the forge burn. Stand on the dark one.</p>
+      </div>
+    </li>
+    <li>
+      <img src="traps/eye.webp" width="900" height="1076" loading="lazy" alt="A giant yellow eye with bronze lids stares down in the sunken temple">
+      <div>
+        <h3>The eye</h3>
+        <p>The drowned sun of the temple opens its lids. Don’t move until it shuts.</p>
+      </div>
+    </li>
+    <li>
+      <img src="traps/creeper.webp" width="900" height="1076" loading="lazy" alt="A flytrap with long fangs rears up behind a jelly in the glasshouse">
+      <div>
+        <h3>The creeper</h3>
+        <p>It lives in the pond of the Glasshouse, falls down beside you and sweeps the floor. Jump.</p>
+      </div>
+    </li>
+    <li>
+      <img src="traps/thorns.webp" width="900" height="1076" loading="lazy" alt="Rows of purple thorns stand in front of a crystal heart">
+      <div>
+        <h3>The thorns</h3>
+        <p>They guard the crystal in the Thorn Vault. Wait until they sink, then walk.</p>
       </div>
     </li>
   </ul>
@@ -165,7 +232,6 @@
   <div class="words">
     <h2>Sunken Temple</h2>
     <p>Home of the coral crab and the lantern squid. When both are in, they take turns, so watch who moves next.</p>
-    <p>Win and a portal with horns and teeth opens. It leads to <a href="#eclipse-hall">Eclipse Hall</a>, and there’s no way back until the fight is over.</p>
   </div>
 </section>
 
@@ -176,8 +242,8 @@
   </picture>
   <div class="words">
     <h2>Eclipse Hall</h2>
-    <p>Umbra is a dead moon that swallows suns. Jump over its shockwaves and sidestep its comets. When it opens its mouth to breathe in, throw your sun inside.</p>
-    <p>Beat it and the next morning begins, with new fights and full vaults. You keep everything you carry.</p>
+    <p>Every floor ends at a portal with horns and teeth. Behind it waits Umbra, a dead moon that swallows suns. Jump over its shockwaves and sidestep its comets. When it opens its mouth to breathe in, throw your sun inside.</p>
+    <p>Beat it and the next morning begins, with a new floor and full vaults. You keep everything you carry.</p>
   </div>
 </section>
 
@@ -214,7 +280,7 @@
       <tr><th scope="row"><kbd>Space</kbd></th><td>Jump</td></tr>
       <tr><th scope="row"><kbd>R</kbd></th><td>Use your power</td></tr>
       <tr><th scope="row"><kbd>Q</kbd></th><td>Take a pill</td></tr>
-      <tr><th scope="row"><kbd>Esc</kbd></th><td>Pause, or save and exit</td></tr>
+      <tr><th scope="row"><kbd>Esc</kbd></th><td>Pause, change the seed, or save and exit</td></tr>
     </tbody>
   </table>
 </section>
