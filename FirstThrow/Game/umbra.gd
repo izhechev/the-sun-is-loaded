@@ -11,7 +11,6 @@ signal choked
 signal shed(at: Vector3)
 
 enum Act { REST, SLAM, COMETS, GULP, BITE, CHOKE, ROAR }
-const FULL := 30
 const HOME := Vector3(0,2.46,-1.85)
 const SKULL := Vector3(1.60,1.66,1.40)
 const ARRIVAL := 2.7
@@ -34,7 +33,8 @@ const FEAST := 3      # what one sun in the open mouth costs it
 var act := Act.REST
 var pause := ARRIVAL
 var stage := 0
-var hearts := FULL
+var most := 30        # how many hearts it came with
+var hearts := 30
 var bag: Array[int] = []
 var launched := 0
 var volley := 1
@@ -221,7 +221,7 @@ func enter(at: Vector3, living: bool, single := true) -> void:
 # How much health it has left. Called whenever that changes, and when a saved fight is resumed.
 func feel(left: int) -> void:
 	hearts = left
-	var now := 0 if left*3 > FULL*2 else (1 if left*3 > FULL else 2)
+	var now := 0 if left*3 > most*2 else (1 if left*3 > most else 2)
 	if left == 0 or not alive or age == 0.:
 		stage = now
 		for i in 3:

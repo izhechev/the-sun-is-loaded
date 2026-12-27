@@ -1,10 +1,16 @@
 extends Control
-# What you carry and what is happening to you: one line each, with the key that uses it.
+# What you carry and what is happening to you. Whatever you can use or have to watch gets a line with its key.
+# Everything that simply works is a small picture, with a number when you have more than one.
 const Trim := preload("res://trim.gd")
 const Goods := preload("res://goods.gd")
+const Items := preload("res://items.gd")
 const Health := preload("res://health.gd")
 const ROW := 51.
+const CHIP := 44.
+const ACROSS := 6
+const KEYED := [Items.FREEZE,Items.NOVA]
 var rows: Array[Dictionary] = []
+var chips: Array[Dictionary] = []
 var spent := ""
 
 func _ready() -> void:
@@ -12,49 +18,63 @@ func _ready() -> void:
 
 func refresh(h: Health) -> void:
 	rows.clear()
-	match h.power:
-		Health.Power.TRIPLE:
-			row("triple","Triple Sun","Always on")
-		Health.Power.ECLIPSE:
-			if h.freeze > 0.:
-				row("eclipse","Solar Eclipse","Frozen for %d s" % ceili(h.freeze),"",Color("9fe8ff"),h.freeze/3.)
-			else:
-				row("eclipse","Solar Eclipse","Used" if h.spent else "Freeze for 3 s","" if h.spent else "R",Trim.MIST,-1.,h.spent)
-		Health.Power.NOVA:
-			row("nova","Supernova","Used" if h.spent else "2 damage to all","" if h.spent else "R",Trim.MIST,-1.,h.spent)
-	if h.bonus == Health.FLARE:
-		row("flare","Twinflare","2 damage on return")
-	if h.bonus == Health.SHIELD:
-		row("shield","Shield","Blocks one hit")
+	chips.clear()
+	if h.count(Items.FREEZE):
+		if h.freeze > 0.:
+			row(Items.FREEZE,"Solar Eclipse","Frozen for %d s" % ceili(h.freeze),"",Color("9fe8ff"),h.freeze/3.)
+		else:
+			power(h,Items.FREEZE,"Freeze for 3 s","R")
+	if h.count(Items.NOVA):
+		power(h,Items.NOVA,"2 damage to all","F" if h.count(Items.FREEZE) else "R")
 	if h.active_effect >= 0:
 		var seconds := ceili(h.trip_seconds)
 		var time := "%d:%02d" % [floori(seconds/60.),seconds%60] if seconds else "Overtime"
-		row("pill%d" % (h.active_effect+1),Health.NAMES[h.active_effect]+"   "+time,"Good trip   +35%" if h.good else "Bad trip   −30%","",Trim.GOOD if h.good else Trim.BAD,h.trip_seconds/Health.DURATION)
+		row(-1-h.active_effect,Health.NAMES[h.active_effect]+"   "+time,"Good trip   +35%" if h.good else "Bad trip   −30%","",Trim.GOOD if h.good else Trim.BAD,h.trip_seconds/Health.DURATION)
 		if not h.clear_met:
 			var fought := h.combat_time >= Health.MIN_COMBAT
-			row("goal","Win this fight" if fought else "Fight, then win","It wears off after" if fought else "%d of 5 s" % floori(h.combat_time),"",Trim.PALE,1. if fought else h.combat_time/Health.MIN_COMBAT)
-	if h.pocket >= 0:
+			row(0,"Win this fight" if fought else "Fight, then win","It wears off after" if fought else "%d of 5 s" % floori(h.combat_time),"",Trim.PALE,1. if fought else h.combat_time/Health.MIN_COMBAT)
+	if not h.pocket.is_empty():
 		var held := h.active_effect >= 0
-		row("pill%d" % (h.pocket+1),Health.NAMES[h.pocket],"In your pocket" if held else Health.FEEL[h.pocket],"" if held else "Q")
-	visible = not rows.is_empty()
+		var next: int = h.pocket[0]
+		var same := h.pocket.count(next)
+		row(-1-next,Health.NAMES[next]+("   ×%d" % same if same > 1 else ""),"In your pocket" if held else Health.FEEL[next],"" if held else "Q")
+	for item in h.bag:
+		if item not in KEYED:
+			chips.append({"icon":item,"many":h.count(item)})
+	# Pills wait behind the next one.
+	for pill in Health.NAMES.size():
+		if h.pocket.has(pill) and pill != h.pocket[0]:
+			chips.append({"icon":-1-pill,"many":h.pocket.count(pill)})
+	visible = not rows.is_empty() or not chips.is_empty()
 	var said := PackedStringArray()
 	for r in rows:
 		said.append("%s, %s" % [r.name,r.note])
+	for c in chips:
+		said.append("%s, %d" % [Items.ALL[c.icon].name if c.icon > 0 else Health.NAMES[-1-c.icon],c.many])
 	accessibility_name = ". ".join(said)
-	var state := str(rows)
+	var state := str(rows)+str(chips)
 	if state != spent:
 		spent = state
 		var width := 0.
 		for r in rows:
 			width = maxf(width,62.+maxf(Trim.wide(Trim.BOLD,r.name,17),Trim.wide(Trim.TEXT,r.note,15))+(16. if r.key.is_empty() else 50.))
-		size = Vector2(width,rows.size()*ROW)
+		size = Vector2(maxf(width,mini(chips.size(),ACROSS)*CHIP-4.),rows.size()*ROW+ceilf(chips.size()/float(ACROSS))*CHIP)
 		queue_redraw()
 
-func row(icon: String, name: String, note: String, key := "", tint := Trim.MIST, fill := -1., used := false) -> void:
+func power(h: Health, item: int, note: String, key: String) -> void:
+	var left := h.charges(item)
+	if h.count(item) > 1:
+		note += "   ×%d" % left
+	row(item,Items.ALL[item].name,note if left > 0 else "Back tomorrow",key if left > 0 else "",Trim.MIST,-1.,left <= 0)
+
+# `icon` is an item, 0 for a goal, or below zero for a pill.
+func row(icon: int, name: String, note: String, key := "", tint := Trim.MIST, fill := -1., used := false) -> void:
 	rows.append({"icon":icon,"name":name,"note":note,"key":key,"tint":tint,"fill":fill,"used":used})
 
 func _draw() -> void:
-	var width := size.x
+	var width := 0.
+	for r in rows:
+		width = maxf(width,62.+maxf(Trim.wide(Trim.BOLD,r.name,17),Trim.wide(Trim.TEXT,r.note,15))+(16. if r.key.is_empty() else 50.))
 	for i in rows.size():
 		var r := rows[i]
 		var y := i*ROW
@@ -64,20 +84,34 @@ func _draw() -> void:
 		Trim.medal(self,at,15.,Color(Trim.GOLD,.35) if r.fill >= 0. or r.used else Trim.GOLD)
 		if r.fill >= 0.:
 			draw_arc(at,15.,-PI*.5,-PI*.5+TAU*clampf(r.fill,.001,1.),48,r.tint,2.6,true)
-		draw_icon(r.icon,at)
+		draw_icon(r.icon,at,26.)
 		if r.used:
 			draw_circle(at,14.,Color(Trim.NIGHT,.62),true,-1.,true)
 		Trim.say(self,Trim.BOLD,Vector2(52,y+19.5),r.name,17,Color(Trim.CREAM,fade))
 		Trim.say(self,Trim.TEXT,Vector2(52,y+36.5),r.note,15,Color(r.tint,fade))
 		if not r.key.is_empty():
 			Trim.key(self,Vector2(width-38.,y+9.),r.key,25.)
+	for i in chips.size():
+		var c := chips[i]
+		var at := Vector2((i%ACROSS)*CHIP,rows.size()*ROW+floorf(i/float(ACROSS))*CHIP)
+		Trim.panel(self,Rect2(at,Vector2.ONE*(CHIP-5.)),13)
+		draw_icon(c.icon,at+Vector2.ONE*(CHIP-5.)*.5,32.)
+		if c.many > 1:
+			badge(self,at+Vector2(CHIP-5.,CHIP-5.),c.many)
 
-func draw_icon(icon: String, at: Vector2) -> void:
-	match icon:
-		"triple": Trim.triple(self,at,11.)
-		"eclipse": Trim.eclipse(self,at,10.5)
-		"nova": Trim.nova(self,at,11.5)
-		"flare": Trim.flare(self,at,11.)
-		"shield": Trim.shield(self,at,10.)
-		"goal": Trim.star(self,at,9.5,Trim.PALE)
-		_: Trim.capsule(self,at,10.5,Goods.CAPS[int(icon.trim_prefix("pill"))])
+# How many you have, on a gold button at the corner that ends at `corner`.
+static func badge(on: CanvasItem, corner: Vector2, many: int) -> void:
+	var words := "×%d" % many
+	var wide := Trim.wide(Trim.BOLD,words,13)+8.
+	var spot := Rect2(corner-Vector2(wide-3.,15.),Vector2(wide,18.))
+	on.draw_style_box(Trim.box(Trim.NIGHT,9),spot.grow(2.))
+	on.draw_style_box(Trim.box(Trim.GOLD,8),spot)
+	Trim.say(on,Trim.BOLD,spot.position+Vector2(4.,13.5),words,13,Trim.NIGHT)
+
+func draw_icon(icon: int, at: Vector2, side: float) -> void:
+	if icon > 0:
+		draw_texture_rect(Goods.picture(icon),Rect2(at-Vector2.ONE*side*.5,Vector2.ONE*side),false)
+	elif icon == 0:
+		Trim.star(self,at,9.5,Trim.PALE)
+	else:
+		Trim.capsule(self,at,side*.40,Goods.CAPS[-icon])

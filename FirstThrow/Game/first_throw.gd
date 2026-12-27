@@ -11,6 +11,7 @@ const Motion = preload("res://jelly_motion.gd")
 const Sight = preload("res://sight.gd")
 const Lane = preload("res://charge_lane.gd")
 const Health = preload("res://health.gd")
+const Items = preload("res://items.gd")
 const HeartMeter = preload("res://heart_meter.gd")
 
 const WALK_SPEED := 2.0
@@ -22,6 +23,16 @@ const FIELD := 51.
 const Trim = preload("res://trim.gd")
 const Places = preload("res://places.gd")
 const MORNING := Color(1.,.86,.57)
+# Where they stand when there are one, two, three or four of them: how far to the side, and how far toward you.
+# The first two are in front. Behind them there is room for whoever can fly.
+const SEATS := [[Vector2.ZERO],[Vector2(-1.05,0.),Vector2(1.05,0.)],[Vector2(-1.25,.05),Vector2(1.40,.05),Vector2(.08,-1.1)],
+	[Vector2(-.95,.15),Vector2(.95,.15),Vector2(-2.35,-.8),Vector2(2.35,-.8)]]
+const SIZES := [1.,1.,.84,.76]       # and the more there are, the smaller they get
+const CROWD := 3                     # from here on they carry their hearts over their heads
+const HOARD := Vector3(0.,0.,2.42)   # where the chest and the crystal stand
+const BURN := 1.2                    # how long a chili takes to bite
+const NAMES := ["","Jelly","Moth","Crab","Squid",""]
+const INKS := [Color.WHITE,Color("ffa4ac"),Color("ffb873"),Color("ff9c8e"),Color("c9b0ff"),Color.WHITE]
 
 var garden := Garden.new()
 const Drop = preload("res://drop.gd")
@@ -54,27 +65,42 @@ const Trap := preload("res://trap.gd")
 var traps := {1:preload("res://trap_creeper.gd").new(),2:preload("res://trap_blade.gd").new(),4:preload("res://trap_thorns.gd").new(),
 	Health.FORGE:preload("res://trap_fire.gd").new(),Health.TEMPLE:preload("res://trap_eye.gd").new()}
 var trap: Trap = null   # the one in this room, if there is one
-var cast: Array = [Health.NOBODY,Health.NOBODY]   # who is in this room, left and right
-var turn := 0       # whose attack comes next when two creatures share a room
+var cast: Array = []             # who is in this room, by seat
+var foes: Array = []             # and the monster itself, or null where a jelly sits: jelly_motion.gd moves those
+var packs := {}                  # every monster made so far, by kind. The second crab is made when a room first needs it
+var patience: Array[float] = [0.,0.,0.,0.]   # how long everybody has waited since their last attack
+var chill: Array[float] = [0.,0.,0.,0.]      # seconds left in the ice
+var iced := {}                   # who has been frozen in this fight
+var burn: Array[float] = [0.,0.,0.,0.]       # seconds until the fire bites
+var fallen_for: Array[float] = [2.,2.,2.,2.] # how long ago each jelly burst
 var breath := 0.    # seconds of peace between two attacks
 var calm := false   # nobody in the Glasshouse attacks before your first throw
 var last_down := -1 # who fell last; that fall keeps pace with the sun on its way back
 var morning: Sky
 var spawn: Vector3
-var twin := Jelly.new()
+var jellies: Array[Jelly] = []   # one for each seat, made when a room first needs it
+var brains: Array[Motion] = []
+var shades: Array[MeshInstance3D] = []
+var jelly: Jelly:                # the first two by name
+	get:
+		return jellies[0]
+var twin: Jelly:
+	get:
+		return jellies[1]
+var motion: Motion:
+	get:
+		return brains[0]
+var other: Motion:
+	get:
+		return brains[1]
 var twin_hearts := HeartMeter.new()
-var other := Motion.new()
-var twin_shadow := MeshInstance3D.new()
-var twin_mat := ShaderMaterial.new()
+var pips := preload("res://pips.gd").new()
 var warning_motion := Motion.new()
-var rose_time := 2.
-var blue_time := 2.
 var respawn_age := 2.
 var passage := MORNING
 var title := preload("res://title_card.gd").new()
 var foley := preload("res://foley.gd").new()
 var arrival := ""   # what you are about to hear: a new morning, or the other side of a portal
-var jelly := Jelly.new()
 var sun := Sun.new()
 var wings: Array[Sun] = []
 const LOOK_SPEED := .0024
@@ -82,9 +108,9 @@ var yaw := 0.
 var pitch := deg_to_rad(-4.5)
 var camera := Camera3D.new()
 var focus := CameraAttributesPractical.new()
-var shade := MeshInstance3D.new()
-var contact := ShaderMaterial.new()
 var glove := Glove.new()
+var trophy := preload("res://trophy.gd").new()
+var spark := preload("res://spark.gd").new()
 var hint := Hint.new()
 var sight := Sight.new()
 var lane := Lane.new()
@@ -95,7 +121,6 @@ var death_length := 0.
 var death_progress := 0.
 var jelly_hearts := HeartMeter.new()
 var footwork := Footwork.new()
-var motion := Motion.new()
 var launch_sound: AudioStreamPlayer
 var bell: AudioStreamPlayer
 var catch_sound: AudioStreamPlayer
@@ -105,6 +130,10 @@ var player_hit_sound: AudioStreamPlayer
 var jelly_death_sound: AudioStreamPlayer
 var player_death_sound: AudioStreamPlayer
 var umbra_death_sound: AudioStreamPlayer
+var hop_sound: AudioStreamPlayer
+var warn_sound: AudioStreamPlayer
+var rush_sound: AudioStreamPlayer
+var alarm_sound: AudioStreamPlayer
 var hand: Vector3
 var input_word := "Click"
 var first := true
@@ -127,8 +156,6 @@ func _ready() -> void:
 	shop.hide()
 	for place in [court,forge,temple,hall]:
 		add_child(place)
-	for creature in [moth,crab,squid,umbra]:
-		add_child(creature)
 	for device: Trap in traps.values():
 		add_child(device)
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
@@ -145,44 +172,25 @@ func _ready() -> void:
 	fit_window()
 	get_viewport().size_changed.connect(fit_window)
 	var frame := get_viewport().get_visible_rect().size
-	jelly.position = camera.project_position(frame*.5-Vector2(.072,.01)*minf(frame.y,frame.x/Glove.SHAPE),4.86)
-	spawn = jelly.position
-	motion.setup(spawn)
+	spawn = camera.project_position(frame*.5-Vector2(.072,.01)*minf(frame.y,frame.x/Glove.SHAPE),4.86)
+	setup_sound()
+	for i in 2:
+		hatch()
 	warning_motion = motion
-	add_child(twin)
-	twin.hide()
-	add_child(jelly)
-	var disc := PlaneMesh.new()
-	disc.size = Vector2(2.2,1.84)
-	shade.mesh = disc
-	shade.name = "Hover shadow"
-	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	contact.shader = Shade
-	shade.material_override = contact
-	add_child(shade)
-	twin_shadow.mesh = disc
-	twin_mat.shader = Shade
-	twin_shadow.material_override = twin_mat
-	twin_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(twin_shadow)
-	twin_shadow.hide()
+	for entry in [[Health.MOTH,moth],[Health.CRAB,crab],[Health.SQUID,squid],[Health.UMBRA,umbra]]:
+		adopt(entry[0],entry[1])
 	add_child(lane)
 	add_child(sun)
 	sun.booped.connect(on_boop)
-	sun.twin_booped.connect(on_boop.bind(true))
 	sun.caught.connect(on_catch)
+	add_child(spark)
 	camera.add_child(glove)
+	camera.add_child(trophy)
 	setup_ui()
 	add_child(preload("res://clarity.gd").new())
 	add_child(preload("res://pause_menu.gd").new(sight))
 	add_child(foley)
-	setup_sound()
-	var alarm := sound(preload("res://art/foley/warning.wav"),-13)
 	var whoosh := sound(preload("res://art/foley/rush.wav"),-12)
-	for creature in [moth,crab,squid,umbra]:
-		creature.marked.connect(alarm.play)
-		creature.made.connect(foley.play)
-		creature.resolved.connect(on_attack.bind(creature))
 	for device: Trap in traps.values():
 		device.made.connect(foley.play)
 		device.resolved.connect(on_trap)
@@ -195,10 +203,6 @@ func _ready() -> void:
 	umbra.slammed.connect(sound(preload("res://art/foley/umbra_slam.wav"),-8).play)
 	umbra.breathed.connect(sound(preload("res://art/foley/umbra_breath.wav"),-12).play)
 	umbra.choked.connect(sound(preload("res://art/foley/umbra_choke.wav"),-7).play)
-	motion.warned.connect(on_warning)
-	motion.resolved.connect(on_lunge)
-	other.warned.connect(on_warning.bind(true))
-	other.resolved.connect(on_lunge.bind(true))
 	if DisplayServer.is_touchscreen_available():
 		input_word = "Tap"
 	elif not Input.get_connected_joypads().is_empty():
@@ -208,6 +212,55 @@ func _ready() -> void:
 	if get_tree().current_scene == self:
 		checkpoint.resume(self)
 	advance(0.)
+
+# One more jelly, with its shadow and somebody who moves it.
+func hatch() -> void:
+	var seat := jellies.size()
+	var actor := Jelly.new()
+	add_child(actor)
+	actor.hide()
+	actor.position = spawn
+	jellies.append(actor)
+	var disc := PlaneMesh.new()
+	disc.size = Vector2(2.2,1.84)
+	var shade := MeshInstance3D.new()
+	shade.mesh = disc
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var contact := ShaderMaterial.new()
+	contact.shader = Shade
+	shade.material_override = contact
+	add_child(shade)
+	shade.hide()
+	shades.append(shade)
+	var brain := Motion.new()
+	brain.setup(spawn)
+	brain.warned.connect(on_warning.bind(seat))
+	brain.resolved.connect(on_lunge.bind(seat))
+	brain.hopped.connect(hop_sound.play)
+	brain.warned.connect(warn_sound.play)
+	brain.lunged.connect(rush_sound.play)
+	brains.append(brain)
+
+# The monster number `copy` of its kind.
+func member(who: int, copy: int) -> Creature:
+	while packs[who].size() <= copy:
+		adopt(who,packs[who][0].get_script().new(packs[who].size()))
+	return packs[who][copy]
+
+func adopt(who: int, creature: Creature) -> void:
+	if not packs.has(who):
+		packs[who] = []
+	packs[who].append(creature)
+	add_child(creature)
+	creature.marked.connect(alarm_sound.play)
+	creature.made.connect(foley.play)
+	creature.resolved.connect(on_attack.bind(creature))
+
+func everybody() -> Array:
+	var all := []
+	for pack in packs.values():
+		all.append_array(pack)
+	return all
 
 # The version for the browser has a simpler renderer and often a weaker computer. There only the soft discs lie under
 # the monsters, and the reflections of the sky stand still.
@@ -236,11 +289,12 @@ func setup_ui() -> void:
 	ui.add_child(player_hearts)
 	ui.add_child(jelly_hearts)
 	player_hearts.setup("You", Health.PLAYER_MAX, false)
-	jelly_hearts.setup("Jelly", Health.JELLY_MAX, true)
+	jelly_hearts.setup("Jelly", Health.HEARTS[0], true)
 	ui.add_child(twin_hearts)
-	twin_hearts.setup("Blue", Health.JELLY_MAX,true)
+	twin_hearts.setup("Blue", Health.HEARTS[1],true)
 	twin_hearts.position.y += 56.
 	twin_hearts.hide()
+	ui.add_child(pips)
 	ui.add_child(bar)
 	for gate in [portal,left_gate,right_gate,back_gate]:
 		ui.add_child(gate.caption)
@@ -252,40 +306,40 @@ func setup_ui() -> void:
 	update_tally()
 	health.entered.connect(start_round)
 	health.changed.connect(on_health_changed)
-	display_health(health.player, health.jelly)
+	display_health()
 	ui.add_child(hint)
 	ui.add_child(sight)
+	ui.add_child(trophy.card)
 	ui.add_child(shop.menu)
 	ui.add_child(title)
 
-# The creature on the left or on the right. A jelly is not one of them: jelly_motion.gd moves it.
+# The monster in a seat. A jelly is not one of them: jelly_motion.gd moves it.
 func beast(i: int) -> Creature:
-	match cast[i]:
-		Health.MOTH:
-			return moth
-		Health.CRAB:
-			return crab
-		Health.SQUID:
-			return squid
-		Health.UMBRA:
-			return umbra
-	return null
+	return foes[i] if i < foes.size() else null
 
 func left_in(i: int) -> int:
-	return health.twin if i else health.jelly
+	return health.foes[i] if i < health.foes.size() else 0
 
-func on_health_changed(player_count: int, jelly_count: int) -> void:
-	display_health(player_count, jelly_count)
-	twin_hearts.display(health.twin)
+# How many are still standing.
+func standing() -> int:
+	return health.foes.filter(func(left: int) -> bool: return left > 0).size()
+
+func boss() -> bool:
+	return cast.size() == 1 and cast[0] == Health.UMBRA
+
+func on_health_changed() -> void:
+	display_health()
 	update_tally()
-	if cast[0] == Health.UMBRA:
-		bar.set_left(jelly_count)
-		umbra.feel(jelly_count)
+	if boss():
+		bar.set_left(health.jelly)
+		umbra.feel(health.jelly)
 	if health.portal_open:
 		return
-	for i in 2:
-		if cast[i] == Health.NOBODY or left_in(i) > 0:
+	for i in cast.size():
+		if left_in(i) > 0:
 			continue
+		thaw(i)
+		burn[i] = 0.
 		var foe := beast(i)
 		if foe:
 			if foe.alive:
@@ -298,31 +352,35 @@ func on_health_changed(player_count: int, jelly_count: int) -> void:
 					jelly_death_sound.pitch_scale = 1.
 					jelly_death_sound.play()
 		else:
-			var actor := twin if i else jelly
+			var actor := jellies[i]
 			if actor.visible and not actor.model.top_level:
 				last_down = i
-				lose_jelly(i == 1)
+				lose_jelly(i)
 	if health.depleted():
 		if trap:
 			trap.retire()
 			foley.hush(trap.cues)
 		death_length = remaining_death_time()
 		# Slow the sound with the animation when the sun still has a long way back.
-		var cue := jelly_death_sound if player_count > 0 else player_death_sound
+		var cue := jelly_death_sound if health.player > 0 else player_death_sound
 		cue.pitch_scale = Health.EMPTY_SECONDS / death_length
-		if player_count > 0 and cast[0] == Health.UMBRA:
+		if health.player > 0 and boss():
 			cue = umbra_death_sound
 		cue.play()
 		feedback_left = 0.
 		lane.hide()
 
 func remaining_death_time() -> float:
-	var flight := Sun.DURATION - sun.elapsed if sun.active else 0.
-	return health.time_until_refill(flight)
+	return health.time_until_refill(sun.left())
 
-func display_health(player_count: int, jelly_count: int) -> void:
-	player_hearts.display(player_count)
-	jelly_hearts.display(jelly_count)
+func display_health() -> void:
+	if player_hearts.hearts.size() != health.most():
+		player_hearts.refit("You",health.most())
+		tally.position.y = 82.+player_hearts.deep()
+		bonus_label.position.y = 128.+player_hearts.deep()
+	player_hearts.display(health.player)
+	jelly_hearts.display(health.jelly)
+	twin_hearts.display(health.twin)
 
 func setup_sound() -> void:
 	launch_sound = sound(preload("res://art/foley/spool.wav"),-11)
@@ -336,10 +394,10 @@ func setup_sound() -> void:
 	umbra_death_sound = sound(preload("res://art/foley/umbra_fall.wav"),-6)
 	footwork.jumped.connect(sound(preload("res://art/foley/jump.wav"),-16).play)
 	footwork.landed.connect(sound(preload("res://art/foley/land.wav"),-20).play)
-	for brain in [motion,other]:
-		brain.hopped.connect(sound(preload("res://art/foley/bounce.wav"),-19).play)
-		brain.warned.connect(sound(preload("res://art/foley/warning.wav"),-11).play)
-		brain.lunged.connect(sound(preload("res://art/foley/rush.wav"),-14).play)
+	hop_sound = sound(preload("res://art/foley/bounce.wav"),-19)
+	warn_sound = sound(preload("res://art/foley/warning.wav"),-11)
+	rush_sound = sound(preload("res://art/foley/rush.wav"),-14)
+	alarm_sound = sound(preload("res://art/foley/warning.wav"),-13)
 
 func sound(clip: AudioStream, volume: float) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
@@ -375,13 +433,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			if shop.handle(event.keycode,health):
 				foley.play("buy")
 				# What you bought lands in your hand right after the bell.
-				foley.play(["heart","shield","flare","pill"][mini(shop.selection,3)],1.,.42)
-				player_hearts.display(health.player)
+				foley.take(shop.bought,.42)
+				if Items.is_item(shop.bought):
+					trophy.present(shop.bought,health.count(shop.bought))
+				display_health()
 				update_tally()
 			else:
 				foley.play("browse" if event.keycode in [KEY_UP,KEY_DOWN] else "deny")
 		elif event.keycode == KEY_R or event.physical_keycode == KEY_R:
-			use_power()
+			use_power(Items.FREEZE if health.count(Items.FREEZE) else Items.NOVA)
+		elif event.keycode == KEY_F or event.physical_keycode == KEY_F:
+			use_power(Items.NOVA)
 		elif event.keycode == KEY_Q or event.physical_keycode == KEY_Q:
 			if health.use_pill():
 				foley.play("trip_good" if health.good else "trip_bad")
@@ -419,13 +481,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Sample the clicked ray once. The jelly can leave that line on either pass.
 	var ray := camera.project_ray_normal(pointer)
 	var origin := camera.project_ray_origin(pointer)
-	var target := jelly
-	if health.twin > 0:
-		var gap := pointer.distance_to(camera.unproject_position(secondary_center()))
-		if health.jelly == 0 or gap < pointer.distance_to(camera.unproject_position(primary_center())):
-			target = twin
-	# Use the jelly plane ahead and a finite reach when looking across or away from it.
-	var depth := maxf(origin.z-(secondary_center().z if target == twin else primary_center().z),1.82)
+	# The sun crosses its target's distance halfway out. The target is whoever stands closest to where you point.
+	var target := center_of(0) if cast else spawn
+	var closest := INF
+	for i in cast.size():
+		var gap := pointer.distance_to(camera.unproject_position(center_of(i)))
+		if left_in(i) > 0 and gap < closest:
+			closest = gap
+			target = center_of(i)
+	# Use the plane it stands in, and a finite reach when looking across or away from it.
+	var depth := maxf(origin.z-target.z,1.82)
 	var reach := depth/maxf(-ray.z,.65)
 	var aim := origin+ray*reach
 	aim.y = maxf(.255,aim.y)
@@ -434,57 +499,99 @@ func _unhandled_input(event: InputEvent) -> void:
 		calm = false
 		breath = .9
 	glove.set_flight(true)
+	var many := 2*health.count(Items.TRIPLE)
+	while wings.size() < many:
+		var wing := Sun.new()
+		add_child(wing)
+		wing.booped.connect(on_boop)
+		wings.append(wing)
+	for flying in [sun]+wings:
+		flying.girth = 1.+.30*health.count(Items.FAT)
+		flying.pace = 1.+.18*health.count(Items.COFFEE)
+		flying.once = boss()
 	sun.launch(hand,aim,yaw)
-	if health.power == Health.Power.TRIPLE:
-		if wings.is_empty():
-			for i in 2:
-				var wing := Sun.new()
-				add_child(wing)
-				wing.booped.connect(on_boop)
-				wing.twin_booped.connect(on_boop.bind(true))
-				wings.append(wing)
-		for i in 2:
-			var offset := camera.basis.x*(1. if i else -1.)*reach*.235
-			wings[i].set_powered(health.bonus == Health.FLARE)
-			wings[i].launch(hand,aim+offset,yaw)
-	if cast[0] == Health.JELLY and health.jelly > 0:
-		motion.begin(aim)
-	if cast[1] == Health.JELLY and health.twin > 0 and other.phase == Motion.Phase.IDLE:
-		other.begin(aim)
-		other.duration += 1.7
+	for i in many:
+		# They fan out to both sides, and closer together when there are many.
+		var side := (floorf(i/2.)+1.)*(1. if i%2 else -1.)
+		var offset := camera.basis.x*side*reach*minf(.235,1.2/many)
+		wings[i].set_powered(health.count(Items.FLARE) > 0)
+		wings[i].launch(hand,aim+offset,yaw)
+	# The jellies wake up one after another.
+	var late := 0.
+	for i in cast.size():
+		if cast[i] == Health.JELLY and left_in(i) > 0:
+			if brains[i].phase == Motion.Phase.IDLE:
+				brains[i].begin(aim)
+				brains[i].duration += late
+			late += 1.7
 	launch_sound.play()
 	update_hint()
 
-func use_power() -> void:
-	if not health.activate():
+func use_power(power: int) -> void:
+	if not health.activate(power):
 		foley.play("deny")
 		return
-	foley.play("nova" if health.power == Health.Power.NOVA else "eclipse")
-	if health.power == Health.Power.NOVA:
-		on_boop(false,false,true)
-		on_boop(false,true,true)
+	foley.play("nova" if power == Items.NOVA else "eclipse")
+	if power == Items.NOVA:
+		for i in cast.size():
+			on_boop(false,i,true)
 	else:
-		for creature in [moth,crab,squid,umbra]:
+		for creature in everybody():
 			foley.hush(creature.cues)
 	update_tally()
 
-func on_boop(returning: bool, second := false, nova := false) -> void:
-	if cast[0] == Health.UMBRA and second:
-		if not nova:
-			feed()
+func on_boop(returning: bool, i := 0, nova := false) -> void:
+	if boss() and i == 1:
+		# Straight into its open mouth.
+		feed()
 		return
-	if health.depleted() or left_in(1 if second else 0) == 0:
+	if health.depleted() or left_in(i) == 0:
 		return
-	var foe := beast(1 if second else 0)
-	if foe:
-		foe.strike()
-	else:
-		(twin if second else jelly).boop(returning)
-	health.hit_jelly(second,returning,nova)
-	var impact := bell if left_in(1 if second else 0) == 0 else jelly_hit_sound
+	flinch(i,returning)
+	health.hit_foe(i,returning,nova)
+	var impact := bell if left_in(i) == 0 else jelly_hit_sound
 	impact.pitch_scale = 1.26 if returning else .92
 	impact.play()
 	sight.hit_left = .15
+	if not nova:
+		aftermath(i)
+
+func flinch(i: int, returning := false) -> void:
+	var foe := beast(i)
+	if foe:
+		foe.strike()
+	else:
+		jellies[i].boop(returning)
+
+# What your items add to a hit.
+func aftermath(i: int) -> void:
+	# The light jumps from the one you hit to the nearest others.
+	var others := range(cast.size()).filter(func(j: int) -> bool: return j != i and left_in(j) > 0)
+	others.sort_custom(func(a: int, b: int) -> bool: return center_of(a).distance_to(center_of(i)) < center_of(b).distance_to(center_of(i)))
+	for j in others.slice(0,health.count(Items.PRISM)):
+		spark.jump(center_of(i),center_of(j))
+		foley.play("prism")
+		flinch(j)
+		health.wound(1,j)
+	if left_in(i) == 0 or health.depleted():
+		return
+	if health.count(Items.CHILI) and burn[i] <= 0.:
+		burn[i] = BURN
+		foley.play("ignite")
+	if health.count(Items.ICE) and not iced.has(i):
+		iced[i] = true
+		chill[i] = 2.*health.count(Items.ICE)
+		spark.freeze(i,center_of(i))
+		foley.play("freeze")
+		if beast(i):
+			foley.hush(beast(i).cues)
+
+# The ice breaks.
+func thaw(i: int) -> void:
+	if chill[i] > 0.:
+		foley.play("thaw")
+	chill[i] = 0.
+	spark.melt(i)
 
 # Straight into the open mouth.
 func feed() -> void:
@@ -500,51 +607,59 @@ func feed() -> void:
 
 # One of the suns in its crown has come loose.
 func on_shed(at: Vector3) -> void:
-	make_pickup(1 if health.player < Health.PLAYER_MAX else 0,at,Vector3(-.9 if umbra.stage == 1 else .9,0.,5.0))
+	make_pickup(Items.HEART if health.player < health.most() else Items.COIN,at,Vector3(-.9 if umbra.stage == 1 else .9,0.,5.0))
 
 func on_catch() -> void:
 	first = false
 	glove.set_flight(false)
 	catch_sound.play()
 
-func on_warning(second := false) -> void:
-	warning_motion = other if second else motion
+func on_warning(i := 0) -> void:
+	warning_motion = brains[i]
 	lane.aim_at(warning_motion.landing,warning_motion.destination,Motion.HALF_WIDTH)
 
 func on_attack(connected: bool, creature: Creature) -> void:
-	on_lunge(connected,creature == beast(1))
+	on_lunge(connected,foes.find(creature))
 
-func on_lunge(connected: bool, second := false) -> void:
-	var i := 1 if second else 0
+func on_lunge(connected: bool, i := 0) -> void:
 	if beast(i) == null:
 		lane.hide()
-	# In a pair the other one is next, after a breath. Two jellies keep out of each other's way by themselves.
-	turn = 1-i
-	if beast(0) or beast(1):
-		breath = maxf(breath,1.16 if beast(0) and beast(1) else .45)
+	# Now it is somebody else's turn, after a breath. Two jellies keep out of each other's way by themselves.
+	patience[i] = 0.
+	var beasts := foes.filter(func(foe: Creature) -> bool: return foe != null).size()
+	if cast.size() >= CROWD:
+		breath = maxf(breath,.40)
+	elif beasts:
+		breath = maxf(breath,1.16 if beasts == 2 else .45)
 	if health.depleted() or left_in(i) == 0:
 		return
 	var foe := beast(i)
 	if connected:
-		if health.bonus == Health.SHIELD:
-			health.bonus = 0
+		if health.count(Items.CACTUS):
+			spark.prick(center_of(i))
+			foley.play("prick",1.3)
+			flinch(i)
+			health.wound(2*health.count(Items.CACTUS),i)
+			if health.depleted():
+				return
+		if health.lose(Items.SHIELD):
 			update_tally()
 			foley.play("block")
 			feedback = "Blocked!"
 			feedback_left = .7
-			nerves_of(second).seethe(.8)
+			nerves_of(i).seethe(.8)
 			return
 		health.hit_player()
 		if foe == null or foe.shoves:
-			footwork.bump((camera.position.x-(foe.center() if foe else (other if second else motion).landing).x)*.2)
+			footwork.bump((camera.position.x-(foe.center() if foe else brains[i].landing).x)*.2)
 		glove.bump()
 		var impact := bump_sound if health.player == 0 else player_hit_sound
 		impact.play()
 		feedback = "Hit!" if foe else "Bumped!"
-		nerves_of(second).gloat(1.1)
+		nerves_of(i).gloat(1.1)
 	else:
 		feedback = "Dodged!"
-		nerves_of(second).seethe(.7)
+		nerves_of(i).seethe(.7)
 		# Fire, water and bubbles make their own noise when they miss.
 		if foe == null or foe == umbra:
 			foley.play("dodge")
@@ -558,15 +673,14 @@ func on_trap(connected: bool) -> void:
 		feedback = "Dodged!"
 		feedback_left = .66
 		foley.play("dodge")
-		for i in 2:
+		for i in cast.size():
 			if left_in(i) > 0:
-				nerves_of(i == 1).seethe(.7)
+				nerves_of(i).seethe(.7)
 		return
 	if health.level == 4:
 		# The thorns throw you out on the nearer side.
 		footwork.bump(0.,trap.pushed)
-	if health.bonus == Health.SHIELD:
-		health.bonus = 0
+	if health.lose(Items.SHIELD):
 		update_tally()
 		foley.play("block")
 		feedback = "Blocked!"
@@ -585,22 +699,23 @@ func on_trap(connected: bool) -> void:
 	feedback = "Hit!"
 	feedback_left = .66
 	# There is nothing they like better.
-	for i in 2:
+	for i in cast.size():
 		if left_in(i) > 0:
-			nerves_of(i == 1).gloat(1.3)
+			nerves_of(i).gloat(1.3)
 
-func nerves_of(second := false) -> RefCounted:
-	var foe := beast(1 if second else 0)
-	return foe.nerves if foe else (twin if second else jelly).nerves
+func nerves_of(i := 0) -> RefCounted:
+	var foe := beast(i)
+	return foe.nerves if foe else jellies[i].nerves
 
 # They smell the last heart, and they all laugh when you fall.
 func set_mood(frozen: bool) -> void:
-	for nerves in [jelly.nerves,twin.nerves,moth.nerves,crab.nerves,squid.nerves,umbra.nerves]:
+	for i in cast.size():
+		var nerves := nerves_of(i)
 		nerves.hunger = 1. if health.player == 1 else 0.
 		if health.player == 0:
 			nerves.gloat(.3)
-	jelly.held = frozen
-	twin.held = frozen
+		if cast[i] == Health.JELLY:
+			jellies[i].held = frozen or chill[i] > 0.
 
 func _physics_process(dt: float) -> void:
 	advance(dt)
@@ -627,6 +742,9 @@ func move_player(dt: float) -> void:
 	var near := NEAR_DISTANCE
 	if health.portal_open:
 		near = -1.52 if health.level in [3,4] else .99
+		if health.level == 3 and (not health.rewarded() or treasure() and not treasure().ready_to_take()):
+			# The chest is in your way until you have seen what is in it.
+			near = 2.92
 		var shut := locked_gate()
 		if shut and next.x*signf(shut.position.x) > .78:
 			near = 2.
@@ -657,27 +775,47 @@ func update_tally() -> void:
 	tally.refresh(health.coins,health.xp)
 	chart.refresh(health)
 	bonus_label.refresh(health)
-	shop.count(health.coins)
-	sun.set_powered(health.bonus == Health.FLARE)
+	shop.count()
+	sun.set_powered(health.count(Items.FLARE) > 0)
+	footwork.springs = health.count(Items.SPRING)
 
-# Everything you beat drops a coin and a heart. The boss drops a hoard.
+# Everything you beat drops a coin and a heart. In a crowd only the first two have a heart. The boss drops a hoard and a treasure.
 func spoils(at: Vector3, i: int) -> void:
-	if cast[i] == Health.UMBRA:
-		var kinds := [0,1,0,randi_range(Health.FLARE,Health.SHIELD),0,1,0]
+	var lucky := health.count(Items.CLOVER)
+	if boss():
+		var kinds := [Items.COIN,Items.HEART,Items.COIN,health.gifts[-1],Items.COIN,Items.HEART,Items.COIN]
 		for k in kinds.size():
 			make_pickup(kinds[k],at,Vector3((k-3)*.50,0.,spawn.z+3.05+.10*absf(k-3)))
+		for k in lucky:
+			make_pickup(Items.COIN,at,Vector3(1.5*sin(k*2.4),0.,spawn.z+3.6))
 		return
-	for heart in [false,true]:
-		var x := .58 if heart else -.58
-		if cast[1] != Health.NOBODY:
-			x = (1. if i else -1.)*(.46 if heart else 1.27)
-		make_pickup(1 if heart else 0,at,Vector3(x,0.,spawn.z+2.99))
+	var side := -1. if SEATS[cast.size()-1][i].x < 0. else 1.
+	var coin := -.58
+	var heart := .58
+	if cast.size() == 2:
+		coin = side*1.27
+		heart = side*.46
+	elif cast.size() >= CROWD:
+		coin = SEATS[cast.size()-1][i].x*(.60 if i > 1 else .80)
+		heart = side*.40
+	make_pickup(Items.COIN,at,Vector3(coin,0.,spawn.z+2.99))
+	if i < 2:
+		make_pickup(Items.HEART,at,Vector3(heart,0.,spawn.z+(2.99 if cast.size() < CROWD else 2.45)))
+	for k in lucky:
+		make_pickup(Items.COIN,at,Vector3(coin+.34*cos(k*2.4),0.,spawn.z+3.25+.30*sin(k*2.4)))
 
-func make_pickup(kind: int, at: Vector3, landing: Vector3) -> void:
+func make_pickup(kind: int, at: Vector3, landing: Vector3, on_show := false) -> void:
 	var pick := Drop.new()
 	add_child(pick)
 	loot.append(pick)
-	pick.setup(health.level,kind,at,landing,Health.NAMES[health.substance])
+	pick.setup(health.level,kind,at,landing,health.substance,on_show)
+
+# What floats over the open chest and waits for you.
+func treasure() -> Drop:
+	for pick in loot:
+		if pick.on_show and pick.trip == health.level:
+			return pick
+	return null
 
 func reward() -> void:
 	if not health.claim():
@@ -686,15 +824,16 @@ func reward() -> void:
 	if trap:
 		trap.retire()
 		foley.hush(trap.cues)
-	var start := Vector3(0,1.42,2.42)
-	for i in 5:
-		var kind := 0
-		if health.level == 3:
-			if i == 2:
-				kind = health.prize
-			elif i == 3:
-				kind = 1
-		make_pickup(kind,start,Vector3((i-2)*.49,0.,1.60+.12*absf(i-2)))
+	var start := HOARD+Vector3.UP*1.42
+	if health.level == 3:
+		# The treasure rises out of the chest and shows itself. The small things fall down on both sides.
+		make_pickup(health.gifts[0],HOARD+Vector3.UP*.62,HOARD,true)
+		var small := [Items.COIN,Items.COIN,Items.COIN,Items.HEART,health.prize]
+		for i in small.size():
+			make_pickup(small[i],start,[Vector3(-1.42,0.,2.30),Vector3(1.42,0.,2.30),Vector3(-1.62,0.,1.62),Vector3(1.62,0.,1.62),Vector3(-.98,0.,1.78)][i])
+	else:
+		for i in 5:
+			make_pickup(Items.COIN,start,Vector3((i-2)*.49,0.,1.60+.12*absf(i-2)))
 	update_tally()
 
 func pickups(dt: float, walked: bool) -> void:
@@ -703,13 +842,19 @@ func pickups(dt: float, walked: bool) -> void:
 		if not pick.visible:
 			continue
 		var hidden := pick.age < Drop.RELEASE
-		var reached := pick.advance(dt,camera.position,walked)
-		pick.quiet_name(camera)
+		# A magnet pulls in whatever you have use for.
+		var pull := 0.
+		if health.count(Items.MAGNET) and not pick.on_show and (pick.kind != Items.HEART or health.player < health.most()):
+			pull = 1.3+1.1*health.count(Items.MAGNET)
+		var reached := pick.advance(dt,camera.position,walked,pull)
+		pick.quiet_name(camera,treasure() != null)
 		if hidden and pick.age >= Drop.RELEASE:
-			foley.play("appear")
+			foley.play("reveal" if pick.on_show else "appear")
 		if reached and health.take(pick.kind):
 			foley.take(pick.kind)
-			player_hearts.display(health.player)
+			if Items.is_item(pick.kind):
+				trophy.present(pick.kind,health.count(pick.kind),pick.item.global_position if pick.on_show else Vector3.INF)
+			display_health()
 			update_tally()
 			loot.remove_at(i)
 			pick.queue_free()
@@ -735,9 +880,10 @@ func open_paths() -> void:
 		var sides := health.side_doors()
 		for i in sides.size():
 			lead(right_gate if i == sides.size()-1 else left_gate,1.54 if i == sides.size()-1 else -1.54,sides[i])
-	for item in [jelly,twin,jelly.burst,twin.burst,shade,twin_shadow]:
-		item.hide()
-	for creature in [moth,crab,squid,umbra]:
+	for i in jellies.size():
+		for item in [jellies[i],jellies[i].burst,shades[i]]:
+			item.hide()
+	for creature in everybody():
 		creature.leave()
 
 func lead(gate: Node3D, x: float, to: int) -> void:
@@ -787,31 +933,20 @@ func start_round(fresh_run: bool) -> void:
 	left_gate.hide()
 	right_gate.hide()
 	vault.hide()
-	shop.enter(health.level == Health.SHOP)
-	cast = health.cast_in(health.level)
-	var pair: bool = cast[1] != Health.NOBODY
-	turn = 0 if health.jelly > 0 else 1
-	breath = 0.
-	last_down = -1
-	calm = health.level == health.order[0]
-	for creature in [moth,crab,squid,umbra]:
-		creature.leave()
-		foley.hush(creature.cues)
-	umbra.stage = 0
-	for i in 2:
-		var foe := beast(i)
-		if foe:
-			foe.enter(Vector3((2*i-1)*1.05 if pair else 0.,1.94,spawn.z),left_in(i) > 0,not pair)
-	if cast[0] == Health.UMBRA:
+	shop.enter(health.level == Health.SHOP,health)
+	seat_them()
+	if boss():
+		var most := Health.full(cast[0],1,health.day)
+		umbra.most = most
 		umbra.feel(health.jelly)
-		bar.setup(health.jelly,Health.BOSS_MAX)
-	bar.visible = cast[0] == Health.UMBRA and health.jelly > 0
+		bar.setup(health.jelly,most)
+	bar.visible = boss() and health.jelly > 0
 	for device: Trap in traps.values():
 		device.leave()
 		foley.hush(device.cues)
 	trap = traps[health.level] if health.level in health.traps else null
 	if health.level in [3,4]:
-		vault.enter(health.level == 4,health.rewarded())
+		vault.enter(health.level == 4,health.rewarded(),treasure() == null)
 	if health.level == 1:
 		garden.wear(health.looks[1])
 	elif health.level == 2:
@@ -826,7 +961,7 @@ func start_round(fresh_run: bool) -> void:
 	temple.visible = health.level == Health.TEMPLE
 	hall.visible = health.level == Health.ECLIPSE
 	if trap:
-		trap.arm(health.looks.get(health.level,0),health.trapped(),pair)
+		trap.arm(health.looks.get(health.level,0),health.trapped(),cast.size() > 1)
 	court.things["Tiles"].set_shader_parameter("bed",1. if trap and court.visible else 0.)
 	if temple.eye:
 		# There is room for one eye in the wheel.
@@ -839,41 +974,24 @@ func start_round(fresh_run: bool) -> void:
 	yaw = 0.
 	pitch = deg_to_rad(-4.5)
 	camera.rotation = Vector3(pitch,0.,0.)
-	footwork.airborne = false
-	footwork.buffer = 0.
-	footwork.height = 0.
-	footwork.push_time = Footwork.BUMP_DURATION
+	footwork.reset()
 	release_forward = not fresh_run or health.day > 1
 	move_player(0.)
-	jelly.end_death()
-	twin.end_death()
-	var both: bool = cast[0] == Health.JELLY and cast[1] == Health.JELLY
-	jelly.become(Jelly.native(health.place(),1 if both else 0))
-	twin.become(Jelly.native(health.place(),2 if both else 0))
-	jelly.visible = cast[0] == Health.JELLY and health.jelly > 0
-	shade.visible = jelly.visible
-	twin.visible = cast[1] == Health.JELLY and health.twin > 0
-	twin_shadow.visible = twin.visible
 	if health.level in Health.ARENAS and health.back() and not health.portal_open:
 		back_gate.open_at(spawn,health.back(),health.place(health.back()))
 		back_gate.position = spawn + Vector3(-1.91,-.28,1.58)
 		back_gate.rotation.y = .57
 		back_gate.width = .65
-	jelly_hearts.visible = cast[0] != Health.NOBODY and cast[0] != Health.UMBRA
-	twin_hearts.visible = pair
-	name_tag(jelly_hearts,0)
-	name_tag(twin_hearts,1)
-	twin_hearts.display(health.twin)
-	jelly_hearts.display(health.jelly)
-	motion.setup(Vector3(-1.18,spawn.y,spawn.z) if pair else spawn,-1. if pair else 0.)
-	other.setup(Vector3(1.18,spawn.y,spawn.z),1.)
-	jelly.position = motion.home
-	twin.position = other.home
-	jelly.since_boop = 1.
-	twin.since_boop = 1.
-	jelly.advance(0.,hand,motion)
-	twin.advance(0.,hand,other)
+	jelly_hearts.visible = cast.size() in [1,2] and not boss()
+	twin_hearts.visible = cast.size() == 2
+	for i in mini(2,cast.size()):
+		name_tag(jelly_hearts if i == 0 else twin_hearts,i)
+	display_health()
+	for i in cast.size():
+		if cast[i] == Health.JELLY:
+			jellies[i].advance(0.,hand,brains[i])
 	lane.hide()
+	trophy.put_away()
 	feedback_left = 0.
 	warning_motion = motion
 	respawn_age = 0.
@@ -881,6 +999,57 @@ func start_round(fresh_run: bool) -> void:
 	first = true
 	if fresh_run and get_tree().current_scene == self:
 		health.remember()
+
+# Everybody takes a seat, small ones when there are many.
+func seat_them() -> void:
+	cast = health.cast_in(health.level)
+	var many := cast.size()
+	breath = 0.
+	last_down = -1
+	calm = health.level == health.order[0]
+	iced.clear()
+	spark.clear()
+	for creature in everybody():
+		creature.leave()
+		foley.hush(creature.cues)
+	umbra.stage = 0
+	foes.clear()
+	while jellies.size() < many:
+		hatch()
+	for i in jellies.size():
+		jellies[i].end_death()
+		jellies[i].respawn(1.)
+		jellies[i].hide()
+		shades[i].hide()
+		brains[i].setup(spawn)
+	var twins := cast.count(Health.JELLY) > 1
+	for i in many:
+		chill[i] = 0.
+		burn[i] = 0.
+		fallen_for[i] = 2.
+		patience[i] = many-i
+		var spot: Vector2 = SEATS[many-1][i]
+		var living := left_in(i) > 0
+		var copy := cast.slice(0,i).count(cast[i])
+		if cast[i] != Health.JELLY:
+			var foe := member(cast[i],copy)
+			foes.append(foe)
+			foe.size = SIZES[many-1]
+			# Whoever sits behind the others flies above their heads.
+			foe.enter(Vector3(spot.x,1.94 if i < 2 else 2.42,spawn.z+spot.y),living,many == 1)
+			continue
+		foes.append(null)
+		var actor := jellies[i]
+		var brain := brains[i]
+		actor.scale = Vector3.ONE*SIZES[many-1]
+		actor.become(Jelly.native(health.place(),copy+1 if twins else 0))
+		actor.visible = living
+		shades[i].visible = living
+		if many == 2:
+			spot.x *= 1.12
+		brain.setup(spawn+Vector3(spot.x,0. if i < 2 else .30,spot.y),0. if many == 1 else (signf(spot.x) if spot.x else .3))
+		actor.position = brain.home
+		actor.since_boop = 1.
 
 # A new run, from the pause menu. A sun that is still flying is back in your hand at once.
 func restart(wish := "") -> void:
@@ -902,16 +1071,19 @@ func greeting() -> String:
 # Two jellies go by their colours. Everybody else goes by what they are.
 func name_tag(meter: HeartMeter, i: int) -> void:
 	var who: int = cast[i]
-	var words: String = ["","Jelly","Moth","Crab","Squid",""][who]
-	var tint: Color = [Color.WHITE,Color("ffa4ac"),Color("ffb873"),Color("ff9c8e"),Color("c9b0ff"),Color.WHITE][who]
-	if who == Health.JELLY:
-		var actor := twin if i else jelly
-		tint = Color(Jelly.KINDS[actor.kind].name)
-		if cast[0] == cast[1]:
-			words = actor.kind
+	var words: String = NAMES[who]
+	var tint := ink_of(i)
+	if who == Health.JELLY and cast.count(who) > 1:
+		words = jellies[i].kind
+	var most := Health.full(who,cast.size(),health.day)
+	if meter.hearts.size() != most:
+		meter.refit(words,most)
 	meter.caption.text = words
 	meter.owner_name = words
 	meter.caption.modulate = tint
+
+func ink_of(i: int) -> Color:
+	return Color(Jelly.KINDS[jellies[i].kind].name) if cast[i] == Health.JELLY else INKS[cast[i]]
 
 # Each room has its own ambient colour, haze and grade, so no two trips share a mood.
 func set_air() -> void:
@@ -943,13 +1115,13 @@ func dim_hall() -> void:
 func show_respawn() -> void:
 	var t := minf(1.,respawn_age/.72)
 	glove.revive = t
-	if respawn_age <= .8 or jelly.sparks[0].visible or twin.sparks[0].visible:
-		jelly.respawn(t if health.jelly > 0 else 1.)
-		if cast[1] != Health.NOBODY:
-			twin.respawn(t if health.twin > 0 else 1.)
-			twin_hearts.refill(t)
-		player_hearts.refill(t)
-		jelly_hearts.refill(t)
+	if respawn_age <= .8 or jellies.any(func(actor: Jelly) -> bool: return actor.sparks[0].visible):
+		for i in cast.size():
+			if cast[i] == Health.JELLY:
+				jellies[i].respawn(t if left_in(i) > 0 else 1.)
+		for meter in [player_hearts,jelly_hearts,twin_hearts]:
+			if meter.visible:
+				meter.refill(t)
 	title.play(respawn_age)
 	var fade := 1.-smoothstep(.0,.32,respawn_age)
 	var tint := passage
@@ -970,108 +1142,131 @@ func show_respawn() -> void:
 func passage_to(place: int) -> Color:
 	return (Places.ALL[place].ink as Color).lerp(Color.WHITE,.18)
 
-func lose_jelly(second: bool) -> void:
-	var actor := twin if second else jelly
-	var brain := other if second else motion
-	spoils(actor.body_center(),1 if second else 0)
+func lose_jelly(i: int) -> void:
+	var actor := jellies[i]
+	spoils(actor.body_center(),i)
 	actor.begin_death()
-	if brain == warning_motion:
+	if brains[i] == warning_motion:
 		lane.hide()
-	brain.enter(Motion.Phase.IDLE,1.)
-	if second:
-		blue_time = 0.
-	else:
-		rose_time = 0.
+	brains[i].enter(Motion.Phase.IDLE,1.)
+	fallen_for[i] = 0.
 	if not health.depleted():
 		jelly_death_sound.pitch_scale = 1.
 		jelly_death_sound.play()
 
-func animate_enemy(actor, brain, dead: bool, timer: float, disk, mat) -> void:
+func animate_enemy(i: int) -> void:
+	var actor := jellies[i]
+	var disk := shades[i]
 	if not actor.visible:
 		return
+	var dead := left_in(i) == 0
 	if dead:
-		if health.depleted() and last_down == (1 if actor == twin else 0):
+		if health.depleted() and last_down == i:
 			actor.play_death(minf(.78,death_progress))
-		elif timer >= .93:
+		elif fallen_for[i] >= .93:
 			actor.hide()
 			actor.burst.hide()
 			disk.hide()
 			return
 		else:
-			actor.play_death(minf(.78,timer/Health.EMPTY_SECONDS))
+			actor.play_death(minf(.78,fallen_for[i]/Health.EMPTY_SECONDS))
 	actor.sidelight(sun.position,sun.active)
 	var anchor: Vector3 = actor.model.global_position if dead else actor.position
-	var height: float = actor.body_center().y-brain.home.y
+	var height: float = actor.body_center().y-brains[i].home.y
 	disk.position = Vector3(anchor.x,.049,anchor.z)
-	disk.scale = Vector3.ONE*(1.+height*.32)*(1.-brain.dash*.2)
+	disk.scale = Vector3.ONE*(1.+height*.32)*(1.-brains[i].dash*.2)*actor.scale.x
 	var weight: float = actor.burst.shadow_weight if dead else 1.
-	mat.set_shader_parameter("strength",clampf(.66-.37*height,.14,.78)*weight)
+	disk.material_override.set_shader_parameter("strength",clampf(.66-.37*height,.14,.78)*weight)
 
-# Is an attack from this side on its way?
+# Is an attack from this seat on its way?
 func striking(i: int) -> bool:
-	if cast[i] == Health.NOBODY or left_in(i) == 0:
+	if left_in(i) == 0:
 		return false
 	var foe := beast(i)
 	if foe:
 		return foe.busy()
-	var brain := other if i else motion
-	return brain.charging() or brain.phase == Motion.Phase.RECOVER
+	return brains[i].charging() or brains[i].phase == Motion.Phase.RECOVER
 
-# Only one of a pair attacks at a time. Two creatures take turns; a jelly comes in when it is ready.
+# Is it ready to attack, if only the others would let it?
+func eager(i: int) -> bool:
+	if left_in(i) == 0 or chill[i] > 0.:
+		return false
+	var foe := beast(i)
+	return foe.eager() if foe else brains[i].phase == Motion.Phase.SETTLE
+
+# Only one of them attacks at a time: of those who are ready, whoever has waited longest.
 # When it is the trap's turn, everybody waits for it.
 func may_strike(i: int) -> bool:
-	if calm or trap and (trap.busy() or trap.due()):
+	if calm or breath > 0. or trap and (trap.busy() or trap.due()):
 		return false
-	var j := 1-i
-	if cast[j] == Health.NOBODY or left_in(j) == 0:
-		return breath <= 0.
-	return breath <= 0. and not striking(j) and (beast(i) == null or beast(j) == null or turn == i)
+	for j in cast.size():
+		if j != i and (striking(j) or eager(j) and patience[j] > patience[i]):
+			return false
+	return true
+
+# Ice melts, and fire bites.
+func smoulder(dt: float) -> void:
+	for i in cast.size():
+		if chill[i] > dt:
+			chill[i] -= dt
+		elif chill[i] > 0.:
+			thaw(i)
+		if burn[i] > dt:
+			burn[i] -= dt
+		elif burn[i] > 0.:
+			burn[i] = 0.
+			if left_in(i) > 0 and not health.depleted():
+				flinch(i)
+				foley.play("scorch",1.2)
+				health.wound(health.count(Items.CHILI),i)
 
 func direct(dt: float, frozen: bool) -> void:
 	if not frozen:
 		breath = maxf(0.,breath-dt)
-	for i in 2:
+		smoulder(dt)
+	for i in cast.size():
+		if not frozen:
+			patience[i] += dt
+		var stiff := frozen or chill[i] > 0.
 		var foe := beast(i)
 		if foe:
 			if foe.alive:
 				if health.player == 0:
 					foe.linger(dt,camera.position)
-				elif not frozen:
+				elif not stiff:
 					foe.advance(dt,camera.position,footwork.height,may_strike(i))
 			elif foe.visible:
 				foe.fallen = death_progress if health.depleted() and last_down == i else minf(1.,foe.fallen+dt/Health.EMPTY_SECONDS)
 				foe.perish(foe.fallen)
 				foe.visible = foe.fallen < 1.
-		elif cast[i] == Health.JELLY and left_in(i) > 0 and not frozen and not health.depleted():
-			var brain := other if i else motion
-			if brain.phase != Motion.Phase.SETTLE or may_strike(i):
-				brain.advance(dt,camera.position,footwork.height)
+		elif left_in(i) > 0 and not stiff and not health.depleted():
+			if brains[i].phase != Motion.Phase.SETTLE or may_strike(i):
+				brains[i].advance(dt,camera.position,footwork.height)
 	if trap:
 		trap.halt(frozen)
 	if trap and not frozen:
-		trap.advance(dt,camera.position,footwork.height,not calm and breath <= 0. and not striking(0) and not striking(1))
+		trap.advance(dt,camera.position,footwork.height,not calm and breath <= 0. and not range(cast.size()).any(striking))
 		if trap.busy():
 			# Afterwards the monsters give you a moment, and then it is their turn again.
 			breath = .8
 
-func center_of(i: int) -> Vector3:
-	var foe := beast(i)
-	return foe.center() if foe else (twin if i else jelly).body_center()
-
-func primary_center() -> Vector3:
-	return center_of(0)
-
 # The boss's open mouth counts as a second target.
-func secondary_center() -> Vector3:
-	return umbra.mouth() if cast[0] == Health.UMBRA else center_of(1)
+func targets() -> Array:
+	return range(2 if boss() else cast.size())
+
+func center_of(i: int) -> Vector3:
+	if boss() and i == 1:
+		return umbra.mouth()
+	var foe := beast(i)
+	return foe.center() if foe else jellies[i].body_center()
 
 func girth_of(i: int) -> Vector3:
-	if cast[0] == Health.UMBRA and i == 1:
+	if boss() and i == 1:
 		return umbra.GULLET if umbra.gaping() else Vector3.ZERO
-	if cast[i] == Health.NOBODY or left_in(i) == 0:
+	if left_in(i) == 0:
 		return Vector3.ZERO
 	var foe := beast(i)
-	return foe.radii() if foe else (twin if i else jelly).body_radii()
+	return foe.radii() if foe else jellies[i].body_radii()*jellies[i].scale
 
 func step(dt: float) -> void:
 	foley.advance(dt)
@@ -1084,15 +1279,14 @@ func step(dt: float) -> void:
 	health.blast = maxf(0.,health.blast-dt)
 	if frozen and seconds != ceili(health.freeze):
 		foley.play("second" if health.freeze > 0. else "thaw")
-	var fighting := not calm and (beast(0) != null or beast(1) != null) or motion.phase != Motion.Phase.IDLE or other.phase != Motion.Phase.IDLE
+	var fighting := not calm and foes.any(func(foe: Creature) -> bool: return foe != null) or brains.any(func(brain: Motion) -> bool: return brain.phase != Motion.Phase.IDLE)
 	if health.tick_bonus(dt,fighting) or seconds != ceili(health.freeze):
 		update_tally()
 	respawn_age += dt
-	rose_time += dt
-	blue_time += dt
+	for i in cast.size():
+		fallen_for[i] += dt
 	feedback_left = maxf(.0,feedback_left-dt)
-	var old_body := primary_center()
-	var old_twin := secondary_center()
+	var before := targets().map(center_of)
 	var previous := camera.position
 	move_player(dt)
 	var walked := previous.x != camera.position.x or previous.z != camera.position.z
@@ -1103,27 +1297,33 @@ func step(dt: float) -> void:
 	if health.level in [3,4]:
 		if walked and camera.position.z <= 4.12 and absf(camera.position.x)<1.12:
 			reward()
-		vault.animate(dt,health.rewarded())
+		vault.animate(dt,health.rewarded(),treasure() == null)
 	pickups(dt,walked and footwork.push_time >= Footwork.BUMP_DURATION)
+	if treasure() and treasure().age > 1.35:
+		trophy.offer_up(treasure().kind,health.count(treasure().kind)+1)
+	trophy.advance(dt)
 	direct(dt,frozen)
-	jelly.position = motion.position
-	twin.position = other.position
+	for i in cast.size():
+		if cast[i] == Health.JELLY:
+			jellies[i].position = brains[i].position
 	set_mood(frozen)
 	glove.revive = minf(1.,respawn_age/.72)
 	glove.advance(dt,false)
-	jelly.advance(dt,sun.position if sun.active else hand,motion)
-	if cast[1] == Health.JELLY:
-		twin.advance(dt,sun.position if sun.active else hand,other)
+	for i in cast.size():
+		if cast[i] == Health.JELLY:
+			jellies[i].advance(dt,sun.position if sun.active else hand,brains[i])
 	if sun.active:
-		var a := girth_of(0)
-		var b := girth_of(1)
-		for wing in wings:
-			if wing.active:
-				wing.advance(dt,hand,old_body,primary_center(),a,old_twin,secondary_center(),b)
-				if not wing.active:
-					wing.trail.clear_surfaces()
-		sun.advance(dt,hand,old_body,primary_center(),a,old_twin,secondary_center(),b)
-	if cast[0] == Health.UMBRA:
+		var after := targets().map(center_of)
+		var sizes := targets().map(girth_of)
+		for flying in wings+[sun]:
+			if flying.active:
+				flying.advance(dt,hand,before,after,sizes)
+				if flying != sun and not flying.active:
+					flying.trail.clear_surfaces()
+	spark.advance(dt)
+	for i in cast.size():
+		spark.hold(i,center_of(i),girth_of(i),chill[i],burn[i] > 0. and left_in(i) > 0)
+	if boss():
 		umbra.inside = sun.active and ((sun.position-umbra.center())/umbra.SKULL).length() < 1.
 		bar.advance(dt,smoothstep(2.1,3.1,umbra.age),umbra.nerves.rage)
 	health.advance(dt, sun.active)
@@ -1166,8 +1366,9 @@ func advance(dt: float) -> void:
 		gate.place_caption(camera,bonus_label.get_rect() if bonus_label.visible else Rect2())
 		if title.covers(gate.caption.get_rect()):
 			gate.caption.hide()
-	animate_enemy(jelly,motion,health.jelly==0,rose_time,shade,contact)
-	animate_enemy(twin,other,health.twin==0,blue_time,twin_shadow,twin_mat)
+	for i in cast.size():
+		if cast[i] == Health.JELLY:
+			animate_enemy(i)
 	glove.set_fall(death_progress if health.player == 0 else 0.)
 	vignette.set_shader_parameter("hit",glove.hit_weight if health.player > 0 else 0.)
 	vignette.set_shader_parameter("fall", glove.fall)
@@ -1179,14 +1380,16 @@ func advance(dt: float) -> void:
 	if lane.visible:
 		lane.timing(warning_motion.progress() if warning_motion.phase==Motion.Phase.WARNING else 1.)
 	var alarm := warning_motion.progress() if warning_motion.phase == Motion.Phase.WARNING else -1.
-	var marker := (twin if warning_motion == other else jelly).target.to_global(Vector3(0,1.28,0)) as Vector3
+	var alarmed := brains.find(warning_motion)
+	var marker := jellies[alarmed].target.to_global(Vector3(0,1.28,0)) as Vector3
 	var wave := -1.
-	for i in 2:
+	for i in cast.size():
 		var foe := beast(i)
 		if foe and foe.alive:
 			if foe.warning() >= 0. and not (foe == umbra and umbra.gaping()):
 				alarm = foe.warning()
 				marker = foe.crest()
+				alarmed = i
 			if foe.wave_eta(camera.position) >= 0.:
 				wave = foe.wave_eta(camera.position)
 	if trap:
@@ -1205,7 +1408,20 @@ func advance(dt: float) -> void:
 	sight.show_power(health.freeze)
 	miracle.play(health.freeze,health.blast)
 	sight.advance(dt,not health.depleted() and alarm >= 0.,head,maxf(0.,alarm),not sun.active)
+	count_heads(alarmed if alarm >= 0. else -1)
 	update_hint()
+
+# In a crowd everybody carries their hearts over their head, but not while the warning sign is there.
+func count_heads(alarmed: int) -> void:
+	var tags := []
+	if cast.size() >= CROWD and respawn_age > .5:
+		for i in cast.size():
+			if left_in(i) == 0 or i == alarmed:
+				continue
+			var top := beast(i).crest() if beast(i) else jellies[i].target.to_global(Vector3(0,1.02,0)) as Vector3
+			if not camera.is_position_behind(top):
+				tags.append({"at":camera.unproject_position(top),"left":left_in(i),"most":Health.full(cast[i],cast.size(),health.day),"ink":ink_of(i)})
+	pips.show_all(tags)
 
 # In front of a door the hint says where it goes. From further away it names the one that leads on.
 func way_out() -> String:
@@ -1216,6 +1432,8 @@ func way_out() -> String:
 	if health.level in [3,4]:
 		if not health.rewarded():
 			return "Walk to the chest" if health.level == 3 else "Walk to the crystal"
+		if treasure():
+			return "Walk on to take it" if treasure().ready_to_take() else ""
 		return "Return to "+name_of(health.back())
 	for gate in [left_gate,right_gate]:
 		if gate.visible and camera.position.x*signf(gate.position.x) > .78:
@@ -1227,6 +1445,13 @@ func way_out() -> String:
 	if camera.position.z < spawn.z+3.:
 		return next
 	return "Straight ahead   ·   "+next
+
+# Which monster is attacking right now, apart from the jellies.
+func attacker() -> int:
+	for i in cast.size():
+		if beast(i) and striking(i):
+			return i
+	return -1
 
 func update_hint() -> void:
 	var state := "again"
@@ -1243,18 +1468,16 @@ func update_hint() -> void:
 		state = "warning"
 	elif warning_motion.phase == Motion.Phase.LUNGE:
 		state = "flight"
-	elif striking(0) and beast(0):
-		state = beast(0).instruction(camera.position)
-	elif striking(1) and beast(1):
-		state = beast(1).instruction(camera.position)
+	elif attacker() >= 0:
+		state = foes[attacker()].instruction(camera.position)
 	elif feedback_left>.0:
 		state = feedback
 	elif calm:
 		state = "start"
-	elif beast(0) and health.jelly > 0:
-		state = beast(0).instruction(camera.position)
-	elif beast(1) and health.twin > 0:
-		state = beast(1).instruction(camera.position)
+	elif standing() >= CROWD:
+		state = "The sun flies through   ·   Line them up"
+	elif foes.any(func(foe: Creature) -> bool: return foe != null and foe.alive):
+		state = foes.filter(func(foe: Creature) -> bool: return foe != null and foe.alive)[0].instruction(camera.position)
 	elif sun.active:
 		state = "return" if first and sun.elapsed>.35 and sun.elapsed<1.53 else "flight"
 	elif back_gate.visible and first:

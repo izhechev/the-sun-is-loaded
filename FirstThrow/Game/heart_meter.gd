@@ -5,9 +5,12 @@ const EMPTY := preload("res://art/heart_empty.svg")
 const INSET := 26
 const Trim := preload("res://trim.gd")
 
+const ROW := 10
 var hearts: Array[TextureRect] = []
 var owner_name: String
 var caption: Label
+var slots: GridContainer
+var mirrored := false
 
 func setup(title: String, maximum: int, on_right: bool) -> void:
 	owner_name = title
@@ -33,9 +36,27 @@ func setup(title: String, maximum: int, on_right: bool) -> void:
 	label.add_theme_color_override("font_color", Trim.CREAM)
 	row.add_child(label)
 
-	var slots := HBoxContainer.new()
-	slots.add_theme_constant_override("separation", 3)
+	slots = GridContainer.new()
+	slots.add_theme_constant_override("h_separation", 3)
+	slots.add_theme_constant_override("v_separation", 3)
 	row.add_child(slots)
+	mirrored = on_right
+	refit(title,maximum)
+	if on_right:
+		row.move_child(label, 1)
+		grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var corner := Control.PRESET_TOP_RIGHT if on_right else Control.PRESET_TOP_LEFT
+	set_anchors_and_offsets_preset(corner, Control.PRESET_MODE_MINSIZE, INSET)
+
+# Somebody else, or room for more hearts.
+func refit(title: String, maximum: int) -> void:
+	owner_name = title
+	caption.text = title
+	for heart in hearts:
+		slots.remove_child(heart)
+		heart.queue_free()
+	hearts.clear()
+	slots.columns = clampi(maximum,1,ROW)
 	for i in maximum:
 		var heart := TextureRect.new()
 		heart.custom_minimum_size = Vector2(30, 30)
@@ -44,12 +65,18 @@ func setup(title: String, maximum: int, on_right: bool) -> void:
 		heart.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		slots.add_child(heart)
 		hearts.append(heart)
-	if on_right:
-		row.move_child(label, 1)
+	if mirrored:
 		hearts.reverse()
-		grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	var corner := Control.PRESET_TOP_RIGHT if on_right else Control.PRESET_TOP_LEFT
-	set_anchors_and_offsets_preset(corner, Control.PRESET_MODE_MINSIZE, INSET)
+		# It hangs on the right edge of the window, so it has to grow to the left.
+		var high := position.y
+		set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT,Control.PRESET_MODE_MINSIZE,INSET)
+		position.y = high
+	else:
+		reset_size()
+
+# How far the hearts reach down when there is more than one row of them.
+func deep() -> float:
+	return 33.*ceilf(hearts.size()/float(ROW))-33.
 
 func refill(t: float) -> void:
 	for i in hearts.size():

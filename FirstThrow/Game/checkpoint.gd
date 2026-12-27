@@ -1,120 +1,179 @@
 extends RefCounted
-# One saved run. Version 5 remembers how the floor was dealt: the order of the rooms, their doors, their looks and the seed.
-# Version 6 also knows which rooms hold a trap.
+# One saved run: what you carry, how the floor was dealt, who is left in each room and what lies around.
+# Runs from versions 5 and 6, when you could carry one item and rooms had two monsters at most, are brought up to date when they load.
 const Health = preload("res://health.gd")
+const Items = preload("res://items.gd")
 const Seed = preload("res://seed.gd")
-const VERSION := 6
+const Drop = preload("res://drop.gd")
+const Shop = preload("res://shop.gd")
+const VERSION := 7
+const MANY := 9999
 const LIMITS := {
-	"level":[1,8], "player":[1,3], "coins":[0,9999], "xp":[0,99999],
-	"power":[0,3], "prize":[2,4], "bonus":[0,3], "claimed":[0,12],
-	"substance":[0,5], "pocket":[-1,5], "active_effect":[-1,5], "day":[1,9999]
+	"level":[1,8], "player":[1,MANY], "coins":[0,MANY], "xp":[0,99999], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12],
+	"substance":[0,5], "active_effect":[-1,5], "day":[1,MANY], "bitten":[0,MANY]
 }
 var path := "user://first_throw_run.json"
 
 func snapshot(game) -> Dictionary:
 	var h: Health = game.health
-	var data := {"version":VERSION,"clear_met":h.clear_met,"combat_time":h.combat_time,"spent":h.spent,"good":h.good,"freeze":h.freeze,
-		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"rooms":[],"loot":[],
+	var data := {"version":VERSION,"clear_met":h.clear_met,"combat_time":h.combat_time,"good":h.good,"freeze":h.freeze,
+		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"rooms":h._rooms.duplicate(true),"loot":[],
+		"bag":pairs_of(h.bag),"used":pairs_of(h.used),"pocket":h.pocket.duplicate(),"sold":h.sold.duplicate(),
 		"seed":h.seed_text,"order":h.order.duplicate(),"fights":h.fights.duplicate(),"gifts":h.gifts.duplicate(),"traps":h.traps.duplicate(),
-		"doors":Health.SIDES.map(func(side: int) -> int: return h.doors[side]),"looks":Health.ARENAS.map(func(room: int) -> int: return h.looks[room])}
+		"doors":Health.SIDES.map(func(side: int) -> int: return h.doors[side]),"looks":Health.LOOKS.keys().map(func(room: int) -> int: return h.looks.get(room,0))}
 	for key in LIMITS:
 		data[key] = h.get(key)
-	for i in h._rooms.size():
-		var pair: Vector2i = Vector2i(h.jelly,h.twin) if i+1 == h.level else h._rooms[i]
-		data.rooms.append([pair.x,pair.y])
+	data.rooms[h.level-1] = h.foes.duplicate()
 	for pick in game.loot:
-		data.loot.append([pick.trip,pick.kind,pick.landing.x,pick.landing.z])
+		data.loot.append([pick.trip,pick.kind,pick.landing.x,pick.landing.z,int(pick.on_show)])
 	return data
+
+# JSON turns numbers into words when they are keys, so a bag is saved as a list of [item, how many].
+func pairs_of(counts: Dictionary) -> Array:
+	return counts.keys().map(func(item: int) -> Array: return [item,counts[item]])
 
 func number(value: Variant, low: float, high: float, whole := true) -> bool:
 	return (value is float or value is int) and value >= low and value <= high and (not whole or value == floor(value))
 
-# The floor a saved run was dealt, or nothing if it can't be one. Before floors were random there was only the classic one,
-# and before the pool of fights everybody met the same monsters on it.
+# The floor a saved run was dealt, or nothing if it can't be one.
 func floor_of(d: Dictionary) -> Dictionary:
-	var plan := Health.CLASSIC.duplicate(true)
-	if d.version >= 4:
-		plan.fights = Health.numbers(d.get("fights"))
-		if not deck(plan.fights,range(Health.POOL.size()),Health.ARENAS.size()):
+	var plan := {"order":Health.numbers(d.get("order")),"fights":Health.numbers(d.get("fights")),"gifts":Health.numbers(d.get("gifts")),
+		"traps":Health.numbers(d.get("traps")),"looks":{},"doors":{}}
+	var doors := Health.numbers(d.get("doors"))
+	var looks := Health.numbers(d.get("looks"))
+	if not deck(plan.fights,range(Health.POOL.size()),Health.ARENAS.size()) or not deck(plan.order,Health.ARENAS,Health.ARENAS.size()) or not deck(plan.gifts,Items.TREASURES,Health.GIFTS):
+		return {}
+	if doors.size() != Health.SIDES.size() or looks.size() != Health.LOOKS.size():
+		return {}
+	for i in looks.size():
+		var room: int = Health.LOOKS.keys()[i]
+		if looks[i] < 0 or looks[i] >= Health.LOOKS[room]:
 			return {}
-	if d.version >= 5:
-		plan.order = Health.numbers(d.get("order"))
-		plan.gifts = Health.numbers(d.get("gifts"))
-		var doors := Health.numbers(d.get("doors"))
-		var looks := Health.numbers(d.get("looks"))
-		if not deck(plan.order,Health.ARENAS,Health.ARENAS.size()) or not deck(plan.gifts,Health.GIFTS,Health.GIFTS.size()):
+		plan.looks[room] = looks[i]
+	for i in doors.size():
+		# One door hangs on each room, and two on the first.
+		if doors[i] not in plan.order or doors.count(doors[i]) > (2 if doors[i] == plan.order[0] else 1):
 			return {}
-		if doors.size() != Health.SIDES.size() or looks.size() != Health.ARENAS.size():
-			return {}
-		for i in looks.size():
-			if looks[i] < 0 or looks[i] >= Health.LOOKS[Health.ARENAS[i]]:
-				return {}
-			plan.looks[Health.ARENAS[i]] = looks[i]
-		for i in doors.size():
-			# One door hangs on each room, and two on the first.
-			if doors[i] not in plan.order or doors.count(doors[i]) > (2 if doors[i] == plan.order[0] else 1):
-				return {}
-			plan.doors[Health.SIDES[i]] = doors[i]
-	if d.version >= 6:
-		var traps: Variant = d.get("traps")
-		plan.traps = Health.numbers(traps)
-		# A run that began before there were traps has none.
-		if not traps is Array or plan.traps.size() != traps.size() or traps and not deck(plan.traps,plan.order.slice(1)+[4],Health.RIGGED):
-			return {}
+		plan.doors[Health.SIDES[i]] = doors[i]
+	# A run that began before there were traps has none.
+	if not d.get("traps") is Array or plan.traps.size() != d.traps.size() or d.traps and not deck(plan.traps,plan.order.slice(1)+[4],Health.RIGGED):
+		return {}
 	return plan
 
 # So many different cards, all from the right pack.
 func deck(cards: Array, pack: Array, count: int) -> bool:
 	return cards.size() == count and cards.all(func(card: int) -> bool: return card in pack and cards.count(card) == 1)
 
+# A list of whole numbers in a range, as many as there are.
+func row(value: Variant, low: int, high: int) -> bool:
+	return value is Array and value.size() <= MANY and value.all(func(one: Variant) -> bool: return number(one,low,high))
+
+# [item, how many] for things that exist, none of them twice.
+func counted(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	var seen := []
+	for pair in value:
+		if not pair is Array or pair.size() != 2 or not number(pair[0],0,MANY) or not Items.is_item(int(pair[0])) or not number(pair[1],1,MANY) or int(pair[0]) in seen:
+			return false
+		seen.append(int(pair[0]))
+	return true
+
+func bag_of(pairs: Array) -> Dictionary:
+	var bag := {}
+	for pair in pairs:
+		bag[int(pair[0])] = int(pair[1])
+	return bag
+
 func valid(d: Variant) -> bool:
-	if not d is Dictionary or not number(d.get("version"),1,VERSION):
+	if not d is Dictionary or not number(d.get("version"),VERSION,VERSION):
 		return false
 	for key in LIMITS:
-		if not number(d.get(key,1 if key == "day" and d.version < 4 else null),LIMITS[key][0],LIMITS[key][1]):
+		if not number(d.get(key),LIMITS[key][0],LIMITS[key][1]):
 			return false
-	if not d.get("spent") is bool or not d.get("good") is bool:
+	if not d.get("good") is bool or not d.get("clear_met") is bool:
 		return false
-	if not number(d.get("freeze"),0,3,false) or not number(d.get("mix_seed"),0,1,false):
+	if not number(d.get("freeze"),0,3,false) or not number(d.get("mix_seed"),0,1,false) or not number(d.get("combat_time"),0,Health.MIN_COMBAT,false):
 		return false
-	if d.version >= 2:
-		if not d.get("clear_met") is bool or not number(d.get("combat_time"),0,Health.MIN_COMBAT,false):
-			return false
-	if not number(d.get("trip_seconds"),0,10 if d.version == 1 else Health.DURATION,false) or (d.trip_seconds > 0 and d.active_effect < 0):
+	if not number(d.get("trip_seconds"),0,Health.DURATION,false) or (d.trip_seconds > 0 and d.active_effect < 0):
+		return false
+	if not d.get("seed") is String or d.seed != "" and Seed.tidy(d.seed) != d.seed:
+		return false
+	if not counted(d.get("bag")) or not counted(d.get("used")) or not row(d.get("pocket"),0,Health.NAMES.size()-1) or not row(d.get("sold"),0,Shop.ROWS-1):
+		return false
+	var bag := bag_of(d.bag)
+	if d.player > Health.PLAYER_MAX+bag.get(Items.CORE,0) or d.used.any(func(pair: Array) -> bool: return pair[1] > bag.get(int(pair[0]),0)):
 		return false
 	var plan := floor_of(d)
-	if plan.is_empty():
-		return false
-	if d.version >= 5 and (not d.get("seed") is String or d.seed != "" and Seed.tidy(d.seed) != d.seed):
-		return false
-	if not d.get("rooms") is Array or d.rooms.size() != [6,6,7,8,8,8][int(d.version)-1] or not d.get("loot") is Array or d.loot.size() > 48:
-		return false
-	if d.level > d.rooms.size():
+	if plan.is_empty() or not d.get("rooms") is Array or d.rooms.size() != Health.ECLIPSE or not d.get("loot") is Array or d.loot.size() > 600:
 		return false
 	var rules := Health.new()
 	rules.fights = plan.fights
+	rules.looks = plan.looks
 	for i in d.rooms.size():
-		var pair: Variant = d.rooms[i]
+		var hearts: Variant = d.rooms[i]
 		var cast := rules.cast_in(i+1)
-		if not pair is Array or pair.size() != 2 or not number(pair[0],0,Health.full(cast[0])) or not number(pair[1],0,Health.full(cast[1])):
+		if not hearts is Array or hearts.size() != cast.size():
 			return false
+		for k in cast.size():
+			if not number(hearts[k],0,Health.full(cast[k],cast.size(),int(d.day))):
+				return false
 	for drop in d.loot:
-		if not drop is Array or drop.size()!=4 or not number(drop[0],1,d.rooms.size()) or not number(drop[1],0,4):
+		if not drop is Array or drop.size() != 5 or not number(drop[0],1,Health.ECLIPSE) or not number(drop[1],Items.COIN,Items.CHILI) or not number(drop[4],0,1):
 			return false
 		if not number(drop[2],-5,5,false) or not number(drop[3],-5,10,false):
 			return false
 	return true
 
+# Bring an older run up to date. Whatever makes no sense in it is caught by valid() afterward.
+func renew(d: Variant) -> Variant:
+	if not d is Dictionary or not number(d.get("version"),5,6):
+		return d
+	var fresh: Dictionary = d.duplicate(true)
+	fresh.version = VERSION
+	fresh.bag = []
+	fresh.used = []
+	if number(d.get("power"),1,3):
+		fresh.bag.append([[Items.FREEZE,Items.NOVA,Items.TRIPLE][int(d.power)-1],1])
+		if d.get("spent") == true and d.power < 3:
+			fresh.used = [fresh.bag[0].duplicate()]
+	if number(d.get("bonus"),Items.FLARE,Items.SHIELD):
+		fresh.bag.append([int(d.bonus),1])
+	fresh.pocket = [int(d.pocket)] if number(d.get("pocket"),0,5) else []
+	fresh.sold = []
+	fresh.bitten = 0
+	fresh.traps = d.get("traps",[])
+	if number(d.get("prize"),Items.FLARE,Items.FLARE):
+		fresh.prize = Items.SHIELD
+	var words: String = d.seed if d.get("seed") is String else ""
+	fresh.gifts = Seed.shuffle(Seed.dice(words,1),Items.TREASURES).slice(0,Health.GIFTS)
+	var looks := Health.numbers(d.get("looks"))
+	while looks.size() < Health.LOOKS.size():
+		looks.append(0)
+	fresh.looks = looks
+	var fights := Health.numbers(d.get("fights"))
+	if not deck(fights,range(Health.POOL.size()),Health.ARENAS.size()) or not d.get("rooms") is Array or not d.get("loot") is Array:
+		return d
+	var rules := Health.new()
+	rules.fights = fights
+	rules.looks = {}
+	for i in d.rooms.size():
+		if d.rooms[i] is Array:
+			fresh.rooms[i] = d.rooms[i].slice(0,rules.cast_in(i+1).size())
+	fresh.loot = d.loot.map(func(drop: Variant) -> Variant: return drop+[0] if drop is Array else drop)
+	return fresh
+
 func read_slot(file: String) -> Variant:
 	if not FileAccess.file_exists(file):
 		return null
 	var stream := FileAccess.open(file,FileAccess.READ)
-	if not stream or stream.get_length()>65536:
+	if not stream or stream.get_length() > 262144:
 		return null
 	var json := JSON.new()
-	if json.parse(stream.get_as_text()) != OK or not valid(json.data):
+	if json.parse(stream.get_as_text()) != OK:
 		return null
-	return json.data
+	var run: Variant = renew(json.data)
+	return run if valid(run) else null
 
 func save(game) -> bool:
 	if game.health.player <= 0:
@@ -128,7 +187,8 @@ func save(game) -> bool:
 	if read_slot(temp) == null:
 		return false
 	if FileAccess.file_exists(path):
-		if read_slot(path) == null or DirAccess.rename_absolute(path,path+".bak") != OK:
+		# A run that can't be read is put aside. It must not keep you from saving this one.
+		if DirAccess.rename_absolute(path,path+(".bak" if read_slot(path) != null else ".broken")) != OK:
 			return false
 	return DirAccess.rename_absolute(temp,path) == OK
 
@@ -140,34 +200,34 @@ func resume(game) -> bool:
 	if d == null:
 		return false
 	var h: Health = game.health
+	h.day = int(d.day)
 	h.settle(floor_of(d))
-	h.seed_text = d.get("seed","")
+	h.seed_text = d.seed
+	h.bag = bag_of(d.bag)
+	h.used = bag_of(d.used)
+	h.pocket = Health.numbers(d.pocket)
+	h.sold = Health.numbers(d.sold)
 	for key in LIMITS:
-		h.set(key,int(d.get(key,1)))
-	for i in d.rooms.size():
-		h._rooms[i] = Vector2i(int(d.rooms[i][0]),int(d.rooms[i][1]))
-	h.spent = d.spent
+		h.set(key,int(d[key]))
+	h._rooms = d.rooms.map(Health.numbers)
 	h.good = d.good
 	h.trip_seconds = d.trip_seconds
 	h.mix_seed = d.mix_seed
 	h._arrive(h.level,false)
 	h.freeze = d.freeze
-	if d.version == 1:
-		if h.trip_seconds > 0.:
-			h.trip_seconds += Health.DURATION-10.
-		else:
-			h.active_effect = -1
-	else:
-		h.combat_time = d.combat_time
-		h.clear_met = d.clear_met
+	h.combat_time = d.combat_time
+	h.clear_met = d.clear_met
 	h.effect_age = Health.DURATION-h.trip_seconds
 	for drop in d.loot:
 		var at := Vector3(drop[2],0.,drop[3])
-		game.make_pickup(int(drop[1]),at,at)
+		game.make_pickup(int(drop[1]),at,at,drop[4] == 1)
 		var pick = game.loot.back()
 		pick.trip = int(drop[0])
 		pick.visible = pick.trip == h.level
-		pick.age = 1.1
+		pick.age = Drop.SHOWN
+	if h.level == 3:
+		game.vault.enter(false,h.rewarded(),game.treasure() == null)
+	game.display_health()
 	game.update_tally()
 	game.title.welcome("Recovered backup" if backup else "Run resumed")
 	if game.get_tree().current_scene == game:

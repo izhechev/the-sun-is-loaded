@@ -50,7 +50,7 @@ func exercise() -> bool:
 			var cue := jelly if side == "jelly" else player
 			var other := player if side == "jelly" else jelly
 			var hit: Callable = game.on_boop.bind(true) if side == "jelly" else game.on_lunge.bind(true)
-			var lives: int = game.Health.JELLY_MAX if side == "jelly" else game.Health.PLAYER_MAX
+			var lives: int = game.Health.HEARTS[1] if side == "jelly" else game.Health.PLAYER_MAX
 			if away:
 				game.sun.launch(game.hand, game.jelly.body_center())
 			for i in lives - 1:
@@ -64,7 +64,7 @@ func exercise() -> bool:
 			var playback := cue.get_stream_playback()
 			game.advance(.28)
 			game.health.hit_player()
-			game.health.hit_jelly()
+			game.health.hit_foe()
 			game.advance(.30)
 			check(cue.playing and cue.get_stream_playback() == playback and not other.playing, "The same sound continues through the animation")
 			# The dummy mixer runs on its own thread and can lag behind a scene timer.

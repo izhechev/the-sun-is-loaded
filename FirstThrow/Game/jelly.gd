@@ -124,9 +124,12 @@ func _ready() -> void:
 		tick.hide()
 		ticks.append(tick)
 
-# What a jelly in this place is made of. `seat` is 0 for one that is alone or with another creature, 1 and 2 for a pair.
+# What a jelly in this place is made of. `seat` is 0 for one that is alone or with other monsters, 1 and 2 for a pair.
+# The third and the fourth look like the jellies of the same room on another day.
 static func native(place: int, seat: int) -> String:
-	return NATIVE.get(place,NATIVE[1])[seat]
+	if seat < 3:
+		return NATIVE.get(place,NATIVE[1])[seat]
+	return NATIVE.get((place+10*(seat-2))%30,NATIVE[1])[0]
 
 func become(what: String) -> void:
 	kind = what

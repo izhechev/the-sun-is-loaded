@@ -20,8 +20,9 @@ var drift := 0.
 var heading := 0.
 var bank := 0.
 
-func _init() -> void:
-	nerves = Nerves.new(7)
+func _init(copy := 0) -> void:
+	number = copy
+	nerves = Nerves.new(7+copy*20)
 	cues = ["kindle"]
 
 func oval(parent: Node3D, at: Vector3, dims: Vector3, color: String, glow := 0.) -> MeshInstance3D:
@@ -79,12 +80,14 @@ func _ready() -> void:
 func enter(at: Vector3, living: bool, single := true) -> void:
 	super(at,living,single)
 	# Its wings need room.
-	home.x *= 1.22
+	if size == 1.:
+		home.x *= 1.22
 	body.position = home
 	body.rotation = Vector3.ZERO
 	body.scale = Vector3.ONE*.01
 	kick = 0.
-	drift = 0.
+	drift = number*2.1
+	beat = number*1.7
 	heading = 0.
 	bank = 0.
 	recovery = 2.
@@ -98,8 +101,11 @@ func cancel() -> void:
 func busy() -> bool:
 	return missile.visible
 
+func eager() -> bool:
+	return alive and not missile.visible and recovery <= .511
+
 func radii() -> Vector3:
-	return Vector3(.74,.68,.44)
+	return Vector3(.74,.68,.44)*size
 
 func warning() -> float:
 	return clock/WINDUP if line.visible else -1.
@@ -109,7 +115,7 @@ func instruction(_viewer: Vector3) -> String:
 
 func perish(t: float) -> void:
 	cancel()
-	body.scale = Vector3.ONE*maxf(.001,1.-smoothstep(.0,.48,t))
+	body.scale = Vector3.ONE*maxf(.001,1.-smoothstep(.0,.48,t))*size
 	body.rotation.z = t*4.
 	for i in embers.size():
 		var a := i*2.4
@@ -130,7 +136,7 @@ func stalk(dt: float, viewer: Vector3, aim := 0., strike := 0.) -> void:
 	beat += dt*lerpf(6.6,1.2,hold)
 	var stroke := sin(beat+.45*sin(beat))
 	var flinch := nerves.ease_to("flinch",smoothstep(0.,.12,hurt),.10 if hurt > 0. else .34,dt)
-	body.scale = Vector3.ONE*maxf(.001,smoothstep(0.,.10,age))
+	body.scale = Vector3.ONE*maxf(.001,smoothstep(0.,.10,age))*size
 	var to := viewer-body.position
 	heading = lerp_angle(heading,clampf(atan2(to.x,maxf(.3,to.z)),-.7,.7),1.-exp(-dt*3.))
 	body.rotation = Vector3(.22-.30*hold+.36*clap-.30*flinch,heading+.06*sin(age*.45),bank+nerves.cock*.8+flinch*.20)
@@ -168,14 +174,14 @@ func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 		var pace := nerves.ease_to("pace",1. if recovery > .50 else 0.,.38,dt)
 		drift += dt*pace
 		var old := body.position.x
-		body.position.x = home.x+(.92 if alone else .34)*sin(1.15*drift+.22*sin(2.3*drift))
+		body.position.x = home.x+(.92 if alone else .34*size)*sin(1.15*drift+.22*sin(2.3*drift))
 		bank = lerpf(bank,-.13*clampf((body.position.x-old)/maxf(dt,.0001)/1.4,-1.,1.),1.-exp(-dt*3.5))
-		body.position.y = 1.92+.16*sin(drift*.95)-.035*sin(beat+.45*sin(beat))*pace+2.3*(1.-smoothstep(0.,1.05,age))
+		body.position.y = home.y-.02+.16*sin(drift*.95)-.035*sin(beat+.45*sin(beat))*pace+2.3*(1.-smoothstep(0.,1.05,age))
 		recovery = maxf(0. if turn else .51,recovery-dt)
 		if recovery > 0.:
 			return
 		clock = 0.
-		origin = body.position+Vector3(0,-.24,.61)
+		origin = body.position+Vector3(0,-.24,.61)*size
 		locked = Vector3(viewer.x,1.29,viewer.z)
 		line.aim_at(origin,locked,.56)
 		missile.show()

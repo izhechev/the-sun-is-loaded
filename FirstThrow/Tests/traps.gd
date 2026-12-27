@@ -35,7 +35,7 @@ func enter(room: int, fight := 0, trapped := true) -> void:
 		h._arrive(room,false)
 	else:
 		for i in 7:
-			h._rooms[i] = Vector2i.ZERO
+			h._rooms[i].fill(0)
 		h._arrive(room,false)
 	game.advance(1.)
 
@@ -136,7 +136,7 @@ func dealing() -> void:
 	check(Health.lay_out("ABCDEFGH",2,a).traps.size() == 2,"The second day has no traps")
 	# The website deals the same floors from the same seeds (docs/site.js), and its film plays this one.
 	var film := Health.lay_out("VHXP4ARV",1)
-	check(film.order == [7,1,5,2] and film.doors == {3:7,4:7,6:5} and film.looks == {1:1,2:1,5:2,7:2} and film.fights == [6,8,1,0] and film.traps == [2,1],
+	check(film.order == [7,1,5,2] and film.doors == {3:7,4:7,6:5} and film.looks == {1:1,2:1,5:2,7:2} and film.fights == [6,19,11,3] and film.traps == [5,1],
 		"Seed VHXP 4ARV deals another floor than on the website")
 	# The tests of everything else play on the old floor, and nothing there is trapped.
 	Health.rig([0,4,1,5])
@@ -160,7 +160,7 @@ func saving() -> void:
 	h.traps = [2,4]
 	check(keeper.save(game),"A run with traps can't be saved")
 	var data: Dictionary = keeper.read_slot(keeper.path)
-	check(data.version == 6 and Health.numbers(data.traps) == [2,4],"The save doesn't know the traps")
+	check(data.version == keeper.VERSION and Health.numbers(data.traps) == [2,4],"The save doesn't know the traps")
 	h.traps = []
 	check(keeper.resume(game) and h.traps == [2,4] and game.trap == game.traps[2] and game.trap.armed,"The traps are gone after loading")
 	var good: Dictionary = keeper.snapshot(game)
@@ -170,12 +170,19 @@ func saving() -> void:
 		var copy: Dictionary = good.duplicate(true)
 		copy.traps = bad
 		check(not keeper.valid(copy),"A save with the traps %s is accepted" % str(bad))
-	# Runs from the version before have none and still load.
+	# Runs from version 5 have none and still load.
 	var old: Dictionary = good.duplicate(true)
 	old.erase("traps")
-	check(not keeper.valid(old),"Version 6 may leave out its traps")
+	check(not keeper.valid(old),"A new run may leave out its traps")
 	old.version = 5
-	check(keeper.valid(old) and keeper.floor_of(old).get("traps",[]).is_empty(),"A run from version 5 no longer loads")
+	old.rooms = old.rooms.map(func(hearts: Array) -> Array: return (hearts+[0,0]).slice(0,2))
+	old.looks = old.looks.slice(0,4)
+	old.loot = []
+	old.merge({"power":2,"bonus":0,"pocket":-1,"spent":true,"gifts":[1,2,3]},true)
+	for key in ["bag","used","sold","bitten"]:
+		old.erase(key)
+	var fresh: Dictionary = keeper.renew(old)
+	check(keeper.valid(fresh) and fresh.traps.is_empty() and fresh.used == [[Health.Items.NOVA,1]],"A run from version 5 no longer loads")
 	var none: Dictionary = good.duplicate(true)
 	none.traps = []
 	check(keeper.valid(none),"A run without traps can't be saved again")
@@ -490,12 +497,12 @@ func thorns() -> void:
 		check(h.player == 1,"The thorns take your last heart")
 		check((game.camera.position.z-trap.ROWS[0])*side >= trap.REACH-.02,"You stand in the thorns")
 	h.player = 3
-	h.bonus = Health.SHIELD
+	h.bag = {h.Items.SHIELD:1}
 	trap.stung = [false,false]
 	trap.age = trap.CYCLE*3.+.3
 	game.camera.position.z = trap.ROWS[0]+.12
 	step(.8)
-	check(h.player == 3 and h.bonus == 0,"The shield doesn't stop a thorn")
+	check(h.player == 3 and h.bag.is_empty(),"The shield doesn't stop a thorn")
 
 # --- What all of them have in common ---
 
@@ -509,18 +516,18 @@ func mercy() -> void:
 				game.camera.position.x = game.trap.LANES[(game.trap.dark+1)%3]
 		# A shield takes the blow.
 		h.player = 3
-		h.bonus = Health.SHIELD
+		h.bag = {h.Items.SHIELD:1}
 		wake(Vector2(0,5.75))
 		trouble.call()
 		finish()
-		check(h.player == 3 and h.bonus == 0,"The shield doesn't stop the %s" % NAMES[room])
+		check(h.player == 3 and h.bag.is_empty(),"The shield doesn't stop the %s" % NAMES[room])
 		# The last monster falls in the middle of an attack: it breaks off.
 		h.player = 3
 		wake(Vector2(0,5.75))
 		trouble.call()
 		walk([],func() -> bool: return trap.warning() > .8)
 		h.wound(99)
-		h.wound(99,true)
+		h.wound(99,1)
 		step(.05)
 		check(not trap.busy(),"The %s doesn't break off" % NAMES[room])
 		step(4.)
@@ -530,7 +537,7 @@ func mercy() -> void:
 		step(12.)
 		check(trap.phase == Trap.Phase.REST,"The %s wakes up in an empty room" % NAMES[room])
 		# When you come back it is still there, and still quiet.
-		h._rooms[room-1] = Vector2i.ZERO
+		h._rooms[room-1].fill(0)
 		h._arrive(room,false)
 		check(trap.visible and not trap.armed and game.title.danger == "","The %s is not at rest when you come back" % NAMES[room])
 		# Your last heart: a new run, and nothing left of the trap.
@@ -549,7 +556,7 @@ func mercy() -> void:
 	walk([],func() -> bool: return game.trap.phase == Trap.Phase.STRIKE)
 	step(.4)
 	h.wound(99)
-	h.wound(99,true)
+	h.wound(99,1)
 	step(4.)
 	check(h.portal_open and not game.trap.armed and not game.trap.busy(),"The eye goes on without monsters")
 	quiet(7)

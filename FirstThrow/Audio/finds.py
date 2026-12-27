@@ -1,5 +1,5 @@
 """What you find and pick up: coins, hearts, items, the chest and the crystal. Run with Python 3, no packages needed."""
-from studio import BELL, GLASS, PLATE, WOOD, Take, hump, note, render
+from studio import BARS, BELL, GLASS, PLATE, WOOD, Take, hump, note, render
 
 
 def knock(cue, at, loud, hz=118.):
@@ -123,6 +123,40 @@ def crystal():
     cue.keep("crystal", 1.9, .10, .42, 1.2)
 
 
+def reveal():
+    cue = Take(2.6, 71)
+    # Something comes up out of the chest, and the light gets warmer the higher it is. It is there after 1.3 seconds (drop.gd).
+    cue.sweep(0., 1.5, .30, [(0., 420.), (1.2, 2600.), (1.5, 1900.)], hump(1.5, 1.15), .8, .3, 9.)
+    for name, gain in (("D4", .085), ("A4", .065), ("F#5", .040)):
+        hz = note(name)
+        cue.sing(.05, 1.7, gain, [(0., hz*.5), (1.20, hz*.98), (1.34, hz), (1.7, hz)], [(0., 0.), (.7, .5), (1.28, 1.), (1.7, 0.)], .10, 5.6, (1., .26, .10))
+    for i in range(14):
+        at = .22+1.05*(i/13.)**.85
+        name = ("D5", "F#5", "A5", "B5", "D6", "F#6", "A6")[min(6, i//2)]
+        cue.strike(at, note(name)*(1. if i % 2 else 1.5), .030+.004*i, GLASS, .11, .5, .0010)
+    for name, gain in (("D5", .16), ("A5", .15), ("D6", .13), ("F#6", .09)):
+        cue.strike(1.31, note(name), gain, BELL, .52, .34, .004)
+    cue.pad(1.18, 1.35, ("D4", "A4", "D5", "F#5"), .10, .20, let_go=1.1, lean=-.15)
+    cue.keep("reveal", 1.7, .14, .5, 1.15)
+
+
+def treasure():
+    cue = Take(2.7, 72)
+    # Yours. Four quick steps up, and the last one stays.
+    for i, (name, low) in enumerate((("A4", "D4"), ("D5", "F#4"), ("F#5", "A4"))):
+        at = .105*i
+        cue.strike(at, note(name), .34, BELL, .20, .42, .0012)
+        cue.strike(at, note(low), .16, BARS, .12, .40, .0010)
+        cue.tick(at, .30, 2200, 9000, .0010)
+    for name, gain in (("D4", .22), ("A4", .24), ("D5", .26), ("F#5", .24), ("A5", .30), ("D6", .16)):
+        cue.strike(.330, note(name), gain, BELL, .74, .40, .0014)
+    cue.tone(.330, .30, .42, 147, 73, .030, .003, .10, .25)
+    cue.pad(.33, 2.1, ("D3", "A3", "D4", "F#4", "A4"), .115, .10, let_go=1.9, lean=-.20)
+    for i in range(9):
+        cue.strike(.42+.085*i, note(("A6", "D7", "F#6", "E7", "B6", "D7", "A6", "F#7", "D7")[i]), .042-.003*i, GLASS, .16, .55, .0008)
+    cue.keep("treasure", 1.6, .14, .5, 1.1)
+
+
 def pulse():
     cue = Take(.70, 13)
     # The crystal's heart: two knocks, then a rest (vault.gd).
@@ -132,4 +166,4 @@ def pulse():
 
 
 if __name__ == "__main__":
-    render((coins, heart, flare, shield, pill, appear, chest, crystal, pulse))
+    render((coins, heart, flare, shield, pill, appear, chest, crystal, reveal, treasure, pulse))

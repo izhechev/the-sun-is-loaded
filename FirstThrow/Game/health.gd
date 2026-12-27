@@ -1,6 +1,6 @@
 extends RefCounted
 
-signal changed(player: int, jelly: int)
+signal changed
 signal entered(fresh_run: bool)
 
 const DURATION := 120.
@@ -10,18 +10,22 @@ const SHOP := 6
 const TEMPLE := 7
 const ECLIPSE := 8
 const PLAYER_MAX := 3
-const JELLY_MAX := 5
+const HEARTS := [5,5,3,2]   # how many each monster has when there are one, two, three or four of them
 const BOSS_MAX := 30
+const BOSS_MORE := 10       # and so many more for the boss on every later day
 const EMPTY_SECONDS := 1.25
 const BOSS_SECONDS := 3.6
 const KILL_XP := 10
+const BITE := 4             # a fang heals a heart after this many monsters, two fangs after half as many
 const Seed := preload("res://seed.gd")
+const Items := preload("res://items.gd")
 
-# Who you can meet. A fight has one monster or two; they stand on the left and on the right.
+# Who you can meet, and every fight there is. Between one and four monsters stand in a room (SEATS in first_throw.gd).
 enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA }
-const POOL := [[JELLY,NOBODY],[MOTH,NOBODY],[CRAB,NOBODY],[SQUID,NOBODY],
-	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID]]
-const LONE := 4                      # the first four fights have one monster
+const POOL := [[JELLY],[MOTH],[CRAB],[SQUID],
+	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID],
+	[JELLY,JELLY,MOTH],[MOTH,MOTH,JELLY],[JELLY,JELLY,SQUID],[JELLY,MOTH,SQUID],[CRAB,CRAB,SQUID],[CRAB,JELLY,SQUID],
+	[JELLY,JELLY,MOTH,MOTH],[JELLY,JELLY,JELLY,MOTH],[JELLY,JELLY,SQUID,MOTH],[CRAB,CRAB,SQUID,SQUID],[CRAB,JELLY,SQUID,SQUID]]
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
 const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3}   # in how many ways each of them can look
@@ -29,10 +33,10 @@ const RIGGED := 2                    # so many rooms of a floor hold a trap. Nev
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
 # the crab and the squid stay by the water, the moth goes to flowers, lanterns and fire. A jelly turns into whatever its room is made of.
 const HOMES := {
-	1: {0:1,1:1,4:2,6:3},
-	2: {0:2,1:2,2:1,3:3,4:3,5:1,6:3,7:4,8:1,9:1,10:4},
-	FORGE: {0:2,1:3,4:2,6:3},
-	TEMPLE: {0:1,2:5,3:3,5:6,7:2,8:5}}
+	1: {0:1,1:1,4:2,6:3,11:2,12:1,17:2,18:1},
+	2: {0:2,1:2,2:1,3:3,4:3,5:1,6:3,7:4,8:1,9:1,10:4,13:3,14:4,19:2,17:1},
+	FORGE: {0:2,1:3,4:2,6:3,11:2,12:3,17:2,18:1},
+	TEMPLE: {0:1,2:5,3:3,5:6,7:2,8:5,15:5,16:3,20:3,21:2}}
 # The floor every run had before floors were random. Saved runs from then still use it.
 const CLASSIC := {"order":[1,2,FORGE,TEMPLE],"doors":{3:1,4:1,SHOP:2},"looks":{1:0,2:0,FORGE:0,TEMPLE:0},"fights":[0,4,1,5]}
 const MEMORY := "user://last_floor.json"
@@ -47,35 +51,58 @@ var day := 1
 var _tomorrow := {}
 
 var player := PLAYER_MAX
-var jelly := 0       # hearts of the first monster in this room
-var twin := 0        # and of the second
+var foes: Array = []   # hearts left of everybody in this room, by seat
+var jelly: int:        # and of the first two by name
+	get:
+		return foes[0] if foes else 0
+	set(left):
+		foes[0] = left
+var twin: int:
+	get:
+		return foes[1] if foes.size() > 1 else 0
+	set(left):
+		foes[1] = left
 var level := 1
-const FLARE := 2
-const SHIELD := 3
-const PILL := 4
-enum Power { NONE, ECLIPSE, NOVA, TRIPLE }
-var power := Power.NONE
-var spent := false
+var bag := {}          # how many you own of each item (items.gd). There is no limit
+var used := {}         # how often you have used each power today
 var freeze := 0.
 var blast := 0.
+var bitten := 0        # what your fangs have collected since they last healed you
 
-func power_text() -> String:
-	match power:
-		Power.TRIPLE:
-			return "Triple Sun  ·  Passive"
-		Power.ECLIPSE:
-			if freeze > 0.:
-				return "Frozen  ·  %ds" % ceili(freeze)
-			return "Eclipse  ·  Used" if spent else "R   Solar Eclipse\nFreeze for 3s"
-		Power.NOVA:
-			return "Supernova  ·  Used" if spent else "R   Supernova\n2 damage to all"
-	return ""
+func count(item: int) -> int:
+	return bag.get(item,0)
 
-func activate() -> bool:
-	if depleted() or spent or power not in [Power.ECLIPSE,Power.NOVA]:
+func own(item: int, many := 1) -> void:
+	bag[item] = count(item)+many
+	if item == Items.CORE and player > 0:
+		player = mini(most(),player+many)
+
+# An item is used up, like a shield that took a hit.
+func lose(item: int) -> bool:
+	if count(item) == 0:
 		return false
-	spent = true
-	if power == Power.ECLIPSE:
+	bag[item] -= 1
+	if bag[item] == 0:
+		bag.erase(item)
+	return true
+
+# How many hearts you can have.
+func most() -> int:
+	return PLAYER_MAX+count(Items.CORE)
+
+# What a touch of the sun costs, on its way out and on its way back.
+func damage(returning: bool) -> int:
+	return 1+count(Items.FLARE if returning else Items.LENS)
+
+# You can use a power once a day for each one you own.
+func charges(power: int) -> int:
+	return count(power)-used.get(power,0)
+
+func activate(power: int) -> bool:
+	if depleted() or charges(power) <= 0 or power == Items.FREEZE and freeze > 0.:
+		return false
+	used[power] = used.get(power,0)+1
+	if power == Items.FREEZE:
 		freeze = 3.
 	else:
 		blast = .55
@@ -83,14 +110,14 @@ func activate() -> bool:
 
 const NAMES := ["LSD","Shrooms","Ketamine","Cocaine","Pink cocaine","Weed"]
 const FEEL := ["Color shift","Moving patterns","Double vision","Racing pulse","Unstable mix","Green haze"]
-const GIFTS := [Power.ECLIPSE,Power.NOVA,Power.TRIPLE]
-var gifts: Array = []                # what the chest holds. You get the first one that you don't have yet
+const GIFTS := 5
+var gifts: Array = []                # the treasures of this day: one in the chest, three in the shop and one from the boss
+var sold: Array = []                 # what you have bought today, once for each time
 var substance := 0                   # which pill lies on this floor
-var pocket := -1
+var pocket: Array = []               # the pills you carry. You take the first one
 var active_effect := -1
 var mix_seed := 0.
-var prize := FLARE
-var bonus := 0
+var prize := Items.SHIELD            # the small thing that lies next to the coins in the chest
 var trip_seconds := 0.
 var effect_age := 0.
 var combat_time := 0.
@@ -102,22 +129,25 @@ var xp := 0
 var portal_open := false
 var _empty_left := 0.
 var _waiting_for_catch := false
-var _rooms: Array[Vector2i] = []
+var _rooms: Array = []               # the hearts of everybody in every room
 
 func _init() -> void:
 	new_seed()
 	level = order[0]
-	jelly = _rooms[level-1].x
-	twin = _rooms[level-1].y
+	foes = _rooms[level-1].duplicate()
 
-static func full(who: int) -> int:
-	return 0 if who == NOBODY else (BOSS_MAX if who == UMBRA else JELLY_MAX)
+# How many hearts a monster has. The more of them, the smaller they are. Every new day gives each of them one more.
+static func full(who: int, many := 1, morning := 1) -> int:
+	return BOSS_MAX+BOSS_MORE*(morning-1) if who == UMBRA else HEARTS[many-1]+morning-1
 
 func cast_in(room: int) -> Array:
 	if room == ECLIPSE:
-		return [UMBRA,NOBODY]
+		return [UMBRA]
 	var place := ARENAS.find(room)
-	return [NOBODY,NOBODY] if place < 0 else POOL[fights[place]]
+	return [] if place < 0 else POOL[fights[place]]
+
+static func empty(hearts: Array) -> bool:
+	return hearts.all(func(left: int) -> bool: return left == 0)
 
 # --- The floor ---
 
@@ -166,13 +196,13 @@ static func lay_out(text: String, morning: int, before := {}) -> Dictionary:
 	var dice := Seed.dice(text,morning)
 	var plan := {}
 	for i in 900:
-		plan = one_floor(dice)
+		plan = one_floor(dice,morning)
 		if unlike(plan,before):
 			break
 	return plan
 
 # The website draws the map of any seed with a copy of this in docs/site.js. Change both together.
-static func one_floor(dice: RandomNumberGenerator) -> Dictionary:
+static func one_floor(dice: RandomNumberGenerator, morning := 1) -> Dictionary:
 	var path := Seed.shuffle(dice,ARENAS)
 	# The first room has space for two doors at its sides, the others for one. The shop waits until you have earned something.
 	var hooks := {SHOP:Seed.pick(dice,path.slice(1))}
@@ -182,21 +212,27 @@ static func one_floor(dice: RandomNumberGenerator) -> Dictionary:
 	var faces := {}
 	for room in ARENAS:
 		faces[room] = dice.randi_range(0,LOOKS[room]-1)
-	# The first fight is a single monster. After it come one more single and two pairs, in any order, and never the same fight twice.
-	var hand := {path[0]:draw(dice,path[0],false,[])}
-	var quiet: int = Seed.pick(dice,path.slice(1))
+	# Never the same fight twice. The rooms with the fewest to choose from draw first.
+	var many := crowds(dice,morning)
+	var hand := {}
 	for room in [1,FORGE,TEMPLE,2]:
-		if room != path[0]:
-			hand[room] = draw(dice,room,room != quiet,hand.values())
+		hand[room] = draw(dice,room,many[path.find(room)],hand.values())
 	return {"order":path,"doors":hooks,"looks":faces,"fights":ARENAS.map(func(room: int) -> int: return hand[room]),
-		"prize":dice.randi_range(FLARE,PILL),"pill":dice.randi_range(0,NAMES.size()-1),"gifts":Seed.shuffle(dice,GIFTS),
-		"traps":Seed.shuffle(dice,path.slice(1)+[4]).slice(0,RIGGED)}
+		"prize":dice.randi_range(Items.SHIELD,Items.PILL),"pill":dice.randi_range(0,NAMES.size()-1),
+		"gifts":Seed.shuffle(dice,Items.TREASURES).slice(0,GIFTS),"traps":Seed.shuffle(dice,path.slice(1)+[4]).slice(0,RIGGED)}
 
-# One fight that belongs in this room.
-static func draw(dice: RandomNumberGenerator, room: int, pair: bool, taken: Array) -> int:
+# How many monsters wait in each of the four rooms. On the first day you meet one, then two and three in either order,
+# and three or four in front of the boss. Later days begin with two or three.
+static func crowds(dice: RandomNumberGenerator, morning: int) -> Array:
+	if morning == 1:
+		return [1]+Seed.shuffle(dice,[2,3])+[dice.randi_range(3,4)]
+	return [dice.randi_range(2,3)]+Seed.shuffle(dice,[3,dice.randi_range(3,4)])+[4]
+
+# One fight that belongs in this room, with so many monsters.
+static func draw(dice: RandomNumberGenerator, room: int, many: int, taken: Array) -> int:
 	var hat := []
 	for fight in HOMES[room]:
-		if (fight >= LONE) == pair and fight not in taken:
+		if POOL[fight].size() == many and fight not in taken:
 			for i in HOMES[room][fight]:
 				hat.append(fight)
 	return Seed.pick(dice,hat)
@@ -219,12 +255,13 @@ func settle(plan: Dictionary) -> void:
 	looks = plan.looks
 	fights = plan.fights
 	traps = plan.get("traps",[])
-	prize = plan.get("prize",randi_range(FLARE,PILL))
+	prize = plan.get("prize",randi_range(Items.SHIELD,Items.PILL))
 	substance = plan.get("pill",randi_range(0,NAMES.size()-1))
 	gifts = plan.get("gifts",[])
 	if gifts.is_empty():
-		gifts = GIFTS.duplicate()
+		gifts = Items.TREASURES.duplicate()
 		gifts.shuffle()
+		gifts = gifts.slice(0,GIFTS)
 	_tomorrow = {}
 	fill()
 
@@ -276,7 +313,7 @@ func fill() -> void:
 	_rooms.clear()
 	for room in range(1,ECLIPSE+1):
 		var cast := cast_in(room)
-		_rooms.append(Vector2i(full(cast[0]),full(cast[1])))
+		_rooms.append(cast.map(func(who: int) -> int: return full(who,cast.size(),day)))
 
 # Start over with a chosen set of fights.
 func deal(hand: Array) -> void:
@@ -290,13 +327,13 @@ static func rig(hand: Array) -> void:
 	rigged.fights = hand.duplicate()
 
 func depleted() -> bool:
-	return player == 0 or (jelly == 0 and twin == 0)
+	return player == 0 or empty(foes)
 
 # A trap works until its room is cleared, and in the cursed room until you have the crystal.
 func trapped(room := level) -> bool:
 	if room not in traps:
 		return false
-	return claimed&8 == 0 if room == 4 else not (depleted() if room == level else _rooms[room-1] == Vector2i.ZERO)
+	return claimed&8 == 0 if room == 4 else not (depleted() if room == level else empty(_rooms[room-1]))
 
 func time_until_refill(flight_left: float) -> float:
 	return maxf(_empty_left, flight_left if _waiting_for_catch else 0.)
@@ -312,21 +349,24 @@ func prick() -> bool:
 	if player <= 1:
 		return false
 	player -= 1
-	changed.emit(player,jelly)
+	changed.emit()
 	return true
 
-func hit_jelly(second := false, returning := false, nova := false) -> void:
-	wound(2 if nova or (returning and bonus == FLARE) else 1,second)
+func hit_foe(seat := 0, returning := false, nova := false) -> void:
+	wound(2 if nova else damage(returning),seat)
 
-func wound(damage: int, second := false) -> void:
-	if depleted() or (twin if second else jelly) == 0:
+func wound(hearts: int, seat := 0) -> void:
+	if depleted() or seat >= foes.size() or foes[seat] == 0:
 		return
-	if second:
-		twin = maxi(0,twin-damage)
-	else:
-		jelly = maxi(0,jelly-damage)
-	if (twin if second else jelly) == 0:
+	foes[seat] = maxi(0,foes[seat]-hearts)
+	if foes[seat] == 0:
 		xp += KILL_XP*(5 if level == ECLIPSE else 1)
+		bitten += count(Items.FANG)
+		while bitten >= BITE and player < most():
+			bitten -= BITE
+			player += 1
+		# A fang that is full waits until you need it.
+		bitten = mini(bitten,BITE)
 		if active_effect >= 0 and depleted():
 			if combat_time >= MIN_COMBAT:
 				clear_met = true
@@ -335,23 +375,20 @@ func wound(damage: int, second := false) -> void:
 	_after_hit()
 
 func take(kind: int) -> bool:
-	if kind < FLARE:
-		return collect(kind == 1)
-	if kind == PILL:
-		if player == 0 or pocket != -1:
-			return false
-		pocket = substance
-		return true
-	if player == 0 or bonus != 0:
+	if player == 0:
 		return false
-	bonus = kind
+	if kind in [Items.COIN,Items.HEART]:
+		return collect(kind == Items.HEART)
+	if kind == Items.PILL:
+		pocket.append(substance)
+	else:
+		own(kind)
 	return true
 
 func use_pill() -> bool:
-	if pocket < 0 or player == 0 or active_effect >= 0:
+	if pocket.is_empty() or player == 0 or active_effect >= 0:
 		return false
-	active_effect = pocket
-	pocket = -1
+	active_effect = pocket.pop_front()
 	mix_seed = randf()
 	good = randf() < .5
 	trip_seconds = DURATION
@@ -361,9 +398,7 @@ func use_pill() -> bool:
 	return true
 
 func speed() -> float:
-	if active_effect < 0:
-		return 1.
-	return 1.35 if good else .7
+	return (1.+.12*count(Items.SHOES))*(1. if active_effect < 0 else (1.35 if good else .7))
 
 func tick_bonus(dt: float, fighting := false) -> bool:
 	if active_effect < 0:
@@ -382,25 +417,8 @@ func tick_bonus(dt: float, fighting := false) -> bool:
 			active_effect = -1
 	return old != ceili(trip_seconds) or before != floori(combat_time)
 
-func bonus_text() -> String:
-	var lines := PackedStringArray()
-	if bonus == FLARE:
-		lines.append("Twinflare\n2 on return")
-	if bonus == SHIELD:
-		lines.append("Shield  ·  1 hit")
-	if active_effect >= 0:
-		var effect := "Good trip  +35%" if good else "Bad trip  −30%"
-		var seconds := ceili(trip_seconds)
-		var time := "%d:%02d" % [floori(seconds/60.),seconds%60] if seconds else "Overtime"
-		lines.append("%s   %s\n%s\n%s" % [NAMES[active_effect],time,FEEL[active_effect],effect])
-		if not clear_met:
-			lines.append("Win this fight" if combat_time >= MIN_COMBAT else "Fight %d/5s + win" % floori(combat_time))
-	if pocket >= 0:
-		lines.append(("Held  ·  " if active_effect >= 0 else "Q  ·  ")+NAMES[pocket])
-	return "\n".join(lines)
-
 func collect(heart: bool) -> bool:
-	if player == 0 or (heart and player == PLAYER_MAX):
+	if player == 0 or (heart and player >= most()):
 		return false
 	if heart:
 		player += 1
@@ -412,7 +430,7 @@ func _after_hit() -> void:
 	if depleted():
 		_empty_left = BOSS_SECONDS if level == ECLIPSE and player > 0 else EMPTY_SECONDS
 		_waiting_for_catch = true
-	changed.emit(player, jelly)
+	changed.emit()
 
 func advance(dt: float, sun_away: bool) -> void:
 	if not depleted() or portal_open:
@@ -432,10 +450,10 @@ func start_over(wish := "") -> void:
 	day = 1
 	clear_met = false
 	effect_age = 0.
-	pocket = -1
+	pocket = []
 	active_effect = -1
-	power = Power.NONE
-	bonus = 0
+	bag = {}
+	bitten = 0
 	trip_seconds = 0.
 	coins = 0
 	xp = 0
@@ -451,14 +469,14 @@ func sunrise() -> void:
 
 func new_morning() -> void:
 	claimed = 0
-	spent = false
+	used = {}
+	sold = []
 	_arrive(order[0],true)
 
 func map_flags() -> int:
 	var flags := claimed
 	for i in [0,1,FORGE-1,TEMPLE-1,ECLIPSE-1]:
-		var pair: Vector2i = Vector2i(jelly,twin) if level == i+1 else _rooms[i]
-		if pair == Vector2i.ZERO:
+		if empty(foes if level == i+1 else _rooms[i]):
 			flags |= 1<<i
 	return flags
 
@@ -469,9 +487,6 @@ func claim() -> bool:
 	if level not in [3,4] or rewarded():
 		return false
 	claimed |= 1<<(level-1)
-	if level == 3:
-		# On a later day the chest never holds the power you already have.
-		power = gifts.filter(func(gift: int) -> bool: return gift != power)[0] as Power
 	if level == 4:
 		xp += 20
 	return true
@@ -492,7 +507,7 @@ func enter_portal(destination := 0) -> void:
 		if player <= 1:
 			return
 		player -= 1
-	_rooms[level-1] = Vector2i(jelly,twin)
+	_rooms[level-1] = foes.duplicate()
 	_arrive(destination,false)
 
 func _arrive(destination: int, fresh_run: bool) -> void:
@@ -500,8 +515,7 @@ func _arrive(destination: int, fresh_run: bool) -> void:
 	blast = 0.
 	combat_time = 0.
 	level = destination
-	jelly = _rooms[level-1].x
-	twin = _rooms[level-1].y
+	foes = _rooms[level-1].duplicate()
 	portal_open = depleted()
 	entered.emit(fresh_run)
-	changed.emit(player, jelly)
+	changed.emit()

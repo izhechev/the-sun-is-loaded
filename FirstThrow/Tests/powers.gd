@@ -40,50 +40,75 @@ func throw_sun() -> void:
 	click.position = root.get_visible_rect().get_center()
 	game._unhandled_input(click)
 
+# Walk up to the chest, wait until the treasure has shown itself, and walk into it.
 func exercise() -> bool:
+	var Health := preload("res://health.gd")
+	var Items := preload("res://items.gd")
+	Health.rigged = {}
 	var seen := {}
-	for i in 120:
-		var roll := preload("res://health.gd").new()
-		roll.level = 3
-		roll.claim()
-		seen[roll.power] = true
-	check(seen.size() == 3 and not seen.has(0),"Three possible chest rolls")
-	for power in [1,2,3]:
+	var five := true
+	for i in 700:
+		var plan: Dictionary = Health.lay_out(preload("res://seed.gd").fresh(),1)
+		seen[plan.gifts[0]] = true
+		for item in plan.gifts:
+			five = five and item in Items.TREASURES and plan.gifts.count(item) == 1
+		five = five and plan.gifts.size() == 5
+	check(five and seen.size() == Items.TREASURES.size(),"Five different treasures a day, and every one of them can be in the chest")
+	Health.rig([0,4,1,5])
+	for power in [Items.FREEZE,Items.NOVA,Items.TRIPLE]:
 		game = load("res://first_throw.tscn").instantiate()
 		root.add_child(game)
 		game.set_physics_process(false)
 		var h = game.health
 		for i in 5:
-			h.hit_jelly()
+			h.hit_foe()
 		game.advance(2.)
+		h.gifts[0] = power
 		h.enter_portal(3)
-		game.reward()
-		var rolled: int = h.power
-		check(rolled > 0 and game.bonus_label.visible,"Chest reveals a power")
+		Input.action_press("walk_forward")
+		game.advance(1.1)
+		Input.action_release("walk_forward")
+		check(h.rewarded() and game.treasure() != null and h.bag.is_empty() and not game.bonus_label.visible,"The chest opens, and you don't have it yet")
+		check(game.camera.position.z > 3.7,"The chest is in your way while the treasure rises")
+		game.advance(1.6)
+		var pick = game.treasure()
+		check(pick.kind == power and pick.ready_to_take() and pick.item.position.y > 1.8 and game.trophy.card.visible and game.trophy.card.title == Items.ALL[power].name and h.bag.is_empty(),"It floats over the chest, with its name and what it does")
+		check(game.last_message.begins_with("Walk on"),"The hint says how to take it")
+		# Go away and come back: it is still there.
+		h.enter_portal()
+		check(not game.trophy.card.visible,"The card stays in the vault")
+		h.enter_portal(3)
+		game.advance(.5)
+		check(game.treasure() == pick and pick.visible and game.vault.sunk == 0. and h.bag.is_empty(),"It waits for you")
+		Input.action_press("walk_forward")
+		game.advance(1.6)
+		Input.action_release("walk_forward")
+		check(h.bag == {power:1} and game.treasure() == null and game.trophy.thing != null and game.trophy.card.visible and game.bonus_label.visible,"Walk into it, and you hold it up")
+		game.advance(3.2)
+		check(game.trophy.thing == null and not game.trophy.card.visible and game.vault.sunk == 1.,"Then it is in your satchel, and the chest is out of the way")
 		use()
-		check(not h.spent,"No spending in the vault")
+		check(h.charges(power) == 1,"No spending in the vault")
 		h.enter_portal()
 		h.enter_portal(3)
 		game.reward()
-		check(h.power == rolled and h.rewarded(),"No reroll")
-		h.power = power
+		check(h.bag == {power:1} and h.rewarded() and game.treasure() == null,"One treasure for each chest")
 		h.enter_portal()
 		h.enter_portal(2)
 		game.advance(.9)
 		use()
-		if power == 1:
+		if power == Items.FREEZE:
 			throw_sun()
 			var origin: Vector3 = game.motion.position
 			game.advance(2.1)
 			check(game.motion.position == origin and not game.sun.active and h.freeze > 0.,"Frozen enemies and live throw")
 			use()
 			game.advance(1.)
-			check(h.freeze == 0. and h.spent,"No second freeze")
-		if power == 2:
+			check(h.freeze == 0. and h.charges(power) == 0,"No second freeze")
+		if power == Items.NOVA:
 			check(h.jelly == 3 and h.twin == 3,"Damage both")
 			use()
 			check(h.jelly == 3 and h.twin == 3,"No second nova")
-		if power == 3:
+		if power == Items.TRIPLE:
 			throw_sun()
 			game.advance(.3)
 			check(game.wings.size()==2 and game.wings[0].center.x < game.sun.center.x and game.wings[1].center.x > game.sun.center.x,"Three paths")
@@ -94,7 +119,7 @@ func exercise() -> bool:
 		for i in 3:
 			h.hit_player()
 		game.advance(3.)
-		check(h.level == 1 and h.power == 0 and not h.spent,"Reset on death")
-		if power != 3:
+		check(h.level == 1 and h.bag.is_empty() and h.used.is_empty(),"Reset on death")
+		if power != Items.TRIPLE:
 			game.queue_free()
 	return true

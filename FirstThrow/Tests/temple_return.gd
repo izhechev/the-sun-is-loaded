@@ -29,24 +29,24 @@ func _initialize():
 	var h = game.health
 	for room in [1,2,5]:
 		for i in 5:
-			h.hit_jelly()
-			h.hit_jelly(true)
+			h.hit_foe()
+			h.hit_foe(1)
 		game.advance(2.)
 		h.enter_portal(2 if room == 1 else (5 if room == 2 else 7))
 	check(h.level == 7,"Reach temple")
-	h.power = h.Power.NOVA
-	game.use_power()
+	h.bag = {h.Items.NOVA:1}
+	game.use_power(h.Items.NOVA)
 	check(h.jelly == 3 and h.twin == 3,"Supernova hits both guardians")
 	walk(["walk_left"],1.05)
 	walk(["walk_forward"],1.99)
 	check(h.level==5 and not game.temple.visible,"Retreat to cleared Forge")
 	h.enter_portal(7)
 	check(h.jelly==3 and h.twin==3,"Preserve guardian hearts")
-	h.pocket = 3
+	h.pocket = [3]
 	h.use_pill()
 	for i in 3:
-		h.hit_jelly()
-		h.hit_jelly(true)
+		h.hit_foe()
+		h.hit_foe(1)
 	check(h.depleted() and h.xp == 60 and not h.clear_met,"Beat both guardians at once")
 	game.advance(2.)
 	check(h.portal_open and h.active_effect == 3 and h.speed() != 1.,"A quick win leaves the pill running")
@@ -58,13 +58,13 @@ func _initialize():
 	h = game.health
 	for room in [1,2,5]:
 		for i in 5:
-			h.hit_jelly()
-			h.hit_jelly(true)
+			h.hit_foe()
+			h.hit_foe(1)
 		game.advance(2.)
 		h.enter_portal(2 if room == 1 else (5 if room == 2 else 7))
 	game.advance(13.)
 	check(h.level==1 and h.player==3 and h.xp==0 and not game.temple.visible,"Death restarts in Glasshouse")
-	check(h._rooms[6]==Vector2i(5,5) and h.map_flags()==0,"Reset temple")
+	check(h._rooms[6] == [5,5] and h.map_flags()==0,"Reset temple")
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Temple return — %d passed, %d failed" % [passed, failed])

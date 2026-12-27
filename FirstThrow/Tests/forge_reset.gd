@@ -28,18 +28,18 @@ func _initialize():
 	game.set_physics_process(false)
 	var h = game.health
 	for i in 5:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(2.)
 	h.enter_portal(2)
 	for i in 5:
-		h.hit_jelly()
-		h.hit_jelly(true)
+		h.hit_foe()
+		h.hit_foe(1)
 	game.advance(2.)
 	h.enter_portal(5)
 	game.advance(.85)
-	h.power = h.Power.NOVA
-	game.use_power()
-	check(h.jelly == 3 and h.spent,"Nova removes two moth hearts")
+	h.bag = {h.Items.NOVA:1}
+	game.use_power(h.Items.NOVA)
+	check(h.jelly == 3 and h.charges(h.Items.NOVA) == 0,"Nova removes two moth hearts")
 	walk(["walk_left"],1.)
 	walk(["walk_forward"],1.85)
 	check(h.level == 2 and not game.moth.visible,"Walk back during a live fight")
@@ -47,7 +47,7 @@ func _initialize():
 	game.advance(11.5)
 	check(h.level == 1 and h.player == 3 and h.xp == 0,"Three fireballs reset the run")
 	check(not game.forge.visible and not game.moth.visible and game.jelly.visible,"Glasshouse restored")
-	check(h.map_flags()==0 and h.power==0 and game.loot.is_empty(),"Clear run progress")
+	check(h.map_flags()==0 and h.bag.is_empty() and game.loot.is_empty(),"Clear run progress")
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Forge reset — %d passed, %d failed" % [passed, failed])

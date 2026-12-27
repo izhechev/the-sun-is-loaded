@@ -17,8 +17,9 @@ var heading := 0.
 var prowl := 0.
 var gait := 0.
 
-func _init() -> void:
-	nerves = Nerves.new(11)
+func _init(copy := 0) -> void:
+	number = copy
+	nerves = Nerves.new(11+copy*20)
 	cues = ["claws","smash"]
 
 func _ready() -> void:
@@ -46,8 +47,9 @@ func _ready() -> void:
 
 func enter(at: Vector3, living: bool, single := true) -> void:
 	super(at,living,single)
-	body.position = Vector3(at.x,.79,at.z)
+	body.position = Vector3(at.x,.79*size,at.z)
 	heading = 0.
+	prowl = number*2.3
 	delay = 2.
 	for item in drops:
 		item.hide()
@@ -60,16 +62,19 @@ func cancel() -> void:
 func busy() -> bool:
 	return striking
 
+func eager() -> bool:
+	return alive and not striking and delay <= 0.
+
 func radii() -> Vector3:
-	return Vector3(.72,.51,.54)
+	return Vector3(.72,.51,.54)*size
 
 func crest() -> Vector3:
-	return center()+Vector3.UP*1.0
+	return center()+Vector3.UP*size
 
 func perish(t: float) -> void:
 	cancel()
 	body.rotation.z = t*2.3
-	body.scale = Vector3.ONE*maxf(.001,1.-smoothstep(.0,.68,t))
+	body.scale = Vector3.ONE*maxf(.001,1.-smoothstep(.0,.68,t))*size
 	for j in drops.size():
 		var glint := drops[j]
 		glint.visible = t < 1.
@@ -95,16 +100,16 @@ func stalk(dt: float) -> void:
 	var pace := nerves.ease_to("pace",0. if striking or age < 1. else 1.,.40,dt)
 	prowl += dt*pace*(.62 if alone else .95)
 	var before := body.position.x
-	body.position.x = home.x+(.62 if alone else .27)*sin(prowl+.32*sin(2.*prowl))
+	body.position.x = home.x+(.62 if alone else .27*size)*sin(prowl+.32*sin(2.*prowl))
 	var step := body.position.x-before
 	# The legs turn over with the distance covered, so the feet never slide.
-	gait += step*20.
+	gait += step*20./size
 	var run := nerves.ease_to("run",clampf(absf(step)/maxf(dt,.0001)/.25,0.,1.),.22,dt)
 	var emerge := smoothstep(.05,1.15,age)
 	var flinch := nerves.ease_to("flinch",smoothstep(0.,.10,hurt),.10 if hurt > 0. else .32,dt)
-	body.position.y = .73+.014*nerves.heave+.15*rise-.14*slam-1.5*(1.-emerge)
+	body.position.y = (.73+.014*nerves.heave+.15*rise-.14*slam-1.5*(1.-emerge))*size
 	body.rotation = Vector3(.10-.34*rise+.28*slam-.22*flinch,heading+.06*sin(age*.4),nerves.cock*.45-.05*signf(step)*run)
-	body.scale = Vector3(1.+.04*slam,1.-.09*slam+.03*rise,1.)*maxf(.001,smoothstep(0.,.12,age))
+	body.scale = Vector3(1.+.04*slam,1.-.09*slam+.03*rise,1.)*maxf(.001,smoothstep(0.,.12,age))*size
 	for i in legs.size():
 		var side := -1. if i < 3 else 1.
 		var j := i%3

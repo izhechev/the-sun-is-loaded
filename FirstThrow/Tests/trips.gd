@@ -30,7 +30,7 @@ func _initialize():
 	check(h.level == 1 and not game.portal.visible and game.loot.is_empty(), "First trip starts clean")
 	h.hit_player()
 	for i in 5:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(.5)
 	check(not game.portal.visible and h.xp == 10 and game.loot.size() == 2, "Kill awards XP and drops a coin and a heart")
 	game.advance(2.)
@@ -41,9 +41,9 @@ func _initialize():
 	walk(["walk_forward"], .74)
 	check(h.level == 2 and h.player == 2 and h.jelly == 5 and h.twin == 5, "Walking in carries health to the pair")
 	check(game.twin.visible and game.back_gate.visible and not game.garden.visible, "Moon Court with return gate")
-	h.hit_jelly()
+	h.hit_foe()
 	for i in 5:
-		h.hit_jelly(true)
+		h.hit_foe(1)
 	game.advance(1.3)
 	check(h.jelly == 4 and h.twin == 0 and not game.twin.visible and game.jelly.visible, "One kill leaves the other alive")
 	check(h.xp == 20 and not h.portal_open, "The remaining jelly keeps the main gate closed")
@@ -54,7 +54,7 @@ func _initialize():
 	check(h.level == 2 and h.player == 3 and h.coins == 1, "Pick up the saved heart when walking through")
 	check(h.jelly == 4 and h.twin == 0 and not game.twin.visible, "Both enemy states persist")
 	for i in 4:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(1.4)
 	check(h.xp == 30 and game.portal.visible and game.loot.size() == 4, "Three unique kills in two trips")
 	walk(["walk_forward"],4.8)
@@ -69,7 +69,7 @@ func _initialize():
 	game.set_physics_process(false)
 	h = game.health
 	for i in 5:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(1.3)
 	walk(["walk_forward"],2.05)
 	check(h.level == 2 and h.coins == 1 and h.xp == 10, "New run can reach second trip")

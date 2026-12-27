@@ -1,26 +1,32 @@
 extends Node3D
 const Goods := preload("res://goods.gd")
 const Health := preload("res://health.gd")
+const Items := preload("res://items.gd")
 const RELEASE := .47   # when it comes flying out
+const SHOWN := 1.75    # when a treasure has finished rising out of its chest
 var trip := 1
 var kind := 0
+var on_show := false   # a treasure: it floats over the chest and waits until you walk into it
 var origin: Vector3
 var landing: Vector3
 var age := 0.
 var item := Node3D.new()
 var label: Label3D
+var pool := MeshInstance3D.new()
 
-func setup(level: int, type: int, at: Vector3, to: Vector3, pill_name: String) -> void:
+func setup(level: int, type: int, at: Vector3, to: Vector3, pill: int, showing := false) -> void:
 	trip = level
 	kind = type
+	on_show = showing
 	origin = at
 	landing = to
 	position = at
 	add_child(item)
-	item.add_child(Goods.make(kind,Health.NAMES.find(pill_name)+1))
-	if kind >= 2:
+	item.add_child(Goods.make(kind,pill+1))
+	var hue := Goods.hue(kind)
+	if not on_show and kind not in [Items.COIN,Items.HEART]:
 		var text := Label3D.new()
-		text.text = ["Twinflare","Shield",pill_name][kind-2]
+		text.text = Health.NAMES[pill] if kind == Items.PILL else Items.ALL[kind].name
 		text.font = preload("res://art/type/fredoka_name.tres")
 		text.font_size = 44
 		text.pixel_size = .0028
@@ -29,42 +35,66 @@ func setup(level: int, type: int, at: Vector3, to: Vector3, pill_name: String) -
 		text.outline_render_priority = 4
 		text.render_priority = 5
 		text.outline_modulate = Color("1d1747")
-		text.modulate = Goods.HUES[kind].lerp(Color.WHITE,.55)
+		text.modulate = hue.lerp(Color.WHITE,.55)
 		text.position.y = .43
 		text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		add_child(text)
 		label = text
-	var pool := MeshInstance3D.new()
 	var disc := PlaneMesh.new()
 	disc.size = Vector2(.78,.78)
 	pool.mesh = disc
 	var light := ShaderMaterial.new()
 	light.shader = preload("res://halo.gdshader")
-	var hue: Color = Goods.HUES[kind]
 	light.set_shader_parameter("hue",Vector3(hue.r,hue.g,hue.b))
 	pool.material_override = light
 	pool.position.y = .035
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(pool)
+	pool.visible = not on_show
 
-func advance(dt: float, viewer: Vector3, walked: bool) -> bool:
+# `pull` is how far away a magnet starts to draw it in.
+func advance(dt: float, viewer: Vector3, walked: bool, pull := 0.) -> bool:
 	age += dt
+	if on_show:
+		return show_off(viewer,walked)
 	var t := smoothstep(RELEASE,1.04,age)
+	var delta := Vector2(viewer.x-landing.x,viewer.z-landing.z)
+	var drawn := t >= 1. and delta.length() < pull
+	if drawn:
+		var step := delta.normalized()*minf(delta.length(),dt*lerpf(5.5,1.6,delta.length()/pull))
+		landing += Vector3(step.x,0.,step.y)
+		delta -= step
 	position = origin.lerp(landing,t)
 	item.position.y = sin(t*PI)*.74 + t*(1.17+.045*sin(1.9*age))
 	# A slow, full turn, so every side gets seen.
-	item.rotation.y = age*1.25 if kind != 1 else .62*sin(age*1.3)
+	item.rotation.y = age*1.25 if kind != Items.HEART else .62*sin(age*1.3)
 	if label:
 		label.position.y = item.position.y+.36
-	var delta := Vector2(viewer.x-landing.x,viewer.z-landing.z)
 	var near := delta.length()
 	var size := .85*smoothstep(.43,.64,age)*clampf(near*.64,.22,1.)
 	scale = Vector3.ONE*maxf(.001,size)
-	return walked and t >= 1. and near < (1.18 if trip >= 3 else 1.02)
+	return (walked or drawn) and t >= 1. and near < (1.18 if trip >= 3 else 1.02)
+
+func ready_to_take() -> bool:
+	return age >= SHOWN
+
+# It comes up out of the chest, spins, slows down and turns in the light, so that you can see what it is before it is yours.
+func show_off(viewer: Vector3, walked: bool) -> bool:
+	var t := smoothstep(.32,SHOWN,age)
+	position = landing
+	item.position.y = lerpf(origin.y,1.95,t)+.035*sin(1.7*age)*t
+	item.rotation.y = -.35+.9*(age-SHOWN)*smoothstep(SHOWN-.4,SHOWN+1.2,age)-9.*pow(1.-t,2.)
+	item.scale = Vector3.ONE*maxf(.001,1.12*smoothstep(.30,1.0,age))
+	return walked and ready_to_take() and Vector2(viewer.x-landing.x,viewer.z-landing.z).length() < 1.14
 
 # At the bottom edge of the screen the hint needs the room, and the thing itself is out of sight by then.
-func quiet_name(camera: Camera3D) -> void:
+# And as long as a treasure shows itself, nothing else has a name.
+func quiet_name(camera: Camera3D, hushed := false) -> void:
 	if not label:
+		return
+	if hushed:
+		label.modulate.a = 0.
+		label.outline_modulate.a = 0.
 		return
 	var room := camera.get_viewport().get_visible_rect().size.y-80.-camera.unproject_position(label.global_position).y
 	label.modulate.a = smoothstep(14.,60.,room)

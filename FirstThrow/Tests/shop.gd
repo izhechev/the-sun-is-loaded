@@ -28,14 +28,14 @@ func _initialize():
 	game.set_physics_process(false)
 	var h = game.health
 	for i in 5:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(2.)
 	h.enter_portal(2)
 	h.enter_portal(6)
 	check(h.level == 2,"Shop waits for Moon Court clear")
 	for i in 5:
-		h.hit_jelly()
-		h.hit_jelly(true)
+		h.hit_foe()
+		h.hit_foe(1)
 	game.advance(2.)
 	walk(["walk_right"],.72)
 	walk(["walk_forward"],2.25)
@@ -48,22 +48,21 @@ func _initialize():
 	check(h.player == 3 and h.coins == 10,"Buy heart")
 	press(KEY_DOWN)
 	press(KEY_E)
-	check(h.bonus == h.SHIELD and h.coins == 7,"Buy shield")
-	press(KEY_DOWN)
+	check(h.bag == {h.Items.SHIELD:1} and h.coins == 7,"Buy shield")
 	press(KEY_E)
-	check(h.coins == 7 and h.bonus == h.SHIELD,"Cannot replace equipment")
-	for i in 3:
+	check(h.coins == 3 and h.bag == {h.Items.SHIELD:2},"And another one, for four")
+	for i in 2:
 		press(KEY_UP)
 	press(KEY_E)
-	check(h.coins == 5 and h.pocket == 5 and h.bonus == h.SHIELD,"Buy weed separately")
+	check(h.coins == 1 and h.pocket == [5] and h.bag == {h.Items.SHIELD:2},"Buy weed separately")
 	press(KEY_E)
-	check(h.coins == 5,"Full pocket costs nothing")
+	check(h.coins == 1 and h.pocket == [5],"Too few coins buy nothing")
 	press(KEY_Q)
 	game.advance(.4)
-	check(h.pocket == -1 and h.active_effect == 5 and game.lens.visible,"Green haze")
-	game.shop.selection = 3
+	check(h.pocket.is_empty() and h.active_effect == 5 and game.lens.visible,"Green haze")
+	game.shop.selection = game.shop.FIRST_PILL
 	press(KEY_E)
-	check(h.pocket >= 0 and h.coins == 4,"Mystery pill")
+	check(h.pocket.size() == 1 and h.coins == 0,"Mystery pill")
 	var slot = game.checkpoint
 	slot.path = OS.get_temp_dir().path_join("shop-test-%d.json" % OS.get_process_id())
 	var count: int = game.loot.size()
@@ -79,7 +78,7 @@ func _initialize():
 	game.set_physics_process(false)
 	check(slot.resume(game),"Recover a damaged save")
 	h = game.health
-	check(h.level == 6 and h.bonus == h.SHIELD and h.coins == 4 and h.active_effect == 5 and game.loot.size() == count,"Restore shop state")
+	check(h.level == 6 and h.bag == {h.Items.SHIELD:2} and h.coins == 0 and h.pocket.size() == 1 and h.active_effect == 5 and game.loot.size() == count,"Restore shop state")
 	check(not slot.resume(game),"No stale checkpoint")
 	walk(["walk_left"],.68)
 	walk(["walk_forward"],3.2)

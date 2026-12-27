@@ -37,7 +37,7 @@ func fresh() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	jelly = game.jelly
-	game.sun.booped.connect(func(back: bool):events.append("back" if back else "out"))
+	game.sun.booped.connect(func(back: bool, _seat: int):events.append("back" if back else "out"))
 	game.sun.caught.connect(func():events.append("caught"))
 	events.clear()
 

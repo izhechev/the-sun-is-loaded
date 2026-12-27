@@ -43,8 +43,8 @@ func start() -> void:
 func hall(left := 30) -> void:
 	start()
 	for i in 7:
-		h._rooms[i] = Vector2i.ZERO
-	h._rooms[7] = Vector2i(left,0)
+		h._rooms[i].fill(0)
+	h._rooms[7] = [left]
 	h._arrive(8,false)
 	u.pause = 99.
 	game.advance(3.2)
@@ -71,8 +71,8 @@ func way_in() -> void:
 	h.deal([0,4,1,5])
 	for room in [1,2,5,7]:
 		for i in 5:
-			h.hit_jelly()
-			h.hit_jelly(true)
+			h.hit_foe()
+			h.hit_foe(1)
 		if room == 7:
 			h.enter_portal(8)
 			check(h.level == 7,"The boss's door opens after the fight")
@@ -92,7 +92,7 @@ func way_in() -> void:
 func arrival() -> void:
 	start()
 	for i in 7:
-		h._rooms[i] = Vector2i.ZERO
+		h._rooms[i].fill(0)
 	h._arrive(8,false)
 	check(u.daylight() == 1. and u.radii() == Vector3.ZERO,"It starts in daylight, out of reach")
 	shoot(u.HOME)
@@ -195,16 +195,16 @@ func crown() -> void:
 	hall()
 	h.player = 2
 	for i in 9:
-		h.hit_jelly()
+		h.hit_foe()
 	check(u.stage == 0 and u.suns[0].visible and game.loot.is_empty(),"Three suns above two thirds")
 	attack(u.Act.COMETS)
 	game.advance(.4)
-	h.hit_jelly()
+	h.hit_foe()
 	check(u.stage == 1 and not u.suns[0].visible and u.act == u.Act.ROAR and not u.flying(),"One goes out at two thirds, and it stops to roar")
 	check(game.loot.size() == 1 and game.loot[0].kind == 1,"A heart falls out if you need one")
 	h.player = 3
 	for i in 10:
-		h.hit_jelly()
+		h.hit_foe()
 	check(u.stage == 2 and not u.suns[1].visible and u.suns[2].visible and game.loot[1].kind == 0,"The second at one third, with a coin for a healthy player")
 	game.advance(2.6)
 	check(u.eyes.all(func(eye): return eye.ball.visible and eye.open > .3),"Every eye is open in the last third")
@@ -214,23 +214,23 @@ func crown() -> void:
 
 func items() -> void:
 	hall()
-	h.power = h.Power.NOVA
-	h.spent = false
-	game.use_power()
+	h.bag = {h.Items.NOVA:1}
+	h.used = {}
+	game.use_power(h.Items.NOVA)
 	check(h.jelly == 28,"Supernova takes two")
-	h.power = h.Power.ECLIPSE
-	h.spent = false
+	h.bag = {h.Items.FREEZE:1}
+	h.used = {}
 	attack(u.Act.COMETS)
 	game.advance(.4)
-	game.use_power()
+	game.use_power(h.Items.FREEZE)
 	var age: float = u.age
 	game.advance(2.5)
 	check(u.age == age and h.player == 3,"Solar Eclipse holds it")
 	hall()
-	h.bonus = h.SHIELD
+	h.bag = {h.Items.SHIELD:1}
 	attack(u.Act.COMETS)
 	game.advance(2.4)
-	check(h.player == 3 and h.bonus == 0,"A shield takes one comet")
+	check(h.player == 3 and h.bag.is_empty(),"A shield takes one comet")
 	# Two attacks at the same moment.
 	hall(9)
 	u.begin(u.Act.SLAM,game.camera.position)
@@ -242,6 +242,8 @@ func items() -> void:
 func saving() -> void:
 	hall(17)
 	h.day = 3
+	h.fill()
+	h._rooms[7] = [17]
 	var slot = game.checkpoint
 	slot.path = OS.get_temp_dir().path_join("umbra-%d.json" % OS.get_process_id())
 	check(slot.save(game),"Save in the middle of the fight")
@@ -254,10 +256,10 @@ func winning() -> void:
 	h.player = 2
 	h.coins = 4
 	h.xp = 60
-	h.power = h.Power.TRIPLE
-	h.pocket = 3
-	h.hit_jelly()
-	h.hit_jelly()
+	h.bag = {h.Items.TRIPLE:1}
+	h.pocket = [3]
+	h.hit_foe()
+	h.hit_foe()
 	check(h.depleted() and h.xp == 110 and game.loot.size() == 7,"Fifty XP and a hoard")
 	check(not game.umbra_death_sound.playing or is_equal_approx(game.death_length,3.6),"A longer fall than the others")
 	game.advance(1.)
@@ -269,12 +271,9 @@ func winning() -> void:
 	game.advance(2.6)
 	Input.action_release("walk_forward")
 	check(h.level == 1 and h.day == 2 and h.player == 3 and h.coins > 4,"Walk into the next morning, with what lay in the way")
-	check(h.power == h.Power.TRIPLE and h.pocket == 3 and h.xp == 110 and h.claimed == 0,"You keep everything you carry")
-	check(h._rooms[7] == Vector2i(30,0) and h.map_flags() == 0 and game.loot.is_empty() and game.title.line == "Day 2","Every room starts over")
-	check(h.jelly == 5,"Somebody is waiting for you")
-	h.level = 3
-	h.claim()
-	check(h.power != h.Power.TRIPLE and h.power != 0,"A later chest holds another power")
+	check(h.count(h.Items.TRIPLE) >= 1 and h.pocket == [3] and h.xp == 110 and h.claimed == 0,"You keep everything you carry")
+	check(h._rooms[7] == [40] and h.map_flags() == 0 and game.loot.is_empty() and game.title.line == "Day 2","Every room starts over, and the boss has ten hearts more")
+	check(h.jelly == 6,"Somebody is waiting for you, one heart stronger")
 
 func losing() -> void:
 	hall(12)
@@ -291,16 +290,10 @@ func old_save() -> void:
 	start()
 	var slot = game.checkpoint
 	slot.path = OS.get_temp_dir().path_join("umbra-old-%d.json" % OS.get_process_id())
-	var old = slot.snapshot(game)
-	old.version = 3
-	old.erase("fights")
-	old.erase("day")
-	old["finish_pending"] = false
-	old.rooms = [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,3]]
-	old.level = 7
 	var file := FileAccess.open(slot.path,FileAccess.WRITE)
-	file.store_string(JSON.stringify(old))
+	file.store_string("{ this is no run")
 	file.close()
-	start()
-	check(slot.resume(game) and h.level == 7 and h.twin == 3 and h._rooms[7] == Vector2i(30,0) and h.day == 1,"A run saved before there was a boss still loads")
-	check(not slot.valid({"version":4}),"Nonsense does not")
+	check(not slot.resume(game) and slot.save(game),"A file that can't be read doesn't keep you from saving")
+	check(FileAccess.file_exists(slot.path+".broken") and slot.resume(game),"It is put aside, and the new run loads")
+	DirAccess.remove_absolute(slot.path+".broken")
+	check(not slot.valid({"version":7}) and not slot.valid(slot.renew({"version":4})),"Nonsense is no run")

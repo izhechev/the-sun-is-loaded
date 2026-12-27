@@ -28,28 +28,36 @@ func _initialize():
 	game.set_physics_process(false)
 	var h = game.health
 	for i in 5:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(2.)
 	h.enter_portal(2)
 	for i in 5:
-		h.hit_jelly()
-		h.hit_jelly(true)
+		h.hit_foe()
+		h.hit_foe(1)
 	game.advance(2.)
 	h.enter_portal(5)
 	h.enter_portal(7)
 	check(h.level == 5,"Temple locked until the moth dies")
 	for i in 5:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(2.)
 	check(h.map_flags()&64 == 0 and h.xp == 40,"One remaining fight")
 	var slot = game.checkpoint
 	slot.path = OS.get_temp_dir().path_join("temple-%d.json"%OS.get_process_id())
 	var old = slot.snapshot(game)
-	old.version = 2
-	old.rooms.resize(6)
+	# A run from the time when you could carry one power, one item and one pill, and every room counted two monsters.
+	old.version = 6
+	old.rooms = old.rooms.map(func(hearts): return (hearts+[0,0]).slice(0,2))
 	old.level = 2
 	old.power = 3
 	old.bonus = 2
+	old.pocket = 4
+	old.spent = false
+	old.gifts = [1,2,3]
+	old.looks = old.looks.slice(0,4)
+	old.loot = old.loot.map(func(drop): return drop.slice(0,4))
+	for key in ["bag","used","sold","bitten"]:
+		old.erase(key)
 	old.coins = 1
 	old.active_effect = 1
 	old.trip_seconds = 97.4
@@ -64,7 +72,7 @@ func _initialize():
 	game.set_physics_process(false)
 	h = game.health
 	check(slot.resume(game) and h.level==2 and h.portal_open and h.xp==40 and h.coins==1,"Upgrade old run")
-	check(h.power==3 and h.bonus==2 and h.active_effect==1,"Keep power, gear and timer")
+	check(h.bag == {h.Items.TRIPLE:1,h.Items.FLARE:1} and h.pocket == [4] and h.active_effect==1,"Keep power, gear, pill and timer")
 	for room in [5,7]:
 		game.advance(.8)
 		walk(["walk_forward"],1.43)
@@ -86,8 +94,8 @@ func _initialize():
 	game.advance(3.1)
 	check(h.player==1,"Bubble damage")
 	h.player = 3
-	h.power = h.Power.ECLIPSE
-	game.use_power()
+	h.bag = {h.Items.FREEZE:1}
+	game.use_power(h.Items.FREEZE)
 	var age: float = game.crab.age
 	game.advance(.4)
 	check(game.crab.age==age,"Freeze")
@@ -96,7 +104,7 @@ func _initialize():
 	check(h.jelly < 5,"Sun hits crab")
 	if h.jelly > 0:
 		for i in 5:
-			h.hit_jelly()
+			h.hit_foe()
 	check(h.xp==50 and not game.crab.alive,"One crab reward")
 	game.advance(.4)
 	check(slot.save(game),"Mid-fight save")
@@ -111,7 +119,7 @@ func _initialize():
 	game.advance(.6)
 	check(h.twin < 5,"Sun hits squid")
 	for i in 5:
-		h.hit_jelly(true)
+		h.hit_foe(1)
 	game.advance(2.4)
 	check(h.xp==60 and game.left_gate.destination==5 and h.map_flags()&64,"Temple complete")
 	walk(["walk_left"],.72)

@@ -1,5 +1,5 @@
 extends Node3D
-# What the moth, the crab, the squid and the boss have in common. A fight puts one or two of them on stage.
+# What all monsters but the jelly have in common. A fight puts between one and four of them on stage.
 # Each has its own attacks and timing. `turn` in advance() says whether it may start a new attack now.
 signal marked
 signal fired
@@ -17,6 +17,8 @@ var face := Face.new()
 var body := Node3D.new()
 var home := Vector3.ZERO
 var alone := true
+var size := 1.        # in a crowd they are smaller
+var number := 0       # the second and third of a kind move at their own pace
 var alive := false
 var age := 0.
 var clock := 0.       # time in the current attack
@@ -47,6 +49,10 @@ func leave() -> void:
 func busy() -> bool:
 	return false
 
+# It has caught its breath and only waits for its turn.
+func eager() -> bool:
+	return false
+
 func cancel() -> void:
 	pass
 
@@ -67,7 +73,7 @@ func center() -> Vector3:
 
 # Where the exclamation mark goes, and how far along the warning is. Below zero there is none.
 func crest() -> Vector3:
-	return center()+Vector3.UP*1.22
+	return center()+Vector3.UP*1.22*size
 
 func warning() -> float:
 	return -1.

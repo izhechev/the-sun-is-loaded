@@ -54,7 +54,7 @@ func start() -> void:
 	game.motion.resolved.connect(func(hit):
 		tally.append(["resolved",stamp])
 		outcomes.append(hit))
-	game.sun.booped.connect(func(back):shots.append("back" if back else "out"))
+	game.sun.booped.connect(func(back,_seat):shots.append("back" if back else "out"))
 	game.sun.caught.connect(func():shots.append("caught"))
 
 func tick(t := DT) -> void:
@@ -223,7 +223,7 @@ func sweep() -> bool:
 	sun=game.sun
 	sun.launch(Vector3(0,0,3),Vector3.ZERO)
 	for i in 130:
-		sun.advance(DT,Vector3(0,0,3),Vector3.ZERO,Vector3.ZERO,Vector3(.63,.61,.63))
+		sun.advance(DT,Vector3(0,0,3),[Vector3.ZERO],[Vector3.ZERO],[Vector3(.63,.61,.63)])
 	check(shots==["out","back","caught"],"A stationary target can be hit twice")
 	return true
 

@@ -1,7 +1,6 @@
 extends Node3D
 
-signal booped(returning: bool)
-signal twin_booped(returning: bool)
+signal booped(returning: bool, seat: int)
 signal caught
 
 const Shapes = preload("res://shapes.gd")
@@ -14,10 +13,14 @@ var grip: Vector3
 var center: Vector3
 var turnaround: Vector3
 var release_point: Vector3
-var out_hit := false
-var back_hit := false
-var touching := false
-var twin_touching := false
+var out_hit := false       # it has hit somebody on its way out
+var back_hit := false      # and on its way back
+var out_hits := {}         # whom, by seat. Everybody can be hit once on each way
+var back_hits := {}
+var touching := {}         # who it is inside of right now
+var once := false          # against the boss it hits only once on each way, its head or its open mouth
+var girth := 1.            # how big it is
+var pace := 1.             # how fast time runs for it
 var elapsed := 0.0
 var halo: MeshInstance3D
 var trail := ImmediateMesh.new()
@@ -106,8 +109,9 @@ func launch(hand: Vector3, aim: Vector3, yaw := 0.) -> void:
 	active = true
 	out_hit = false
 	back_hit = false
-	touching = false
-	twin_touching = false
+	out_hits.clear()
+	back_hits.clear()
+	touching.clear()
 	set_returning(false)
 	trail.clear_surfaces()
 	position = grip
@@ -134,8 +138,12 @@ func path_at(t: float) -> Vector3:
 	p.y = maxf(.255,p.y)
 	return p
 
-func test_contact(start: Vector3, finish: Vector3, body_start: Vector3, body_end: Vector3, radii: Vector3, returning: bool, second := false) -> void:
-	if (back_hit if returning else out_hit):
+# How long until it is back in your hand.
+func left() -> float:
+	return (DURATION-elapsed)/pace if active else 0.
+
+func test_contact(start: Vector3, finish: Vector3, body_start: Vector3, body_end: Vector3, radii: Vector3, returning: bool, seat := 0) -> void:
+	if (back_hits if returning else out_hits).has(seat) or once and (back_hit if returning else out_hit):
 		return
 	# Sweep in relative space to catch fast crossings of a moving, ellipsoidal body.
 	var a := (start-body_start)/radii
@@ -144,56 +152,48 @@ func test_contact(start: Vector3, finish: Vector3, body_start: Vector3, body_end
 	if a.distance_squared_to(b) > .000000001:
 		nearest = Geometry3D.get_closest_point_to_segment(Vector3.ZERO,a,b)
 	var contact := nearest.length_squared() <= 1.
-	var already := twin_touching if second else touching
-	if second:
-		twin_touching = b.length_squared() <= 1.
-	else:
-		touching = b.length_squared() <= 1.
+	var already: bool = touching.get(seat,false)
+	touching[seat] = b.length_squared() <= 1.
 	if contact and not already:
 		if returning:
 			back_hit = true
+			back_hits[seat] = true
 		else:
 			out_hit = true
-		if second:
-			twin_booped.emit(returning)
-		else:
-			booped.emit(returning)
+			out_hits[seat] = true
+		booped.emit(returning,seat)
 
-func advance(dt: float, hand: Vector3, body_start: Vector3, body_end: Vector3, size: Vector3, other_start := Vector3.ZERO, other_end := Vector3.ZERO, other_size := Vector3.ZERO) -> void:
+# Where everybody was, where they are now, and how big they are, by seat. A size of zero can't be hit.
+func advance(dt: float, hand: Vector3, from: Array, to: Array, sizes: Array) -> void:
 	if not active:
 		return
 	grip = hand
 	var before := elapsed
 	var start := position
-	elapsed = minf(elapsed+dt,DURATION)
+	elapsed = minf(elapsed+dt*pace,DURATION)
 	position = path_at(elapsed)
 	halo.rotation = Vector3(.54+.23*sin(elapsed*9.),elapsed*5.7,.32+.67*sin(4.*elapsed))
-	scale = Vector3.ONE*lerpf(.28,1.,smoothstep(.0,.19,minf(elapsed,DURATION-elapsed)))
+	scale = Vector3.ONE*lerpf(.28,girth,smoothstep(.0,.19*maxf(1.,girth),minf(elapsed,DURATION-elapsed)))
 	var turning := before < OUT_SECONDS and elapsed >= OUT_SECONDS
 	if turning:
 		set_returning(true)
-	if size != Vector3.ZERO:
-		sweep(start,before,body_start,body_end,size,turning,false)
-	if other_size != Vector3.ZERO:
-		sweep(start,before,other_start,other_end,other_size,turning,true)
+	for seat in sizes.size():
+		if sizes[seat] != Vector3.ZERO:
+			sweep(start,before,from[seat],to[seat],sizes[seat],turning,seat)
 	if elapsed >= DURATION:
 		active = false
 		hide()
 		caught.emit()
 
-func sweep(start: Vector3, before: float, a: Vector3, b: Vector3, size: Vector3, turning: bool, second: bool) -> void:
+func sweep(start: Vector3, before: float, a: Vector3, b: Vector3, size: Vector3, turning: bool, seat: int) -> void:
 	var radii := size+Vector3.ONE*.235*scale.x
 	if turning:
 		var mid := a.lerp(b,(OUT_SECONDS-before)/(elapsed-before))
-		test_contact(start,turnaround,a,mid,radii,false,second)
-		var inside := ((turnaround-mid)/radii).length_squared() <= 1.
-		if second:
-			twin_touching = inside
-		else:
-			touching = inside
-		test_contact(turnaround,position,mid,b,radii,true,second)
+		test_contact(start,turnaround,a,mid,radii,false,seat)
+		touching[seat] = ((turnaround-mid)/radii).length_squared() <= 1.
+		test_contact(turnaround,position,mid,b,radii,true,seat)
 	else:
-		test_contact(start,position,a,b,radii,before>=OUT_SECONDS,second)
+		test_contact(start,position,a,b,radii,before>=OUT_SECONDS,seat)
 
 func draw_tail() -> void:
 	trail.clear_surfaces()
@@ -212,8 +212,8 @@ func draw_tail() -> void:
 			var point := path_at(t)
 			var slope := path_at(t+.001) - path_at(t-.001)
 			var across := (to_camera-point).cross(slope).normalized()
-			point += across * line * (.089+.064*sin(7.*u+elapsed*11.)) * sin(u*PI)
-			var width := (.094 if line == 0 else .024) * pow(1.0-u,.59) * taper
+			point += across * line * (.089+.064*sin(7.*u+elapsed*11.)) * sin(u*PI) * girth
+			var width := (.094 if line == 0 else .024) * pow(1.0-u,.59) * taper * girth
 			var tone := tip.lerp(base,u).srgb_to_linear()
 			tone.a = (1.-u*u) * (.93 if line == 0 else .68)
 			for side in [-1,1]:

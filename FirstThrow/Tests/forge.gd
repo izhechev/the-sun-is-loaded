@@ -28,14 +28,14 @@ func _initialize():
 	game.set_physics_process(false)
 	var h = game.health
 	for i in 5:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(2.)
 	h.enter_portal(2)
 	h.enter_portal(5)
 	check(h.level == 2,"No shortcut to forge")
 	for i in 5:
-		h.hit_jelly()
-		h.hit_jelly(true)
+		h.hit_foe()
+		h.hit_foe(1)
 	game.advance(2.)
 	check(game.portal.visible and game.portal.destination == 5 and game.left_gate.destination == 1 and game.right_gate.destination == 6,"On ahead, back on the left, the shop on the right")
 	walk(["walk_forward"],2.18)
@@ -50,15 +50,15 @@ func _initialize():
 	check(h.player == 3 and not game.moth.missile.visible,"Sidestep")
 	game.advance(3.1)
 	check(h.player == 2,"Standing still costs one heart")
-	h.bonus = h.SHIELD
+	h.bag = {h.Items.SHIELD:1}
 	game.advance(3.1)
-	check(h.player == 2 and h.bonus == 0,"Shield absorbs a fireball")
-	h.power = h.Power.ECLIPSE
-	game.use_power()
+	check(h.player == 2 and h.bag.is_empty(),"Shield absorbs a fireball")
+	h.bag = {h.Items.FREEZE:1}
+	game.use_power(h.Items.FREEZE)
 	var age: float = game.moth.age
 	game.advance(2.9)
 	check(game.moth.age == age,"Freeze the moth")
-	h.hit_jelly()
+	h.hit_foe()
 	h.enter_portal()
 	check(h.level == 2 and h.portal_open and not game.moth.visible,"Retreat")
 	h.enter_portal(5)
@@ -72,7 +72,7 @@ func _initialize():
 	game.advance(.55)
 	check(h.jelly < 4,"Throw hits the flying target")
 	for i in 4:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(2.2)
 	check(h.xp == 40 and h.map_flags()&16 and not game.moth.visible and game.left_gate.destination==2,"Clear the forge")
 	check(game.loot.size()+h.coins==8,"Four unique pairs of drops")

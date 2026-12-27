@@ -18,6 +18,7 @@ var gloom: Array[Node3D] = []
 var age := 0.
 var cursed := false
 var open := 0.
+var sunk := 0.   # the chest stays where it is until you have taken what floats over it
 var burst := 9.
 var flare: OmniLight3D
 var shaft: MeshInstance3D
@@ -68,7 +69,7 @@ func _ready() -> void:
 	shaft = Decor.beam(self,Vector3(0,6.2,2.1),Vector3(0,-.2,2.3),2.3,1.22,Vector3.ONE,0.)
 	hide()
 
-func enter(dark: bool, claimed: bool) -> void:
+func enter(dark: bool, claimed: bool, taken := true) -> void:
 	show()
 	cursed = dark
 	chest.visible = not dark
@@ -76,6 +77,7 @@ func enter(dark: bool, claimed: bool) -> void:
 	jewel.visible = dark
 	age = 0.
 	open = 1. if claimed else .0
+	sunk = 1. if claimed and taken else 0.
 	burst = 9.
 	flare.light_color = Color("ff4fb4") if dark else Color("ffb648")
 	shaft.material_override.set_shader_parameter("tint",Vector3(1.,.20,.62) if dark else Vector3(1.,.68,.26))
@@ -88,21 +90,25 @@ func enter(dark: bool, claimed: bool) -> void:
 	floor_paint.set_shader_parameter("night",1. if dark else 0.)
 	night.set_shader_parameter("night",1. if dark else 0.)
 
-func animate(dt: float, claimed: bool) -> void:
+func animate(dt: float, claimed: bool, taken := true) -> void:
 	age += dt
 	if claimed:
 		if open == 0.:
 			burst = 0.
 		open = minf(1.,open+dt*1.38)
+		if taken:
+			sunk = minf(1.,sunk+dt*1.1)
 	lid.rotation.x = -1.96*smoothstep(.0,.36,open)
-	chest.position.y = .76-2.25*smoothstep(.40,1.,open)
+	chest.position.y = .76-2.25*smoothstep(.10,1.,sunk)
 	# Whatever was in there lights up the room as it comes out.
 	burst += dt
 	var shine := smoothstep(0.,.13,burst)*(1.-smoothstep(.50,1.6,burst))
 	flare.visible = shine > .002
-	shaft.visible = flare.visible
+	# As long as a treasure floats there, it stands in a column of light.
+	var column := 0. if cursed or not claimed else smoothstep(.3,1.4,burst)*(1.-smoothstep(0.,.25,sunk))
+	shaft.visible = flare.visible or column > .002
 	flare.light_energy = .95*shine
-	shaft.material_override.set_shader_parameter("power",.19*shine)
+	shaft.material_override.set_shader_parameter("power",maxf(.19*shine,.055*column))
 	var stone := jewel.find_child("Stone",true,false) as Node3D
 	# A heartbeat: two quick knocks, then a rest.
 	var t := fposmod(age,1.25)

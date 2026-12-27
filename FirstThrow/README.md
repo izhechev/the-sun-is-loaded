@@ -4,9 +4,9 @@ Every monster, room and power, then how to test and change the game. To start pl
 
 ## Throw and dodge
 
-Aim with the center crosshair and **left-click** to throw. The sun can hit on the way out and again on the way back, so line up a second monster for the return. Move with **WASD** relative to your view. Nobody in the first room attacks before your first throw.
+Aim with the center crosshair and **left-click** to throw. The sun flies through every monster in its way, on the way out and again on the way back, so line them up. Move with **WASD** relative to your view. Nobody in the first room attacks before your first throw.
 
-You have three hearts. Each monster has five. A kill earns 10 XP and drops a coin and a heart. Walk over them to pick them up. A spare heart stays on the floor when you're full.
+You have three hearts. One monster or two have five each. In a room with three or four they are smaller, have three or two, and carry them over their heads. A kill earns 10 XP and drops a coin and a heart, but only two hearts per room. Walk over them to pick them up. A spare heart stays on the floor when you're full.
 
 Your hearts carry over from room to room, and cleared rooms stay empty until the next morning. Lose your last heart and a new run begins, with another seed, another floor and no loot or XP.
 
@@ -27,9 +27,9 @@ This is one floor out of thousands. Every run has a seed of eight letters and nu
 - which of them the chest, the cursed room and the shop hang on
 - who waits inside
 - which two rooms hold a trap
-- what the chest holds
+- which treasures lie in the chest, in the shop and with the boss
 
-No room stands where it stood on the last floor you saw or looks the same, and the first monster is another one too, even if you close the game in between. The first room always has one monster. Of the other three, one has a single monster and two have a pair, so there are always six to beat before the boss. The shop never hangs on the first room, because you need coins first.
+No room stands where it stood on the last floor you saw or looks the same, and the first monster is another one too, even if you close the game in between. On the first day you meet one monster in the first room, two and three in the next two rooms, in either order, and three or four in front of the boss. The shop never hangs on the first room, because you need coins first.
 
 The map in the lower left shows the way to the boss. A full circle is a room you have cleared, a ring is one you haven't, and a question mark is a room you know nothing about yet. Side rooms appear once you've found their door.
 
@@ -90,7 +90,7 @@ Release **W** after crossing, then press it again to move.
 | **Coral crab** | Raises its claws and sends a wave across the floor | Wait for **Jump!** and press **Space** | Sunken Temple, now and then the lake shore at Moon Court |
 | **Lantern squid** | Marks the spot where you stand and fires a bubble there | Move sideways with **A** or **D** | Sunken Temple, the lake at Moon Court |
 
-Aim at the moth's body, between the wings. In a pair, only one monster attacks at a time. You can hear what is coming: fire crackles, bubbles gurgle and claws clack before they get to you.
+Aim at the moth's body, between the wings. However many there are, only one monster attacks at a time, and whoever has waited longest is next. You can hear what is coming: fire crackles, bubbles gurgle and claws clack before they get to you.
 
 ![The same jelly in pink, blue, molten black and sea green](pictures/jellies.jpg)
 
@@ -106,21 +106,34 @@ Jellies and fire moths live here, among the flowers.
 
 ![A fat treasure chest between two bowls of fire](pictures/sun-vault.jpg)
 
-Walk up to the chest. It holds three coins, a heart, one random power and one random bonus. It fills up again every morning, and it never holds the power you already have.
+Walk up to the chest. A treasure rises out of it and floats there, with its name and what it does. Walk into it to take it. Three coins, a heart, and a shield or a pill fall down beside the chest. It fills up again every morning.
 
-Your power appears on the left, under your coins. It lasts until you die.
+## Items
 
-| Power | What it does |
+![Eighteen items, each with its name and what it does](pictures/items.jpg)
+
+There is no limit. You can carry as many items as you find, and every copy counts: two Triple Suns throw five suns, three Shields block three hits. What you carry is on the left, under your coins, and **Esc** lists it with an explanation. It lasts until you die.
+
+| Item | What each one does |
 | --- | --- |
-| **Solar Eclipse** | Press **R** once per morning to freeze enemies for three seconds. Keep throwing while they are frozen. |
-| **Supernova** | Press **R** once per morning to hit every living enemy for two hearts. |
-| **Triple Sun** | Every throw sends out three suns and brings them back. |
-
-| Bonus | What it does |
-| --- | --- |
-| **Twinflare** | Deals two damage on the return. |
-| **Shield** | Blocks one hit. |
-| **Pill** | Walk over it to pocket it, then press **Q** when you're ready. See [Pills](#pills). |
+| **Twinflare** | One more damage on the way back |
+| **Magnifying Glass** | One more damage on the way out |
+| **Fat Sun** | A sun that is 30% bigger |
+| **Espresso** | A sun that is 18% faster |
+| **Triple Sun** | Two more suns with every throw |
+| **Prism** | Every hit jumps to one more monster for one damage |
+| **Chili** | Whatever you hit burns for one more damage |
+| **Ice Cube** | Your first hit freezes a monster for two seconds |
+| **Solar Eclipse** | Press **R** once a day to stop time for three seconds. You can still throw. |
+| **Supernova** | Press **R**, or **F** if you also have an Eclipse, once a day to hit everybody for two |
+| **Shield** | Blocks one hit and is gone |
+| **Big Heart** | Room for one more heart, and it comes filled |
+| **Vampire Fang** | Heals a heart for every fourth monster you beat |
+| **Cactus** | Whoever hits you loses two hearts |
+| **Springs** | One more jump in the air |
+| **Sneakers** | You walk 12% faster |
+| **Magnet** | Loot comes to you, from further away with every one |
+| **Lucky Clover** | One more coin from every monster |
 
 ## Thorn Vault
 
@@ -146,9 +159,9 @@ Browse with **↑ / ↓**, buy with **E** and take a pill with **Q**. The portal
 | Heart | 2 |
 | LSD, Shrooms, Ketamine, Cocaine, Pink cocaine or Weed | 2 each |
 | Shield | 3 |
-| Twinflare | 5 |
+| Three treasures of the day | 3 to 9 |
 
-You can carry one item and one pill together. A full slot or full health blocks the matching purchase.
+Buy as much as you can pay for. Each time you buy something, it costs one coin more until the next morning, and a treasure three.
 
 ## Ember Forge
 
@@ -176,11 +189,11 @@ Umbra is a dead moon that swallows suns. It has 30 hearts, shown as a bar at the
 
 Three suns burn in its crown. It loses one at two thirds of its health and one at one third. Each time it gets faster and drops a heart, or a coin if you're at full health.
 
-Beating Umbra earns 50 XP, four coins, two hearts and a Shield or a Twinflare. Then the portal to the next morning opens.
+Beating Umbra earns 50 XP, four coins, two hearts and a treasure. Then the portal to the next morning opens.
 
 ### The next morning
 
-The portal leads to the first room of a new floor, where no room stands where it stood the day before. Both vaults pay again and your power is ready to use again. You keep your hearts, coins, XP, power, item and pill. Later days are no harder than the first.
+The portal leads to the first room of a new floor, where no room stands where it stood the day before. Both vaults pay again and your powers are ready to use again. You keep your hearts, coins, XP, items and pills. Later days are harder: the first room already has two or three monsters, the last one has four, everybody has one heart more each day, and the boss ten.
 
 ## Pills
 
@@ -197,7 +210,7 @@ A pill makes you 35% faster or 30% slower, with equal odds. It also changes what
 
 These effects are fictional game visuals.
 
-An effect lasts at least **two minutes of play**. To end it, win a room after fighting there for at least **five seconds**. Win sooner and the clock keeps running. If the clock runs out first, the display reads **Overtime** until you win such a fight. You can take the next pill once the effect ends.
+An effect lasts at least **two minutes of play**. To end it, win a room after fighting there for at least **five seconds**. Win sooner and the clock keeps running. If the clock runs out first, the display reads **Overtime** until you win such a fight. You can carry any number of pills, and take the next one once the effect ends.
 
 Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets the five seconds. The shop, the vaults and cleared rooms don't count as fights.
 

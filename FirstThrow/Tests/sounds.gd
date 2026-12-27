@@ -47,7 +47,7 @@ func press(code: Key) -> void:
 
 func clear_room() -> void:
 	while h.jelly > 0 or h.twin > 0:
-		h.hit_jelly(h.jelly == 0)
+		h.hit_foe(1 if h.jelly == 0 else 0)
 
 func go(room: int) -> void:
 	h.enter_portal(room)
@@ -135,8 +135,8 @@ func things() -> void:
 	for kind in 5:
 		game.camera.position = Vector3(0,2.,5.75)
 		h.player = 2
-		h.bonus = 0
-		h.pocket = -1
+		h.bag = {}
+		h.pocket = []
 		game.make_pickup(kind,Vector3(0,1,4),Vector3(0,0,4.2))
 		wait(1.2)
 		log.clear()
@@ -144,8 +144,8 @@ func things() -> void:
 		check(count(names[kind]) == 1 and game.loot.is_empty(),"You hear what you picked up: "+names[kind])
 		wait(1.2)
 	log.clear()
-	h.bonus = 0
-	h.pocket = -1
+	h.bag = {}
+	h.pocket = []
 	h.player = 3
 	wait(1.5)
 	game.make_pickup(1,Vector3(0,1,2),game.camera.position*Vector3(1,0,1))
@@ -241,8 +241,8 @@ func vaults() -> void:
 func powers() -> void:
 	go(5)
 	check(count("room_5") == 1,"Ember Forge")
-	h.power = h.Power.ECLIPSE
-	h.spent = false
+	h.bag = {h.Items.FREEZE:1}
+	h.used = {}
 	h.player = 3
 	log.clear()
 	press(KEY_R)
@@ -253,8 +253,8 @@ func powers() -> void:
 	press(KEY_R)
 	only(["deny"],"Used up")
 	wait(.2)
-	h.power = h.Power.NOVA
-	h.spent = false
+	h.bag = {h.Items.NOVA:1}
+	h.used = {}
 	log.clear()
 	press(KEY_R)
 	check(count("nova") == 1 and count("deny") == 0,"Supernova")
@@ -264,15 +264,15 @@ func powers() -> void:
 func pills() -> void:
 	press(KEY_Q)
 	only(["deny"],"Nothing in your pocket")
-	h.pocket = 0
+	h.pocket = [0]
 	press(KEY_Q)
 	only(["trip_good" if h.good else "trip_bad"],"You hear whether it was a good one")
-	h.pocket = 1
+	h.pocket = [1]
 	wait(.2)
 	log.clear()
 	press(KEY_Q)
 	only(["deny"],"One at a time")
-	h.pocket = -1
+	h.pocket = []
 	h.clear_met = true
 	h.trip_seconds = .05
 	wait(.2)
@@ -281,7 +281,7 @@ func pills() -> void:
 
 func attacks() -> void:
 	h.player = 3
-	h.bonus = 0
+	h.bag = {}
 	h.deal([1,4,2,3])
 	wait(.5)
 	log.clear()
@@ -325,7 +325,7 @@ func attacks() -> void:
 	check(count("room_8") == 1,"Eclipse Hall")
 	log.clear()
 	h.player = 3
-	h.bonus = h.SHIELD
+	h.bag = {h.Items.SHIELD:1}
 	game.on_lunge(true)
 	check(count("block") == 1 and h.player == 3,"The shield takes it")
 	game.on_lunge(false)
@@ -355,7 +355,7 @@ func shop() -> void:
 	log.clear()
 	h.coins = 2
 	h.player = 3
-	h.bonus = 0
+	h.bag = {}
 	press(KEY_DOWN)
 	only(["browse"],"One line further")
 	press(KEY_E)

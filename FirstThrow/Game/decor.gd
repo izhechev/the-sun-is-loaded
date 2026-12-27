@@ -7,6 +7,7 @@ const SPECIAL := {
 	"Stained": preload("res://stained.gdshader"),
 	"Night": preload("res://nightglass.gdshader"),
 	"Glass": preload("res://glass.gdshader"),
+	"Ice": preload("res://ice.gdshader"),
 	"Slime": preload("res://slime.gdshader"),
 	"Broth": preload("res://broth.gdshader"),
 	"Ghost": preload("res://ghost.gdshader"),
@@ -53,6 +54,10 @@ static func finish(name: String, extra := {}) -> ShaderMaterial:
 static func place(parent: Node, set_piece: PackedScene, paints := {}, extra := {}) -> Node3D:
 	var model: Node3D = set_piece.instantiate()
 	parent.add_child(model)
+	furnish(model,paints,extra)
+	return model
+
+static func furnish(model: Node, paints := {}, extra := {}) -> void:
 	for part in model.find_children("*","MeshInstance3D",true,false):
 		var name: String = part.mesh.surface_get_material(0).resource_name
 		if not paints.has(name):
@@ -60,7 +65,6 @@ static func place(parent: Node, set_piece: PackedScene, paints := {}, extra := {
 		part.material_override = paints[name]
 		if SPECIAL.has(name) or name in ["Void","Shade"]:
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return model
 
 # The hide of a sculpted monster: two textures from art/hides and a few numbers. See Sculpt/clay.py.
 static func hide(name: String, looks := {}) -> ShaderMaterial:

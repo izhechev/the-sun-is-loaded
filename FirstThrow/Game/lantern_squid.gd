@@ -20,8 +20,9 @@ var striking := false
 var heading := 0.
 var roam := 0.
 
-func _init() -> void:
-	nerves = Nerves.new(12)
+func _init(copy := 0) -> void:
+	number = copy
+	nerves = Nerves.new(12+copy*20)
 	cues = ["blow"]
 
 func _ready() -> void:
@@ -65,8 +66,9 @@ func _ready() -> void:
 
 func enter(at: Vector3, living: bool, single := true) -> void:
 	super(at,living,single)
-	body.position = Vector3(at.x,2.1,at.z)
+	body.position = Vector3(at.x,at.y+.16,at.z)
 	heading = 0.
+	roam = number*1.9
 	delay = 2.
 	for item in drops:
 		item.hide()
@@ -80,11 +82,14 @@ func cancel() -> void:
 func busy() -> bool:
 	return striking
 
+func eager() -> bool:
+	return alive and not striking and delay <= 0.
+
 func radii() -> Vector3:
-	return Vector3(.55,.7,.52)
+	return Vector3(.55,.7,.52)*size
 
 func crest() -> Vector3:
-	return center()+Vector3.UP*1.18
+	return center()+Vector3.UP*1.18*size
 
 func warning() -> float:
 	return clock/WINDUP if striking and clock < WINDUP else -1.
@@ -92,7 +97,7 @@ func warning() -> float:
 func perish(t: float) -> void:
 	cancel()
 	body.rotation.z = t*2.3
-	body.scale = Vector3.ONE*maxf(.001,1.-smoothstep(.0,.68,t))
+	body.scale = Vector3.ONE*maxf(.001,1.-smoothstep(.0,.68,t))*size
 	for j in drops.size():
 		var glint := drops[j]
 		glint.visible = t < 1.
@@ -123,10 +128,10 @@ func stalk(dt: float) -> void:
 	var squeeze := sin(PI*clampf(f/.36,0.,1.))*pace
 	var arrive := smoothstep(0.,1.25,age)
 	var flinch := nerves.ease_to("flinch",smoothstep(0.,.10,hurt),.10 if hurt > 0. else .32,dt)
-	body.position.x = home.x+(.58 if alone else .25)*sin(roam*.72+.3*sin(roam*1.44))
-	body.position.y = 1.95+.15*swell+2.4*(1.-arrive)
+	body.position.x = home.x+(.58 if alone else .25*size)*sin(roam*.72+.3*sin(roam*1.44))
+	body.position.y = home.y+.01+.15*swell+2.4*(1.-arrive)
 	body.rotation = Vector3(.16-.26*gather+.34*fling-.22*flinch,heading+.07*sin(age*.37),nerves.cock*.9+.05*sin(age*.45))
-	body.scale = Vector3(1.-.06*squeeze+.04*gather,1.+.08*squeeze-.04*gather,1.-.06*squeeze+.04*gather)*maxf(.001,smoothstep(0.,.10,age))
+	body.scale = Vector3(1.-.06*squeeze+.04*gather,1.+.08*squeeze-.04*gather,1.-.06*squeeze+.04*gather)*maxf(.001,smoothstep(0.,.10,age))*size
 	for i in tentacles.size():
 		var a := TAU*i/8.
 		var front := maxf(0.,sin(a))
@@ -156,7 +161,7 @@ func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 		if delay > 0. or not turn:
 			return
 		striking = true
-		origin = body.position+Vector3(0,-.28,.6)
+		origin = body.position+Vector3(0,-.28,.6)*size
 		target = Vector3(viewer.x,1.29,viewer.z)
 		line.aim_at(origin,target,.62)
 		bubble.position = origin

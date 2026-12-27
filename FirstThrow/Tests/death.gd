@@ -40,7 +40,7 @@ func start() -> void:
 	game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
-	game.health.changed.connect(func(p, j): hearts.append([p, j]))
+	game.health.changed.connect(func(): hearts.append([game.health.player,game.health.jelly]))
 	game.sun.caught.connect(func(): catches += 1)
 
 func click() -> void:
@@ -130,7 +130,7 @@ func during_warning() -> bool:
 	for f in 130:
 		game.advance(DT)
 	for i in 3:
-		game.health.hit_jelly()
+		game.health.hit_foe()
 	var camera_before: Vector3 = game.camera.position
 	check(game.lane.visible, "Active warning before the last sun hit")
 	click()
@@ -172,7 +172,7 @@ func repeated() -> bool:
 		for side in ["jelly","player"]:
 			while not game.health.depleted():
 				if side == "jelly":
-					game.health.hit_jelly()
+					game.health.hit_foe()
 				else:
 					game.health.hit_player()
 			var previous := -1.

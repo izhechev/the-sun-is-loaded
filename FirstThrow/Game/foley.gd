@@ -5,7 +5,8 @@ signal heard(sound: String)
 # For each sound: volume in dB, how far its pitch may wander in semitones, how many versions of it there are, and its file if that has another name.
 const SOUNDS := {
 	"coin":[-8.,.15,5], "heart":[-6.7,.2,1], "flare":[-11.8,.2,1], "shield":[-9.4,.2,1], "pill":[-15.,.4,1], "appear":[-25.,.8,1],
-	"chest":[-6.9,0.,1], "crystal":[-7.2,0.,1], "pulse":[-9.4,.2,1],
+	"chest":[-6.9,0.,1], "crystal":[-7.2,0.,1], "pulse":[-9.4,.2,1], "reveal":[-13.9,0.,1], "treasure":[-8.4,0.,1],
+	"prism":[-17.,.6,1], "ignite":[-16.7,.5,1], "freeze":[-7.5,.3,1],
 	"portal":[-20.,.3,1], "gate":[-19.,.5,1], "prick":[-12.,.4,1], "morning":[-13.5,0.,1],
 	"room_1":[-20.,0.,1], "room_2":[-16.6,0.,1], "room_3":[-18.,0.,1], "room_4":[-17.4,0.,1],
 	"room_5":[-9.,0.,1], "room_6":[-17.8,0.,1], "room_7":[-11.4,0.,1], "room_8":[-12.6,0.,1],
@@ -22,6 +23,7 @@ const SOUNDS := {
 	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4],
 	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
 	"pause":[-20.6,0.,1], "resume":[-21.7,0.,1], "hover":[-19.,.5,1], "press":[-13.3,.3,1]}
+const Items := preload("res://items.gd")
 const ALWAYS := ["pause","resume","hover","press","deny"]   # these play while the game stands still
 const FLOORS := {6:"step_wood",7:"step_wet"}         # every other room is paved with stone
 const STRIDE := .72
@@ -95,12 +97,12 @@ func advance(dt: float) -> void:
 			waiting.erase(cue)
 			play(cue.sound,cue.pitch,0.,cue.version)
 
-# The five kinds of things on the floor, by number (health.gd).
-func take(kind: int) -> void:
-	if kind == 0:
+# Whatever you pick up, by number (items.gd).
+func take(kind: int, wait := 0.) -> void:
+	if kind == Items.COIN:
 		coin()
 	else:
-		play(["","heart","flare","shield","pill"][kind])
+		play({Items.HEART:"heart",Items.FLARE:"flare",Items.SHIELD:"shield",Items.PILL:"pill"}.get(kind,"treasure"),1.,wait)
 
 # Several coins at once fall into your hand one after another, each a little higher than the last, and never in step.
 func coin() -> void:

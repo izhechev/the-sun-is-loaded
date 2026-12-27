@@ -91,7 +91,7 @@ func wardrobe() -> void:
 				for part in set_piece.only[other]:
 					right = right and part.visible == (part in set_piece.only[look])
 			check(right and (look == 0 or set_piece.only[look].size() > 1),"%s shows only its own things" % Places.ALL[place].name)
-		check(game.camera.environment.ambient_light_color.is_equal_approx(Color(Places.ALL[room+20].air.ambient)) and game.title.room == room+20 and game.jelly.kind == Jelly.NATIVE[room+20][0],"Air, title and jelly go with the place")
+		check(game.camera.environment.ambient_light_color.is_equal_approx(Color(Places.ALL[room+20].air.ambient)) and game.title.room == room+20 and (not game.cast.has(Health.JELLY) or game.jelly.kind in Jelly.NATIVE[room+20]),"Air, title and jelly go with the place")
 
 func taking_off() -> void:
 	# The forge and the temple turn every colour with one matrix, whatever they wore before.

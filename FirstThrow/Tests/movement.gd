@@ -46,7 +46,7 @@ func setup() -> bool:
 	camera = game.camera
 	spawn = camera.position
 	target = game.jelly.global_position
-	game.sun.booped.connect(func(back: bool): events.append("back" if back else "out"))
+	game.sun.booped.connect(func(back: bool, _seat: int): events.append("back" if back else "out"))
 	game.sun.caught.connect(func(): events.append("caught"))
 	return true
 

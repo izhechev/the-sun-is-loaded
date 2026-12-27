@@ -3,14 +3,21 @@ const Decor := preload("res://decor.gd")
 const Health = preload("res://health.gd")
 const Trim := preload("res://trim.gd")
 const Goods := preload("res://goods.gd")
-const STOCK := ["Heart", "Shield", "Twinflare", "Mystery pill"] + Health.NAMES
-const PRICES := [2,3,5,1,2,2,2,2,2,2]
-const DETAILS := ["Heals one heart", "Blocks one hit", "Doubles damage on the return", "Could be anything"]
+const Items := preload("res://items.gd")
+# From top to bottom: a heart, a shield, three treasures that change every day, a mystery pill and one of each kind of pill.
+const PRICE_HEART := 2
+const PRICE_MYSTERY := 1
+const PRICE_PILL := 2
+const TREASURES := 3
+const FIRST_PILL := 2+TREASURES
+const ROWS := FIRST_PILL+1+6
+const HIGH := 604.
 const TRAY := Vector3(-.28,1.47,1.70)
 var menu := Control.new()
 var selection := 0
 var note := ""
-var coins := 0
+var bought := 0        # what you bought last, by number (items.gd)
+var health: Health
 var wares := {}
 var head: Node3D
 var keeper: Node3D
@@ -22,7 +29,8 @@ var sky := Sky.new()
 var smoke: Array[MeshInstance3D] = []
 var age := 0.
 
-func enter(open: bool) -> void:
+func enter(open: bool, h: Health) -> void:
+	health = h
 	visible = open
 	menu.visible = open
 	selection = 0
@@ -31,95 +39,130 @@ func enter(open: bool) -> void:
 		present()
 	menu.queue_redraw()
 
+# What a row sells, by number (items.gd).
+func kind_of(i: int) -> int:
+	if i < 2:
+		return [Items.HEART,Items.SHIELD][i]
+	return health.gifts[i-1] if i < FIRST_PILL else Items.PILL
+
+func name_of(i: int) -> String:
+	if i == 0:
+		return "Heart"
+	if i < FIRST_PILL:
+		return Items.ALL[kind_of(i)].name
+	return "Mystery pill" if i == FIRST_PILL else Health.NAMES[i-FIRST_PILL-1]
+
+func line_of(i: int) -> String:
+	if i == 0:
+		return "Heals one heart"
+	if i < FIRST_PILL:
+		return Items.ALL[kind_of(i)].does
+	return "Could be anything" if i == FIRST_PILL else Health.FEEL[i-FIRST_PILL-1]
+
+# He likes you, but not that much: everything gets dearer each time you buy it, until tomorrow.
+func price_of(i: int) -> int:
+	var price: int = PRICE_HEART
+	if i in range(1,FIRST_PILL):
+		price = Items.ALL[kind_of(i)].price
+	elif i >= FIRST_PILL:
+		price = PRICE_MYSTERY if i == FIRST_PILL else PRICE_PILL
+	return price+health.sold.count(i)*(1 if i < 2 or i >= FIRST_PILL else 3)
+
 func handle(key: Key, h: Health) -> bool:
 	if not visible or h.level != Health.SHOP:
 		return false
+	health = h
 	note = ""
+	var done := false
 	if key == KEY_UP or key == KEY_DOWN:
-		selection = wrapi(selection+(1 if key == KEY_DOWN else -1),0,STOCK.size())
+		selection = wrapi(selection+(1 if key == KEY_DOWN else -1),0,ROWS)
 		present()
+	elif h.coins < price_of(selection):
+		note = "Not enough coins"
+	elif selection == 0 and not h.collect(true):
+		note = "Hearts already full"
 	else:
-		var price: int = PRICES[selection]
-		if h.coins < price:
-			note = "Not enough coins"
-		elif selection == 0 and not h.collect(true):
-			note = "Hearts already full"
-		elif selection in [1,2] and not h.take(Health.SHIELD if selection == 1 else Health.FLARE):
-			note = "Item slot full"
-		elif selection >= 3 and h.pocket >= 0:
-			note = "Pocket full"
-		else:
-			if selection >= 3:
-				h.pocket = randi_range(0,Health.NAMES.size()-1) if selection == 3 else selection-4
-			h.coins -= price
-			nod = .55
-			note = "Bought "+(Health.NAMES[h.pocket] if selection >= 3 else STOCK[selection])
-			menu.queue_redraw()
-			return true
+		h.coins -= price_of(selection)
+		h.sold.append(selection)
+		bought = kind_of(selection)
+		note = "Bought "+name_of(selection)
+		if selection >= FIRST_PILL:
+			h.pocket.append(randi_range(0,Health.NAMES.size()-1) if selection == FIRST_PILL else selection-FIRST_PILL-1)
+			note = "Bought "+Health.NAMES[h.pocket[-1]]
+		elif selection > 0:
+			h.own(bought)
+		nod = .55
+		done = true
 	menu.queue_redraw()
-	return false
+	return done
 
-func count(owned: int) -> void:
-	coins = owned
+func count() -> void:
 	menu.queue_redraw()
 
 # What stands on the brass tray: the thing you are looking at in the list.
 func present() -> void:
 	for ware in wares.values():
 		ware.hide()
-	if not wares.has(selection):
-		var kind: int = Health.PILL if selection >= 3 else [1,Health.SHIELD,Health.FLARE][selection]
-		var ware := Goods.make(kind,maxi(0,selection-3))
+	var kind := kind_of(selection)
+	var pill := maxi(0,selection-FIRST_PILL)
+	var key := kind*10+pill
+	if not wares.has(key):
+		var ware := Goods.make(kind,pill)
 		add_child(ware)
 		ware.position = TRAY
 		ware.scale = Vector3.ONE*.92
-		wares[selection] = ware
-	wares[selection].show()
+		wares[key] = ware
+	wares[key].show()
 
 func draw_menu() -> void:
+	if not health:
+		return
 	const WIDE := 306.
-	Trim.panel(menu,Rect2(0,0,WIDE,532),24,Color("9be84a"),Color("14523af7"))
+	var coins := health.coins
+	Trim.panel(menu,Rect2(0,0,WIDE,HIGH),24,Color("9be84a"),Color("14523af7"))
 	Trim.say(menu,Trim.TITLE,Vector2(22,44),"The Green Room",27,Color("e9f7c9"))
 	Trim.coin(menu,Vector2(WIDE-52.,35),9.5)
 	Trim.say(menu,Trim.BOLD,Vector2(WIDE-37.,41.5),str(coins),19,Trim.CREAM)
 	menu.draw_line(Vector2(22,60),Vector2(WIDE-22.,60),Color("9be84a55"),3.)
-	for i in STOCK.size():
-		var y := 72.+i*35.5
+	for i in ROWS:
+		var y := 70.+i*36.
 		var here := i == selection
-		var able: bool = coins >= PRICES[i]
+		var price := price_of(i)
+		var able := coins >= price
 		if here:
-			menu.draw_style_box(Trim.box(Color("c4f05a"),14),Rect2(12,y,WIDE-24.,33))
+			menu.draw_style_box(Trim.box(Color("c4f05a"),14),Rect2(12,y,WIDE-24.,34))
 		elif i%2 == 1:
-			menu.draw_style_box(Trim.box(Color("ffffff0c"),14),Rect2(12,y,WIDE-24.,33))
+			menu.draw_style_box(Trim.box(Color("ffffff0c"),14),Rect2(12,y,WIDE-24.,34))
 		var ink := Color("17301c") if here else (Trim.CREAM if able else Color(Trim.MIST,.62))
-		var at := Vector2(36,y+16.5)
-		match i:
-			0: Trim.heart(menu,at,11.)
-			1: Trim.shield(menu,at,10.)
-			2: Trim.flare(menu,at,11.5)
-			_: Trim.capsule(menu,at,11.5,Goods.CAPS[i-3])
-		if i == 3:
+		var at := Vector2(36,y+17.)
+		if i == 0:
+			Trim.heart(menu,at,11.)
+		elif i < FIRST_PILL:
+			menu.draw_texture_rect(Goods.picture(kind_of(i)),Rect2(at-Vector2.ONE*15.,Vector2.ONE*30.),false)
+		else:
+			Trim.capsule(menu,at,11.5,Goods.CAPS[i-FIRST_PILL])
+		if i == FIRST_PILL:
 			menu.draw_string(Trim.BOLD,at+Vector2(-8,5.5),"?",HORIZONTAL_ALIGNMENT_CENTER,16,15,Color("1a2838"))
-		Trim.say(menu,Trim.BOLD,Vector2(58,y+23.),STOCK[i],18,ink)
-		Trim.coin(menu,Vector2(WIDE-52.,y+16.5),7.5,able or here)
-		Trim.say(menu,Trim.BOLD,Vector2(WIDE-39.,y+23.),str(PRICES[i]),18,ink)
-	menu.draw_line(Vector2(22,438),Vector2(WIDE-22.,438),Color("9be84a55"),3.)
-	var detail: String = DETAILS[selection] if selection < 4 else Health.FEEL[selection-4]
-	Trim.say(menu,Trim.TEXT,Vector2(22,463),note if note else detail,17,Trim.PALE if note else Trim.MIST)
+		Trim.say(menu,Trim.BOLD,Vector2(58,y+23.5),name_of(i),18,ink)
+		Trim.coin(menu,Vector2(WIDE-52.,y+17.),7.5,able or here)
+		Trim.say(menu,Trim.BOLD,Vector2(WIDE-39.,y+23.5),str(price),18,ink)
+	menu.draw_line(Vector2(22,HIGH-93.),Vector2(WIDE-22.,HIGH-93.),Color("9be84a55"),3.)
+	var words := note if note else line_of(selection)
+	Trim.say(menu,Trim.TEXT,Vector2(22,HIGH-68.),words,17 if Trim.wide(Trim.TEXT,words,17) < WIDE-40. else 15,Trim.PALE if note else Trim.MIST)
 	var x := 22.
 	for cap in ["↑","↓"]:
-		x += Trim.key(menu,Vector2(x,484),cap,25.)+4.
-	Trim.say(menu,Trim.TEXT,Vector2(x+5.,502),"Pick",16,Trim.CREAM)
+		x += Trim.key(menu,Vector2(x,HIGH-47.),cap,25.)+4.
+	Trim.say(menu,Trim.TEXT,Vector2(x+5.,HIGH-29.),"Pick",16,Trim.CREAM)
 	x += Trim.wide(Trim.TEXT,"Pick",16)+20.
-	x += Trim.key(menu,Vector2(x,484),"E",25.)+4.
-	Trim.say(menu,Trim.TEXT,Vector2(x+5.,502),"Buy",16,Trim.CREAM)
-	if selection >= 3:
+	x += Trim.key(menu,Vector2(x,HIGH-47.),"E",25.)+4.
+	Trim.say(menu,Trim.TEXT,Vector2(x+5.,HIGH-29.),"Buy",16,Trim.CREAM)
+	if selection >= FIRST_PILL:
 		x += Trim.wide(Trim.TEXT,"Buy",16)+20.
-		x += Trim.key(menu,Vector2(x,484),"Q",25.)+4.
-		Trim.say(menu,Trim.TEXT,Vector2(x+5.,502),"Take",16,Trim.CREAM)
+		x += Trim.key(menu,Vector2(x,HIGH-47.),"Q",25.)+4.
+		Trim.say(menu,Trim.TEXT,Vector2(x+5.,HIGH-29.),"Take",16,Trim.CREAM)
 
 func place() -> void:
-	menu.position = Vector2(get_viewport().get_visible_rect().size.x-332.,34.)
+	menu.position = Vector2(get_viewport().get_visible_rect().size.x-332.,26.)
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(place)
@@ -191,9 +234,10 @@ func _process(dt: float) -> void:
 	head.rotation = Vector3(.05*sin(age*.7)+.26*yes,0.,.055*sin(age*1.3)-.05)
 	head.position = rest+Vector3(0,.022*sin(2.*age),0)
 	keeper.scale.y = 1.+.006*sin(age*1.6)
-	if wares.has(selection):
-		wares[selection].rotation.y = age*.9
-		wares[selection].position.y = TRAY.y+.018*sin(age*1.7)
+	for ware in wares.values():
+		if ware.visible:
+			ware.rotation.y = age*.9
+			ware.position.y = TRAY.y+.018*sin(age*1.7)
 	if viewer:
 		var to := viewer.global_position-head.global_position
 		head.rotation.y = clampf(atan2(to.x,to.z),-.5,.5)*.75

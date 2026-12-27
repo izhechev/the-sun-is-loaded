@@ -4,13 +4,17 @@ extends CanvasLayer
 const Trim := preload("res://trim.gd")
 const Places := preload("res://places.gd")
 const Seed := preload("res://seed.gd")
+const Goods := preload("res://goods.gd")
+const Items := preload("res://items.gd")
+const Satchel := preload("res://satchel.gd")
 const ABOUT := "The same seed always builds the same rooms"
-const CONTROLS := [[["W","A","S","D"],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[["R"],"Use your power"],[["Q"],"Take a pill"],[["Esc"],"Pause"]]
+const CONTROLS := [[["W","A","S","D"],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[["R","F"],"Use a power"],[["Q"],"Take a pill"],[["Esc"],"Pause"]]
 var sight: Control
 var exit := Button.new()
 var letters := LineEdit.new()
 var advice := ABOUT
 var card := Control.new()
+var bag := Control.new()   # everything you carry, next to the card
 # Only in a browser: whether the page is still waiting for your first click, whether the game holds the mouse, and when it lost it.
 var waiting := false
 var holding := false
@@ -36,9 +40,15 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	veil.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var both := HBoxContainer.new()
+	both.add_theme_constant_override("separation",22)
+	center.add_child(both)
 	card.custom_minimum_size = Vector2(452,604)
-	center.add_child(card)
+	both.add_child(card)
 	card.draw.connect(draw_card)
+	both.add_child(bag)
+	bag.draw.connect(draw_bag)
+	bag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var resume := button("Resume",Rect2(76,200,300,60),true)
 	resume.name = "Resume"
 	resume.pressed.connect(set_paused.bind(false))
@@ -121,6 +131,33 @@ func draw_card() -> void:
 			x += Trim.key(card,Vector2(x,y),cap,25.)+4.
 		Trim.say(card,Trim.TEXT,Vector2(x+6.,y+18.),CONTROLS[i][1],16,Trim.MIST)
 
+const LINE := 47.
+const WIDE := 330.
+const DOWN := 11       # so many in a column
+
+func carried() -> Array:
+	return get_parent().health.bag.keys()
+
+func measure_bag() -> void:
+	var many := carried().size()
+	bag.visible = many > 0
+	bag.custom_minimum_size = Vector2(WIDE*ceilf(many/float(DOWN))+14.,74.+LINE*mini(many,DOWN))
+	bag.queue_redraw()
+
+func draw_bag() -> void:
+	var h = get_parent().health
+	Trim.panel(bag,Rect2(Vector2.ZERO,bag.size),26,Trim.EDGE,Color("2a2168f7"))
+	Trim.say(bag,Trim.TITLE,Vector2(24,44),"You carry",27,Trim.CREAM)
+	var all := carried()
+	for i in all.size():
+		var item: int = all[i]
+		var at := Vector2(18.+WIDE*floorf(i/float(DOWN)),62.+LINE*(i%DOWN))
+		bag.draw_texture_rect(Goods.picture(item),Rect2(at,Vector2.ONE*40.),false)
+		if h.count(item) > 1:
+			Satchel.badge(bag,at+Vector2(42.,42.),h.count(item))
+		Trim.say(bag,Trim.BOLD,at+Vector2(52.,18.),Items.ALL[item].name,17,Items.ALL[item].hue.lerp(Color.WHITE,.55))
+		Trim.say(bag,Trim.TEXT,at+Vector2(52.,36.),Items.ALL[item].does,14,Trim.MIST)
+
 func tell(words: String) -> void:
 	advice = words
 	card.queue_redraw()
@@ -178,6 +215,7 @@ func set_paused(value: bool) -> void:
 		letters.release_focus()
 		advice = ABOUT
 		card.queue_redraw()
+		measure_bag()
 		sight.leave()
 	else:
 		sight.capture()

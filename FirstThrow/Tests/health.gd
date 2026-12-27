@@ -38,16 +38,16 @@ func check(ok: bool, label: String) -> void:
 func heart_rules() -> bool:
 	var health := Health.new()
 	check(health.player == 3 and health.jelly == 5, "Three player hearts and five jelly hearts")
-	health.changed.connect(func(p, j): changes.append([p, j]))
+	health.changed.connect(func(): changes.append([health.player,health.jelly]))
 	health.advance(10., false)
 	check(changes.is_empty(), "No health event while idle")
-	health.hit_jelly()
+	health.hit_foe()
 	health.hit_player()
 	health.hit_player()
 	health.hit_player()
 	check(changes == [[3,4], [2,4], [1,4], [0,4]], "One heart per hit, independent counts")
 	for i in 12:
-		health.hit_jelly()
+		health.hit_foe()
 		health.hit_player()
 	health.advance(Health.EMPTY_SECONDS - .01, false)
 	check(health.depleted() and changes.size() == 4, "No extra damage or repeated refill while empty")
@@ -59,10 +59,10 @@ func heart_rules() -> bool:
 		health = Health.new()
 		health.hit_player()
 		for i in 5:
-			health.hit_jelly()
+			health.hit_foe()
 		if health.twin > 0:
 			for i in 5:
-				health.hit_jelly(true)
+				health.hit_foe(1)
 		var elapsed := 0.
 		while health.depleted() and elapsed < 2.:
 			health.advance(1. / rate, false)
@@ -111,8 +111,8 @@ func start() -> void:
 	game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
-	game.health.changed.connect(func(p, j): changes.append([p, j]))
-	game.sun.booped.connect(func(back): shots.append("back" if back else "out"))
+	game.health.changed.connect(func(): changes.append([game.health.player,game.health.jelly]))
+	game.sun.booped.connect(func(back,_seat): shots.append("back" if back else "out"))
 	game.sun.caught.connect(func(): shots.append("caught"))
 
 func shown(p: int, j: int) -> bool:
@@ -183,7 +183,7 @@ func last_throw() -> bool:
 			click(aim())
 		game.advance(DT)
 	for i in 3:
-		game.health.hit_jelly()
+		game.health.hit_foe()
 	check(shown(3,1), "Jelly has one heart remaining")
 	for frame in range(119, 260):
 		if frame == 130:

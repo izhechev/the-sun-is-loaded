@@ -39,11 +39,12 @@ func exercise() -> bool:
 	game.set_physics_process(false)
 	var h = game.health
 	check(game.chart.visible and game.chart.current==1 and h.map_flags()==0,"Map starts in Glasshouse")
-	h.prize = h.PILL
+	h.prize = h.Items.PILL
+	h.gifts[0] = h.Items.LENS
 	h.hit_player()
 	h.hit_player()
 	for i in 5:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(2.)
 	check(h.map_flags()==1 and game.left_gate.visible and game.right_gate.visible,"Three routes unlock")
 	walk("walk_right",.94)
@@ -54,19 +55,28 @@ func exercise() -> bool:
 	walk("walk_forward",2.8)
 	check(h.level==3 and game.chart.current==3 and h.player==1,"Walk into treasure with one heart")
 	game.advance(1.)
-	check(not h.rewarded() and h.bonus==0,"Chest waits for approach")
+	check(not h.rewarded() and h.bag.is_empty(),"Chest waits for approach")
 	walk("walk_forward",1.)
 	check(h.rewarded() and h.map_flags()==5 and game.vault.chest.visible,"Open chest")
-	game.advance(1.3)
+	game.advance(1.6)
 	var prize = game.loot.filter(func(p): return p.label != null)[0]
 	var tilt: float = game.camera.rotation.x
+	check(prize.label.modulate.a==0.,"As long as the treasure shows itself, nothing else has a name")
+	prize.quiet_name(game.camera)
 	check(prize.label.modulate.a==1.,"The prize shows its name")
 	game.camera.rotation.x = tilt+.32
 	prize.quiet_name(game.camera)
 	check(prize.label.modulate.a==0. and prize.label.outline_modulate.a==0.,"The name makes room for the hint at the bottom edge")
 	game.camera.rotation.x = tilt
+	walk("walk_forward",.55)
+	check(h.bag == {h.Items.LENS:1} and game.treasure() == null,"Walk into the treasure")
+	game.advance(.5)
+	for side in ["walk_left","walk_right"]:
+		walk(side,.95 if side == "walk_left" else 1.85)
+		walk("walk_forward",.45)
+	walk("walk_left",.85)
 	walk("walk_forward",2.45)
-	check(h.level==1 and h.coins==3 and h.player==2 and h.pocket==h.substance,"Collect three coins, heart and bonus")
+	check(h.level==1 and h.coins==3 and h.player==2 and h.pocket == [h.substance],"Collect three coins, a heart and a pill from both sides of the chest")
 	h.enter_portal(3)
 	game.reward()
 	check(h.coins==3 and game.loot.size()==2,"Chest cannot be farmed")
@@ -85,9 +95,9 @@ func exercise() -> bool:
 	h.enter_portal(2)
 	for i in h.NAMES.size():
 		h.substance=i
-		h.pocket=i
+		h.pocket = [i]
 		use()
-		check(h.pocket == -1 and h.trip_seconds==120.,"Q consumes one pill")
+		check(h.pocket.is_empty() and h.trip_seconds==120.,"Q consumes one pill")
 		game.advance(.6)
 		check(game.lens.visible and game.effect.get_shader_parameter("kind")==i and h.speed()!=1.,"Timed effect for "+h.NAMES[i])
 		use()
@@ -96,13 +106,14 @@ func exercise() -> bool:
 		h.tick_bonus(119.45)
 		game.advance(.01)
 		check(not game.lens.visible and h.speed()==1.,"Movement and lens restore")
-	h.take(h.FLARE)
+	h.bag = {}
+	h.take(h.Items.FLARE)
 	game.on_boop(true)
 	check(h.jelly==3,"Twinflare doubles return damage")
-	h.bonus=0
-	h.take(h.SHIELD)
+	h.bag = {}
+	h.take(h.Items.SHIELD)
 	game.on_lunge(true)
-	check(h.player==1 and h.bonus==0,"Shield absorbs exactly one lunge")
+	check(h.player==1 and h.bag.is_empty(),"Shield absorbs exactly one lunge")
 	game.on_lunge(true)
 	game.advance(1.45)
 	check(h.coins==0 and h.xp==0 and h.map_flags()==0 and game.loot.is_empty(),"Death reset")

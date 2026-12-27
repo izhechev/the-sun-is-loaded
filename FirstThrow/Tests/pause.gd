@@ -26,17 +26,17 @@ func _initialize() -> void:
 	await process_frame
 	var h = game.health
 	for i in 5:
-		h.hit_jelly()
+		h.hit_foe()
 	game.advance(2.)
 	h.enter_portal(2)
 	for i in 5:
-		h.hit_jelly()
-		h.hit_jelly(true)
+		h.hit_foe()
+		h.hit_foe(1)
 	game.advance(2.)
 	h.enter_portal(5)
 	game.advance(3.1)
-	h.power = h.Power.NOVA
-	h.pocket = 0
+	h.bag = {h.Items.NOVA:1}
+	h.pocket = [0]
 	var ball: Vector3 = game.moth.missile.position
 	var eye: Vector3 = game.camera.position
 	key(KEY_ESCAPE)
@@ -51,7 +51,7 @@ func _initialize() -> void:
 	check(paused and current_scene == game,"Holding Esc never quits or resumes")
 	check(game.moth.missile.visible and ball == game.moth.missile.position,"Fireball stays put")
 	check(game.camera.position == eye and not game.footwork.airborne,"No movement")
-	check(not h.spent and h.pocket == 0,"No powers consumed")
+	check(h.charges(h.Items.NOVA) == 1 and h.pocket == [0],"No powers consumed")
 	key(KEY_ESCAPE)
 	check(not paused and not game.get_node("PauseMenu").visible,"Esc resumes")
 	await create_timer(.14).timeout

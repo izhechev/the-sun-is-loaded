@@ -52,6 +52,40 @@ def nova():
     cue.keep("nova")
 
 
+def prism():
+    cue = Take(.80, 311)
+    # A hit jumps on to the next one: the light tears loose, flies up in a bow and lands.
+    cue.sweep(0., .30, 1.5, [(0., 700.), (.15, 5200.), (.30, 1800.)], [(0., 0.), (.02, 1.), (.15, .55), (.30, 0.)], 1.3, .5, 41.)
+    cue.sing(0., .24, .34, [(0., 420.), (.12, 1500.), (.24, 980.)], [(0., 0.), (.015, 1.), (.12, .6), (.24, 0.)], .5, 33., (1., .5, .3, .2))
+    cue.strike(.205, 1480., .30, GLASS, .040, .70, .0004, .006)
+    cue.strike(.207, 392., .30, WOOD, .020, .45, .0006)
+    cue.keep("prism", .5, .07)
+
+
+def ignite():
+    cue = Take(1.2, 312)
+    # Something hot catches: a soft breath of fire that settles down.
+    cue.sweep(0., .95, 1.6, [(0., 240.), (.24, 1050.), (.55, 520.), (.95, 300.)], hump(.95, .24), .55, .45, 13.)
+    cue.wash(0., 1.05, 1.1, [(0., 90.)], [(0., 400.), (.26, 1900.), (1.05, 500.)], hump(1.05, .26))
+    cue.embers(.16, 1.0, 60, .16, 1.1)
+    cue.keep("ignite", near=0.)
+
+
+def freeze():
+    cue = Take(1.5, 313)
+    # Water goes hard from one side to the other, and the last click shuts it.
+    for i in range(38):
+        at = .015+.40*(i/37.)**.8+cue.rng.uniform(0., .012)
+        k = cue.rng.uniform(.35, 1.)
+        cue.strike(at, cue.rng.uniform(2600., 6800.)*(1.-.35*at), .17*k, GLASS, cue.rng.uniform(.010, .040), .82, .0002, .003)
+        cue.air(at, .012, .8*k, 3800, 11500, .005)
+    cue.strike(.430, 740., .42, GLASS, .16, .55, .0006, .004)
+    cue.strike(.434, 210., .40, WOOD, .020, .40, .0006)
+    for name, gain in (("A5", .050), ("E6", .038), ("B6", .022)):
+        cue.sing(.36, 1.0, gain, [(0., note(name)*1.02), (1.0, note(name)*.99)], hump(1.0, .14), .05, 3.4, (1., .14, .06))
+    cue.keep("freeze", 1.0, .10)
+
+
 def deny():
     cue = Take(.45, 304)
     # Not now: two dull knocks, the second lower.
@@ -108,4 +142,4 @@ def dodge():
 
 
 if __name__ == "__main__":
-    render((eclipse, second, thaw, nova, deny, swallow, sober, block, dodge))
+    render((eclipse, second, thaw, nova, prism, ignite, freeze, deny, swallow, sober, block, dodge))
