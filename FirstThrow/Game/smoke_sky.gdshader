@@ -1,10 +1,11 @@
 shader_type sky;
 render_mode use_half_res_pass;
+#include "res://sky_pass.gdshaderinc"
 // What hangs over the forge: warm below, violet above, and round puffs of smoke in between.
 uniform mat3 dye = mat3(1.);
 float dice(float n) { return fract(sin(n*91.345)*47453.5453); }
 void sky() {
-	if (AT_HALF_RES_PASS || AT_CUBEMAP_PASS) {
+	if (DRAWS_SKY) {
 		vec3 d = EYEDIR;
 		vec3 c = mix(vec3(.62,.12,.10),vec3(.13,.045,.34),smoothstep(-.05,.42,d.y));
 		c = mix(c,vec3(.045,.018,.16),smoothstep(.40,.95,d.y));

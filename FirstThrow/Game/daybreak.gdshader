@@ -1,5 +1,6 @@
 shader_type sky;
 render_mode use_half_res_pass;
+#include "res://sky_pass.gdshaderinc"
 // A picture-book sky: one clean blue, a round sun, and clouds made of balls. At night fat stars and two ribbons of light.
 uniform mat3 dye = mat3(1.);
 uniform float night = 0.;
@@ -53,7 +54,7 @@ vec3 midnight(vec3 d, vec2 st) {
 	return c;
 }
 void sky() {
-	if (AT_HALF_RES_PASS || AT_CUBEMAP_PASS) {
+	if (DRAWS_SKY) {
 		vec3 d = EYEDIR;
 		vec2 st = vec2(atan(d.x,-d.z),d.y);
 		vec3 c = mix(vec3(.66,.92,1.04),vec3(.16,.62,1.06),smoothstep(-.02,.22,d.y));

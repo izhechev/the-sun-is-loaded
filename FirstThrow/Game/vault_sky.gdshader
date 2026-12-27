@@ -1,5 +1,6 @@
 shader_type sky;
 render_mode use_half_res_pass;
+#include "res://sky_pass.gdshaderinc"
 // Seen through the ribs of the dome: a clear morning with round clouds, or a violet night around a sun that has gone out.
 uniform float night = 0.;
 float dice(vec2 p) {
@@ -8,7 +9,7 @@ float dice(vec2 p) {
 	return fract((q.x+q.y)*q.z);
 }
 void sky() {
-	if (AT_HALF_RES_PASS || AT_CUBEMAP_PASS) {
+	if (DRAWS_SKY) {
 		vec3 d = EYEDIR;
 		float top = acos(clamp(dot(d,normalize(vec3(.12,1.,-.22))),-1.,1.));
 		vec3 day = mix(vec3(1.0,.72,.42),vec3(.20,.60,1.08),smoothstep(-.05,.35,d.y));

@@ -1,5 +1,6 @@
 shader_type sky;
 render_mode use_half_res_pass;
+#include "res://sky_pass.gdshaderinc"
 // Under the sea: clear blue that gets lighter toward a round sun, fat shafts of light, and glints on the surface above you.
 uniform mat3 dye = mat3(1.);
 uniform float depth = 0.;   // 1 is so far down that no sun gets there
@@ -9,7 +10,7 @@ float dice(vec2 p) {
 	return fract((q.x+q.y)*q.z);
 }
 void sky() {
-	if (AT_HALF_RES_PASS || AT_CUBEMAP_PASS) {
+	if (DRAWS_SKY) {
 		vec3 d = EYEDIR;
 		vec3 c = mix(vec3(.018,.14,.42),vec3(.030,.44,.68),smoothstep(-.10,.30,d.y));
 		c = mix(c,vec3(.16,.82,.86),smoothstep(.22,.85,d.y));

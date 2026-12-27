@@ -8,3 +8,5 @@ __pycache__/
 *.log
 export_credentials.cfg
 *.pyc
+*.exe
+*.x86_64

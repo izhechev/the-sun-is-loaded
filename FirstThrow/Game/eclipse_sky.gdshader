@@ -1,5 +1,6 @@
 shader_type sky;
 render_mode use_half_res_pass;
+#include "res://sky_pass.gdshaderinc"
 // Above the clouds. By day a low golden sun; in totality a dark violet sky with sunset all the way around.
 uniform float dawn = 1.;
 const vec3 SUN = vec3(0.,.0604,-.99817);
@@ -9,7 +10,7 @@ float dice(vec2 p) {
 	return fract((q.x+q.y)*q.z);
 }
 void sky() {
-	if (AT_HALF_RES_PASS || AT_CUBEMAP_PASS) {
+	if (DRAWS_SKY) {
 		vec3 d = EYEDIR;
 		float y = d.y;
 		float turn = atan(d.x,-d.z);
