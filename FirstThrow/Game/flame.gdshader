@@ -4,6 +4,8 @@ render_mode unshaded, cull_disabled, blend_add, depth_draw_never, shadows_disabl
 uniform vec3 hot = vec3(2.6,1.7,.55);
 uniform vec3 cool = vec3(1.7,.28,.03);
 uniform float seed = 0.;
+uniform float thin = 0.;   // 1: fades right in front of your eyes, where it would fill the whole view
+varying float away;
 float hash(vec2 p) { return fract(sin(dot(p,vec2(41.3,289.1)))*4375.5); }
 float noise(vec2 x) {
 	vec2 i = floor(x), f = fract(x);
@@ -17,6 +19,7 @@ void vertex() {
 	vec3 side = normalize(cross(vec3(0,1,0),to));
 	float w = length(MODEL_MATRIX[0].xyz), h = length(MODEL_MATRIX[1].xyz);
 	vec3 p = at+side*VERTEX.x*w+vec3(0,1,0)*VERTEX.y*h;
+	away = length(CAMERA_POSITION_WORLD.xz-at.xz);
 	POSITION = PROJECTION_MATRIX*VIEW_MATRIX*vec4(p,1.);
 }
 void fragment() {
@@ -28,6 +31,7 @@ void fragment() {
 	float edge = body-abs(p.x)+.16*(noise(vec2(p.x*4.,p.y*4.6-t*2.7))-.5);
 	float fire = smoothstep(0.,.30,edge);
 	float core = smoothstep(.16,.52,edge)*(1.-p.y*.7);
+	fire *= mix(1.,smoothstep(.35,2.0,away),thin);
 	ALBEDO = mix(cool,hot,core)*fire;
 	ALPHA = fire;
 }

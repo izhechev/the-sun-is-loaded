@@ -15,6 +15,9 @@ uniform vec3 night_low = vec3(.010,.006,.020);
 uniform vec3 night_high = vec3(.30,.20,.44);
 uniform mat3 dye = mat3(1.);   // turns every colour of the room
 uniform float snow = 0.;       // lies on whatever faces up
+uniform float arch = 0.;       // bends a long thing that lies along X: upward, in radians over a length of ten
+uniform float trail = 0.;      // and sideways
+uniform float straight = 0.;   // this much of it stays straight
 varying vec3 world;
 
 float hash(vec3 p) {
@@ -31,8 +34,28 @@ float noise(vec3 x) {
 		mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
 }
 
+// Along the arc of a circle. `p` is the length along the bend and the height above it.
+void bend(inout vec2 p, inout vec2 n, float k) {
+	float x = p.x-straight;
+	if (x > 0.) {
+		float c = cos(k*x), s = sin(k*x);
+		p = vec2(straight+s/k-p.y*s,(1.-c)/k+p.y*c);
+		n = vec2(n.x*c-n.y*s,n.x*s+n.y*c);
+	}
+}
+
 void vertex() {
 	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	if (abs(arch) > .001) {
+		vec2 p = VERTEX.xy, n = NORMAL.xy;
+		bend(p,n,arch*.1);
+		VERTEX.xy = p; NORMAL.xy = n;
+	}
+	if (abs(trail) > .001) {
+		vec2 p = VERTEX.xz, n = NORMAL.xz;
+		bend(p,n,trail*.1);
+		VERTEX.xz = p; NORMAL.xz = n;
+	}
 	if (sway > 0.) {
 		float t = TIME*1.15+world.x*1.3+world.z*.8;
 		VERTEX.x += sway*.016*sin(t)*sin(world.y*.9+.3);

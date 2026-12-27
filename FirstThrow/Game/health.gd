@@ -25,6 +25,7 @@ const LONE := 4                      # the first four fights have one monster
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
 const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3}   # in how many ways each of them can look
+const RIGGED := 2                    # so many rooms of a floor hold a trap. Never the first one, the chest, the shop or the boss
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
 # the crab and the squid stay by the water, the moth goes to flowers, lanterns and fire. A jelly turns into whatever its room is made of.
 const HOMES := {
@@ -41,6 +42,7 @@ var order: Array = []                # the four fight rooms, in the order you me
 var doors := {}                      # which fight room the chest, the cursed room and the shop hang on
 var looks := {}                      # how each fight room looks today
 var fights: Array = []               # who waits in them, in the order of ARENAS
+var traps: Array = []                # the rooms that hold a trap
 var day := 1
 var _tomorrow := {}
 
@@ -186,7 +188,8 @@ static func one_floor(dice: RandomNumberGenerator) -> Dictionary:
 		if room != path[0]:
 			hand[room] = draw(dice,room,room != quiet,hand.values())
 	return {"order":path,"doors":hooks,"looks":faces,"fights":ARENAS.map(func(room: int) -> int: return hand[room]),
-		"prize":dice.randi_range(FLARE,PILL),"pill":dice.randi_range(0,NAMES.size()-1),"gifts":Seed.shuffle(dice,GIFTS)}
+		"prize":dice.randi_range(FLARE,PILL),"pill":dice.randi_range(0,NAMES.size()-1),"gifts":Seed.shuffle(dice,GIFTS),
+		"traps":Seed.shuffle(dice,path.slice(1)+[4]).slice(0,RIGGED)}
 
 # One fight that belongs in this room.
 static func draw(dice: RandomNumberGenerator, room: int, pair: bool, taken: Array) -> int:
@@ -214,6 +217,7 @@ func settle(plan: Dictionary) -> void:
 	doors = plan.doors
 	looks = plan.looks
 	fights = plan.fights
+	traps = plan.get("traps",[])
 	prize = plan.get("prize",randi_range(FLARE,PILL))
 	substance = plan.get("pill",randi_range(0,NAMES.size()-1))
 	gifts = plan.get("gifts",[])
@@ -287,6 +291,12 @@ static func rig(hand: Array) -> void:
 func depleted() -> bool:
 	return player == 0 or (jelly == 0 and twin == 0)
 
+# A trap works until its room is cleared, and in the cursed room until you have the crystal.
+func trapped(room := level) -> bool:
+	if room not in traps:
+		return false
+	return claimed&8 == 0 if room == 4 else not (depleted() if room == level else _rooms[room-1] == Vector2i.ZERO)
+
 func time_until_refill(flight_left: float) -> float:
 	return maxf(_empty_left, flight_left if _waiting_for_catch else 0.)
 
@@ -295,6 +305,14 @@ func hit_player() -> void:
 		return
 	player -= 1
 	_after_hit()
+
+# The cursed room never takes your last heart, not at its door and not with its thorns.
+func prick() -> bool:
+	if player <= 1:
+		return false
+	player -= 1
+	changed.emit(player,jelly)
+	return true
 
 func hit_jelly(second := false, returning := false, nova := false) -> void:
 	wound(2 if nova or (returning and bonus == FLARE) else 1,second)

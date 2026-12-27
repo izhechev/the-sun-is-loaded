@@ -24,6 +24,9 @@ func present(state: String, input: String) -> void:
 		hide()
 		return
 	returning = state == "return"
+	# What a trap wants from you comes with a "!" in front and on red.
+	var alert := state.begins_with("!")
+	state = state.trim_prefix("!")
 	warning = state == "warning"
 	at_top = state in ["Hit!","Bumped!","Dodged!","Blocked!","Swallowed!"]
 	mouse = input == "Click" and state in ["start","again","miss"]
@@ -31,6 +34,7 @@ func present(state: String, input: String) -> void:
 	shortcut = ""
 	if state not in SPECIAL:
 		message = state
+		warning = alert
 	elif state == "portal" or state == "repeat":
 		message = "Walk to Moon Court" if state == "portal" else "Return to Glasshouse"
 		shortcut = "W" if input == "Click" else ""

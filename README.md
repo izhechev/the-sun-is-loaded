@@ -42,6 +42,12 @@ The four rooms you fight in have three looks each. The Glasshouse can also be a 
 | ![A moth with burning wings in front of a furnace](FirstThrow/pictures/ember-forge.jpg) | ![A red crab and a purple squid in a sunken temple](FirstThrow/pictures/sunken-temple.jpg) |
 | **Ember Forge**<br>Fire moths and molten jellies | **Sunken Temple**<br>Home of the coral crab and the lantern squid |
 
+## The traps
+
+![A golden crescent with teeth, two walls of fire, a giant staring eye, a flytrap on a long neck and rows of thorns in front of a crystal heart](FirstThrow/pictures/traps.jpg)
+
+Two rooms on every floor hold a trap, and the seed decides which. The crescent in the floor of Moon Court gets up and flies. Fire fills the gutters of the forge. In the temple you had better not move, a flytrap lives in the pond of the Glasshouse, and in the Thorn Vault the thorns come out of the floor. The room warns you when you walk in.
+
 ## The boss
 
 ![A cracked black moon with burning eyes and a mouth full of teeth, in front of an eclipse](FirstThrow/pictures/eclipse-hall.jpg)

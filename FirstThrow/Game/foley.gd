@@ -15,6 +15,10 @@ const SOUNDS := {
 	"blow":[-20.,.4,1], "bubble":[-16.6,.6,1], "pop":[-6.7,1.,1],
 	"claws":[-11.,.6,1], "smash":[-10.,.4,1], "splash":[-15.5,.6,1],
 	"comet":[-6.4,.6,1], "impact":[-11.,.8,1,"comet"], "bite":[-3.3,.4,1],
+	"blade_wake":[-15.9,.3,1], "blade_aim":[-13.5,.2,1], "blade_fly":[-14.,.4,1], "blade_bed":[-10.9,.3,1],
+	"fire_hiss":[-20.7,.4,1], "fire_burst":[-7.2,.5,1], "eye_wake":[-14.9,.4,1], "eye_stare":[-12.2,0.,1], "eye_shut":[-14.1,.3,1],
+	"creeper_rise":[-14.6,.4,1], "creeper_slam":[-4.9,.4,1], "creeper_sweep":[-16.5,.4,1], "creeper_sink":[-16.8,.4,1],
+	"thorns_stir":[-14.9,.5,1], "thorns_up":[-13.,.7,1], "thorns_down":[-21.2,.5,1],
 	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4],
 	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
 	"pause":[-20.6,0.,1], "resume":[-21.7,0.,1], "hover":[-19.,.5,1], "press":[-13.3,.3,1]}

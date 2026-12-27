@@ -67,10 +67,12 @@ func show_power(ice: float) -> void:
 		queue_redraw()
 
 var wave_time := -1.
+var wave_name := "Wave"
 
-func wave_countdown(seconds: float) -> void:
-	if seconds != wave_time:
+func wave_countdown(seconds: float, what := "Wave") -> void:
+	if seconds != wave_time or what != wave_name:
 		wave_time = seconds
+		wave_name = what
 		queue_redraw()
 
 var bait_at := Vector2(-1,-1)
@@ -109,8 +111,10 @@ func _draw() -> void:
 			Trim.key(self,p+Vector2(-wide*.5,-15),"Space",30.)
 			Trim.say(self,Trim.TITLE,p+Vector2(-wide*.5+Trim.key_width("Space",30.)+12.,11),"Jump!",30,Color("a8fff0"))
 		else:
-			Trim.panel(self,Rect2(p-Vector2(68,19),Vector2(136,38)),15)
-			draw_string(Trim.BOLD,p+Vector2(-68,6.5),"Wave in %.1f s" % wave_time,HORIZONTAL_ALIGNMENT_CENTER,136,18,Trim.PALE)
+			var words := "%s in %.1f s" % [wave_name,wave_time]
+			var wide := maxf(136.,ceilf(Trim.wide(Trim.BOLD,wave_name+" in 0.0 s",18))+36.)
+			Trim.panel(self,Rect2(p-Vector2(wide*.5,19),Vector2(wide,38)),15)
+			draw_string(Trim.BOLD,p+Vector2(-wide*.5,6.5),words,HORIZONTAL_ALIGNMENT_CENTER,wide,18,Trim.PALE)
 	if ice_left > 0.:
 		# A small eclipse around the crosshair: the bright rim is the time that is left.
 		var tint := Color(.66,.95,1.,minf(1.,ice_left*3.))

@@ -50,6 +50,10 @@ var crab := preload("res://coral_crab.gd").new()
 var squid := preload("res://lantern_squid.gd").new()
 var umbra := preload("res://umbra.gd").new()
 var bar := preload("res://boss_bar.gd").new()
+const Trap := preload("res://trap.gd")
+var traps := {1:preload("res://trap_creeper.gd").new(),2:preload("res://trap_blade.gd").new(),4:preload("res://trap_thorns.gd").new(),
+	Health.FORGE:preload("res://trap_fire.gd").new(),Health.TEMPLE:preload("res://trap_eye.gd").new()}
+var trap: Trap = null   # the one in this room, if there is one
 var cast: Array = [Health.NOBODY,Health.NOBODY]   # who is in this room, left and right
 var turn := 0       # whose attack comes next when two creatures share a room
 var breath := 0.    # seconds of peace between two attacks
@@ -125,6 +129,8 @@ func _ready() -> void:
 		add_child(place)
 	for creature in [moth,crab,squid,umbra]:
 		add_child(creature)
+	for device: Trap in traps.values():
+		add_child(device)
 	focus.dof_blur_far_enabled = true
 	focus.dof_blur_far_distance = 7.5
 	focus.dof_blur_far_transition = 11.
@@ -175,6 +181,9 @@ func _ready() -> void:
 		creature.marked.connect(alarm.play)
 		creature.made.connect(foley.play)
 		creature.resolved.connect(on_attack.bind(creature))
+	for device: Trap in traps.values():
+		device.made.connect(foley.play)
+		device.resolved.connect(on_trap)
 	umbra.fired.connect(whoosh.play)
 	vault.beat.connect(foley.play.bind("pulse"))
 	var roar := sound(preload("res://art/foley/umbra_roar.wav"),-7)
@@ -284,6 +293,9 @@ func on_health_changed(player_count: int, jelly_count: int) -> void:
 				last_down = i
 				lose_jelly(i == 1)
 	if health.depleted():
+		if trap:
+			trap.retire()
+			foley.hush(trap.cues)
 		death_length = remaining_death_time()
 		# Slow the sound with the animation when the sun still has a long way back.
 		var cue := jelly_death_sound if player_count > 0 else player_death_sound
@@ -528,6 +540,45 @@ func on_lunge(connected: bool, second := false) -> void:
 			foley.play("dodge")
 	feedback_left = .66
 
+# What the trap of this room did to you, or tried to.
+func on_trap(connected: bool) -> void:
+	if health.player == 0 or health.depleted() and health.level != 4:
+		return
+	if not connected:
+		feedback = "Dodged!"
+		feedback_left = .66
+		foley.play("dodge")
+		for i in 2:
+			if left_in(i) > 0:
+				nerves_of(i == 1).seethe(.7)
+		return
+	if health.level == 4:
+		# The thorns throw you out on the nearer side.
+		footwork.bump(0.,trap.pushed)
+	if health.bonus == Health.SHIELD:
+		health.bonus = 0
+		update_tally()
+		foley.play("block")
+		feedback = "Blocked!"
+		feedback_left = .7
+		return
+	if health.level != 4:
+		health.hit_player()
+	elif not health.prick():
+		glove.bump()
+		bump_sound.play()
+		feedback = "Bumped!"
+		feedback_left = .66
+		return
+	glove.bump()
+	(bump_sound if health.player == 0 else player_hit_sound).play()
+	feedback = "Hit!"
+	feedback_left = .66
+	# There is nothing they like better.
+	for i in 2:
+		if left_in(i) > 0:
+			nerves_of(i == 1).gloat(1.3)
+
 func nerves_of(second := false) -> RefCounted:
 	var foe := beast(1 if second else 0)
 	return foe.nerves if foe else (twin if second else jelly).nerves
@@ -572,6 +623,8 @@ func move_player(dt: float) -> void:
 	elif back_gate.visible and not sun.active:
 		near -= 1.28*smoothstep(1.03,1.42,spawn.x-next.x)
 	next.z = clampf(next.z+travel.y,spawn.z+near,spawn.z+FAR_DISTANCE)
+	if trap:
+		next.z = trap.hold(camera.position.z,next.z)
 	next.y = Footwork.EYE_HEIGHT + footwork.height
 	camera.position = next
 	update_view()
@@ -620,6 +673,9 @@ func reward() -> void:
 	if not health.claim():
 		return
 	foley.play("chest" if health.level == 3 else "crystal")
+	if trap:
+		trap.retire()
+		foley.hush(trap.cues)
 	var start := Vector3(0,1.42,2.42)
 	for i in 5:
 		var kind := 0
@@ -739,6 +795,10 @@ func start_round(fresh_run: bool) -> void:
 		umbra.feel(health.jelly)
 		bar.setup(health.jelly,Health.BOSS_MAX)
 	bar.visible = cast[0] == Health.UMBRA and health.jelly > 0
+	for device: Trap in traps.values():
+		device.leave()
+		foley.hush(device.cues)
+	trap = traps[health.level] if health.level in health.traps else null
 	if health.level in [3,4]:
 		vault.enter(health.level == 4,health.rewarded())
 	if health.level == 1:
@@ -754,8 +814,17 @@ func start_round(fresh_run: bool) -> void:
 	forge.visible = health.level == Health.FORGE
 	temple.visible = health.level == Health.TEMPLE
 	hall.visible = health.level == Health.ECLIPSE
+	if trap:
+		trap.arm(health.looks.get(health.level,0),health.trapped(),pair)
+	court.things["Tiles"].set_shader_parameter("bed",1. if trap and court.visible else 0.)
+	if temple.eye:
+		# There is room for one eye in the wheel.
+		temple.eye.visible = temple.worn == 1 and trap == null
 	set_air()
 	camera.position = Vector3(0,Footwork.EYE_HEIGHT,5.75)
+	if health.level == 4 and trap and trap.armed:
+		# Far enough away to see the thorns.
+		camera.position.z = trap.START
 	yaw = 0.
 	pitch = deg_to_rad(-4.5)
 	camera.rotation = Vector3(pitch,0.,0.)
@@ -797,7 +866,7 @@ func start_round(fresh_run: bool) -> void:
 	feedback_left = 0.
 	warning_motion = motion
 	respawn_age = 0.
-	title.arrive(health.place(),greeting(),health.map_flags() & (1<<(health.level-1)) != 0)
+	title.arrive(health.place(),greeting(),health.map_flags() & (1<<(health.level-1)) != 0,trap.card if trap and trap.armed else "")
 	first = true
 	if fresh_run and get_tree().current_scene == self:
 		health.remember()
@@ -938,8 +1007,9 @@ func striking(i: int) -> bool:
 	return brain.charging() or brain.phase == Motion.Phase.RECOVER
 
 # Only one of a pair attacks at a time. Two creatures take turns; a jelly comes in when it is ready.
+# When it is the trap's turn, everybody waits for it.
 func may_strike(i: int) -> bool:
-	if calm:
+	if calm or trap and (trap.busy() or trap.due()):
 		return false
 	var j := 1-i
 	if cast[j] == Health.NOBODY or left_in(j) == 0:
@@ -965,6 +1035,11 @@ func direct(dt: float, frozen: bool) -> void:
 			var brain := other if i else motion
 			if brain.phase != Motion.Phase.SETTLE or may_strike(i):
 				brain.advance(dt,camera.position,footwork.height)
+	if trap and not frozen:
+		trap.advance(dt,camera.position,footwork.height,not calm and breath <= 0. and not striking(0) and not striking(1))
+		if trap.busy():
+			# Afterwards the monsters give you a moment, and then it is their turn again.
+			breath = .8
 
 func center_of(i: int) -> Vector3:
 	var foe := beast(i)
@@ -1100,12 +1175,18 @@ func advance(dt: float) -> void:
 				marker = foe.crest()
 			if foe.wave_eta(camera.position) >= 0.:
 				wave = foe.wave_eta(camera.position)
+	if trap:
+		if trap.warning() >= 0.:
+			alarm = trap.warning()
+			marker = trap.crest()
+		if trap.wave_eta(camera.position) >= 0.:
+			wave = trap.wave_eta(camera.position)
 	var head := get_viewport().get_visible_rect().get_center()
 	if camera.is_position_behind(marker):
 		head.x = 0. if camera.to_local(marker).x < 0. else head.x*2.
 	else:
 		head = camera.unproject_position(marker)
-	sight.wave_countdown(wave if not health.depleted() else -1.)
+	sight.wave_countdown(wave if not health.depleted() else -1.,"Creeper" if trap and trap.busy() else "Wave")
 	sight.bait(umbra.gaping() and not health.depleted(),camera.unproject_position(umbra.mouth()),umbra.breath_drawn())
 	sight.show_power(health.freeze)
 	miracle.play(health.freeze,health.blast)
@@ -1137,8 +1218,12 @@ func update_hint() -> void:
 	var state := "again"
 	if health.portal_open:
 		state = way_out()
+		if trap and trap.words(camera.position):
+			state = "!"+trap.words(camera.position)
 	elif health.depleted():
 		state = "flight"
+	elif trap and trap.busy() and not trap.struck and trap.words(camera.position):
+		state = "!"+trap.words(camera.position)
 	elif warning_motion.phase == Motion.Phase.WARNING:
 		state = "warning"
 	elif warning_motion.phase == Motion.Phase.LUNGE:

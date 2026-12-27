@@ -1,8 +1,9 @@
 extends RefCounted
-# One saved run. Version 5 also remembers how the floor was dealt: the order of the rooms, their doors, their looks and the seed.
+# One saved run. Version 5 remembers how the floor was dealt: the order of the rooms, their doors, their looks and the seed.
+# Version 6 also knows which rooms hold a trap.
 const Health = preload("res://health.gd")
 const Seed = preload("res://seed.gd")
-const VERSION := 5
+const VERSION := 6
 const LIMITS := {
 	"level":[1,8], "player":[1,3], "coins":[0,9999], "xp":[0,99999],
 	"power":[0,3], "prize":[2,4], "bonus":[0,3], "claimed":[0,12],
@@ -14,7 +15,7 @@ func snapshot(game) -> Dictionary:
 	var h: Health = game.health
 	var data := {"version":VERSION,"clear_met":h.clear_met,"combat_time":h.combat_time,"spent":h.spent,"good":h.good,"freeze":h.freeze,
 		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"rooms":[],"loot":[],
-		"seed":h.seed_text,"order":h.order.duplicate(),"fights":h.fights.duplicate(),"gifts":h.gifts.duplicate(),
+		"seed":h.seed_text,"order":h.order.duplicate(),"fights":h.fights.duplicate(),"gifts":h.gifts.duplicate(),"traps":h.traps.duplicate(),
 		"doors":Health.SIDES.map(func(side: int) -> int: return h.doors[side]),"looks":Health.ARENAS.map(func(room: int) -> int: return h.looks[room])}
 	for key in LIMITS:
 		data[key] = h.get(key)
@@ -54,6 +55,12 @@ func floor_of(d: Dictionary) -> Dictionary:
 			if doors[i] not in plan.order or doors.count(doors[i]) > (2 if doors[i] == plan.order[0] else 1):
 				return {}
 			plan.doors[Health.SIDES[i]] = doors[i]
+	if d.version >= 6:
+		var traps: Variant = d.get("traps")
+		plan.traps = Health.numbers(traps)
+		# A run that began before there were traps has none.
+		if not traps is Array or plan.traps.size() != traps.size() or traps and not deck(plan.traps,plan.order.slice(1)+[4],Health.RIGGED):
+			return {}
 	return plan
 
 # So many different cards, all from the right pack.
@@ -80,7 +87,7 @@ func valid(d: Variant) -> bool:
 		return false
 	if d.version >= 5 and (not d.get("seed") is String or d.seed != "" and Seed.tidy(d.seed) != d.seed):
 		return false
-	if not d.get("rooms") is Array or d.rooms.size() != [6,6,7,8,8][int(d.version)-1] or not d.get("loot") is Array or d.loot.size() > 48:
+	if not d.get("rooms") is Array or d.rooms.size() != [6,6,7,8,8,8][int(d.version)-1] or not d.get("loot") is Array or d.loot.size() > 48:
 		return false
 	if d.level > d.rooms.size():
 		return false

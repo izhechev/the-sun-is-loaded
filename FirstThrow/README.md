@@ -26,6 +26,7 @@ This is one floor out of thousands. Every run has a seed of eight letters and nu
 - which of three looks each of them has
 - which of them the chest, the cursed room and the shop hang on
 - who waits inside
+- which two rooms hold a trap
 - what the chest holds
 
 No room stands where it stood on the last floor you saw or looks the same, and the first monster is another one too, even if you close the game in between. The first room always has one monster. Of the other three, one has a single monster and two have a pair, so there are always six to beat before the boss. The shop never hangs on the first room, because you need coins first.
@@ -46,6 +47,22 @@ Press **Esc** to see your seed. Type another one to play that floor, or click **
 | **Sunken Temple** | The **Sunken Temple** in sunlight, the **Black Abyss**, where the drowned sun has become an eye that follows you, or the **Kelp Forest** |
 
 The look changes what you see. The monsters fight the same way in all three.
+
+## Traps
+
+![A golden crescent with teeth, two walls of fire, a giant staring eye, a flytrap on a long neck and rows of thorns in front of a crystal heart](pictures/traps.jpg)
+
+Two rooms on every floor hold a trap, never more. It can be any room with a fight after the first one, or the Thorn Vault. When you walk in, the name of the room comes with a warning.
+
+| Room | Trap | What it does | How to get away |
+| --- | --- | --- | --- |
+| **Moon Court** | The blade | The golden crescent in the floor gets up, looks at you and flies along a red lane, out and back | Step out of the lane, and stay out until it has come back |
+| **Ember Forge** | The fire | Two of the three gutters in the floor fill with fire | Stand on the dark one |
+| **Sunken Temple** | The eye | The drowned sun floats out of its wheel, opens its lids and stares | Don't walk or jump until it shuts. You may throw. |
+| **Glasshouse** | The creeper | A flytrap rises from the pond, falls down beside you and sweeps across the floor | Wait for **Jump!** and press **Space** |
+| **Thorn Vault** | The thorns | Two rows of thorns shoot out of the floor between you and the crystal | Wait until they sink, then walk through |
+
+A trap takes turns with the monsters, so nothing else attacks while it is awake. Each hit costs one heart. A Shield stops it and Solar Eclipse freezes it. Clear the room and the trap sleeps for good. The thorns never take your last heart. They only push you back.
 
 ## Portals
 
@@ -188,7 +205,7 @@ Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets 
 
 **Esc** pauses the game. Press it again or click **Resume** to continue.
 
-**Save & Exit** brings you back to the entrance of the same room on your next launch. The day, its floor and its fights, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving.
+**Save & Exit** brings you back to the entrance of the same room on your next launch. The day, its floor with its fights and traps, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving.
 
 ## Run the tests
 
@@ -221,6 +238,7 @@ pip install bpy
 | `smithy.py` | Ember Forge |
 | `temple.py` | Sunken Temple, its fish and its rays |
 | `eclipse.py` | Eclipse Hall |
+| `traps.py` | The five traps |
 | `treasures.py` | The portal frame, its emblems and everything you can pick up |
 | `jaws.py` | The mouths of the four small monsters |
 
@@ -249,6 +267,7 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `gates.py` | Portals, one figure for each room and the morning |
 | `powers.py` | Powers, pills and the shield |
 | `attacks.py` | Fireballs, bubbles, waves, comets and teeth |
+| `traps.py` | The five traps, from waking up to lying down |
 | `steps.py` | Your steps on stone, wood and wet mosaic |
 | `menus.py` | The shop and the pause menu |
 | `hits.py`, `deaths.py` | Hits and deaths |

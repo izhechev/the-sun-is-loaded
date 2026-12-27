@@ -29,9 +29,10 @@ func launch() -> void:
 	airborne = true
 	jumped.emit()
 
-func bump(side: float) -> void:
+# `back` is -1 to push you forward instead.
+func bump(side: float, back := 1.) -> void:
 	push_time = 0.
-	push = Vector2(clampf(side,-.4,.4),1.).normalized()*BUMP_DISTANCE
+	push = Vector2(clampf(side,-.4,.4),back).normalized()*BUMP_DISTANCE
 
 func advance(dt: float) -> Vector2:
 	buffer = maxf(.0,buffer-dt)

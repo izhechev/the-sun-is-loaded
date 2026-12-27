@@ -32,6 +32,7 @@ const LOOKS := {
 	"Lining": {"rough":.95,"shine":.06,"grain":.14,"velvet":.45,"glow":.02},
 	"Bone": {"rough":.55,"shine":.34,"grain":.10,"velvet":.25,"glow":.05},
 	"Snow": {"rough":.95,"shine":.12,"grain":.04,"velvet":.45,"glow":.05},
+	"Creeper": {"rough":.50,"shine":.40,"grain":.30,"velvet":.35,"through":.15},
 	"Void": {"rough":.95,"shine":0.,"grain":0.},
 }
 

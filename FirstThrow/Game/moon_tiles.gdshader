@@ -7,6 +7,7 @@ uniform vec3 inlay = vec3(.84,.46,.17);
 uniform vec3 spark = vec3(.074,.49,.59);
 uniform vec3 lamplight = vec3(.62,.22,.05);
 uniform float litter = 0.;                        // petals that have fallen on the stone
+uniform float bed = 0.;                           // 1 when the crescent in the middle is a trap: a dark hole to lie in
 uniform vec3 litter_dark = vec3(.5,.10,.20);
 uniform vec3 litter_light = vec3(1.,.62,.74);
 varying vec3 world;
@@ -37,7 +38,7 @@ void fragment() {
 	float rose = r < .93 ? 1. : 0.;
 	float moonlet = 1.-smoothstep(.40,.405,r);
 	float bite = 1.-smoothstep(.36,.365,length(p-vec2(.16,-.02)));
-	gold = max(gold,max(moonlet*(1.-bite)*.95,line(r-.62,.006)*rose));
+	gold = max(gold,max(moonlet*(1.-bite)*.95*(1.-bed),line(r-.62,.006)*rose*(1.-bed)));
 	for (int i=0;i<8;i++) {
 		float k = float(i)*.7853982;
 		vec2 c = p-.62*vec2(cos(k),sin(k));
@@ -56,6 +57,13 @@ void fragment() {
 	}
 	stone = max(dye*stone,vec3(0.));
 	vec3 metal = inlay*(.60+.55*worn+.21*cos(a*7.));
+	if (bed > 0.) {
+		// The phases of the moon make room for the blade. Its bed is black, with a worn gold lip.
+		float pit = (1.-smoothstep(.635,.66,r))*bed;
+		stone = mix(stone,vec3(.004,.003,.008)+metal*.05*smoothstep(.45,.64,r),pit);
+		gold = mix(gold,0.,pit);
+		gold = max(gold,line(r-.66,.020)*bed);
+	}
 	stone = mix(stone,metal,clamp(gold,0.,1.));
 	stone += spark*line(r-3.89,.016)*(dais ? 1. : 0.);
 	stone += spark*vec3(.81,.61,.73)*line(petal-.82,.002)*smoothstep(1.13,1.35,r)*(dais ? 1. : 0.);

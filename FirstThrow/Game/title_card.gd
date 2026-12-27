@@ -7,6 +7,7 @@ const OPENING := 3.6
 var room := 1
 var opening := true
 var line := ""
+var danger := ""     # what to watch out for, if the room has a trap
 var quiet := false
 var age := 9.
 
@@ -15,9 +16,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 # A room you have already finished needs no introduction.
-func arrive(place: int, words: String, known := false) -> void:
+func arrive(place: int, words: String, known := false, trap := "") -> void:
 	room = place
 	line = words
+	danger = trap
 	quiet = known
 
 # Coming back to a saved run skips the opening and says so instead.
@@ -59,19 +61,39 @@ func _draw() -> void:
 	caps(line,Vector2(middle,y-56.),16,hue)
 	Trim.glow(self,Trim.TITLE,Vector2(middle-wide*.5,y),name,58,Trim.CREAM)
 	rule(Vector2(middle,y+26.),104.,hue)
+	if danger:
+		# On red, like every warning, and last to appear, so it is what you remember.
+		var show := smoothstep(.45,.80,age)
+		var half := caps_width(danger,15)*.5
+		var at := Vector2(middle,y+72.)
+		draw_set_transform(at,0.,Vector2.ONE*lerpf(1.25,1.,show))
+		Trim.panel(self,Rect2(-half-44.,-17.,half*2.+88.,34.),15,Color(1.,.78,.31,show),Color(.43,.10,.13,.95*show))
+		caps(danger,Vector2(0,5.5),15,Color(1.,.90,.72,show))
+		for side in [-1.,1.]:
+			for k in 2:
+				fang(Vector2(side*(half+15.+11.*k),0.),Color(1.,.78,.31,show*(1.-.45*k)))
+		draw_set_transform(Vector2.ZERO)
+
+# A small thorn.
+func fang(at: Vector2, tint: Color) -> void:
+	draw_colored_polygon(PackedVector2Array([at+Vector2(-4.2,-5.5),at+Vector2(4.2,-5.5),at+Vector2(0,7.)]),tint)
+
+func caps_width(words: String, size_px: int) -> float:
+	var wide := -size_px*.16
+	for letter in words.to_upper():
+		wide += Trim.CAPS.get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px).x+size_px*.16
+	return wide
 
 func caps(words: String, at: Vector2, size_px: int, tint: Color) -> void:
 	var text := words.to_upper()
 	var gap := size_px*.16
-	var wide := 0.
-	for letter in text:
-		wide += Trim.CAPS.get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px).x+gap
+	var wide := caps_width(words,size_px)
 	# First the halo of every letter, then the letters, so none is dimmed by its neighbour.
 	for ring in [[13,.12],[8,.22],[4,.50],[0,0.]]:
-		var x := at.x-(wide-gap)*.5
+		var x := at.x-wide*.5
 		for letter in text:
 			if ring[0]:
-				draw_string_outline(Trim.CAPS,Vector2(x,at.y+1.),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px,ring[0],Color(.02,.05,.10,ring[1]))
+				draw_string_outline(Trim.CAPS,Vector2(x,at.y+1.),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px,ring[0],Color(.02,.05,.10,ring[1]*tint.a))
 			else:
 				draw_string(Trim.CAPS,Vector2(x,at.y),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px,tint)
 			x += Trim.CAPS.get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px).x+gap
