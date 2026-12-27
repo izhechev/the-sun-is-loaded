@@ -61,3 +61,11 @@ func advance(dt: float, viewer: Vector3, walked: bool) -> bool:
 	var size := .85*smoothstep(.43,.64,age)*clampf(near*.64,.22,1.)
 	scale = Vector3.ONE*maxf(.001,size)
 	return walked and t >= 1. and near < (1.18 if trip >= 3 else 1.02)
+
+# At the bottom edge of the screen the hint needs the room, and the thing itself is out of sight by then.
+func quiet_name(camera: Camera3D) -> void:
+	if not label:
+		return
+	var room := camera.get_viewport().get_visible_rect().size.y-80.-camera.unproject_position(label.global_position).y
+	label.modulate.a = smoothstep(14.,60.,room)
+	label.outline_modulate.a = label.modulate.a

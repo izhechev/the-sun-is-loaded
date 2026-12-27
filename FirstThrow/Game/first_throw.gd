@@ -694,6 +694,7 @@ func pickups(dt: float, walked: bool) -> void:
 			continue
 		var hidden := pick.age < Drop.RELEASE
 		var reached := pick.advance(dt,camera.position,walked)
+		pick.quiet_name(camera)
 		if hidden and pick.age >= Drop.RELEASE:
 			foley.play("appear")
 		if reached and health.take(pick.kind):

@@ -58,6 +58,13 @@ func exercise() -> bool:
 	walk("walk_forward",1.)
 	check(h.rewarded() and h.map_flags()==5 and game.vault.chest.visible,"Open chest")
 	game.advance(1.3)
+	var prize = game.loot.filter(func(p): return p.label != null)[0]
+	var tilt: float = game.camera.rotation.x
+	check(prize.label.modulate.a==1.,"The prize shows its name")
+	game.camera.rotation.x = tilt+.32
+	prize.quiet_name(game.camera)
+	check(prize.label.modulate.a==0. and prize.label.outline_modulate.a==0.,"The name makes room for the hint at the bottom edge")
+	game.camera.rotation.x = tilt
 	walk("walk_forward",2.45)
 	check(h.level==1 and h.coins==3 and h.player==2 and h.pocket==h.substance,"Collect three coins, heart and bonus")
 	h.enter_portal(3)
