@@ -13,6 +13,7 @@ var progress := 0.
 var hit_left := 0.
 var ready_to_throw := true
 var using_pad := false
+var held_since := -100
 var may_hold := not OS.has_feature("web")   # a browser gives the mouse away only after the first click, see pause_menu.gd
 
 func _ready() -> void:
@@ -26,8 +27,17 @@ func _ready() -> void:
 
 func capture() -> void:
 	if may_hold and not get_tree().paused and get_window().has_focus():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		hold()
 		center_mouse()
+
+func hold() -> void:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		held_since = Engine.get_process_frames()
+
+# Some systems report the jump to the middle of the window as if you had moved the mouse that far.
+func settling() -> bool:
+	return Engine.get_process_frames()-held_since < 4
 
 func center_mouse() -> void:
 	if not using_pad and not get_tree().paused:
@@ -38,7 +48,7 @@ func aim(point: Vector2, pad := false) -> void:
 	mouse_inside = true
 	using_pad = pad
 	if may_hold and DisplayServer.get_name() != "headless" and get_window().has_focus():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		hold()
 	queue_redraw()
 
 func leave() -> void:

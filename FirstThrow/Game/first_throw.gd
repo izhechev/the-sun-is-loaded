@@ -358,7 +358,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		pad_id = -1
 		input_word = "Click"
-		if health.player > 0 and (DisplayServer.get_name() == "headless" or get_window().has_focus()):
+		if health.player > 0 and (DisplayServer.get_name() == "headless" or get_window().has_focus()) and not sight.settling():
 			var delta: Vector2 = event.screen_relative
 			yaw = wrapf(yaw-delta.x*LOOK_SPEED,-PI,PI)
 			pitch = clampf(pitch-delta.y*LOOK_SPEED,deg_to_rad(-76.),deg_to_rad(76.))
