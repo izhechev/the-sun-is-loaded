@@ -8,7 +8,8 @@ void fragment() {
 	vec2 p = (UV-.5)*2.*.75/.64;
 	float r = length(p), a = atan(p.y,p.x);
 	float disc = smoothstep(.34,.60,r)*(1.-smoothstep(.98,1.02,r));
-	float rim = exp(-pow((r-.99)/.030,2.))+.35*exp(-pow((r-1.02)/.09,2.));
+	float near = (r-.99)/.030, far = (r-1.02)/.09;
+	float rim = exp(-near*near)+.35*exp(-far*far);
 	float streak = .55+.45*sin(a*3.+r*9.);
 	streak *= .7+.3*sin(a*11.-r*23.);
 	vec3 light = cool*disc*streak*.42+hot*rim*(.55+.45*sin(a*2.+1.));
