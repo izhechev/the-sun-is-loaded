@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://izhechev.github.io/the-sun-is-loaded/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet">
+  <meta property="og:image:alt" content="A pink jelly with fangs and heavy brows floats in a glasshouse while the sun glows in your gauntlet">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="sun.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="sun.png">
@@ -26,12 +26,12 @@
 <header class="hero" id="glasshouse">
   <picture>
     <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="hero-wide.webp" width="1920" height="1200">
-    <img src="hero-tall.webp" width="864" height="1296" fetchpriority="high" alt="A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet">
+    <img src="hero-tall.webp" width="864" height="1296" fetchpriority="high" alt="A pink jelly with fangs and heavy brows floats in a glasshouse while the sun glows in your gauntlet">
   </picture>
   <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="words">
     <h1>The Sun <br>Is Loaded</h1>
-    <p>A first-person roguelike set in a greenhouse where the same morning keeps coming back. Throw the sun, step sideways and hit a second monster on the return.</p>
+    <p>A first-person roguelike set in a greenhouse where the morning keeps starting over. Throw the sun, step sideways and hit a second monster on the return.</p>
     <p class="doors"><a class="go" href="#play">How to play it</a> <a class="look" href="#watch">Watch a full run</a></p>
   </div>
   <button class="hold" type="button" hidden>Pause video</button>
@@ -41,8 +41,9 @@
 
 <nav class="map" id="rooms" aria-labelledby="rooms-title">
   <div class="intro">
-    <h2 id="rooms-title">Seven rooms, joined by portals</h2>
+    <h2 id="rooms-title">Eight rooms, joined by portals</h2>
     <p>Clear a room and its portals open. Each one shows you what’s behind it, so pick one and go through.</p>
+    <p>Lose your last heart and you wake up in the Glasshouse.</p>
   </div>
   <ul role="list">
     <li class="at-sun"><a href="#sun-vault"><span class="portal" data-hue="ffc23a"><img class="view" src="portals/view-3.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-3.webp" width="480" height="568" alt=""></span><span class="name">Sun Vault</span></a></li>
@@ -52,9 +53,50 @@
     <li class="at-moon"><a href="#moon-court"><span class="portal" data-hue="5ab8ff"><img class="view" src="portals/view-2.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-2.webp" width="480" height="568" alt=""></span><span class="name">Moon Court</span></a></li>
     <li class="at-forge"><a href="#ember-forge"><span class="portal" data-hue="ff7424"><img class="view" src="portals/view-5.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-5.webp" width="480" height="568" alt=""></span><span class="name">Ember Forge</span></a></li>
     <li class="at-temple"><a href="#sunken-temple"><span class="portal" data-hue="36e4e0"><img class="view" src="portals/view-7.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-7.webp" width="480" height="568" alt=""></span><span class="name">Sunken Temple</span></a></li>
+    <li class="at-eclipse"><a href="#eclipse-hall"><span class="portal" data-hue="ff2038"><img class="view" src="portals/view-8.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-8.webp" width="552" height="653" alt=""></span><span class="name">Eclipse Hall</span></a></li>
   </ul>
-  <p class="lose">Lose your last heart and you wake up in the Glasshouse.</p>
 </nav>
+
+<section class="monsters" id="monsters" aria-labelledby="monsters-title">
+  <div class="intro">
+    <h2 id="monsters-title">New fights every morning</h2>
+    <p>One monster or two, and never the same set twice in a row. Each of them keeps to its own ground.</p>
+  </div>
+  <ul role="list">
+    <li>
+      <img src="monsters/jelly.webp" width="900" height="1076" loading="lazy" alt="A pink jelly with heavy brows, yellow eyes and two fangs">
+      <div>
+        <h3>Jelly</h3>
+        <p>Lunges along a red stripe on the floor. Jump, or get off the stripe.</p>
+        <p>It turns up anywhere and takes on the look of the room.</p>
+      </div>
+    </li>
+    <li>
+      <img src="monsters/moth.webp" width="900" height="1076" loading="lazy" alt="A dark moth with burning wings, each marked with a staring eye">
+      <div>
+        <h3>Fire moth</h3>
+        <p>Throws a fireball at the spot where you stand. Step sideways.</p>
+        <p>It goes to flowers, lanterns and the furnace.</p>
+      </div>
+    </li>
+    <li>
+      <img src="monsters/crab.webp" width="900" height="1076" loading="lazy" alt="A red crab covered in thorns raises both claws">
+      <div>
+        <h3>Coral crab</h3>
+        <p>Raises its claws and sends a wave across the floor. Jump.</p>
+        <p>It never goes far from the water.</p>
+      </div>
+    </li>
+    <li>
+      <img src="monsters/squid.webp" width="900" height="1076" loading="lazy" alt="A dark purple squid holds up a glowing lantern">
+      <div>
+        <h3>Lantern squid</h3>
+        <p>Takes aim at you and fires a bubble. Step sideways.</p>
+        <p>It lives in the temple and over the lake.</p>
+      </div>
+    </li>
+  </ul>
+</section>
 
 <div class="pair">
   <section class="room" id="sun-vault">
@@ -76,12 +118,12 @@
 <section class="room left" id="moon-court">
   <picture>
     <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="rooms/moon-court-wide.webp" width="2000" height="1250">
-    <img src="rooms/moon-court-tall.webp" width="1080" height="1350" loading="lazy" alt="A pink jelly and a blue jelly glare at you over a lake under a full moon">
+    <img src="rooms/moon-court-tall.webp" width="1080" height="1350" loading="lazy" alt="A moth with burning wings and a purple squid glare at you over a lake under a full moon">
   </picture>
   <div class="words">
     <h2>Moon Court</h2>
-    <p>Two jellies at once. Line them up, and the sun hits one on the way out and the other on the way back.</p>
-    <p>Beat both and two portals open, one to the <a href="#green-room">Green Room</a> and one to <a href="#ember-forge">Ember Forge</a>.</p>
+    <p>A lake at night, and any monster can turn up. When there are two, line them up, and the sun hits one on the way out and the other on the way back.</p>
+    <p>Win and two portals open, one to the <a href="#green-room">Green Room</a> and one to <a href="#ember-forge">Ember Forge</a>.</p>
   </div>
 </section>
 
@@ -108,23 +150,36 @@
 <section class="room left" id="ember-forge">
   <picture>
     <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="rooms/ember-forge-wide.webp" width="2000" height="1250">
-    <img src="rooms/ember-forge-tall.webp" width="1080" height="1350" loading="lazy" alt="A giant moth bares its fangs and holds a fireball in front of a furnace">
+    <img src="rooms/ember-forge-tall.webp" width="1080" height="1350" loading="lazy" alt="A jelly of molten rock and a moth with a fireball in front of a furnace">
   </picture>
   <div class="words">
     <h2>Ember Forge</h2>
-    <p>The fire moth shoots at the spot where you stood when its warning lit up, so keep moving. Aim for the body, between the wings.</p>
-    <p>Beat it and the portal to the <a href="#sunken-temple">Sunken Temple</a> opens.</p>
+    <p>The fire moth lives here, and so do jellies that have turned to molten rock. Keep moving, and aim for the moth’s body, between the wings.</p>
+    <p>Win and the portal to the <a href="#sunken-temple">Sunken Temple</a> opens.</p>
   </div>
 </section>
 
 <section class="room right" id="sunken-temple">
   <picture>
     <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="rooms/sunken-temple-wide.webp" width="2000" height="1250">
-    <img src="rooms/sunken-temple-tall.webp" width="1080" height="1350" loading="lazy" alt="A red crab grins with sharp teeth while a purple squid floats behind it in a sunken temple">
+    <img src="rooms/sunken-temple-tall.webp" width="1080" height="1350" loading="lazy" alt="A red crab grins with sharp teeth while a purple squid floats beside it in a sunken temple">
   </picture>
   <div class="words">
     <h2>Sunken Temple</h2>
-    <p>The last room, and two monsters that take turns. The coral crab sends a wave across the floor, so jump. The lantern squid takes aim with a bubble, so step sideways.</p>
+    <p>Home of the coral crab and the lantern squid. When both are in, they take turns, so watch who moves next.</p>
+    <p>Win and a portal with horns and teeth opens. It leads to <a href="#eclipse-hall">Eclipse Hall</a>, and there’s no way back until the fight is over.</p>
+  </div>
+</section>
+
+<section class="room left" id="eclipse-hall">
+  <picture>
+    <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="rooms/eclipse-hall-wide.webp" width="2000" height="1250">
+    <img src="rooms/eclipse-hall-tall.webp" width="1080" height="1350" loading="lazy" alt="A cracked black moon with burning eyes opens a mouth full of teeth and fire">
+  </picture>
+  <div class="words">
+    <h2>Eclipse Hall</h2>
+    <p>Umbra is a dead moon that swallows suns. Jump over its shockwaves and sidestep its comets. When it opens its mouth to breathe in, throw your sun inside.</p>
+    <p>Beat it and the next morning begins, with new fights and full vaults. You keep everything you carry.</p>
   </div>
 </section>
 
@@ -133,7 +188,7 @@
   <video controls playsinline preload="none" poster="run.webp" width="1280" height="800" aria-label="A full run of the game">
     <source src="run.mp4" type="video/mp4">
   </video>
-  <p>A scripted run from the Glasshouse to the Sunken Temple, with sound.</p>
+  <p>A scripted run from the Glasshouse to the boss, with sound.</p>
 </section>
 
 <section class="play" id="play" aria-labelledby="play-title">
