@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, fog_disabled;
 // The fire behind the grate: deep red at the back, white-hot only at the bottom, so the moth stays readable in front of it.
 #include "res://lava.gdshaderinc"
+uniform mat3 dye = mat3(1.);
 void fragment() {
 	vec2 p = (UV-.5)*2.;
 	p.y = -p.y;
@@ -16,5 +17,5 @@ void fragment() {
 	vec3 c = mix(vec3(.045,.005,.010),vec3(.46,.032,.010),smoothstep(.05,.45,heat));
 	c = mix(c,vec3(1.10,.17,.018),smoothstep(.45,.80,heat));
 	c = mix(c,vec3(1.9,.72,.12),smoothstep(.86,1.,heat));
-	ALBEDO = c*mix(.35,1.,smoothstep(1.,.55,r));
+	ALBEDO = max(dye*c,vec3(0.))*mix(.35,1.,smoothstep(1.,.55,r));
 }

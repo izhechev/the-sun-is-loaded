@@ -6,6 +6,8 @@ uniform float size = 1.;
 uniform float wings = 0.;
 uniform float seed = 0.;
 varying vec3 shade;
+uniform mat3 dye = mat3(1.);
+uniform float glow = .16;
 float dice(float n) { return fract(sin(n*91.345)*47453.5453); }
 vec3 lane(float a) {
 	return vec3(cos(a)*reach.x,sin(a*2.+seed)*reach.y*.6,sin(a)*reach.z);
@@ -34,8 +36,8 @@ void vertex() {
 	if (wings < .5 && kind > .5) { shade = shade.bgr*vec3(1.5,2.2,1.5)+vec3(.02,.06,.10); }
 }
 void fragment() {
-	vec3 tone = clamp(shade,0.,1.6);
+	vec3 tone = max(dye*clamp(shade,0.,1.6),vec3(0.));
 	ALBEDO = tone;
 	ROUGHNESS = .42;
-	EMISSION = tone*.16;
+	EMISSION = tone*glow;
 }

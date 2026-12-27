@@ -115,12 +115,12 @@ func walk(distance: float, room: int) -> void:
 func stand() -> void:
 	stride = STRIDE*.6
 
-# Through the light, and a moment later the room says who it is. A room you know keeps quiet.
-func arrive(room: int, known: bool, fresh: bool) -> void:
+# Through the light, and a moment later the room says who it is: lower in its dark look, higher in its third. A room you know keeps quiet.
+func arrive(room: int, look: int, known: bool, fresh: bool) -> void:
 	stand()
 	if fresh:
 		play("morning")
 		return
 	play("gate")
 	if not known:
-		play("room_%d" % room,1.,.26)
+		play("room_%d" % room,[1.,.749,1.122][look],.26)

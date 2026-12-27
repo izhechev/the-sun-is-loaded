@@ -24,7 +24,7 @@ const POOL := [[JELLY,NOBODY],[MOTH,NOBODY],[CRAB,NOBODY],[SQUID,NOBODY],
 const LONE := 4                      # the first four fights have one monster
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
-const LOOKS := {1:1,2:1,FORGE:1,TEMPLE:1}   # in how many ways each of them can look
+const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3}   # in how many ways each of them can look
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
 # the crab and the squid stay by the water, the moth goes to flowers, lanterns and fire. A jelly turns into whatever its room is made of.
 const HOMES := {

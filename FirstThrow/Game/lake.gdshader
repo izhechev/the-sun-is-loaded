@@ -5,6 +5,10 @@ render_mode unshaded, fog_disabled;
 const int MOST = 28;
 uniform vec4 lamps[MOST];
 uniform int lit = 0;
+uniform vec3 deep = vec3(.004,.012,.040);
+uniform vec3 lamplight = vec3(1.9,.62,.16);
+uniform vec3 path_light = vec3(1.5,.92,.52);
+uniform float mirror = .10;
 varying vec3 world;
 void vertex() { world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
 float swell(vec2 p) {
@@ -29,10 +33,10 @@ void fragment() {
 	vec3 r = reflect(v,n);
 	r.y = abs(r.y)+.004;
 	float f = .05+.95*pow(1.-clamp(-dot(v,n),0.,1.),4.);
-	vec3 c = mix(vec3(.004,.012,.040),min(heavens(normalize(r),false),vec3(1.4)),clamp(.10+f*1.05,0.,1.));
+	vec3 c = mix(deep,min(heavens(normalize(r),false),vec3(1.4)),clamp(mirror+f*1.05,0.,1.));
 	// The moon lays a broken path across the lake.
 	float path = max(0.,dot(normalize(r),MOON_DIR));
-	c += vec3(1.5,.92,.52)*(.55*pow(path,900.)+.12*pow(path,60.))*(.5+.9*smoothstep(.45,.75,a0));
+	c += path_light*(.55*pow(path,900.)+.12*pow(path,60.))*(.5+.9*smoothstep(.45,.75,a0));
 	for (int i=0;i<lit;i++) {
 		vec3 d = lamps[i].xyz-world;
 		float along = dot(d,r);
@@ -40,7 +44,7 @@ void fragment() {
 		vec3 miss = d-along*r;
 		float wide = .055+.018*along;
 		float glow = exp(-dot(miss.xz,miss.xz)/(wide*wide)*.45)*exp(-abs(miss.y)*1.5);
-		c += vec3(1.9,.62,.16)*lamps[i].w*glow*(.55+.7*b0);
+		c += lamplight*lamps[i].w*glow*(.55+.7*b0);
 	}
 	// The dais and the causeway shade the water beside them.
 	float dais = length(world.xz-vec2(0.,1.4))-4.4;

@@ -13,6 +13,8 @@ uniform float through = 0.;
 uniform float night = 0.;
 uniform vec3 night_low = vec3(.010,.006,.020);
 uniform vec3 night_high = vec3(.30,.20,.44);
+uniform mat3 dye = mat3(1.);   // turns every colour of the room
+uniform float snow = 0.;       // lies on whatever faces up
 varying vec3 world;
 
 float hash(vec3 p) {
@@ -50,6 +52,7 @@ void fragment() {
 		float value = clamp(dot(tone,vec3(.34,.54,.12))*1.35,0.,1.);
 		tone = mix(tone,mix(night_low,night_high,value),night);
 	}
+	tone = max(dye*tone,vec3(0.));
 	float rim = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
 	ALBEDO = tone*mix(.42,1.,shade);
 	METALLIC = metal;
@@ -62,4 +65,11 @@ void fragment() {
 	EMISSION = tone*shade*metal*(.05+.17*smoothstep(-.3,.95,up.y));
 	EMISSION += tone*shade*velvet*rim;
 	EMISSION += tone*glow*(1.+beat*sin(TIME*2.4+world.x*2.+world.y*3.));
+	if (snow > 0.) {
+		float lies = clamp(snow*max(smoothstep(.10,.58,up.y+.55*(patina-.5)),.35*step(.001,through)*(.5+patina)),0.,1.);
+		ALBEDO = mix(ALBEDO,vec3(.70,.80,.92)*(.86+.22*patina)*mix(.6,1.,shade),lies);
+		METALLIC *= 1.-lies;
+		ROUGHNESS = mix(ROUGHNESS,.92,lies);
+		EMISSION = mix(EMISSION,vec3(.07,.10,.15),lies);
+	}
 }

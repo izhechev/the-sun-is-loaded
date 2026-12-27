@@ -3,6 +3,7 @@ render_mode unshaded, fog_disabled;
 // Six-sided basalt slabs with a brass sun let into them, floating on lava.
 #include "res://lava.gdshaderinc"
 varying vec3 world;
+uniform mat3 dye = mat3(1.);
 void vertex() { world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
 float line(float d, float w) { float a = max(fwidth(d),.001); return 1.-smoothstep(w,w+a,abs(d)); }
 void fragment() {
@@ -73,5 +74,5 @@ void fragment() {
 		stone += vec3(.40,.07,.012)*smoothstep(4.1,5.3,r)*.35;
 		tone = stone;
 	}
-	ALBEDO = tone;
+	ALBEDO = max(dye*tone,vec3(0.));
 }

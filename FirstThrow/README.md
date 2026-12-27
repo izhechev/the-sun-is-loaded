@@ -23,15 +23,29 @@ Ember Forge ─── Glasshouse ─── Sunken Temple ─── Moon Court �
 This is one floor out of thousands. Every run has a seed of eight letters and numbers, and the seed deals:
 
 - the order of the four rooms with a fight: the Glasshouse, Moon Court, Ember Forge and the Sunken Temple
+- which of three looks each of them has
 - which of them the chest, the cursed room and the shop hang on
 - who waits inside
 - what the chest holds
 
-No room stands where it stood on the last floor you saw, and the first monster is another one too, even if you close the game in between. The first room always has one monster. Of the other three, one has a single monster and two have a pair, so there are always six to beat before the boss. The shop never hangs on the first room, because you need coins first.
+No room stands where it stood on the last floor you saw or looks the same, and the first monster is another one too, even if you close the game in between. The first room always has one monster. Of the other three, one has a single monster and two have a pair, so there are always six to beat before the boss. The shop never hangs on the first room, because you need coins first.
 
 The map in the lower left shows the way to the boss. A question mark is a room you know nothing about yet, and side rooms appear once you've found their door.
 
 Press **Esc** to see your seed. Type another one to play that floor, or click **New run** and let the game pick.
+
+## Twelve places
+
+![Twelve places in three rows: the Glasshouse, Moon Court, Ember Forge and Sunken Temple, and two other looks of each](pictures/places.jpg)
+
+| Room | It can be |
+| --- | --- |
+| **Glasshouse** | The **Glasshouse** on a summer morning, the **Night Garden**, lit by mushrooms, or the **Frost House**, where somebody has built a snowman |
+| **Moon Court** | **Moon Court** under a full moon, **Blood Moon**, where the moon has an eye, or **Blossom Court** on a spring day |
+| **Ember Forge** | The **Ember Forge** full of lava, the **Ghost Forge** with its dead, or the **Poison Forge** with something in every glass tank |
+| **Sunken Temple** | The **Sunken Temple** in sunlight, the **Black Abyss**, where the drowned sun has become an eye that follows you, or the **Kelp Forest** |
+
+The look changes what you see. The monsters fight the same way in all three.
 
 ## Portals
 
@@ -63,7 +77,7 @@ Aim at the moth's body, between the wings. In a pair, only one monster attacks a
 
 ![The same jelly in pink, blue, molten black and sea green](pictures/jellies.jpg)
 
-The jelly takes on the look of its room: pink or blue in the Glasshouse and at Moon Court, molten or ashen in the forge, sea green or blue in the temple. It fights the same way everywhere.
+The jelly takes on the look of its room. It is pink in the Glasshouse, molten in the forge and sea green in the temple, and it has a skin of its own for every one of the twelve places. It fights the same way everywhere.
 
 ## Glasshouse
 
@@ -201,6 +215,7 @@ pip install bpy
 | --- | --- |
 | `orangery.py` | The far end of the Glasshouse, the garden behind it and the butterflies |
 | `court.py` | Moon Court and its paper lanterns |
+| `glass_looks.py`, `court_looks.py`, `forge_looks.py`, `temple_looks.py` | What the second and third look of each room add |
 | `vaults.py` | Sun Vault and Thorn Vault |
 | `greenroom.py` | The Green Room and its shopkeeper |
 | `smithy.py` | Ember Forge |
@@ -223,7 +238,7 @@ pip install numba scipy scikit-image fast-simplification xatlas opencv-python-he
 | `squid.py` | The lantern squid |
 | `umbra.py` | Umbra, its hands and its crown |
 
-The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd).
+The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd). What each look changes stands at the top of the room's script, for example [moon_court.gd](Game/moon_court.gd), and the names and colors of all places are in [places.gd](Game/places.gd).
 
 Almost every sound comes from a script in [Audio](Audio), and the scripts need nothing but Python. Run one to make all of its sounds again, or name the ones you want: `python3 Audio/finds.py coins chest`.
 

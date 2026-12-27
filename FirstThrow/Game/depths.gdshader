@@ -1,5 +1,7 @@
 shader_type sky;
 // Under the sea: bright and broken overhead, indigo below, with slow shafts of light.
+uniform mat3 dye = mat3(1.);
+uniform float depth = 0.;   // 1 is so far down that no sun gets there
 float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 x) {
 	vec2 i = floor(x), f = fract(x);
@@ -25,5 +27,11 @@ void sky() {
 	vec2 uv = d.xz/max(up,.05);
 	float w = noise(uv*2.2+TIME*.12)+noise(uv*4.7-TIME*.17)*.5;
 	water += vec3(.40,.85,.72)*pow(1.-abs(sin(w*6.)),4.)*smoothstep(.38,.98,up)*.7;
+	water = max(dye*water,vec3(0.));
+	if (depth > 0.) {
+		vec3 dark = mix(vec3(.0006,.0016,.0070),vec3(.0030,.0130,.0400),smoothstep(-.3,.9,up));
+		dark += vec3(.004,.020,.050)*noise(d.xz*3.+d.y*2.+TIME*.03)*smoothstep(-.4,.5,up);
+		water = mix(water,dark,depth);
+	}
 	COLOR = water;
 }

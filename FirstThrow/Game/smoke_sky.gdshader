@@ -1,5 +1,6 @@
 shader_type sky;
 // Smoke over the forge. Metal reflects a furnace and a cool gap in the roof that you never see directly.
+uniform mat3 dye = mat3(1.);
 float hash(vec2 p) { return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float noise(vec2 x) {
 	vec2 i = floor(x), f = fract(x);
@@ -19,5 +20,5 @@ void sky() {
 		c += vec3(.38,.44,.80)*smoothstep(.80,.97,d.y);
 		c += vec3(.9,.34,.10)*smoothstep(.90,.99,abs(d.x))*smoothstep(.5,.0,abs(d.y-.1));
 	}
-	COLOR = c;
+	COLOR = max(dye*c,vec3(0.));
 }

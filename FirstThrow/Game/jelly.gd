@@ -17,9 +17,27 @@ const KINDS := {
 	"Ash": {"dark":"0c0a0d","middle":"3a363c","light":"a49a96","vein":"120c0e","freckle":"dcd0c4","cool":Vector3(1.0,.05,.02),"hot":Vector3(2.4,.55,.08),
 		"inner":.06,"molten":.60,"rough":.62,"lid":"2c272c","lips":"1c1618","iris":Color(1.,.24,.03),"name":"c9bdb8"},
 	"Tide": {"dark":"04222c","middle":"128a86","light":"c4ffd2","vein":"06414e","freckle":"f6ffe0","cool":Vector3(.10,.75,.30),"hot":Vector3(1.2,2.5,.95),
-		"inner":.38,"molten":0.,"rough":.16,"lid":"145a5c","lips":"0f5c60","iris":Color(1.,.86,.10),"name":"8ff2d4"}}
-# Alone or next to somebody else, and as one of two.
-const NATIVE := {1:["Rose","Rose","Blue"],2:["Blue","Rose","Blue"],5:["Ember","Ember","Ash"],7:["Tide","Tide","Blue"]}
+		"inner":.38,"molten":0.,"rough":.16,"lid":"145a5c","lips":"0f5c60","iris":Color(1.,.86,.10),"name":"8ff2d4"},
+	"Glow": {"dark":"041a1c","middle":"0c5a58","light":"7affd8","vein":"3a0a4a","freckle":"ff7af0","cool":Vector3(.05,.90,.70),"hot":Vector3(.9,2.4,2.0),
+		"inner":.36,"molten":.30,"rough":.20,"lid":"0e3c40","lips":"0a3034","iris":Color(1.,.35,.90),"name":"8affdc"},
+	"Frost": {"dark":"285488","middle":"78bcea","light":"f4fcff","vein":"6a9cc8","freckle":"ffffff","cool":Vector3(.30,.65,1.1),"hot":Vector3(1.2,1.7,2.2),
+		"inner":.30,"molten":0.,"rough":.10,"lid":"6e9cc2","lips":"6494bc","iris":Color(.10,.50,1.),"name":"cdeeff"},
+	"Blood": {"dark":"140105","middle":"6a0612","light":"e24048","vein":"050103","freckle":"ffb09c","cool":Vector3(.90,.04,.03),"hot":Vector3(2.4,.50,.20),
+		"inner":.34,"molten":.22,"rough":.15,"lid":"32050c","lips":"240307","iris":Color(1.,.80,.15),"name":"ff8a84"},
+	"Blossom": {"dark":"b03a68","middle":"ff8cb8","light":"fff0f5","vein":"c04a78","freckle":"ffffff","cool":Vector3(1.,.42,.58),"hot":Vector3(1.9,1.1,1.3),
+		"inner":.28,"molten":0.,"rough":.20,"lid":"c85c88","lips":"b84672","iris":Color(.90,.10,.22),"name":"ffc2d8"},
+	"Ghost": {"dark":"04101f","middle":"12406e","light":"8fd8ff","vein":"04152a","freckle":"d8f4ff","cool":Vector3(.02,.30,1.15),"hot":Vector3(.6,1.9,2.8),
+		"inner":.16,"molten":.80,"rough":.36,"lid":"12304e","lips":"0c2440","iris":Color(.55,.95,1.),"name":"9fdcff"},
+	"Venom": {"dark":"0c1a04","middle":"3c7a10","light":"c8f060","vein":"2a0838","freckle":"f0ffb0","cool":Vector3(.22,.80,.03),"hot":Vector3(1.2,2.6,.5),
+		"inner":.30,"molten":.42,"rough":.18,"lid":"34521a","lips":"32103e","iris":Color(.85,.25,1.),"name":"c4f46a"},
+	"Abyss": {"dark":"02030c","middle":"141a4a","light":"5a7cff","vein":"0a0420","freckle":"5ff4ff","cool":Vector3(.10,.25,1.),"hot":Vector3(.5,1.6,2.6),
+		"inner":.30,"molten":.25,"rough":.14,"lid":"10143c","lips":"0c0e2c","iris":Color(.30,1.,.95),"name":"9fb4ff"},
+	"Amber": {"dark":"3a2604","middle":"b87c14","light":"fff0a0","vein":"5a3a08","freckle":"fffbe0","cool":Vector3(.90,.50,.05),"hot":Vector3(2.2,1.5,.4),
+		"inner":.38,"molten":0.,"rough":.15,"lid":"72500f","lips":"62400e","iris":Color(.35,.85,.15),"name":"ffe08a"}}
+# Alone or next to somebody else, and as one of two. By place (places.gd).
+const NATIVE := {1:["Rose","Rose","Blue"],2:["Blue","Rose","Blue"],5:["Ember","Ember","Ash"],7:["Tide","Tide","Blue"],
+	11:["Glow","Glow","Rose"],21:["Frost","Frost","Blue"],12:["Blood","Blood","Ash"],22:["Blossom","Blossom","Blue"],
+	15:["Ghost","Ghost","Ash"],25:["Venom","Venom","Ash"],17:["Abyss","Abyss","Tide"],27:["Amber","Amber","Tide"]}
 var kind := ""
 
 var nerves: Nerves
@@ -106,9 +124,9 @@ func _ready() -> void:
 		tick.hide()
 		ticks.append(tick)
 
-# What a jelly in this room is made of. `place` is 0 for one that is alone or with another creature, 1 and 2 for a pair.
-static func native(room: int, place: int) -> String:
-	return NATIVE.get(room,NATIVE[1])[place]
+# What a jelly in this place is made of. `seat` is 0 for one that is alone or with another creature, 1 and 2 for a pair.
+static func native(place: int, seat: int) -> String:
+	return NATIVE.get(place,NATIVE[1])[seat]
 
 func become(what: String) -> void:
 	kind = what

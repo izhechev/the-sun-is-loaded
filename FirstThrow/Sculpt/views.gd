@@ -1,6 +1,6 @@
 # Takes the pictures you see through the portals. Run it again after changing a room, from this folder's parent:
-#   godot --path Game --script "$PWD/Sculpt/views.gd" -- <folder for the PNGs> [number of one room]
-# Then save each one as a 576 × 672 WebP in Game/art/views.
+#   godot --path Game --script "$PWD/Sculpt/views.gd" -- <folder for the PNGs> [numbers of single places]
+# Then save each one as a 576 × 672 WebP in Game/art/views. What the numbers mean is in Game/places.gd.
 extends SceneTree
 
 func _initialize() -> void:
@@ -12,17 +12,20 @@ func _initialize() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	var h = game.health
-	var only := int(OS.get_cmdline_user_args()[1]) if OS.get_cmdline_user_args().size() > 1 else 0
-	for level in 8:
-		if only and only != level+1:
+	var only := OS.get_cmdline_user_args().slice(1)
+	for place in preload("res://places.gd").ALL:
+		if not only.is_empty() and not str(place) in only:
 			continue
-		h.level = level+1
-		h.jelly = h.full(h.cast_in(level+1)[0])
-		h.twin = h.full(h.cast_in(level+1)[1])
+		var level: int = place%10
+		if h.looks.has(level):
+			h.looks[level] = floori(place/10.)
+		h.level = level
+		h.jelly = h.full(h.cast_in(level)[0])
+		h.twin = h.full(h.cast_in(level)[1])
 		game.start_round(false)
 		# Rooms are empty in their pictures. Only the boss looks back at you.
 		game.umbra.pause = 99.
-		game.advance(4.2 if level == 7 else 1.2)
+		game.advance(4.2 if level == 8 else 1.2)
 		for thing in [game.jelly,game.twin,game.moth,game.crab,game.squid,game.shade,game.twin_shadow,game.glove,game.sun,game.back_gate,game.portal,game.left_gate,game.right_gate]:
 			if thing is Node3D:
 				thing.hide()
@@ -36,7 +39,7 @@ func _initialize() -> void:
 		for i in 3:
 			await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("%s/%d.png" % [OS.get_cmdline_user_args()[0],level+1])
+		root.get_texture().get_image().save_png("%s/%d.png" % [OS.get_cmdline_user_args()[0],place])
 	game.queue_free()
 	await create_timer(.3).timeout
 	quit()

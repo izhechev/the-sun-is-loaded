@@ -9,6 +9,10 @@ uniform float glow = 0.0;
 uniform vec3 plot_from = vec3(-999.);
 uniform vec3 plot_to = vec3(999.);
 uniform float path = 0.;
+uniform mat3 dye = mat3(1.);   // turns every colour of the room
+uniform float snow = 0.;       // lies on whatever faces up
+uniform float aura = 0.;       // light along the edges of leaves, and in spots on them
+uniform vec3 aura_tone = vec3(.08,.85,.72);
 varying vec3 world;
 
 float grain(vec2 p) {
@@ -32,7 +36,7 @@ void vertex() {
 void fragment() {
     if (any(lessThan(world,plot_from)) || any(greaterThan(world,plot_to)) || (path>0. && world.y<2.6 && abs(world.x)<path)) { discard; }
     // Clamped, because a leaf seen exactly edge-on stretches its painted colour far past white, and the glow then flares.
-    vec3 tone=clamp(COLOR.rgb,0.,1.);
+    vec3 tone=max(dye*clamp(COLOR.rgb,0.,1.),vec3(0.));
     vec2 tile=world.xz+world.y*vec2(.34,1.);
     float patina = noise2(tile*3.7)*.53+noise2(tile*13.)*.32+noise2(tile*67.)*.15;
     vec3 base=mix(tone*.77,tone*1.14,patina);
@@ -56,4 +60,18 @@ void fragment() {
     ROUGHNESS=clamp(.68-.21*brass-.08*stone-.02*plant+.3*(patina-.5),.19,.9);
     SPECULAR=.34-.14*plant;
     EMISSION += glow*tone+brass*warmth*base*.18;
+    if (aura>0.) {
+        float rim=pow(clamp(1.-abs(dot(NORMAL,VIEW)),0.,1.),2.4);
+        float spots=smoothstep(.74,.84,noise2(tile*11.+world.zy*5.))*smoothstep(.45,.65,noise2(tile*2.1+7.));
+        EMISSION+=aura_tone*aura*(rim*.34+spots*.95*(.7+.3*sin(TIME*1.1+world.x*3.+world.z*2.)));
+    }
+    if (snow>0.) {
+        float lies=snow*smoothstep(.10,.58,normal_world.y+.55*(patina-.5));
+        float rime=snow*plant*.42*(.5+patina);
+        lies=clamp(max(lies,rime),0.,1.);
+        ALBEDO=mix(ALBEDO,vec3(.70,.80,.92)*(.86+.22*patina),lies);
+        METALLIC*=1.-lies;
+        ROUGHNESS=mix(ROUGHNESS,.92,lies);
+        EMISSION=mix(EMISSION,vec3(.07,.10,.15),lies);
+    }
 }

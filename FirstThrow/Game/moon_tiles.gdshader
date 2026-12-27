@@ -2,6 +2,13 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
 // The carved floor of the dais and the paving of the causeway. Everything else is left open for the lake.
 #include "res://heavens.gdshaderinc"
+uniform mat3 dye = mat3(1.);
+uniform vec3 inlay = vec3(.84,.46,.17);
+uniform vec3 spark = vec3(.074,.49,.59);
+uniform vec3 lamplight = vec3(.62,.22,.05);
+uniform float litter = 0.;                        // petals that have fallen on the stone
+uniform vec3 litter_dark = vec3(.5,.10,.20);
+uniform vec3 litter_light = vec3(1.,.62,.74);
 varying vec3 world;
 void vertex() { world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
 float line(float d, float w) { float aa = max(fwidth(d),.001); return 1.-smoothstep(w,w+aa,abs(d)); }
@@ -47,10 +54,11 @@ void fragment() {
 		stone = mix(stone,vec3(.008,.012,.030),seam);
 		gold = line(abs(world.x)-2.12,.014);
 	}
-	vec3 metal = vec3(.84,.46,.17)*(.60+.55*worn+.21*cos(a*7.));
+	stone = max(dye*stone,vec3(0.));
+	vec3 metal = inlay*(.60+.55*worn+.21*cos(a*7.));
 	stone = mix(stone,metal,clamp(gold,0.,1.));
-	stone += vec3(.074,.49,.59)*line(r-3.89,.016)*(dais ? 1. : 0.);
-	stone += vec3(.06,.3,.43)*line(petal-.82,.002)*smoothstep(1.13,1.35,r)*(dais ? 1. : 0.);
+	stone += spark*line(r-3.89,.016)*(dais ? 1. : 0.);
+	stone += spark*vec3(.81,.61,.73)*line(petal-.82,.002)*smoothstep(1.13,1.35,r)*(dais ? 1. : 0.);
 	// Polished stone: a soft moon and warm lamplight from the edges.
 	vec3 v = normalize(world-CAMERA_POSITION_WORLD);
 	vec3 n = normalize(vec3((worn-.5)*.10,1.,(speckle-.5)*.06));
@@ -59,7 +67,20 @@ void fragment() {
 	stone += min(heavens(bounce,false),vec3(.6))*fres*.30;
 	stone += vec3(1.,.72,.48)*(.10*pow(max(0.,dot(bounce,MOON_DIR)),40.)+.16*pow(max(0.,dot(bounce,MOON_DIR)),400.));
 	float lamp = exp(-1.1*length(world.xz-vec2(4.1,2.8)))+exp(-1.1*length(world.xz-vec2(-4.1,2.8)))+exp(-1.3*length(world.xz-vec2(4.3,.4)))+exp(-1.3*length(world.xz-vec2(-4.3,.4)));
-	stone += vec3(.62,.22,.05)*lamp*(.7+.6*worn);
+	stone += lamplight*lamp*(.7+.6*worn);
 	stone *= mix(1.,.55,smoothstep(3.55,4.0,r)*(dais ? 1. : 0.)*step(world.z,3.));
+	// Three layers of fallen petals, thickest against the rim.
+	for (int i=0;i<3 && litter>0.;i++) {
+		float k = float(i);
+		vec2 q = world.xz*(5.2+k*1.7)+k*17.3;
+		vec2 id = floor(q)+k*31.;
+		vec2 f = fract(q)-.5-.30*(vec2(speck(id+2.),speck(id+5.))-.5);
+		float w = speck(id+9.)*6.2831853;
+		f = mat2(vec2(cos(w),sin(w)),vec2(-sin(w),cos(w)))*f;
+		f.x /= .24; f.y /= .15;
+		float shape = 1.-smoothstep(.82,1.,length(vec2(f.x,f.y/(.75+.25*f.x))));
+		shape *= step(speck(id+13.),litter*(.35+.65*smoothstep(1.2,3.9,r)*(.5+worn)));
+		stone = mix(stone,mix(litter_dark,litter_light,speck(id+21.)*.6+.4*smoothstep(-1.,1.,f.x))*(.55+.45*worn),shape);
+	}
 	ALBEDO = stone;
 }

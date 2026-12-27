@@ -30,6 +30,10 @@ You meet them one or two at a time. Each keeps to its own ground. The crab and t
 
 Every run grows from its own seed. The seed deals the order of the rooms, the doors to the chest, the shop and the cursed room, and who waits inside. No room stands where it stood in your last run. Win a fight and the portals open. Each one shows the room behind it.
 
+![Twelve places in three rows: the Glasshouse, Moon Court, Ember Forge and Sunken Temple, and two other looks of each](FirstThrow/pictures/places.jpg)
+
+The four rooms you fight in have three looks each. The Glasshouse can also be a Night Garden or a Frost House, Moon Court has a Blood Moon and a spring day, the forge burns with lava, ghost fire or poison, and the temple lies in sunlight, in a kelp forest or in the Black Abyss. You never get the same look twice in a row.
+
 | ![Two jellies hover over a lake under a full moon](FirstThrow/pictures/moon-court.jpg) | ![A treasure chest in front of golden mosaics](FirstThrow/pictures/sun-vault.jpg) |
 | :---: | :---: |
 | **Moon Court**<br>A lake at night, where any monster can turn up | **Sun Vault**<br>A free chest with loot and a random power |

@@ -741,6 +741,14 @@ func start_round(fresh_run: bool) -> void:
 	bar.visible = cast[0] == Health.UMBRA and health.jelly > 0
 	if health.level in [3,4]:
 		vault.enter(health.level == 4,health.rewarded())
+	if health.level == 1:
+		garden.wear(health.looks[1])
+	elif health.level == 2:
+		court.wear(health.looks[2])
+	elif health.level == Health.FORGE:
+		forge.wear(health.looks[Health.FORGE])
+	elif health.level == Health.TEMPLE:
+		temple.wear(health.looks[Health.TEMPLE])
 	garden.visible = health.level == 1
 	court.visible = health.level == 2
 	forge.visible = health.level == Health.FORGE
@@ -760,8 +768,8 @@ func start_round(fresh_run: bool) -> void:
 	jelly.end_death()
 	twin.end_death()
 	var both: bool = cast[0] == Health.JELLY and cast[1] == Health.JELLY
-	jelly.become(Jelly.native(health.level,1 if both else 0))
-	twin.become(Jelly.native(health.level,2 if both else 0))
+	jelly.become(Jelly.native(health.place(),1 if both else 0))
+	twin.become(Jelly.native(health.place(),2 if both else 0))
 	jelly.visible = cast[0] == Health.JELLY and health.jelly > 0
 	shade.visible = jelly.visible
 	twin.visible = cast[1] == Health.JELLY and health.twin > 0
@@ -980,7 +988,7 @@ func girth_of(i: int) -> Vector3:
 func step(dt: float) -> void:
 	foley.advance(dt)
 	if arrival:
-		foley.arrive(health.level,title.quiet,arrival == "morning")
+		foley.arrive(health.level,health.looks.get(health.level,0),title.quiet,arrival == "morning")
 		arrival = ""
 	var seconds := ceili(health.freeze)
 	var frozen := health.freeze > 0.

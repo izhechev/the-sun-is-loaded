@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, blend_add;
 varying float energy;
+uniform vec3 tint = vec3(1.,.712,.219);
 
 void vertex() {
     float a=COLOR.r*6.283185;
@@ -14,6 +15,6 @@ void fragment() {
     float d=length(p);
     float base=1.-smoothstep(.0,.90,d);
     float gleam=1.-smoothstep(.08,.38,d);
-    ALBEDO=vec3(1.,.712,.219)*(.45*base*base+gleam*1.17);
+    ALBEDO=tint*(.45*base*base+gleam*1.17);
     ALPHA=energy;
 }

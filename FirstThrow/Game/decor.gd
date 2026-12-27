@@ -9,6 +9,11 @@ const SPECIAL := {
 	"Stained": preload("res://stained.gdshader"),
 	"Night": preload("res://nightglass.gdshader"),
 	"Glass": preload("res://glass.gdshader"),
+	"Slime": preload("res://slime.gdshader"),
+	"Broth": preload("res://broth.gdshader"),
+	"Ghost": preload("res://ghost.gdshader"),
+	"Medusa": preload("res://medusa.gdshader"),
+	"Ice": preload("res://ice.gdshader"),
 }
 const LOOKS := {
 	"Gilt": {"metal":.94,"rough":.27,"shine":.5,"grain":.24},
@@ -25,6 +30,8 @@ const LOOKS := {
 	"Shade": {"rough":.18,"shine":.6,"grain":.04,"glow":.55,"through":1.},
 	"Hoard": {"metal":.45,"rough":.28,"shine":.5,"grain":.10,"glow":.62},
 	"Lining": {"rough":.95,"shine":.06,"grain":.14,"velvet":.45,"glow":.02},
+	"Bone": {"rough":.55,"shine":.34,"grain":.10,"velvet":.25,"glow":.05},
+	"Snow": {"rough":.95,"shine":.12,"grain":.04,"velvet":.45,"glow":.05},
 	"Void": {"rough":.95,"shine":0.,"grain":0.},
 }
 
@@ -32,6 +39,8 @@ static func finish(name: String, extra := {}) -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
 	if SPECIAL.has(name):
 		paint.shader = SPECIAL[name]
+		# A drink is behind its glass.
+		paint.render_priority = -1 if name == "Broth" else 0
 	else:
 		paint.shader = Ornament
 		var look: Dictionary = LOOKS.get(name,{})
@@ -70,6 +79,73 @@ static func dress(model: Node3D, hides: Dictionary) -> void:
 		var paint: Material = part.mesh.surface_get_material(0)
 		if paint and hides.has(paint.resource_name):
 			part.material_override = hides[paint.resource_name]
+
+# Many copies of one small model, each where `spots` puts it. One draw call for each of its finishes.
+static func scatter(parent: Node, scene: PackedScene, spots: Array, extra := {}) -> Node3D:
+	var crowd := Node3D.new()
+	parent.add_child(crowd)
+	var model := scene.instantiate()
+	for part in model.find_children("*","MeshInstance3D",true,false):
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = part.mesh
+		many.instance_count = spots.size()
+		for i in spots.size():
+			many.set_instance_transform(i,spots[i])
+		var copies := MultiMeshInstance3D.new()
+		var name: String = part.mesh.surface_get_material(0).resource_name
+		copies.name = name
+		copies.multimesh = many
+		copies.material_override = finish(name,extra.get(name,{}))
+		if SPECIAL.has(name) or name in ["Void","Shade"]:
+			copies.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		crowd.add_child(copies)
+	model.free()
+	return crowd
+
+# Standing at `at`, turned by `turn`, `size` times as big, leaning over by `lean`.
+static func spot(at: Vector3, turn := 0., size := 1., lean := 0.) -> Transform3D:
+	return Transform3D((Basis(Vector3.UP,turn)*Basis(Vector3.RIGHT,lean)).scaled(Vector3.ONE*size),at)
+
+# Dress a room for one of its looks. `things` are its materials and lights by name, `looks` says what each look changes in them.
+# Whatever a look leaves out goes back to how it was made, except what is in `leave`.
+static func wear(things: Dictionary, looks: Array, look: int, leave := []) -> void:
+	for name in things:
+		var thing: Object = things[name]
+		var plain: Dictionary = thing.get_meta("plain",{})
+		for other in looks:
+			for key in other.get(name,{}):
+				if not plain.has(key):
+					plain[key] = thing.get_shader_parameter(key) if thing is ShaderMaterial else thing.get(key)
+		thing.set_meta("plain",plain)
+		var wish: Dictionary = looks[look].get(name,{})
+		for key in plain:
+			if key in leave and not wish.has(key):
+				continue
+			if thing is ShaderMaterial:
+				thing.set_shader_parameter(key,wish.get(key,plain[key]))
+			else:
+				thing.set(key,wish.get(key,plain[key]))
+
+# A room in other colours: one matrix for everything in it, lights included. `keep` holds what belongs to one look only.
+static func dye(room: Node, turn: Basis, keep := []) -> void:
+	for part in room.get_children():
+		if part in keep:
+			continue
+		if part is GeometryInstance3D and part.material_override is ShaderMaterial:
+			part.material_override.set_shader_parameter("dye",turn)
+		elif part is Light3D:
+			if not part.has_meta("own"):
+				part.set_meta("own",part.light_color)
+			var c := (part.get_meta("own") as Color).srgb_to_linear()
+			var v := (turn*Vector3(c.r,c.g,c.b)).max(Vector3.ZERO)
+			part.light_color = Color(v.x,v.y,v.z).linear_to_srgb()
+		dye(part,turn,keep)
+
+# Several numbers of one material at once.
+static func tune(paint: Material, looks: Dictionary) -> void:
+	for key in looks:
+		paint.set_shader_parameter(key,looks[key])
 
 static func flame(parent: Node, at: Vector3, size: Vector2, hot := Vector3(2.6,1.7,.55), cool := Vector3(1.7,.28,.03)) -> MeshInstance3D:
 	var card := QuadMesh.new()

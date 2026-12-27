@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded;
 // The sanctuary floor: marble mosaic with a sun of fishes, running out into rippled sand. Light nets drift over all of it.
 varying vec3 world;
+uniform mat3 dye = mat3(1.);
 float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 x) {
 	vec2 i = floor(x), f = fract(x);
@@ -75,5 +76,5 @@ void fragment() {
 	tone *= .62+.34*smoothstep(.2,1.6,net);
 	tone += vec3(.30,.72,.60)*.17*smoothstep(1.1,4.5,net)*(1.-smoothstep(7.,16.,r));
 	tone *= vec3(.80,1.02,1.06);
-	ALBEDO = mix(tone,vec3(.012,.115,.205),smoothstep(6.5,19.,r));
+	ALBEDO = max(dye*mix(tone,vec3(.012,.115,.205),smoothstep(6.5,19.,r)),vec3(0.));
 }
