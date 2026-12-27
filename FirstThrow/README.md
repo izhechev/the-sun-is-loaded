@@ -31,7 +31,7 @@ This is one floor out of thousands. Every run has a seed of eight letters and nu
 
 No room stands where it stood on the last floor you saw or looks the same, and the first monster is another one too, even if you close the game in between. The first room always has one monster. Of the other three, one has a single monster and two have a pair, so there are always six to beat before the boss. The shop never hangs on the first room, because you need coins first.
 
-The map in the lower left shows the way to the boss. A question mark is a room you know nothing about yet, and side rooms appear once you've found their door.
+The map in the lower left shows the way to the boss. A full circle is a room you have cleared, a ring is one you haven't, and a question mark is a room you know nothing about yet. Side rooms appear once you've found their door.
 
 Press **Esc** to see your seed. Type another one to play that floor, or click **New run** and let the game pick. The [website](https://izhechev.github.io/the-sun-is-loaded/#rooms) draws the map of any seed.
 
@@ -85,7 +85,7 @@ Release **W** after crossing, then press it again to move.
 
 | Monster | Attack | How to dodge | Where it lives |
 | --- | --- | --- | --- |
-| **Jelly** | Lunges along a red stripe on the floor | Jump with **Space** or sidestep the stripe | Everywhere |
+| **Jelly** | Lunges along a red strip on the floor | Jump with **Space** or sidestep the strip | Everywhere |
 | **Fire moth** | Marks the spot where you stand and throws a fireball there | Move sideways with **A** or **D** | Ember Forge, the flowers in the Glasshouse, the lanterns at Moon Court |
 | **Coral crab** | Raises its claws and sends a wave across the floor | Wait for **Jump!** and press **Space** | Sunken Temple, now and then the lake shore at Moon Court |
 | **Lantern squid** | Marks the spot where you stand and fires a bubble there | Move sideways with **A** or **D** | Sunken Temple, the lake at Moon Court |
@@ -98,13 +98,13 @@ The jelly takes on the look of its room. It is pink in the Glasshouse, molten in
 
 ## Glasshouse
 
-![A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet](pictures/glasshouse.jpg)
+![A scowling pink jelly floats in a glasshouse while the sun glows in your glove](pictures/glasshouse.jpg)
 
 Jellies and fire moths live here, among the flowers.
 
 ## Sun Vault
 
-![A treasure chest in front of golden mosaics](pictures/sun-vault.jpg)
+![A fat treasure chest between two bowls of fire](pictures/sun-vault.jpg)
 
 Walk up to the chest. It holds three coins, a heart, one random power and one random bonus. It fills up again every morning, and it never holds the power you already have.
 
@@ -124,7 +124,7 @@ Your power appears on the left, under your coins. It lasts until you die.
 
 ## Thorn Vault
 
-![A crystal heart held by thorns](pictures/thorn-vault.jpg)
+![A glowing heart held by thorns](pictures/thorn-vault.jpg)
 
 Bring at least two hearts, because entering costs one. Walk up to the crystal for five coins and 20 XP. Leaving is free. Once you've taken the reward, coming back is free too, until the next morning.
 
@@ -222,39 +222,33 @@ done
 
 The models are in the repository, so you only need this section to change them.
 
-Everything is modelled in Blender by the Python scripts in [Sculpt](Sculpt). Each one writes its models straight into `Game/art`. With Python 3.13, install Blender as a package, then run the script you changed, for example `python3 Sculpt/court.py`:
+Everything is modelled in Blender by the Python scripts in [Sculpt](Sculpt). Each one writes its models straight into `Game/art`. With Python 3.13, install Blender as a package along with a few others, then run the script you changed, for example `python3 Sculpt/court.py`:
 
 ```sh
-pip install bpy
+pip install bpy numba scipy scikit-image fast-simplification xatlas opencv-python-headless pillow
 ```
+
+The whole game is built like a toy: a few big, round shapes in clear colors. [toy.py](Sculpt/toy.py) holds the building blocks for the rooms, such as cushions, sausages and fat leaves. [bubble.py](Sculpt/bubble.py) blows up the monsters.
 
 | Script | What it makes |
 | --- | --- |
-| `orangery.py` | The far end of the Glasshouse, the garden behind it and the butterflies |
-| `court.py` | Moon Court and its paper lanterns |
+| `jelly.py`, `moth.py`, `crab.py`, `squid.py` | The four small monsters |
+| `jaws.py` | Their mouths |
+| `wave.py` | The crab's wave |
+| `glasshouse.py` | The Glasshouse, its pond, the garden behind it and the butterflies |
+| `court.py` | Moon Court, its lake and its paper lanterns |
+| `smithy.py` | Ember Forge |
+| `temple.py` | Sunken Temple, its fish and its rays |
 | `glass_looks.py`, `court_looks.py`, `forge_looks.py`, `temple_looks.py` | What the second and third look of each room add |
 | `vaults.py` | Sun Vault and Thorn Vault |
 | `greenroom.py` | The Green Room and its shopkeeper |
-| `smithy.py` | Ember Forge |
-| `temple.py` | Sunken Temple, its fish and its rays |
 | `eclipse.py` | Eclipse Hall |
 | `traps.py` | The five traps |
 | `treasures.py` | The portal frame, its emblems and everything you can pick up |
-| `jaws.py` | The mouths of the four small monsters |
-
-The monsters are sculpted. [clay.py](Sculpt/clay.py) shapes a body on a grid, carves folds, veins and craters into a very fine surface, then bakes that detail into the textures of a much lighter model. These scripts need a few more packages and take several minutes each. Add `--draft` for a quick, coarser result.
-
-```sh
-pip install numba scipy scikit-image fast-simplification xatlas opencv-python-headless pillow
-```
-
-| Script | What it makes |
-| --- | --- |
-| `jelly.py` | The jelly |
-| `moth.py` | The fire moth |
-| `crab.py` | The coral crab |
-| `squid.py` | The lantern squid |
+| `glove.py` | Your glove |
 | `umbra.py` | Umbra, its hands and its crown |
+
+Umbra is the one thing that isn't a toy. [clay.py](Sculpt/clay.py) shapes it on a grid, carves folds, veins and craters into a very fine surface, then bakes that detail into the textures of a much lighter model. That takes several minutes. Add `--draft` for a quick, coarser result.
 
 The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd). What each look changes stands at the top of the room's script, for example [moon_court.gd](Game/moon_court.gd), and the names and colors of all places are in [places.gd](Game/places.gd).
 
@@ -275,4 +269,4 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 
 Coins, latches, clicks and steps start from real recordings: [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) by Kenney, both free of any conditions (CC0). [foley.gd](Game/foley.gd) decides when each sound plays and how loud it is.
 
-The lettering is [Fraunces](https://github.com/undercasetype/Fraunces) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License. The licenses are in `Game/art/type`.
+The lettering is [Fredoka](https://github.com/hafontia/Fredoka-One) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License. The licenses are in `Game/art/type`.

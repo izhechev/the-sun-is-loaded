@@ -1,6 +1,6 @@
 # The Sun Is Loaded
 
-![A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet](FirstThrow/pictures/glasshouse.jpg)
+![A scowling pink jelly floats in a glasshouse while the sun glows in your glove](FirstThrow/pictures/glasshouse.jpg)
 
 A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun, step sideways and hit a second creature on the return. At the far end waits Umbra, a dead moon that swallows suns.
 
@@ -34,10 +34,10 @@ Every run grows from its own seed. The seed deals the order of the rooms, the do
 
 The four rooms you fight in have three looks each. The Glasshouse can also be a Night Garden or a Frost House, Moon Court has a Blood Moon and a spring day, the forge burns with lava, ghost fire or poison, and the temple lies in sunlight, in a kelp forest or in the Black Abyss. You never get the same look twice in a row.
 
-| ![Two jellies hover over a lake under a full moon](FirstThrow/pictures/moon-court.jpg) | ![A treasure chest in front of golden mosaics](FirstThrow/pictures/sun-vault.jpg) |
+| ![Two jellies hover over a lake under a full moon](FirstThrow/pictures/moon-court.jpg) | ![A fat treasure chest between two bowls of fire](FirstThrow/pictures/sun-vault.jpg) |
 | :---: | :---: |
 | **Moon Court**<br>A lake at night, where any monster can turn up | **Sun Vault**<br>A free chest with loot and a random power |
-| ![A crystal heart held by thorns](FirstThrow/pictures/thorn-vault.jpg) | ![A shopkeeper in a green beanie behind his counter](FirstThrow/pictures/green-room.jpg) |
+| ![A glowing heart held by thorns](FirstThrow/pictures/thorn-vault.jpg) | ![A shopkeeper in a green beanie behind his counter](FirstThrow/pictures/green-room.jpg) |
 | **Thorn Vault**<br>Costs one heart to enter, pays five coins | **The Green Room**<br>A shop for hearts, shields and stranger things |
 | ![A moth with burning wings in front of a furnace](FirstThrow/pictures/ember-forge.jpg) | ![A red crab and a purple squid in a sunken temple](FirstThrow/pictures/sunken-temple.jpg) |
 | **Ember Forge**<br>Fire moths and molten jellies | **Sunken Temple**<br>Home of the coral crab and the lantern squid |
