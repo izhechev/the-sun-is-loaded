@@ -117,6 +117,10 @@ func words(_viewer: Vector3) -> String:
 func wave_eta(_viewer: Vector3) -> float:
 	return -1.
 
+# How much of its light falls on you, from 0 to 1.
+func glare() -> float:
+	return 0.
+
 # How far you get from one place to another. Only thorns are a wall.
 func hold(_from: float, to: float) -> float:
 	return to

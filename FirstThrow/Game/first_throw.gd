@@ -1158,6 +1158,7 @@ func advance(dt: float) -> void:
 	glove.set_fall(death_progress if health.player == 0 else 0.)
 	vignette.set_shader_parameter("hit",glove.hit_weight if health.player > 0 else 0.)
 	vignette.set_shader_parameter("fall", glove.fall)
+	vignette.set_shader_parameter("stare",trap.glare() if trap and trap.visible else 0.)
 	sight.visible = not health.depleted()
 	focus.dof_blur_far_distance = camera.position.z+(6.5 if hall.visible else 1.25)
 	if hall.visible:

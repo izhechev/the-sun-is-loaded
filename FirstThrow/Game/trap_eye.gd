@@ -18,6 +18,7 @@ var ray: MeshInstance3D
 var light: OmniLight3D
 var mark := Vector3.ZERO  # where you stood when it opened
 var age := 0.
+var seen := 0.
 
 func _init() -> void:
 	times = [0.,1.30,1.75,1.05]
@@ -99,7 +100,11 @@ func pose(dt: float, viewer: Vector3) -> void:
 		var foot := viewer+Vector3.DOWN*1.2
 		var axis := (from-foot)
 		ray.transform = Transform3D(Basis(Quaternion(Vector3.UP,axis.normalized()))*Basis.from_scale(Vector3(1.,axis.length(),1.)),(from+foot)*.5)
-		ray.material_override.set_shader_parameter("power",.44*open)
+		ray.material_override.set_shader_parameter("power",.24*open)
+	seen = open if phase == Phase.STRIKE else 0.
+
+func glare() -> float:
+	return seen
 
 func crest() -> Vector3:
 	return model.position+Vector3.UP*1.30

@@ -4,6 +4,7 @@ render_mode unshaded;
 uniform float gate = 0.;
 uniform vec3 gate_tint = vec3(1.,.86,.57);
 uniform float hit = 0.;
+uniform float stare = 0.;
 uniform float fall : hint_range(0.,1.) = 0.;
 
 void fragment() {
@@ -29,6 +30,10 @@ void fragment() {
     float hurt = hit*smoothstep(.31,.77,d);
     tone=mix(tone,vec3(.86,.095,.075),hurt);
     shade+=.48*hurt;
+    // You stand in the light of the eye.
+    float seen=stare*smoothstep(.24,.82,d);
+    tone=mix(tone,vec3(1.,.50,.05),seen);
+    shade+=.46*seen;
     // Going through a portal: streaks in the colour of the next room close in from the edges.
     float flood=smoothstep(.0,1.,gate);
     if (flood>0.) {
