@@ -225,6 +225,14 @@ p { text-wrap: pretty; }
 .monsters li p { margin-top: .5rem; }
 .monsters li p + p { color: var(--soft); }
 
+/* What you can carry */
+.items { padding: 4.5rem var(--edge) 0; }
+.items .intro { padding: 0 0 2rem; }
+.items ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.9rem 1.25rem; }
+.items img { width: 5.4rem; height: auto; margin-left: -.35rem; }
+.items h3 { margin-top: .55rem; font-size: 1.25rem; color: var(--ink); }
+.items li p { margin-top: .15rem; line-height: 1.4; }
+
 /* The rooms */
 .rooms { padding: 5rem .75rem 0; }
 .rooms, .pair { display: grid; gap: 2.25rem; }
@@ -240,6 +248,7 @@ p { text-wrap: pretty; }
 #ember-forge { --tint: #6a1c3c; --hue: #ff9450; }
 #sunken-temple { --tint: #0b4c7c; --hue: #6ff2ee; }
 #eclipse-hall { --tint: #2a2140; --hue: #ff5668; }
+#daybreak-roof { --tint: #5c1a50; --hue: #ffb868; }
 
 table { border-collapse: collapse; text-align: left; }
 th { font-weight: 700; }
@@ -248,7 +257,7 @@ tr + tr > *, thead + tbody > tr:first-child > * { border-top: 2px solid #fffaf02
 .room table { margin-top: 1.2rem; width: 100%; max-width: 36rem; }
 .room thead th { font-weight: 450; color: #d8efd8; font-size: .9375rem; padding-top: 0; }
 .room tbody th { white-space: nowrap; padding-right: 1.25rem; }
-.room td:last-child, .room th:last-child { text-align: right; padding-left: 1rem; font-variant-numeric: tabular-nums; }
+.room td:last-child, .room th:last-child { text-align: right; padding-left: 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* The film */
 .watch { padding: 5rem var(--edge) 4.5rem; }
@@ -330,6 +339,13 @@ footer p + p { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1.
   .monsters li div { align-self: start; padding: 1.2rem .4rem 0; }
   .monsters h3 { font-size: clamp(1.4rem, 1.8vw, 2rem); }
   .traps ul { grid-template-columns: repeat(5, 1fr); gap: 1.25rem; }
+
+  .items { padding-top: 7rem; }
+  .items .intro { padding-bottom: 2.6rem; }
+  .items .intro p { font-size: clamp(1.1rem, 1.25vw, 1.45rem); max-width: 30em; }
+  .items ul { grid-template-columns: repeat(6, 1fr); gap: 2.6rem 1.5rem; }
+  .items img { width: clamp(6rem, 7.4vw, 9rem); }
+  .items h3 { font-size: clamp(1.25rem, 1.5vw, 1.75rem); }
 
   .watch { padding-block: 7rem; }
   .watch video { width: min(100%, 128vh); border-radius: 2rem; }

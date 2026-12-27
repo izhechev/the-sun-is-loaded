@@ -17,7 +17,7 @@ W A S D       Move
 Mouse         Look around and aim
 Left-click    Throw the sun
 Space         Jump
-R             Use your power
+R and F       Use your powers
 Q             Take a pill
 Esc           Pause, change the seed, or save and exit
 

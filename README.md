@@ -2,7 +2,7 @@
 
 ![A scowling pink jelly floats in a glasshouse while the sun glows in your glove](FirstThrow/pictures/glasshouse.jpg)
 
-A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun through a whole row of monsters, step sideways and catch it again. At the far end waits Umbra, a dead moon that swallows suns.
+A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun through a whole row of monsters, step sideways and catch it again. At the far end waits one of two bosses: Umbra, a dead moon that swallows suns, or Kukurigu, a weathercock who won’t let the morning come.
 
 ## Play
 
@@ -24,9 +24,9 @@ The game includes visual distortion and drug references.
 
 ## The monsters
 
-![A pink jelly, a fire moth, a red crab with raised claws and a purple squid with a lantern](FirstThrow/pictures/monsters.jpg)
+![Eight monsters: a jelly, a fire moth, a crab and a squid above, a toad, a bat, a puffer fish and a cinder below](FirstThrow/pictures/monsters.jpg)
 
-You meet between one and four at a time. Each keeps to its own ground. The crab and the squid stay near water, the fire moth goes to flowers, lanterns and fire, and the jelly turns up anywhere and takes on the look of the room.
+You meet between one and four at a time. Each keeps to its own ground. The crab, the squid and the puffer stay near water, the toad sits by the pond in the Glasshouse, bats hang around the moon and cinders fall out of the furnace. The fire moth goes to flowers, lanterns and fire, and the jelly turns up anywhere and takes on the look of the room.
 
 ## The rooms
 
@@ -36,13 +36,13 @@ Every run grows from its own seed. The seed deals the order of the rooms, the do
 
 The four rooms you fight in have three looks each. The Glasshouse can also be a Night Garden or a Frost House, Moon Court has a Blood Moon and a spring day, the forge burns with lava, ghost fire or poison, and the temple lies in sunlight, in a kelp forest or in the Black Abyss. You never get the same look twice in a row.
 
-| ![Two jellies hover over a lake under a full moon](FirstThrow/pictures/moon-court.jpg) | ![A fat treasure chest between two bowls of fire](FirstThrow/pictures/sun-vault.jpg) |
+| ![Four blue bats with pink wings over a lake under a full moon](FirstThrow/pictures/moon-court.jpg) | ![A heart with wings floats over an open chest, with its name on a sign](FirstThrow/pictures/sun-vault.jpg) |
 | :---: | :---: |
-| **Moon Court**<br>A lake at night, where any monster can turn up | **Sun Vault**<br>A free chest with loot and a treasure |
+| **Moon Court**<br>A lake at night, with up to four bats | **Sun Vault**<br>A free chest with loot and a treasure |
 | ![A glowing heart held by thorns](FirstThrow/pictures/thorn-vault.jpg) | ![A shopkeeper in a green beanie behind his counter](FirstThrow/pictures/green-room.jpg) |
 | **Thorn Vault**<br>Costs one heart to enter, pays five coins | **The Green Room**<br>A shop for hearts, treasures and stranger things |
-| ![A moth with burning wings in front of a furnace](FirstThrow/pictures/ember-forge.jpg) | ![A red crab and a purple squid in a sunken temple](FirstThrow/pictures/sunken-temple.jpg) |
-| **Ember Forge**<br>Fire moths and molten jellies | **Sunken Temple**<br>Home of the coral crab and the lantern squid |
+| ![Three cinders with burning hair in front of a furnace](FirstThrow/pictures/ember-forge.jpg) | ![A red crab, a purple squid and a yellow puffer fish in a sunken temple](FirstThrow/pictures/sunken-temple.jpg) |
+| **Ember Forge**<br>Cinders, fire moths and molten jellies | **Sunken Temple**<br>Home of the crab, the squid and the puffer |
 
 ## The items
 
@@ -56,10 +56,12 @@ There is no limit to what you can carry, and every copy counts. Two Triple Suns 
 
 Two rooms on every floor hold a trap, and the seed decides which. The crescent in the floor of Moon Court gets up and flies. Fire fills the gutters of the forge. In the temple you had better not move, a flytrap lives in the pond of the Glasshouse, and in the Thorn Vault the thorns come out of the floor. The room warns you when you walk in.
 
-## The boss
+## The bosses
 
-![A cracked black moon with burning eyes and a mouth full of teeth, in front of an eclipse](FirstThrow/pictures/eclipse-hall.jpg)
+| ![A cracked black moon with burning eyes and a mouth full of teeth, in front of an eclipse](FirstThrow/pictures/eclipse-hall.jpg) | ![A giant weathercock on a roof spreads his wings between hovering feathers](FirstThrow/pictures/daybreak-roof.jpg) |
+| :---: | :---: |
+| **Umbra**<br>A dead moon in Eclipse Hall | **Kukurigu**<br>A weathercock on Daybreak Roof |
 
-Umbra lives in Eclipse Hall, behind the Sunken Temple. Jump over its shockwaves, sidestep its comets, and when it opens its mouth to breathe in, throw the sun inside. Beat it and the next morning begins with new fights, while you keep everything you carry.
+They take turns, day by day, and the seed decides who begins. Jump over Umbra’s shockwaves, sidestep its comets, and when it opens its mouth to breathe in, throw the sun inside. Kukurigu pecks, shoots his feathers and swings the arrow he sits on. When his throat fills up to crow, burst it. Beat the boss and the next morning begins with new fights, while you keep everything you carry.
 
 The [guide](FirstThrow/README.md) covers every monster, power and price, along with the tests and how the models are made.

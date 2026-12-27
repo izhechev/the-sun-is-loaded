@@ -1,11 +1,15 @@
 extends SceneTree
 # Takes a small picture of every item for the satchel, the shop and the pause menu. Run it from FirstThrow:
 #   godot --path Game --script "$PWD/Sculpt/portraits.gd" -- Game/art/items
+# The website shows them larger: -- ../docs/items 320
 const SIDE := 640
-const SMALL := 128
+var small := 128
 func _initialize() -> void:
 	await process_frame
-	var to := OS.get_cmdline_user_args()[0]
+	var words := OS.get_cmdline_user_args()
+	var to := words[0]
+	if words.size() > 1:
+		small = int(words[1])
 	if to.is_relative_path():
 		to = ProjectSettings.globalize_path("res://").path_join("..").path_join(to)
 	var Goods: GDScript = load("res://goods.gd")
@@ -53,7 +57,7 @@ func _initialize() -> void:
 		var half := maxi(used.size.x,used.size.y)/2+14
 		var square := Image.create_empty(half*2,half*2,false,Image.FORMAT_RGBA8)
 		square.blit_rect(picture,Rect2i(used.get_center()-Vector2i.ONE*half,Vector2i.ONE*half*2).intersection(Rect2i(0,0,SIDE,SIDE)),(Vector2i.ONE*half-used.get_center()).max(Vector2i.ZERO))
-		square.resize(SMALL,SMALL,Image.INTERPOLATE_LANCZOS)
+		square.resize(small,small,Image.INTERPOLATE_LANCZOS)
 		square.save_webp(to.path_join(Goods.model_name(kind).to_snake_case()+".webp"),true,.92)
 		thing.free()
 	quit()

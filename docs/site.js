@@ -135,11 +135,15 @@ portals();
 
 // ---- The seed: these are the game's own dice (seed.gd and health.gd), so a seed gives the same floor here and there ----
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// Every fight has a number. HOMES says which ones a room can get, and how often: [number, chance].
 const HOMES = {
-  1: [[0, 1], [1, 1], [4, 2], [6, 3]],
-  2: [[0, 2], [1, 2], [2, 1], [3, 3], [4, 3], [5, 1], [6, 3], [7, 4], [8, 1], [9, 1], [10, 4]],
-  5: [[0, 2], [1, 3], [4, 2], [6, 3]],
-  7: [[0, 1], [2, 5], [3, 3], [5, 6], [7, 2], [8, 5]] };
+  1: [[0, 1], [1, 1], [11, 3], [4, 1], [6, 2], [15, 3], [16, 3], [23, 2], [24, 3], [25, 4], [35, 3], [36, 3]],
+  2: [[0, 1], [1, 1], [2, 1], [3, 2], [12, 4], [4, 2], [5, 1], [6, 1], [7, 2], [9, 1], [10, 3], [17, 4], [18, 3], [26, 5], [27, 3], [28, 3], [37, 4], [38, 3]],
+  5: [[0, 1], [1, 1], [14, 4], [4, 1], [6, 1], [21, 4], [22, 4], [29, 4], [30, 4], [31, 3], [39, 4], [40, 3]],
+  7: [[0, 1], [2, 3], [3, 2], [13, 4], [5, 3], [7, 1], [8, 3], [19, 4], [20, 3], [32, 3], [33, 4], [34, 3], [41, 4], [42, 3]] };
+// How many monsters stand in fight number n.
+const crowd = n => n < 4 ? 1 : n < 11 ? 2 : n < 15 ? 1 : n < 23 ? 2 : n < 35 ? 3 : 4;
+const TREASURES = 17;
 
 function dice(text, day = 1) {
   const cut = n => BigInt.asUintN(64, n);
@@ -180,12 +184,14 @@ function deal(text) {
   [doors[3], doors[4]] = shuffle([order[0], ...order].filter(room => room !== doors[6]));
   const looks = {}, fights = {};
   for (const room of [1, 2, 5, 7]) looks[room] = upTo(2);
-  const draw = (room, pair) => pick(HOMES[room].flatMap(([fight, often]) =>
-    (fight >= 4) === pair && !Object.values(fights).includes(fight) ? Array(often).fill(fight) : []));
-  fights[order[0]] = draw(order[0], false);
-  const quiet = pick(later);
-  for (const room of [1, 5, 7, 2]) if (room !== order[0]) fights[room] = draw(room, room !== quiet);
-  const prize = 2+upTo(2), pill = upTo(5), gifts = shuffle([1, 2, 3]);
+  // One monster in the first room, then two and three in either order, then three or four.
+  const many = [1, ...shuffle([2, 3]), 3+upTo(1)];
+  for (const room of [1, 5, 7, 2])
+    fights[room] = pick(HOMES[room].flatMap(([fight, often]) =>
+      crowd(fight) === many[order.indexOf(room)] && !Object.values(fights).includes(fight) ? Array(often).fill(fight) : []));
+  const prize = 3+upTo(1), pill = upTo(5), gifts = shuffle([...Array(TREASURES).keys()]).slice(0, 5);
+  // Two bosses take turns, and the first letter says who begins.
+  looks[8] = (LETTERS.indexOf(text[0])+1)%2;
   return { order, doors, looks, fights, prize, pill, gifts, traps: shuffle([...later, 4]).slice(0, 2) };
 }
 
@@ -193,11 +199,12 @@ const PLACES = {
   1: ['Glasshouse', '4df0a8'], 11: ['Night Garden', '28e8c4'], 21: ['Frost House', '9cd8ff'],
   2: ['Moon Court', '5ab8ff'], 12: ['Blood Moon', 'ff3222'], 22: ['Blossom Court', 'ff9cc4'],
   5: ['Ember Forge', 'ff7424'], 15: ['Ghost Forge', '3c9cff'], 25: ['Poison Forge', '8cf01c'],
-  7: ['Sunken Temple', '36e4e0'], 17: ['Black Abyss', '5a5cff'], 27: ['Kelp Forest', 'e0b428'] };
+  7: ['Sunken Temple', '36e4e0'], 17: ['Black Abyss', '5a5cff'], 27: ['Kelp Forest', 'e0b428'],
+  8: ['Eclipse Hall', 'ff2038'], 18: ['Daybreak Roof', 'ff7a3c'] };
 const form = document.querySelector('.seed');
 const field = form.querySelector('input');
 const list = document.querySelector('.map ul');
-let shown = 'VHXP4ARV';
+let shown = 'CUCURUCU';
 let round = 0;
 
 const tidy = words => {
@@ -222,6 +229,7 @@ function arrange(floor) {
       box.dataset.hue = PLACES[place][1];
       item.style.setProperty('--hue', '#'+PLACES[place][1]);
       view.src = `portals/view-${place}.webp`;
+      if (room === 8) item.querySelector('a').hash = place === 18 ? 'daybreak-roof' : 'eclipse-hall';
     }
     name.querySelector('.mark')?.remove();
     if (floor.traps.includes(room)) {

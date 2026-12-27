@@ -15,7 +15,7 @@ Your hearts carry over from room to room, and cleared rooms stay empty until the
 ```text
  Sun Vault                       Green Room
      │                               │
-Ember Forge ─── Glasshouse ─── Sunken Temple ─── Moon Court ─── Eclipse Hall
+Ember Forge ─── Glasshouse ─── Sunken Temple ─── Moon Court ─── The boss
                     │
                Thorn Vault
 ```
@@ -28,6 +28,7 @@ This is one floor out of thousands. Every run has a seed of eight letters and nu
 - who waits inside
 - which two rooms hold a trap
 - which treasures lie in the chest, in the shop and with the boss
+- which of the two bosses waits at the end
 
 No room stands where it stood on the last floor you saw or looks the same, and the first monster is another one too, even if you close the game in between. On the first day you meet one monster in the first room, two and three in the next two rooms, in either order, and three or four in front of the boss. The shop never hangs on the first room, because you need coins first.
 
@@ -75,13 +76,13 @@ Win a fight and the portals open. Straight ahead leads on, left leads back, and 
 | Treasure | [Sun Vault](#sun-vault) | A free chest |
 | Cursed | [Thorn Vault](#thorn-vault) | Five coins and 20 XP, for one heart |
 | Shop | [The Green Room](#the-green-room) | Hearts, shields and stranger things, for coins |
-| Boss | [Eclipse Hall](#eclipse-hall) | Umbra |
+| Boss | [Eclipse Hall](#eclipse-hall) or [Daybreak Roof](#daybreak-roof) | Umbra or Kukurigu |
 
 Release **W** after crossing, then press it again to move.
 
 ## The monsters
 
-![A pink jelly, a fire moth, a red crab with raised claws and a purple squid with a lantern](pictures/monsters.jpg)
+![Eight monsters: a jelly, a fire moth, a crab and a squid above, a toad, a bat, a puffer fish and a cinder below](pictures/monsters.jpg)
 
 | Monster | Attack | How to dodge | Where it lives |
 | --- | --- | --- | --- |
@@ -89,8 +90,12 @@ Release **W** after crossing, then press it again to move.
 | **Fire moth** | Marks the spot where you stand and throws a fireball there | Move sideways with **A** or **D** | Ember Forge, the flowers in the Glasshouse, the lanterns at Moon Court |
 | **Coral crab** | Raises its claws and sends a wave across the floor | Wait for **Jump!** and press **Space** | Sunken Temple, now and then the lake shore at Moon Court |
 | **Lantern squid** | Marks the spot where you stand and fires a bubble there | Move sideways with **A** or **D** | Sunken Temple, the lake at Moon Court |
+| **Pond toad** | Swells up, jumps out of sight and comes down where you are. A curtain of light shows the place. | Walk out of the curtain | The pond in the Glasshouse |
+| **Night bat** | Screams and dives along a red lane, at the place you are walking to | Turn around | Moon Court |
+| **Puffer** | Swells up and shoots its spikes in four of six rows | Stand where there is no red beam | Sunken Temple |
+| **Cinder** | Throws embers that follow you, then flare up and shoot | Hit an ember with your sun, or turn around when it flares up | Ember Forge |
 
-Aim at the moth's body, between the wings. However many there are, only one monster attacks at a time, and whoever has waited longest is next. You can hear what is coming: fire crackles, bubbles gurgle and claws clack before they get to you.
+Aim at the moth's body, between the wings. An ember that you hit flies back and costs its cinder two hearts. However many there are, only one monster attacks at a time, and whoever has waited longest is next. You can hear what is coming: fire crackles, bubbles gurgle, bats scream and claws clack before they get to you.
 
 ![The same jelly in pink, blue, molten black and sea green](pictures/jellies.jpg)
 
@@ -100,11 +105,11 @@ The jelly takes on the look of its room. It is pink in the Glasshouse, molten in
 
 ![A scowling pink jelly floats in a glasshouse while the sun glows in your glove](pictures/glasshouse.jpg)
 
-Jellies and fire moths live here, among the flowers.
+The pond toad lives here, with jellies and fire moths among the flowers.
 
 ## Sun Vault
 
-![A fat treasure chest between two bowls of fire](pictures/sun-vault.jpg)
+![A heart with wings floats over an open chest, with its name on a sign](pictures/sun-vault.jpg)
 
 Walk up to the chest. A treasure rises out of it and floats there, with its name and what it does. Walk into it to take it. Three coins, a heart, and a shield or a pill fall down beside the chest. It fills up again every morning.
 
@@ -143,9 +148,9 @@ Bring at least two hearts, because entering costs one. Walk up to the crystal fo
 
 ## Moon Court
 
-![Two jellies hover over a lake under a full moon](pictures/moon-court.jpg)
+![Four blue bats with pink wings over a lake under a full moon](pictures/moon-court.jpg)
 
-Any monster can turn up here, by the lake and under the lanterns.
+Bats hang around the moon, up to four of them. Everybody except the toad, the puffer and the cinder can turn up here too, by the lake and under the lanterns.
 
 ## The Green Room
 
@@ -165,21 +170,27 @@ Buy as much as you can pay for. Each time you buy something, it costs one coin m
 
 ## Ember Forge
 
-![A moth with burning wings in front of a furnace](pictures/ember-forge.jpg)
+![Three cinders with burning hair in front of a furnace](pictures/ember-forge.jpg)
 
-Fire moths and molten jellies live here.
+Cinders fall out of the furnace, up to three at a time. Fire moths and molten jellies live here too.
 
 ## Sunken Temple
 
-![A red crab and a purple squid in a sunken temple](pictures/sunken-temple.jpg)
+![A red crab, a purple squid and a yellow puffer fish in a sunken temple](pictures/sunken-temple.jpg)
 
-Home of the coral crab and the lantern squid.
+Home of the coral crab, the lantern squid and the puffer.
 
-## Eclipse Hall
+## The bosses
+
+Two bosses take turns, day by day, and the first letter of the seed decides who begins. Both have 30 hearts, shown as a bar at the top. Nobody leaves before the fight is over, so visit the shop first.
+
+At two thirds and at one third of its health a boss loses a part of itself and gets faster. It drops a heart then, or a coin if you're at full health. No attack takes more than two hearts.
+
+### Eclipse Hall
 
 ![A cracked black moon with burning eyes and a mouth full of teeth, in front of an eclipse](pictures/eclipse-hall.jpg)
 
-Umbra is a dead moon that swallows suns. It has 30 hearts, shown as a bar at the top. Nobody leaves before the fight is over, so visit the shop first.
+Umbra is a dead moon that swallows suns. Three suns burn in its crown, and they go out one after another.
 
 | Attack | What you see | What to do |
 | --- | --- | --- |
@@ -187,13 +198,22 @@ Umbra is a dead moon that swallows suns. It has 30 hearts, shown as a bar at the
 | **Comets** | It marks the spot where you stand and throws a comet there, later up to three in a row | Move sideways each time |
 | **Gulp** | It opens its mouth, breathes in and bites | Throw the sun inside for three damage and it chokes. Otherwise get out of its lane before it bites. |
 
-Three suns burn in its crown. It loses one at two thirds of its health and one at one third. Each time it gets faster and drops a heart, or a coin if you're at full health.
+### Daybreak Roof
 
-Beating Umbra earns 50 XP, four coins, two hearts and a treasure. Then the portal to the next morning opens.
+![A giant weathercock on a roof spreads his wings between hovering feathers](pictures/daybreak-roof.jpg)
+
+Kukurigu has turned in the wind on this roof for a hundred years. Now he has woken up and won't let the morning come. With every heart he loses it gets a little lighter, and he loses his tail feathers two by two.
+
+| Attack | What you see | What to do |
+| --- | --- | --- |
+| **Peck** | A red lane, then he leaps at you, later up to three times in a row | Get out of the lane. After the last peck his beak is stuck in the roof, so keep throwing. |
+| **Crow** | He breathes in and his throat fills up like a balloon | Burst it with the sun for three damage. Otherwise he crows two to four walls of noise, and you have to stand in the hole of each. |
+| **Feathers** | Three to five feathers hang in the air and take aim one after another | Leave the red beam and turn around each time |
+| **Arrow** | The arrow he sits on grows and swings over the roof, later up to three times | Wait for **Jump!** and press **Space** |
 
 ### The next morning
 
-The portal leads to the first room of a new floor, where no room stands where it stood the day before. Both vaults pay again and your powers are ready to use again. You keep your hearts, coins, XP, items and pills. Later days are harder: the first room already has two or three monsters, the last one has four, everybody has one heart more each day, and the boss ten.
+Beating a boss earns 50 XP, four coins, two hearts and a treasure. Then a portal opens to the next morning and the first room of a new floor, where no room stands where it stood the day before and the other boss waits at the end. Both vaults pay again and your powers are ready to use again. You keep your hearts, coins, XP, items and pills. Later days are harder: the first room already has two or three monsters, the last one has four, everybody has one heart more each day, and the boss ten.
 
 ## Pills
 
@@ -255,7 +275,7 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 
 | Script | What it makes |
 | --- | --- |
-| `jelly.py`, `moth.py`, `crab.py`, `squid.py` | The four small monsters |
+| `jelly.py`, `moth.py`, `crab.py`, `squid.py`, `toad.py`, `bat.py`, `puffer.py`, `cinder.py` | The eight monsters |
 | `jaws.py` | Their mouths |
 | `wave.py` | The crab's wave |
 | `glasshouse.py` | The Glasshouse, its pond, the garden behind it and the butterflies |
@@ -265,15 +285,16 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 | `glass_looks.py`, `court_looks.py`, `forge_looks.py`, `temple_looks.py` | What the second and third look of each room add |
 | `vaults.py` | Sun Vault and Thorn Vault |
 | `greenroom.py` | The Green Room and its shopkeeper |
-| `eclipse.py` | Eclipse Hall |
+| `eclipse.py`, `roof.py` | Eclipse Hall and Daybreak Roof |
 | `traps.py` | The five traps |
-| `treasures.py` | The portal frame, its emblems and everything you can pick up |
+| `treasures.py`, `items.py` | The portal frame, its emblems and everything you can pick up |
 | `glove.py` | Your glove |
+| `rooster.py` | Kukurigu and the feathers he shoots |
 | `umbra.py` | Umbra, its hands and its crown |
 
 Umbra is the one thing that isn't a toy. [clay.py](Sculpt/clay.py) shapes it on a grid, carves folds, veins and craters into a very fine surface, then bakes that detail into the textures of a much lighter model. That takes several minutes. Add `--draft` for a quick, coarser result.
 
-The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd). What each look changes stands at the top of the room's script, for example [moon_court.gd](Game/moon_court.gd), and the names and colors of all places are in [places.gd](Game/places.gd).
+The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd). What each look changes stands at the top of the room's script, for example [moon_court.gd](Game/moon_court.gd), and the names and colors of all places are in [places.gd](Game/places.gd). The small pictures of the items come from [portraits.gd](Sculpt/portraits.gd).
 
 Almost every sound comes from a script in [Audio](Audio), and the scripts need nothing but Python. Run one to make all of its sounds again, or name the ones you want: `python3 Audio/finds.py coins chest`.
 
@@ -283,12 +304,12 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `finds.py` | Coins, hearts, items, the chest and the crystal |
 | `gates.py` | Portals, one figure for each room and the morning |
 | `powers.py` | Powers, pills and the shield |
-| `attacks.py` | Fireballs, bubbles, waves, comets and teeth |
+| `attacks.py` | Fireballs, bubbles, waves, curtains, spikes, embers and teeth |
 | `traps.py` | The five traps, from waking up to lying down |
 | `steps.py` | Your steps on stone, wood and wet mosaic |
 | `menus.py` | The shop and the pause menu |
 | `hits.py`, `deaths.py` | Hits and deaths |
-| `umbra.py` | The boss's voice |
+| `umbra.py`, `kukurigu.py` | The voices of the two bosses |
 
 Coins, latches, clicks and steps start from real recordings: [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) by Kenney, both free of any conditions (CC0). [foley.gd](Game/foley.gd) decides when each sound plays and how loud it is.
 
