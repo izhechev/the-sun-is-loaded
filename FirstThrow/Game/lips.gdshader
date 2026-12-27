@@ -1,5 +1,6 @@
 shader_type spatial;
-render_mode diffuse_burley, specular_schlick_ggx, depth_draw_never;
+render_mode specular_schlick_ggx, depth_draw_never;
+#include "res://bubble.gdshaderinc"
 #include "res://lips.gdshaderinc"
 void vertex() {
 	float a = UV.x;
@@ -11,11 +12,12 @@ void vertex() {
 }
 void fragment() {
 	float b = UV.y;
-	vec3 tone = mix(inner,skin,smoothstep(.10,.62,b));
-	tone *= mix(.30,1.,smoothstep(.0,.16,b));
-	tone *= .90+.20*noise(vec2(UV.x*190.,b*5.));
+	vec3 n = normalize(NORMAL);
+	float edge = 1.-clamp(dot(n,VIEW),0.,1.);
+	vec3 tone = mix(inner,skin,smoothstep(.06,.42,b));
 	ALBEDO = mix(tone,vec3(1.,.8,.6),flash*.5);
-	ROUGHNESS = mix(.42,.62,smoothstep(.1,.6,b));
-	SPECULAR = .30*smoothstep(.02,.20,b);
-	ALPHA = 1.-smoothstep(.56,1.,b);
+	EMISSION = tone*(.12+.4*edge*edge)+mix(tone,vec3(1.),.55)*window_light(n,VIEW)*.42*smoothstep(.12,.30,b);
+	ROUGHNESS = .30;
+	SPECULAR = .42*smoothstep(.02,.20,b);
+	ALPHA = 1.-smoothstep(.62,1.,b);
 }

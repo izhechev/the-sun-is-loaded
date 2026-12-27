@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://by0ey7ryywfwo"
-path="res://.godot/imported/orangery.glb-1a1680285aaf6b0825067a7fc3715bdf.scn"
+uid="uid://c4odnglyn8kck"
+path="res://.godot/imported/wave.glb-1d2a36495b2e612324fa49fb5c7ad1f5.scn"
 
 [deps]
 
-source_file="res://art/orangery.glb"
-dest_files=["res://.godot/imported/orangery.glb-1a1680285aaf6b0825067a7fc3715bdf.scn"]
+source_file="res://art/wave.glb"
+dest_files=["res://.godot/imported/wave.glb-1d2a36495b2e612324fa49fb5c7ad1f5.scn"]
 
 [params]
 

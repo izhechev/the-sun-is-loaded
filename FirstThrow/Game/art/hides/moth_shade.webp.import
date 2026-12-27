@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnwa4okrehsne"
-path="res://.godot/imported/moth_relief.webp-202f123464a0c31b43bfbbc6e6eb86b5.ctex"
+uid="uid://cx1hcd1o6prwe"
+path="res://.godot/imported/moth_shade.webp-0685bbc84cab80c4bef6e5ee2150845b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/hides/moth_relief.webp"
-dest_files=["res://.godot/imported/moth_relief.webp-202f123464a0c31b43bfbbc6e6eb86b5.ctex"]
+source_file="res://art/hides/moth_shade.webp"
+dest_files=["res://.godot/imported/moth_shade.webp-0685bbc84cab80c4bef6e5ee2150845b.ctex"]
 
 [params]
 
@@ -21,7 +21,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

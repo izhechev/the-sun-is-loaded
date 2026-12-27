@@ -1,24 +1,14 @@
-# The jelly. One body that turns into whatever its room is made of: a rose, moonlight, molten rock or deep sea.
-# Its paint is not a colour but three numbers (how light, how much vein, how much freckle); gel.gdshader turns them
-# into the colours of the room. evil_face.gd adds the lids and the mouth.
+# The jelly: a gumdrop as big as you are. One body that turns into whatever its room is made of: a rose, moonlight, lava or deep sea.
+# Its paint is not a colour but three numbers (how light, how deep, how pale); gel.gdshader turns them into the colours
+# of the room and lets bubbles rise inside. evil_face.gd adds the lids and the mouth.
 import sys
-from kit import *
-from clay import *
+from bubble import *
 
 DRAFT = '--draft' in sys.argv
-STEP = .013 if DRAFT else .0066
+STEP = .014 if DRAFT else .0080
 rng = np.random.default_rng(31)
-EYE = (.286, .118, .625)
-SHELL, CORE = np.array([.70, .857, .75]), np.array([0, -.235, .009])     # the face, as evil_face.gd knows it
-
-
-def soft(a, b, x):
-    k = np.clip((x-a)/(b-a), 0, 1)
-    return k*k*(3-2*k)
-
-
-def warp(p, amount, size, seed):
-    return p+amount*np.stack([noise(p, size, 2, .5, seed+i*7) for i in range(3)], 1)
+EYE = (.300, .135, .660)
+SHELL, CORE = np.array([.80, .80, .80]), np.array([0, -.18, 0])     # the face, as evil_face.gd knows it
 
 
 def dome(a, y, out=0.):
@@ -27,152 +17,104 @@ def dome(a, y, out=0.):
     return np.array([CORE[0]+(SHELL[0]*k+out)*sin(a), y, CORE[2]+(SHELL[2]*k+out)*cos(a)])
 
 
-BLISTERS, LIGHTS = [], []
+# Bubbles stuck to it, three at a time: which way they face, how high, how big.
+PEARLS = [(dome(a, y, -r*.22), r) for a, y, r in (
+    (1.10, .12, .125), (1.27, .29, .072), (.95, .30, .050), (2.05, .24, .135), (2.27, .05, .080), (1.82, .06, .058), (3.05, .20, .120), (2.86, .40, .070), (3.30, .38, .052),
+    (-1.13, .20, .110), (-1.32, .03, .078), (-.95, .36, .056), (-2.0, .12, .130), (-2.2, .32, .078), (-1.78, .32, .054))]
 
 
 def bell():
-    c = Clay((-1.0, -.86, -1.0), (1.0, .82, 1.0), STEP).egg(CORE, SHELL)
-    c.field(lambda x, y, z: -(y+.33), k=.05, op=KEEP)
-    # The hem: it runs down like wax, in long and short drips. Short in front, so the mouth stays free.
-    n = 26
+    c = Clay((-1.12, -.90, -1.12), (1.12, .84, 1.12), STEP).egg(CORE, SHELL)
+    c.field(lambda x, y, z: -(y+.38), k=.12, op=KEEP)
+    # The hem: thick icing that runs down in fat drops. Short in front, so the mouth stays free.
+    n = 11
     for i in range(n):
-        a = tau*i/n+rng.uniform(-.05, .05)
-        front = soft(1.0, .45, abs((a+pi) % tau-pi))
-        l = rng.uniform(.07, .27)*(1-.66*front)
-        r = rng.uniform(.050, .082)*(1-.22*front)
-        # In front they start below the mouth.
-        p = [dome(a, -.10-.20*front, -.02), dome(a, -.27-.06*front, .035-.022*front), dome(a, -.36, .060-.020*front), dome(a, -.385-l*.55, .070+l*.06), dome(a, -.385-l, .055)]
-        c.rope(p, [.050, r*1.15, r*1.05, r*.62, r*.50], k=.055, n=16)
-        c.egg(dome(a, -.385-l-.004, .055), r*.58, k=.02)
-        LIGHTS.append(dome(a, -.385-l-.004, .055))
-    c.egg((0, -.60, 0), (.60, .44, .62), k=.05, op=CUT)
+        a = tau*i/n
+        front = soft(1.30, .55, abs((a+pi) % tau-pi))
+        l = (.16, .24, .15, .29, .12, .25, .13, .27, .16, .22, .28)[i]*(1-.60*front)
+        r = (.158, .172, .150, .170, .152, .168, .150, .172, .152, .166, .160)[i]*(1-.10*front)
+        c.rope([dome(a, -.22-.12*front, -.135), dome(a, -.36, -.080), dome(a, -.42-l*.5, -.030), dome(a, -.42-l, -.020)], [r*.92, r, r*.90, r], k=.085, n=18)
+    c.egg((0, -.68, 0), (.54, .44, .56), k=.08, op=CUT)
     for s in (-1, 1):
-        # Sockets with swollen rims, and a heavy fold over each eye, low in the middle.
-        c.egg((s*.286, .118, .640), (.200, .222, .17), k=.035, op=CUT)
-        c.rope([(s*.030, .165, .735), (s*.14, .255, .730), (s*.30, .345, .650), (s*.47, .405, .490), (s*.58, .40, .28)], [.036, .066, .074, .060, .025], k=.045, n=24)
-        c.rope([(s*.06, .305, .690), (s*.20, .395, .630), (s*.36, .455, .490)], [.014, .034, .018], k=.04, n=14)
-        c.rope([(s*.095, -.035, .745), (s*.24, -.105, .715), (s*.42, -.075, .590), (s*.53, .035, .460)], [.012, .030, .036, .016], k=.035, n=16)
-        c.rope([(s*.17, -.135, .725), (s*.34, -.165, .660), (s*.47, -.120, .560)], [.010, .024, .012], k=.03, n=14)
-        # Folds that run from the corner of the mouth down to the hem.
-        c.rope([(s*.335, -.105, .665), (s*.385, -.20, .655), (s*.375, -.31, .665)], [.008, .024, .012], k=.03, n=12)
-    # Pleats over the back and the sides.
-    for i in range(15):
-        a = 1.02+(tau-2.04)*i/14
-        p = [dome(a+.10*sin(t*3+i), .56-.86*t, .004) for t in np.linspace(0, 1, 8)]
-        c.rope(p, [.006, .020, .028, .032, .034, .034, .030, .02], k=.05, n=20)
-    # Blisters. Some of them glow.
-    for i in range(34):
-        a, y = rng.uniform(-pi, pi), rng.uniform(.02, .56)
-        if abs(a) < .75 and y < .46:
-            continue
-        r = rng.uniform(.018, .052)*(1-.3*(abs(a) < 1.2))
-        p = dome(a, y)
-        c.egg(p, (r, r, r), k=.012 if r > .03 else .02)
-        if r > .030:
-            BLISTERS.append((p, r))
+        # Hollows for the eyes, a fat brow over each one, low in the middle, and round cheeks.
+        c.egg((s*EYE[0], EYE[1], EYE[2]+.045), (.232, .250, .20), k=.06, op=CUT)
+        c.rope([dome(s*.10, .235, .030), dome(s*.28, .345, .050), dome(s*.50, .430, .040), dome(s*.70, .455, .005)], [.074, .108, .110, .076], k=.060, n=24)
+        c.egg(dome(s*.64, -.135, -.050), (.135, .110, .115), k=.09)
+    pearls(c, PEARLS, .016)
     return c
 
 
 def petal():
-    """A tongue of flesh with a comb along its edge, half a metre tall. It grows up and curls forward at the tip."""
-    c = Clay((-.26, -.12, -.30), (.26, .70, .26), STEP*.9)
-    t = np.linspace(0, 1, 9)
-    spine = np.c_[.020*np.sin(t*6), t*.56, -.10*np.sin(t*pi)+.10*t**3]
-    wide = .135*np.sin(pi*np.clip(t*.86+.14, 0, 1))**.75+.012
-    for i in range(26):
-        k = i/25*8; j = min(int(k), 7); f = k-j
-        p = spine[j]*(1-f)+spine[j+1]*f; w = wide[j]*(1-f)+wide[j+1]*f
-        c.egg(p, (w, .036, .026+.022*(1-i/25)), k=.020)
-    c.rope(spine, [.052, .050, .044, .038, .032, .026, .020, .015, .008], k=.030, n=24)
-    for i in range(3, 24, 2):
-        k = i/25*8; j = min(int(k), 7); f = k-j
-        p = spine[j]*(1-f)+spine[j+1]*f; w = wide[j]*(1-f)+wide[j+1]*f
-        for s in (-1, 1):
-            q = p+np.array([s*w*.93, 0, 0])
-            l = .055*rng.uniform(.7, 1.35)
-            c.rope([q-np.array([s*.02, 0, 0]), q+np.array([s*l*.7, l*.55, .012]), q+np.array([s*l*.95, l*1.35, .035])], [.022, .013, .003], k=.012, n=8)
+    """One drop of its crown. It stands up like whipped cream and leans over at the tip."""
+    c = Clay((-.26, -.20, -.26), (.26, .76, .30), STEP*.9)
+    t = np.linspace(0, 1, 14)
+    path = np.c_[.0*t, -.02+t*.47, -.045*np.sin(t*pi)+.120*np.clip(t-.45, 0, 1)**1.6*2.0]
+    r = np.interp(t, [0, .25, .50, .75, 1.], [.150, .188, .176, .134, .092])
+    c.rope(path, r, n=40)
     return c
 
 
 def arm():
-    """One arm, hanging down and out along +X, with a ruffle on both sides and a sting at the end."""
-    c = Clay((-.18, -.66, -.20), (.42, .12, .20), STEP*.9)
-    path = [(-.01, .06, 0), (.03, -.10, 0), (.095, -.24, .01), (.165, -.37, 0), (.255, -.465, -.012), (.315, -.440, -.01)]
-    c.rope(path, [.092, .088, .070, .050, .030, .006], n=28)
-    p = smooth_path(path, 28)
-    for i in range(3, 25):
-        r = np.interp(i, [0, 6, 12, 18, 24, 28], [.092, .088, .070, .050, .030, .006])
-        for s in (-1, 1):
-            w = np.array([.25*sin(i*2.1), .0, s]); w /= np.linalg.norm(w)
-            l = .045*(1-.5*i/28)*(1+.55*sin(i*1.9+s))
-            c.rope([p[i]+w*r*.72, p[i]+w*(r+l*.55), p[i]+w*(r+l)+np.array([0, -.022, 0])], [.024, .016, .006], k=.018, n=6)
-    for i in range(5, 24, 3):
-        r = np.interp(i, [0, 6, 12, 18, 24, 28], [.092, .088, .070, .050, .030, .006])
-        c.egg(p[i]+np.array([r*.80, r*.30, 0]), r*.34, k=.014)
+    """One arm: a short, thick tentacle that hangs down and out along +X and ends in a ball."""
+    c = Clay((-.20, -.70, -.22), (.52, .16, .22), STEP*.9)
+    path = [(-.02, .05, 0), (.02, -.10, 0), (.085, -.25, 0), (.180, -.365, 0), (.300, -.395, 0)]
+    c.rope(path, [.110, .116, .100, .084, .082], n=30)
+    c.egg((.318, -.392, 0), .102, k=.04)
+    for i, (x, y) in enumerate(((-.075, -.12), (-.040, -.265), (.050, -.400))):
+        c.egg((x+.0, y, 0), .046-.006*i, k=.012)
     return c
 
 
 def skirt():
-    """What you see under the hem: ragged inner folds."""
-    c = Clay((-.72, -.66, -.72), (.72, -.10, .72), STEP)
-    for i in range(22):
-        a = tau*i/22
-        l = .12+.10*abs(sin(i*2.7))
-        w = .50+.045*(-1)**i
-        c.rope([(w*sin(a), -.18, w*cos(a)), ((w+.02)*sin(a), -.33, (w+.02)*cos(a)), ((w-.02)*sin(a+.04), -.36-l, (w-.02)*cos(a+.04))], [.070, .056, .010], k=.05, n=10)
+    """What you see under the hem: a smooth inner bag."""
+    c = Clay((-.76, -.70, -.76), (.76, -.06, .76), STEP)
+    c.egg((0, -.28, 0), (.60, .25, .62))
+    for i in range(9):
+        a = tau*(i+.5)/9
+        c.egg((.42*sin(a), -.40, .43*cos(a)), (.150, .150, .150), k=.06)
     return c
 
 
-# ---------------------------------------------------------------- the fine surface
+# ---------------------------------------------------------------- paint
 
 def finish(h, passes, kind):
     for _ in range(passes):
         h.split()
-    v = h.v
+    v, n = h.v, h.normal()
+    wide = h.height(60)
+    # How light the paint is: it runs from a light crown to a deep hem, and every swelling carries its own light.
+    light = .50+.13*n[:, 1]
+    deep, pale = np.zeros(len(v)), np.zeros(len(v))
     if kind == 'bell':
-        lip = np.sqrt((v[:, 0]/.36)**2+((v[:, 1]+.145)/.155)**2)
-        calm = np.where(v[:, 2] > .3, soft(.85, 1.35, lip), 1.)
-    else:
-        lip, calm = np.full(len(v), 9.), np.ones(len(v))
-    fold = ridges(v*np.array([1., .62, 1.]), .26, 3, .5, 61)
-    f1, _, name, _ = cells(v, .040, 62, .95)
-    vein_at = np.abs(noise(warp(v, .06, .2, 63), .24, 3, .55, 64))
-    vein = np.exp(-(vein_at/.026)**2)
-    fine = np.exp(-(np.abs(noise(v, .085, 2, .5, 65))/.05)**2)
-    h.push(calm*(.0065*fold+.0060*vein+.0020*fine+.0040*noise(v, .055, 3, .55, 66)+.0040*np.exp(-(f1/.0095)**2)*(name > .55)))
-    tall, wide = h.height(8), h.height(44)
-    n = h.normal()
-    # How light the paint is: light on top and on every swelling, dark in the folds and toward the hem.
-    light = .46+.20*n[:, 1]+.12*noise(v, .4, 3, .5, 67)
-    if kind == 'bell':
-        light += .16*soft(-.25, .55, v[:, 1])-.10*soft(-.30, -.55, v[:, 1])
-    if kind == 'petal':
-        light += .30*soft(.10, .60, v[:, 1])-.12
-    if kind == 'arm':
-        light += .10-.20*soft(-.05, -.50, v[:, 1])
-    if kind == 'skirt':
-        light -= .20
-    light += .24*np.clip(wide/.035, 0, 1)+.13*np.clip(tall/.006, 0, 1)
-    light -= .42*np.clip(-wide/.026, 0, 1)+.20*np.clip(-tall/.005, 0, 1)
-    accent = np.clip(vein*.75*calm+.35*fine*calm*soft(.1, .4, noise(v, .3, 2, .5, 68)), 0, 1)
-    pale = soft(.0125, .0085, f1)*(name > .62)*calm*(1. if kind != 'skirt' else .3)
-    if kind == 'bell':
+        light += .20*soft(-.10, .62, v[:, 1])-.17*soft(-.16, -.46, v[:, 1])+.20*soft(-.56, -.74, v[:, 1])
+        for p, r in PEARLS:
+            k = soft(1.22, .92, near(v, p, r))
+            light = light+(.84-light)*k*.7; pale = np.maximum(pale, .22*k)
         for s in (-1, 1):
-            d = np.sqrt(((v[:, 0]-s*EYE[0])/.245)**2+((v[:, 1]-EYE[1])/.265)**2)
-            light = light*(1-.80*soft(1.10, .70, d)*(v[:, 2] > .2))
-            pale = pale*(1-soft(1.3, 1.0, d)*(v[:, 2] > .2))
-        light = light*(1-.45*soft(1.25, .7, lip)*(v[:, 2] > .3))
-    fire = np.zeros(len(v))
-    if kind == 'bell':
-        for p, r in BLISTERS:
-            fire = np.maximum(fire, .85*soft(1.25, .55, np.linalg.norm(v-p, axis=1)/r))
-        for p in LIGHTS:
-            fire = np.maximum(fire, .70*soft(.075, .020, np.linalg.norm(v-p, axis=1)))
-    if kind == 'arm':
-        fire = np.maximum(fire, .80*soft(.075, .015, np.linalg.norm(v-np.array([.315, -.440, -.01]), axis=1)))
+            # A deeper ring around the eyes, and warm cheeks.
+            d = np.sqrt(((v[:, 0]-s*EYE[0])/.258)**2+((v[:, 1]-EYE[1])/.275)**2)
+            deep = np.maximum(deep, .62*soft(1.18, .80, d)*(v[:, 2] > .2))
+            light += .12*soft(1.2, .2, near(v, dome(s*.64, -.13, .06), .20))
     if kind == 'petal':
-        fire = np.maximum(fire, .55*soft(.40, .64, v[:, 1])*soft(.02, .05, np.abs(v[:, 0])))
-    h.tone = np.clip(np.stack([light, accent, pale], 1), 0, 1); h.extra = {'fire': np.clip(fire, 0, 1)}
+        light += .10+.30*soft(.10, .56, v[:, 1])
+        pale = .55*soft(.36, .60, v[:, 1])
+    if kind == 'arm':
+        light += .02-.10*soft(.05, -.25, v[:, 1])+.34*soft(.16, .34, v[:, 0])
+        pale = .45*soft(.20, .36, v[:, 0])
+        for x, y in ((-.075, -.12), (-.040, -.265), (.050, -.400)):
+            pale = np.maximum(pale, .5*soft(1.2, .9, near(v, (x, y, 0), .05)))
+    if kind == 'skirt':
+        light -= .22; deep = np.full(len(v), .45)
+    light -= .16*np.clip(-wide/.05, 0, 1)
+    glow = np.zeros(len(v))
+    if kind == 'bell':
+        for p, r in PEARLS:
+            glow = np.maximum(glow, .55*soft(1.1, .5, near(v, p, r)))
+    if kind == 'petal':
+        glow = .60*soft(.40, .62, v[:, 1])
+    if kind == 'arm':
+        glow = .60*soft(.24, .38, v[:, 0])
+    h.tone = np.clip(np.stack([light, deep, pale], 1), 0, 1); h.extra = {'glow': np.clip(glow, 0, 1)}
     return h
 
 
@@ -180,38 +122,38 @@ def finish(h, passes, kind):
 
 def parts(fine):
     out = {}
-    for key, clay, faces in (('bell', bell(), 10000), ('petal', petal(), 1400), ('arm', arm(), 1500), ('skirt', skirt(), 1800)):
-        h = clay.hide(); h.smooth(1)
+    for key, clay, faces in (('bell', bell(), 13000), ('petal', petal(), 1100), ('arm', arm(), 1300), ('skirt', skirt(), 1600)):
+        h = clay.hide(); h.smooth(3)
         light = lighten(h, faces)
         out[key] = [finish(h, fine, key), light]
     return out
 
 
-# Where the petals grow, how far they lean, how tall and how wide they are.
-PETALS = ((-.255, .42, -.09, .80, .86, 1.0), (-.151, .495, -.055, .38, 1.06, .96), (.021, .562, -.052, -.06, 1.20, 1.05), (.179, .479, -.084, -.46, 1.02, .98), (.253, .423, -.122, -.86, .84, 1.0))
+# Where the drops of the crown grow, how far they lean, how tall and how wide they are.
+PETALS = ((-.330, .390, -.09, .88, .82, .88), (-.180, .490, -.055, .44, 1.00, .96), (.008, .545, -.050, -.03, 1.18, 1.06), (.198, .485, -.078, -.48, .98, .98), (.334, .390, -.115, -.92, .80, .88))
 
 
 def grown(lean, tall, wide):
     def fn(v):
-        q = v*np.array([wide, tall, 1.])
+        q = v*np.array([wide, tall, wide])
         return np.c_[q[:, 0]*cos(lean)-q[:, 1]*sin(lean), q[:, 0]*sin(lean)+q[:, 1]*cos(lean), q[:, 2]]
     return fn
 
 
 def hung(i):
     a = pi/2+tau*i/7
-    k = (.92, 1.04, 1.12, .95, 1.0, 1.10, .98)[i]
+    k = (.92, 1.02, 1.08, .95, 1.0, 1.06, .98)[i]
     return lambda v: np.c_[v[:, 0]*cos(a)-v[:, 2]*sin(a), v[:, 1]*k, v[:, 0]*sin(a)+v[:, 2]*cos(a)]
 
 
 if __name__ == '__main__':
     fig = Figure('Jelly', 1024)
-    p = parts(0 if DRAFT else 1)
+    p = parts(0)
     fig.say('sculpted', {k: len(h.f)//1000 for k, (h, _) in p.items()})
     for h, value in zip((p['bell'][0], p['skirt'][0]), shaded([p['bell'][0], p['skirt'][0]], .40, 20, 4)):
-        h.extra['open'] = h.extra['shut'] = value
+        h.extra['open'] = value
     for k, reach in (('petal', .16), ('arm', .14)):
-        h = p[k][0]; h.extra['open'] = h.extra['shut'] = shaded([h], reach, 20, 4)[0]
+        h = p[k][0]; h.extra['open'] = shaded([h], reach, 20, 4)[0]
     fig.say('shade')
     keep = seen([[(p[k][1].v, p[k][1].f) for k in ('bell', 'skirt')]], wide=1.6, tall=.9, columns=11)
     fig.node('Bell'); fig.node('Petticoat')
@@ -228,9 +170,9 @@ if __name__ == '__main__':
     for s in (-1, 1):
         n = 'L' if s < 0 else 'R'
         fig.node('Eye'+n, (s*EYE[0], EYE[1], EYE[2]))
-        more.append(('Eye'+n, ball('Sclera', .164, .189, .117, '#ffffff', 32, 20)))
+        more.append(('Eye'+n, ball('Sclera', .200, .220, .140, '#ffffff', 36, 24)))
     # The small round mouth it makes when it is squashed flat.
     fig.node('Mouth')
-    more.append(('Mouth', ball('Ink', .062, .074, .030, '#2a0a1c', 20, 12).move(0, -.13, .752)))
-    fig.unwrap(4); fig.bake(); fig.save_maps(True)
+    more.append(('Mouth', ball('Ink', .062, .074, .030, '#2a0a1c', 20, 12).move(0, -.13, .760)))
+    fig.unwrap(4); fig.bake(('open', 'glow'), False); fig.save_skin(True); fig.polish()
     fig.write('jelly.glb', more)

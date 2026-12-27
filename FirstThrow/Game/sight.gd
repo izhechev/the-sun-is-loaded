@@ -1,10 +1,10 @@
 extends Control
 
 const Trim := preload("res://trim.gd")
-const OUTLINE := Color("16222e")
+const OUTLINE := Trim.NIGHT
 const HONEY := Color("ffd16e")
 const LIGHT := Color("fff7db")
-const FIRE := Color("c13726")
+const FIRE := Trim.RED
 var mouse_at := Vector2.ZERO
 var mouse_inside := false
 var warned := false
@@ -107,7 +107,7 @@ func _draw() -> void:
 		var now := wave_time < .52
 		if now:
 			var wide := Trim.key_width("Space",30.)+12.+Trim.wide(Trim.TITLE,"Jump!",30)
-			Trim.panel(self,Rect2(p-Vector2(wide*.5+18.,25),Vector2(wide+36.,50)),17,Color("7dffe6"),Color("0b3f44ee"))
+			Trim.panel(self,Rect2(p-Vector2(wide*.5+18.,25),Vector2(wide+36.,50)),20,Color("7dffe6"),Color("13626aee"))
 			Trim.key(self,p+Vector2(-wide*.5,-15),"Space",30.)
 			Trim.say(self,Trim.TITLE,p+Vector2(-wide*.5+Trim.key_width("Space",30.)+12.,11),"Jump!",30,Color("a8fff0"))
 		else:
@@ -136,22 +136,26 @@ func _draw() -> void:
 		draw_circle(p,r+1.,HONEY,true,-1,true)
 		draw_circle(p,r-2.,FIRE,true,-1,true)
 		draw_arc(p,r+3.,-PI*.5,-PI*.5+TAU*(1.-progress),64,LIGHT,3.,true)
-		draw_colored_polygon(PackedVector2Array([p+Vector2(-4.4,-13),p+Vector2(4.4,-13),p+Vector2(2.4,3),p+Vector2(-2.4,3)]),LIGHT)
-		draw_circle(p+Vector2(0,10),3.6,LIGHT,true,-1,true)
+		stick(p+Vector2(0,-10),p+Vector2(0,1),6.6,LIGHT)
+		draw_circle(p+Vector2(0,10),3.9,LIGHT,true,-1,true)
 	if not mouse_inside:
 		return
+	# One fat ring with a dot in it.
 	var tint := HONEY if ready_to_throw else Color("83ffdc")
-	var r := 10. if ready_to_throw else 8.
-	for j in 4:
-		var a := PI*.5*j
-		draw_arc(mouse_at,r,a+.24,a+1.33,12,OUTLINE,4.2,true)
-		draw_arc(mouse_at,r,a+.24,a+1.33,12,tint,2.,true)
-		var heading := Vector2.from_angle(a)
-		draw_line(mouse_at+heading*7.,mouse_at+heading*15.,OUTLINE,3.,true)
-		draw_line(mouse_at+heading*7.,mouse_at+heading*14.,LIGHT,1.55,true)
-		if hit_left>.0:
-			var corner := Vector2.from_angle(a+PI*.25)
-			var spread := 15.+(.15-hit_left)*56.
-			draw_line(mouse_at+corner*spread,mouse_at+corner*(spread+8.),LIGHT,3.,true)
-	draw_circle(mouse_at,2.4,OUTLINE,true,-1,true)
-	draw_circle(mouse_at,1.35,LIGHT,true,-1,true)
+	var r := 11. if ready_to_throw else 8.5
+	draw_arc(mouse_at,r,0.,TAU,40,OUTLINE,7.4,true)
+	draw_arc(mouse_at,r,0.,TAU,40,tint,3.6,true)
+	if hit_left > 0.:
+		for j in 4:
+			var way := Vector2.from_angle(PI*.5*j+PI*.25)
+			var spread := 18.+(.15-hit_left)*56.
+			stick(mouse_at+way*spread,mouse_at+way*(spread+7.),8.,OUTLINE)
+			stick(mouse_at+way*spread,mouse_at+way*(spread+7.),4.6,LIGHT)
+	draw_circle(mouse_at,4.,OUTLINE,true,-1,true)
+	draw_circle(mouse_at,2.3,LIGHT,true,-1,true)
+
+# A line with round ends.
+func stick(from: Vector2, to: Vector2, wide: float, tint: Color) -> void:
+	draw_line(from,to,tint,wide,true)
+	for p in [from,to]:
+		draw_circle(p,wide*.5,tint,true,-1,true)

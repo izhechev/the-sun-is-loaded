@@ -1,54 +1,53 @@
 shader_type sky;
-// Above the clouds. By day a low golden sun; in totality a black sky with sunset all the way around.
+render_mode use_half_res_pass;
+// Above the clouds. By day a low golden sun; in totality a dark violet sky with sunset all the way around.
 uniform float dawn = 1.;
 const vec3 SUN = vec3(0.,.0604,-.99817);
-float hash(vec2 p) { return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-float noise(vec2 x) {
-	vec2 i = floor(x), f = fract(x);
-	f = f*f*(3.-2.*f);
-	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
+float dice(vec2 p) {
+	vec3 q = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+	q += dot(q,q.yzx+33.33);
+	return fract((q.x+q.y)*q.z);
 }
-float cloud(vec2 p) { return noise(p)*.52+noise(p*2.1+7.)*.27+noise(p*4.3+3.)*.14+noise(p*9.1)*.07; }
 void sky() {
-	vec3 d = EYEDIR;
-	float y = d.y;
-	float near = acos(clamp(dot(d,SUN),-1.,1.));
-	// Night in the middle of the day.
-	vec3 dark = mix(vec3(.040,.046,.086),vec3(.004,.005,.014),smoothstep(.0,.55,y));
-	dark += vec3(1.25,.36,.10)*.66*exp(-abs(y-.004)*27.)+vec3(.50,.17,.13)*.24*exp(-abs(y-.03)*9.);
-	dark += vec3(.30,.34,.46)*.40*exp(-near*2.6);
-	for (int i=0;i<2;i++) {
-		vec2 st = vec2(atan(d.x,-d.z)*(i==0 ? 66. : 31.),asin(clamp(y,-1.,1.))*(i==0 ? 66. : 31.));
-		vec2 cell = floor(st);
-		vec2 at = vec2(hash(cell+3.),hash(cell+7.))*.6+.2;
-		float r = length((fract(st)-at)*vec2(max(.2,cos(asin(clamp(y,-1.,1.)))),1.));
-		dark += mix(vec3(.7,.82,1.),vec3(1.,.82,.7),hash(cell+13.))*smoothstep(i==0 ? .08 : .06,0.,r)*step(.80,hash(cell+float(i)*31.))*smoothstep(.10,.32,y)*(i==0 ? .9 : 1.9);
+	if (AT_HALF_RES_PASS || AT_CUBEMAP_PASS) {
+		vec3 d = EYEDIR;
+		float y = d.y;
+		float turn = atan(d.x,-d.z);
+		float near = acos(clamp(dot(d,SUN),-1.,1.));
+		vec3 dark = mix(vec3(.78,.27,.24),vec3(.17,.075,.30),smoothstep(-.02,.16,y));
+		dark = mix(dark,vec3(.022,.016,.080),smoothstep(.12,.70,y));
+		for (int i=0;i<2;i++) {
+			vec2 st = vec2(turn*(i==0 ? 15. : 7.),y*(i==0 ? 15. : 7.)); vec2 id = floor(st);
+			vec2 at = vec2(dice(id+3.1),dice(id+7.7))*.6+.2;
+			float r = length((fract(st)-at)*vec2(max(.25,cos(y*1.3)),1.)), much = dice(id+float(i)*31.);
+			dark = mix(dark,mix(vec3(.62,.72,1.1),vec3(1.1,.85,.62),dice(id+13.)),smoothstep(.055*(.5+much),.035*(.5+much),r)*step(.62,much)*smoothstep(.10,.26,y));
+		}
+		vec3 day = mix(vec3(1.05,.55,.30),vec3(.36,.50,.86),smoothstep(-.02,.30,y));
+		day = mix(day,vec3(.070,.22,.66),smoothstep(.24,.85,y));
+		day += vec3(.42,.24,.06)*(.5*smoothstep(.62,.60,near)+.5*smoothstep(.40,.385,near));
+		// The sea of clouds under the rock: rows of round backs, each nearer and lower than the one behind it.
+		for (int i=0;i<5;i++) {
+			float k = float(i);
+			float wide = .16+.13*k*k*.35+.05*k;
+			float s = turn/6.2831853*floor(6.2831853/wide)+.37*k+TIME*.004*(1.+k);
+			float back = -9., n = floor(s);
+			for (int j=-1;j<=1;j++) {
+				float x = s-n-float(j)-.5;
+				float r = .62+.22*dice(vec2(mod(n+float(j),floor(6.2831853/wide)),k));
+				back = max(back,sqrt(max(0.,r*r-x*x))*wide*.62);
+			}
+			float top = .020-.055*k-.030*k*k+back;
+			float soft = .004+.004*k;
+			float up = clamp((y-(top-back*1.1))/max(back,.02),0.,1.);
+			vec3 night_ = mix(vec3(.13,.085,.30),mix(vec3(.62,.30,.42),vec3(.30,.20,.52),k/4.),up);
+			vec3 light_ = mix(vec3(.62,.38,.52),mix(vec3(1.20,.82,.58),vec3(1.05,.80,.86),k/4.),up);
+			dark = mix(dark,night_,smoothstep(top+soft,top,y));
+			day = mix(day,light_,smoothstep(top+soft,top,y));
+		}
+		vec3 c = mix(dark,day,dawn);
+		c = mix(c,vec3(2.3,1.55,.62),smoothstep(.192,.184,near)*smoothstep(0.,.25,dawn)*step(.012,y));
+		COLOR = c;
+	} else {
+		COLOR = HALF_RES_COLOR.rgb;
 	}
-	vec3 day = mix(vec3(.92,.50,.24),vec3(.30,.42,.62),smoothstep(.0,.34,y));
-	day = mix(day,vec3(.060,.16,.44),smoothstep(.24,.85,y));
-	day += vec3(1.1,.52,.16)*exp(-near*3.6)*.62+vec3(1.1,.66,.24)*exp(-max(0.,near-.18)*13.)*.55;
-	// Thin streaks high up.
-	vec2 high = d.xz/max(y,.06);
-	float wisp = smoothstep(.50,.82,cloud(high*vec2(.55,1.6)+4.))*smoothstep(.03,.22,y);
-	day = mix(day,vec3(1.05,.70,.50),wisp*.55);
-	dark = mix(dark,vec3(.10,.085,.17),wisp*.5);
-	// The sea of clouds under the rock.
-	if (y < .035) {
-		float far = max(.012,.035-y);
-		vec2 p = d.xz/far*.34;
-		float c = cloud(p*1.1);
-		float lit = clamp((c-cloud(p*1.1+vec2(0.,.30)))*3.+.5,0.,1.);
-		float puff = smoothstep(.22,.72,c);
-		float haze = smoothstep(.0,.30,far);
-		vec3 sea = mix(vec3(.30,.20,.29),vec3(1.02,.66,.44),puff*.55+lit*.5);
-		day = mix(day,mix(sea,sea*vec3(.62,.60,.82),haze),smoothstep(.012,.05,far));
-		vec3 deep = mix(vec3(.020,.022,.050),vec3(.26,.25,.36),puff*.45+lit*.45);
-		deep += vec3(.34,.13,.09)*lit*exp(-far*9.);
-		dark = mix(dark,deep,smoothstep(.012,.05,far));
-	}
-	vec3 c = mix(dark,day,dawn);
-	// The sun itself, a little smaller than the head that covers it.
-	float disc = 1.-smoothstep(.186,.190,near);
-	c = mix(c,mix(vec3(2.1,1.12,.36),vec3(2.9,2.1,1.0),smoothstep(.186,.03,near)),disc*smoothstep(0.,.25,dawn));
-	COLOR = c;
 }

@@ -29,6 +29,26 @@ def ease(a, b, x):
     return t*t*(3-2*t)
 
 
+LEVEL = [1.]
+
+
+class coarse:
+    """`with coarse(.5):` makes round things out of half as many pieces, for whatever stands far away."""
+
+    def __init__(self, k):
+        self.k = k
+
+    def __enter__(self):
+        LEVEL.append(LEVEL[-1]*self.k)
+
+    def __exit__(self, *_):
+        LEVEL.pop()
+
+
+def lod(n, least=6):
+    return max(least, int(round(n*LEVEL[-1])))
+
+
 class Shape:
     """A bundle of surfaces, each with one finish. Transforms return a new bundle."""
 
@@ -118,6 +138,7 @@ def grid(finish, fn, nu, nv, colour, close_u=False, close_v=False, smooth=True):
 def lathe(finish, profile, colour, n=32, flutes=0, depth=0., arc=tau, start=0., cap=True, flute_range=None):
     """Turn (radius, height) pairs around Y. Colour may be one value or one per profile point."""
     closed = arc >= tau-1e-6
+    n = n if flutes else lod(n)
     m = n if closed else n+1
     v, c = [], []
     per_row = isinstance(colour, (list, tuple)) and not isinstance(colour, str) and len(colour) == len(profile) and not isinstance(colour[0], (int, float))
@@ -180,6 +201,7 @@ def smooth_path(points, n):
 
 def tube(finish, path, radius, colour, n=10, closed=False, cap=True):
     p, t, a, b = frames(path, closed)
+    n = min(n, lod(n))
     r = np.broadcast_to(np.asarray(radius, float), (len(p),))
     v = []
     for i in range(len(p)):
@@ -250,6 +272,7 @@ def box(finish, w, h, d, colour, bevel=.02):
 
 def ball(finish, rx, ry, rz, colour, n=24, m=14, low=-1., high=1.):
     """Ellipsoid, or a slice of one between two latitudes (-1 bottom, 1 top)."""
+    n, m = lod(n), min(m, lod(m, 5))
     rows = [low+(high-low)*j/m for j in range(m+1)]
     v = []
     for t in rows:
@@ -263,6 +286,7 @@ def ball(finish, rx, ry, rz, colour, n=24, m=14, low=-1., high=1.):
 
 def ring(finish, radius, thick, colour, n=48, m=8, flat=1.):
     """Torus lying flat (axis Y)."""
+    n, m = lod(n, 10), min(m, lod(m, 5))
     return grid(finish, lambda u, w: ((radius+thick*cos(tau*w))*cos(tau*u), thick*flat*sin(tau*w), -(radius+thick*cos(tau*w))*sin(tau*u)), n, m, colour, True, True)
 
 
@@ -408,7 +432,7 @@ class Room:
         base = np.zeros(3) if parent is None else self.pivot(parent)
         return base+np.array(at, float)
 
-    def write(self, file, reach=1.3, samples=48, sharp=38., bake=True, no_bake=('Glow', 'Glass', 'Beam', 'Flame')):
+    def write(self, file, reach=1.3, samples=48, sharp=80., bake=True, no_bake=('Glow', 'Glass', 'Beam', 'Flame')):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         scene = bpy.context.scene
         empties = {}

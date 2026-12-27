@@ -19,8 +19,8 @@ func setup(model: Node3D, eyes: Array[Node3D]) -> void:
 	model.add_child(crosses)
 	crosses.hide()
 	var stroke := CapsuleMesh.new()
-	stroke.radius = .032
-	stroke.height = .332
+	stroke.radius = .044
+	stroke.height = .340
 	stroke.radial_segments = 12
 	stroke.rings = 5
 	var ink := StandardMaterial3D.new()

@@ -78,7 +78,11 @@ func _ready() -> void:
 	add_child(body)
 	body.add_child(skull)
 	var paints := {}
-	model = Decor.place(body,preload("res://art/umbra.glb"),paints,{"Gilt":{"rough":.32,"grain":.20,"glow":.06},"Glow":{"power":1.4}})
+	model = Decor.place(body,preload("res://art/umbra.glb"),paints,{"Glow":{"power":1.4}})
+	# His gold is worn, unlike everything else in the game.
+	var gold: ShaderMaterial = paints["Gilt"]
+	gold.shader = preload("res://carved.gdshader")
+	Decor.tune(gold,{"metal":.94,"rough":.32,"shine":.5,"grain":.20,"glow":.06})
 	cracks = paints["Glow"]
 	for entry in [["Crust",{"rough":.80,"shine":.28,"rim":.55,"least":.04}],["Flesh",{"rough":.30,"shine":.55,"soak":.55,"least":.10}],["Teeth",{"rough":.26,"shine":.55,"soak":.30,"under":Vector3(1.,.62,.36),"least":.16}],["Claw",{"rough":.70,"shine":.36,"rim":.40,"least":.08}],["Cords",{"rough":.28,"shine":.55,"soak":.6,"least":.12,"strung":true}]]:
 		hides[entry[0]] = Decor.hide("umbra",entry[1].merged({"hinge":HINGE,"made":WIDE,"gullet":THROAT}))

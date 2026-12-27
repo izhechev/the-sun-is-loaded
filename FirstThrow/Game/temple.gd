@@ -1,29 +1,34 @@
 extends Node3D
 # A drowned sanctuary. The set is modelled in Sculpt/temple.py; the water, the floor and the fish are shaders.
 # It has three looks: sunlit water, the black abyss and a forest of kelp (Sculpt/temple_looks.py).
-const Shapes = preload("res://shapes.gd")
 const Decor := preload("res://decor.gd")
-const TURNS := [Basis.IDENTITY,Basis(Vector3(.075,.040,.095),Vector3(.020,.075,.120),Vector3(.030,.075,.230)),Basis(Vector3(.52,.34,.07),Vector3(.26,.50,.12),Vector3(.02,.13,.15))]
+const TURNS := [Basis.IDENTITY,Basis(Vector3(.055,.045,.13),Vector3(.035,.060,.17),Vector3(.015,.060,.20)),Basis(Vector3(.62,.46,.12),Vector3(.22,.34,.08),Vector3(-.04,.06,.10))]
 const LOOKS := [{},{
-	"Skin": {"dye":Basis(Vector3(.55,.10,.75),Vector3(.05,.80,.55),Vector3(.10,.55,1.)),"glow":1.15},
+	"Skin": {"dye":Basis(Vector3(.85,.08,.60),Vector3(.05,.80,.55),Vector3(.10,.55,1.)),"glow":.62},
 	"Glow": {"dye":Basis(Vector3(.10,.25,.45),Vector3(.10,.45,.40),Vector3(.10,.35,.50))},
-	"Gilt": {"dye":Basis(Vector3(.16,.14,.12),Vector3(.10,.16,.14),Vector3(.06,.10,.16))},
-	"Key": {"light_color":Color("9cc2ff"),"light_energy":2.3},
-	"Rim": {"light_color":Color("b45cff"),"light_energy":1.5},
-	"Pearls": {"tint":Vector3(.20,.55,.9),"power":.7},
-	"Specks": {"tint":Vector3(.25,.95,1.),"power":2.6,"wind":Vector3(.03,-.10,.02)},
-	"Lamps": {"modulate":Color("2f6cff"),"strength":.8},
+	"Gilt": {"dye":Basis(Vector3(.30,.22,.20),Vector3(.14,.20,.20),Vector3(.06,.10,.20))},
+	"Leaf": {"dye":Basis(Vector3(.05,.20,.30),Vector3(.03,.20,.22),Vector3(.02,.10,.20))},
+	"Floor": {"daylight":.25},
+	"Key": {"light_color":Color("9cb4ff"),"light_energy":1.5},
+	"Rim": {"light_color":Color("b45cff"),"light_energy":.8},
+	"Pearls": {"tint":Vector3(.30,.62,1.),"power":.9},
+	"Specks": {"tint":Vector3(.25,.95,1.),"power":2.2,"wind":Vector3(.03,-.10,.02)},
+	"Lamps": {"modulate":Color("4a7cff"),"strength":.7},
 	"Beams": {"power":0.},
 },{
-	"Key": {"light_color":Color("ffe09a"),"light_energy":2.7},
-	"Rim": {"light_color":Color("b8e04a"),"light_energy":1.9},
-	"Leaf": {"dye":Basis(Vector3(1.2,.75,.10),Vector3(.30,.85,.08),Vector3(.05,.10,.10))},
+	"Key": {"light_color":Color("ffe9a8"),"light_energy":1.6},
+	"Rim": {"light_color":Color("c8f05a"),"light_energy":.8},
+	"Leaf": {"dye":Basis(Vector3(1.1,.62,.10),Vector3(.40,.70,.08),Vector3(.05,.10,.10))},
 	"Skin": {"dye":Basis(Vector3(1.05,.12,.04),Vector3(.20,.90,.10),Vector3(.10,.05,.45))},
+	"Gloss": {"dye":Basis(Vector3(.90,.35,.08),Vector3(.20,.50,.10),Vector3(-.04,.10,.16))},
+	"Gilt": {"dye":Basis(Vector3(.90,.62,.10),Vector3(.10,.20,.05),Vector3(.0,.0,.10))},
+	"Stone": {"dye":Basis(Vector3(.52,.50,.24),Vector3(.20,.36,.16),Vector3(-.03,.05,.16))},
+	"Floor": {"dye":Basis(Vector3(.85,.20,.08),Vector3(.20,.55,.10),Vector3(-.02,.10,.20)),"open_sea":Vector3(.10,.42,.30)},
 	"Shoals": {"dye":Basis(Vector3(1.15,.22,.0),Vector3(.42,.22,.0),Vector3(.22,.10,.02)),"glow":.35},
 	"Pearls": {"tint":Vector3(1.,.95,.55)},
 	"Specks": {"tint":Vector3(1.,.85,.35)},
 	"Lamps": {"modulate":Color("ffcf6a"),"strength":.8},
-	"Beams": {"tint":Vector3(1.,.78,.28),"power":.15},
+	"Beams": {"tint":Vector3(1.,.78,.28),"power":.10},
 }]
 var sky := Sky.new()
 var blue := ShaderMaterial.new()
@@ -55,37 +60,33 @@ func _ready() -> void:
 	blue.shader = preload("res://depths.gdshader")
 	sky.sky_material = blue
 	var finishes := {}
-	Decor.place(self,preload("res://art/sunken_temple.glb"),finishes,{"Glow":{"power":2.0},"Skin":{"velvet":.55,"glow":.10},"Leaf":{"sway":2.2},"Stone":{"grain":.26}})
+	Decor.place(self,preload("res://art/sunken_temple.glb"),finishes,{"Glow":{"power":1.3},"Skin":{"glow":.08},"Leaf":{"sway":2.2}})
 	things.merge(finishes)
 	for spot in [[Vector3(0,2.8,-5.),"ffe2ae",3.0,6.5],[Vector3(-4.4,1.4,.6),"58ffd0",2.2,4.],[Vector3(4.4,1.4,.6),"58ffd0",2.2,4.],[Vector3(-6.2,2.0,3.6),"ff8a6a",2.6,5.],[Vector3(6.4,2.0,5.4),"ffb45c",2.8,5.5],[Vector3(0,3.6,11.8),"ffe2ae",2.6,6.5]]:
 		lamps.lights.append(Decor.lamp(self,spot[0],spot[1],spot[2],spot[3]))
 		lamps.own.append([Color(spot[1]),spot[2]])
 	things["Lamps"] = lamps
 	for spot in [[Vector3(-3.4,0,-3.2),1.1],[Vector3(3.0,0,-6.0),1.4],[Vector3(-6.6,0,3.8),1.2],[Vector3(7.0,0,4.4),1.3],[Vector3(.8,0,8.8),1.0]]:
-		beams.append(Decor.beam(self,spot[0]+Vector3(-2.6,11.,-4.4),spot[0],.30,spot[1],Vector3(.52,1.,.84),.050).material_override)
+		beams.append(Decor.beam(self,spot[0]+Vector3(-2.6,11.,-4.4),spot[0],.30,spot[1],Vector3(.52,1.,.84),.035).material_override)
 	var pearl := QuadMesh.new()
-	pearl.size = Vector2(.075,.075)
-	things["Pearls"] = Decor.drift(self,pearl,110,Vector3(-9,-.1,-8),Vector3(18,8.,21),{"wind":Vector3(.02,.42,.0),"stray":Vector3(.16,.05,.16),"facing":true,"bubble":true,"power":1.7,"tint":Vector3(.62,1.,.95),"least":.22}).material_override
+	pearl.size = Vector2(.150,.150)
+	things["Pearls"] = Decor.drift(self,pearl,64,Vector3(-9,-.1,-8),Vector3(18,8.,21),{"wind":Vector3(.02,.42,.0),"stray":Vector3(.16,.05,.16),"facing":true,"bubble":true,"power":1.7,"tint":Vector3(.62,1.,.95),"least":.22}).material_override
 	var speck := QuadMesh.new()
-	speck.size = Vector2(.016,.016)
-	things["Specks"] = Decor.drift(self,speck,120,Vector3(-7,.0,-7),Vector3(14,5.,17),{"wind":Vector3(.03,-.03,.02),"stray":Vector3(.3,.2,.3),"facing":true,"power":1.2,"tint":Vector3(.6,1.,.85),"least":.4}).material_override
+	speck.size = Vector2(.036,.036)
+	things["Specks"] = Decor.drift(self,speck,60,Vector3(-7,.0,-7),Vector3(14,5.,17),{"wind":Vector3(.03,-.03,.02),"stray":Vector3(.3,.2,.3),"facing":true,"power":1.2,"tint":Vector3(.6,1.,.85),"least":.4}).material_override
 	for shoal in [[Vector3(-1.,4.4,-10.),Vector3(6.,1.2,3.),34,1.5],[Vector3(-8.5,3.4,3.),Vector3(2.6,1.0,4.5),22,1.2],[Vector3(8.8,3.0,3.6),Vector3(2.4,.9,4.),20,1.2],[Vector3(0.,4.6,12.5),Vector3(5.5,.9,3.),24,1.3]]:
 		swim(preload("res://art/fish.glb"),shoal[2],shoal[0],shoal[1],shoal[3],0.)
 	swim(preload("res://art/manta.glb"),1,Vector3(0,7.4,1.),Vector3(11.,1.2,11.),1.3,1.)
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(60,60)
-	var floor_mesh := Shapes.model(self,plane,Vector3(0,0,3.8),"21556a")
-	var paint := ShaderMaterial.new()
-	paint.shader = preload("res://tide.gdshader")
-	floor_mesh.material_override = paint
+	things["Floor"] = Decor.plane(self,Vector2(60,60),Vector3(0,0,3.8),preload("res://tide.gdshader"))
 	for i in 2:
 		var lamp := DirectionalLight3D.new()
 		lamp.rotation_degrees = Vector3(-42,-30,0) if i==0 else Vector3(-25,156,0)
-		lamp.light_energy = 1.95 if i==0 else 2.1
+		lamp.light_energy = 1.45 if i==0 else .75
 		lamp.light_color = Color("fff3d8") if i==0 else Color("6ff0ff")
 		lamp.shadow_enabled = i==0
 		lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		lamp.directional_shadow_max_distance = 20.
+		lamp.shadow_blur = 3.
 		add_child(lamp)
 		things["Key" if i == 0 else "Rim"] = lamp
 	hide()
@@ -110,7 +111,7 @@ func wear(look: int) -> void:
 			part.visible = i == look
 
 func abyss() -> void:
-	only[1].append(Decor.place(self,preload("res://art/leviathan.glb"),{},{"Bone":{"night":.75,"night_low":Vector3(.004,.010,.022),"night_high":Vector3(.10,.22,.34),"velvet":.7}}))
+	only[1].append(Decor.place(self,preload("res://art/leviathan.glb"),{},{"Bone":{"dye":Basis(Vector3(.10,.10,.24),Vector3(.05,.10,.22),Vector3(.02,.08,.24)),"velvet":.9}}))
 	var blooms := [[Vector3(-2.5,4.6,-3.6),1.25,0],[Vector3(2.9,5.5,-4.4),1.7,1],[Vector3(-6.0,3.4,-2.6),1.0,1],[Vector3(6.1,3.2,-2.0),1.15,0],[Vector3(.4,6.7,-8.5),2.1,0],[Vector3(-7.4,5.2,1.6),1.5,0],[Vector3(7.6,4.8,2.4),1.4,1],[Vector3(-3.6,6.4,3.8),1.0,1],[Vector3(3.4,6.6,5.6),1.1,0],[Vector3(-9.2,6.0,-7.),2.3,1],[Vector3(9.6,6.6,-7.6),2.4,0],[Vector3(-4.6,5.4,11.6),1.6,0],[Vector3(4.8,5.0,12.2),1.5,1],[Vector3(-3.4,2.4,-7.8),.7,0],[Vector3(3.7,2.7,-8.2),.8,1]]
 	for kind in 2:
 		var spots := []
@@ -119,7 +120,7 @@ func abyss() -> void:
 				spots.append(Decor.spot(bloom[0],bloom[0].x,bloom[1]))
 				only[1].append(Decor.lamp(self,bloom[0],["38d8ff","ff4cd0"][kind],1.6*bloom[1],2.6+1.6*bloom[1]))
 		only[1].append(Decor.scatter(self,preload("res://art/medusa.glb"),spots,{"Medusa":{"tint":[Vector3(.08,.72,1.),Vector3(1.,.16,.72)][kind]}}))
-	eye = Decor.place(self,preload("res://art/abyss_eye.glb"),{},{"Glow":{"power":1.7},"Gloss":{"night":.35,"night_low":Vector3(.02,.03,.05),"night_high":Vector3(.40,.46,.50)},"Skin":{"velvet":.6}})
+	eye = Decor.place(self,preload("res://art/abyss_eye.glb"),{},{"Glow":{"power":1.3},"Gloss":{"dye":Basis(Vector3(.62,.02,.05),Vector3(.02,.60,.03),Vector3(.0,.0,.62))},"Skin":{"dye":Basis(Vector3(.60,.0,.0),Vector3(.0,.60,.0),Vector3(.0,.0,.60))}})
 	eye.position = Vector3(0,2.75,-6.2)
 	only[1].append(eye)
 	only[1].append(Decor.lamp(self,Vector3(0,2.75,-4.7),"ff8a2a",2.4,4.6))
@@ -147,9 +148,9 @@ func forest() -> void:
 	var spots := []
 	for at in stems:
 		spots.append(Decor.spot(at-Vector3(0,.05,0),rng.randf()*TAU,rng.randf_range(.90,1.30)))
-	only[2].append(Decor.scatter(self,preload("res://art/kelp_tree.glb"),spots,{"Leaf":{"sway":13.,"glow":.10,"through":.9,"velvet":.2}}))
+	only[2].append(Decor.scatter(self,preload("res://art/kelp_tree.glb"),spots,{"Leaf":{"sway":13.,"glow":.05,"through":.6,"velvet":.2}}))
 	for spot in [Vector3(-1.6,0,-4.6),Vector3(4.6,0,-1.2),Vector3(-4.8,0,1.6)]:
-		only[2].append(Decor.beam(self,spot+Vector3(-2.6,11.,-4.4),spot,.30,1.3,Vector3(1.,.78,.28),.12))
+		only[2].append(Decor.beam(self,spot+Vector3(-2.6,11.,-4.4),spot,.30,1.3,Vector3(1.,.78,.28),.08))
 	swim(preload("res://art/fish.glb"),40,Vector3(1.2,3.0,-5.4),Vector3(5.,.9,2.2),1.9,0.)
 	only[2].append(get_child(get_child_count()-1))
 

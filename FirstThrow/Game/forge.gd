@@ -2,18 +2,14 @@ extends Node3D
 # The place where suns are hammered. The set is modelled in Sculpt/smithy.py; lava, fire and smoke are shaders.
 # It has three looks: lava, the blue fire of the dead, and poison (Sculpt/forge_looks.py).
 const Decor := preload("res://decor.gd")
-# One matrix turns every orange in the room, first to blue and then to green. The smoke over the poison is violet.
-const TURNS := [Basis.IDENTITY,Basis(Vector3(.03,.21,.86),Vector3(.12,.46,.40),Vector3(.30,.30,.78)),Basis(Vector3(.20,.70,.02),Vector3(.18,.46,.10),Vector3(.50,.16,.76))]
-const SMOKE := [Basis.IDENTITY,Basis(Vector3(.04,.24,.62),Vector3(.20,.60,.40),Vector3(.30,.30,.85)),Basis(Vector3(.40,.10,.62),Vector3(.30,.50,.30),Vector3(.60,.20,1.1))]
+# One matrix turns every orange in the room, first to blue and then to green. The violet of the walls stays.
+const TURNS := [Basis.IDENTITY,Basis(Vector3(-.09,.07,.94),Vector3(.52,1.08,.10),Vector3(.09,.03,.57)),Basis(Vector3(.03,.67,.0),Vector3(.98,.60,.05),Vector3(.21,-.17,.89))]
 const LOOKS := [{},{
 	"Sparks": {"tint":Vector3(.12,.62,1.),"power":2.6,"wind":Vector3(.10,.55,.04)},
 	"Key": {"light_color":Color("cfe4ff"),"light_energy":1.05},
 },{
 	"Sparks": {"tint":Vector3(.45,1.,.10),"bubble":true,"power":1.7,"wind":Vector3(.03,.42,.02)},
 	"Key": {"light_color":Color("e4d4ff"),"light_energy":1.10},
-	"Rim": {"light_energy":1.2},
-	"Iron": {"night":.35,"night_low":Vector3(.022,.010,.036),"night_high":Vector3(.30,.18,.44)},
-	"Stone": {"night":.45,"night_low":Vector3(.024,.010,.040),"night_high":Vector3(.34,.20,.50)},
 }]
 var sky := Sky.new()
 var smoke := ShaderMaterial.new()
@@ -33,7 +29,7 @@ func _ready() -> void:
 	smoke.shader = preload("res://smoke_sky.gdshader")
 	sky.sky_material = smoke
 	var finishes := {}
-	var set_piece := Decor.place(self,preload("res://art/ember_forge.glb"),finishes,{"Glow":{"power":2.0,"flicker":.07},"Iron":{"rough":.50,"grain":.42},"Gilt":{"rough":.32}})
+	var set_piece := Decor.place(self,preload("res://art/ember_forge.glb"),finishes,{"Glow":{"power":1.5,"flicker":.05}})
 	things.merge(finishes)
 	for entry in [["GearA",.16],["GearB",-.267],["GearC",-.40],["GearD",-.267],["GearE",.13],["GearF",-.15]]:
 		gears.append(set_piece.find_child(entry[0],true,false))
@@ -46,29 +42,29 @@ func _ready() -> void:
 	mouth.size = Vector2(4.6,4.6)
 	card(mouth,Vector3(0,2.55,-7.25),"res://furnace_fire.gdshader")
 	var stream := CylinderMesh.new()
-	stream.top_radius = .15
-	stream.bottom_radius = .10
+	stream.top_radius = .19
+	stream.bottom_radius = .15
 	stream.height = 3.66
-	stream.radial_segments = 12
+	stream.radial_segments = 16
 	stream.rings = 14
 	pour = card(stream,Vector3(-4.24,2.36,-4.4),"res://pour.gdshader")
 	# Lava falls between the cliffs.
 	for spot in [Vector3(-9.55,3.4,-.6),Vector3(9.55,3.9,.4),Vector3(-9.6,3.0,10.8),Vector3(9.6,3.4,11.4)]:
 		var fall := CylinderMesh.new()
-		fall.top_radius = .42
-		fall.bottom_radius = .62
+		fall.top_radius = .55
+		fall.bottom_radius = .72
 		fall.height = spot.y*2.
 		fall.radial_segments = 14
 		fall.rings = 18
 		var sheet := card(fall,spot,"res://pour.gdshader")
-		sheet.scale.x = .45
+		sheet.scale.x = .60
 		Decor.lamp(self,spot*Vector3(.93,.35,1.),"ff5a1a",3.2,5.5)
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-38,-40,0)
 	key.light_color = Color("ffe0c8")
-	key.light_energy = 1.25
+	key.light_energy = 1.20
 	key.shadow_enabled = true
-	key.shadow_blur = 1.6
+	key.shadow_blur = 2.6
 	key.directional_shadow_max_distance = 16.
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(key)
@@ -76,14 +72,14 @@ func _ready() -> void:
 	var rim := DirectionalLight3D.new()
 	rim.rotation_degrees = Vector3(-18,145,0)
 	rim.light_color = Color("ff6f36")
-	rim.light_energy = 2.0
+	rim.light_energy = .85
 	add_child(rim)
 	things["Rim"] = rim
 	# A little cold light from the smoke hole keeps the iron from turning orange all over.
 	var cold := DirectionalLight3D.new()
 	cold.rotation_degrees = Vector3(-80,30,0)
-	cold.light_color = Color("7f8cff")
-	cold.light_energy = .42
+	cold.light_color = Color("9a8cff")
+	cold.light_energy = .50
 	add_child(cold)
 	Decor.lamp(self,Vector3(0,2.5,-5.0),"ff6420",5.0,8.5)
 	Decor.lamp(self,Vector3(-4.3,2.6,-3.4),"ff8a30",3.4,6.)
@@ -94,8 +90,8 @@ func _ready() -> void:
 	Decor.lamp(self,Vector3(-7.4,3.0,5.0),"ffa040",3.4,5.)
 	Decor.lamp(self,Vector3(0,3.6,11.4),"ff8a3c",2.6,7.)
 	var spark := QuadMesh.new()
-	spark.size = Vector2(.024,.050)
-	things["Sparks"] = Decor.drift(self,spark,170,Vector3(-9,-.1,-7),Vector3(18,8.,21),{"wind":Vector3(.10,.80,.04),"stray":Vector3(.35,.2,.35),"facing":true,"power":3.4,"tint":Vector3(1.,.36,.06),"least":.3}).material_override
+	spark.size = Vector2(.050,.050)
+	things["Sparks"] = Decor.drift(self,spark,90,Vector3(-9,-.1,-7),Vector3(18,8.,21),{"wind":Vector3(.10,.80,.04),"stray":Vector3(.35,.2,.35),"facing":true,"power":3.4,"tint":Vector3(1.,.36,.06),"least":.3}).material_override
 	hide()
 
 # Put on one of the three looks. What only that look needs is built the first time you see it.
@@ -106,7 +102,7 @@ func wear(look: int) -> void:
 		poison()
 	worn = look
 	Decor.dye(self,TURNS[look],only[1]+only[2])
-	smoke.set_shader_parameter("dye",SMOKE[look])
+	smoke.set_shader_parameter("dye",TURNS[look])
 	Decor.wear(things,LOOKS,look)
 	for i in only.size():
 		for part in only[i]:
@@ -118,20 +114,20 @@ func haunt() -> void:
 		for side in [-1.,1.]:
 			var foot := Vector3(at.x*side,.03,at.z)
 			stakes.append(Decor.spot(foot,atan2(-foot.x,6.6-foot.z),1.,0.))
-			var fire := Decor.flame(self,foot+Vector3(0,1.70,.0),Vector2(.62,.80),Vector3(.9,2.1,2.7),Vector3(.04,.42,1.6))
+			var fire := Decor.flame(self,foot+Vector3(0,1.78,.0),Vector2(.62,.80),Vector3(1.0,1.6,1.8),Vector3(.05,.40,1.25))
 			only[1].append(fire)
 			only[1].append(Decor.lamp(self,foot+Vector3(0,2.05,.1),"4fb8ff",1.5,3.2))
-	only[1].append(Decor.scatter(self,preload("res://art/skull_pike.glb"),stakes,{"Glow":{"power":2.6,"tint":Vector3(.5,1.,1.2)},"Iron":{"rough":.5}}))
+	only[1].append(Decor.scatter(self,preload("res://art/skull_pike.glb"),stakes,{"Glow":{"power":1.8}}))
 	only[1].append(Decor.scatter(self,preload("res://art/skull_heap.glb"),[Decor.spot(Vector3(-6.95,.20,3.0),.6,1.15),Decor.spot(Vector3(6.95,.20,2.75),-.7,1.1),Decor.spot(Vector3(6.9,.22,6.6),-1.4,1.1),Decor.spot(Vector3(-3.6,-.10,-1.15),.3,.95),Decor.spot(Vector3(3.9,-.10,-1.0),-.5,.9)],{}))
 	for haunt_of in HAUNTS:
-		var spirit := Decor.place(self,preload("res://art/ghost.glb"),{},{"Ghost":{"power":1.9}})
+		var spirit := Decor.place(self,preload("res://art/ghost.glb"),{},{})
 		spirit.scale = Vector3.ONE*float(haunt_of[4])
 		ghosts.append(spirit)
 		only[1].append(spirit)
 
 func poison() -> void:
-	only[2].append(Decor.place(self,preload("res://art/poison_forge.glb"),{},{"Glow":{"power":2.2},"Iron":{"rough":.42},"Gilt":{"rough":.30}}))
-	only[2].append(Decor.scatter(self,preload("res://art/slime_barrel.glb"),[Decor.spot(Vector3(-4.75,.05,.35),.5,1.05),Decor.spot(Vector3(-5.35,.22,1.9),1.0,1.1),Decor.spot(Vector3(4.85,.05,.25),-.6,1.05),Decor.spot(Vector3(5.95,.22,1.5),-.4,1.1),Decor.spot(Vector3(6.6,.22,2.7),-1.1,1.1),Decor.spot(Vector3(-6.3,.22,6.2),1.5,1.1),Decor.spot(Vector3(5.9,.22,7.4),-1.8,1.1)],{"Glow":{"power":1.6},"Slime":{"power":.62}}))
+	only[2].append(Decor.place(self,preload("res://art/poison_forge.glb"),{},{"Glow":{"power":1.5}}))
+	only[2].append(Decor.scatter(self,preload("res://art/slime_barrel.glb"),[Decor.spot(Vector3(-4.75,.05,.35),.5,1.05),Decor.spot(Vector3(-5.35,.22,1.9),1.0,1.1),Decor.spot(Vector3(4.85,.05,.25),-.6,1.05),Decor.spot(Vector3(5.95,.22,1.5),-.4,1.1),Decor.spot(Vector3(6.6,.22,2.7),-1.1,1.1),Decor.spot(Vector3(-6.3,.22,6.2),1.5,1.1),Decor.spot(Vector3(5.9,.22,7.4),-1.8,1.1)],{"Glow":{"power":1.4}}))
 	for spot in [Vector3(-3.45,1.5,-1.2),Vector3(3.55,1.4,-1.0),Vector3(7.0,1.4,2.4),Vector3(-7.1,1.4,3.1)]:
 		only[2].append(Decor.lamp(self,spot,"9cff3c",2.2,3.6))
 	only[2].append(Decor.lamp(self,Vector3(-5.5,5.5,4.),"a040ff",3.4,8.))

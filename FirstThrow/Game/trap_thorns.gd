@@ -23,7 +23,7 @@ func _ready() -> void:
 	for i in 2:
 		var bed := Decor.place(self,preload("res://art/thorn_bed.glb"),{},{})
 		bed.position = Vector3(0,.006,ROWS[i])
-		var row := Decor.place(self,preload("res://art/thorn_row.glb"),{},{"Bark":{"glow":.10},"Petal":{"glow":.35}})
+		var row := Decor.place(self,preload("res://art/thorn_row.glb"),{},{"Bark":{"glow":.06},"Petal":{"glow":.15}})
 		row.position = Vector3(0,-2.4,ROWS[i])
 		if i:
 			bed.rotation.y = PI

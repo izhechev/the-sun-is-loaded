@@ -4,11 +4,11 @@ extends Control
 const Trim := preload("res://trim.gd")
 const Places := preload("res://places.gd")
 const Health := preload("res://health.gd")
-const SIZE := Vector2(212,144)
+const SIZE := Vector2(214,146)
 const ROW := 62.
 const REACH := 37.
 const R := 13.5
-const INK := Color("0b1b2d")
+const INK := Trim.NIGHT
 var health: Health
 var current := 1
 var cleared := 0
@@ -49,10 +49,11 @@ func spot(room: int) -> Vector2:
 	var at: int = health.order.size() if room == Health.ECLIPSE else health.order.find(room)
 	return Vector2(26.+at*40.,ROW)
 
+# Every room is one round button in its own colour: full when you have cleared it, a ring when you haven't.
 func _draw() -> void:
 	if health == null:
 		return
-	Trim.panel(self,Rect2(Vector2.ZERO,size),16)
+	Trim.panel(self,Rect2(Vector2.ZERO,size),22)
 	var rooms: Array = health.order+[Health.ECLIPSE]
 	for i in rooms.size()-1:
 		link(spot(rooms[i]),spot(rooms[i+1]),done(rooms[i]))
@@ -62,73 +63,67 @@ func _draw() -> void:
 			rooms.append(side)
 	for room in rooms:
 		var at := spot(room)
-		var hue: Color = Places.ALL[health.place(room)].ink
+		var hue: Color = (Places.ALL[health.place(room)].glow as Color).lerp(Color.WHITE,.15)
 		if not met(room):
-			draw_circle(at,R,INK,true,-1.,true)
-			draw_circle(at,R,Color(Trim.MIST,.45),false,1.5,true)
-			draw_string(Trim.BOLD,at+Vector2(-R,6.),"?",HORIZONTAL_ALIGNMENT_CENTER,R*2.,17,Color(Trim.MIST,.80))
+			draw_circle(at,R-2.,Color("5546a8"),true,-1.,true)
+			draw_string(Trim.NAME,at+Vector2(-R,6.),"?",HORIZONTAL_ALIGNMENT_CENTER,R*2.,17,Trim.MIST)
 			continue
-		var here: bool = room == current
-		if here:
-			for ring in 4:
-				draw_circle(at,R+ring*2.6,Color(hue,.17-.035*ring),true,-1.,true)
-		draw_circle(at,R,INK,true,-1.,true)
-		draw_circle(at,R,hue if here else Color(hue,.62),false,2.6 if here else 1.5,true)
-		icon(room-1,at,hue if here or done(room) else Color(hue,.80))
-		if done(room):
-			var badge := at+Vector2(10.5,9.5)
-			draw_circle(badge,6.2,INK,true,-1.,true)
-			draw_circle(badge,5.,Trim.GOOD,true,-1.,true)
-			draw_polyline(PackedVector2Array([badge+Vector2(-2.4,.1),badge+Vector2(-.6,1.9),badge+Vector2(2.6,-1.9)]),INK,1.6,true)
+		if room == current:
+			draw_circle(at,R+4.,Trim.CREAM,true,-1.,true)
+		draw_circle(at,R,hue,true,-1.,true)
+		if not done(room):
+			draw_circle(at,R-3.4,INK,true,-1.,true)
+		icon(room-1,at,INK if done(room) else hue,hue if done(room) else INK)
 	var words: String = Places.ALL[health.place()].name
 	if day > 1:
 		words += "  ·  Day %d" % day
-	draw_string(Trim.NAME,Vector2(0,132),words,HORIZONTAL_ALIGNMENT_CENTER,size.x,17 if day == 1 else 14,(Places.ALL[health.place()].ink as Color).lerp(Color.WHITE,.35))
+	draw_string(Trim.NAME,Vector2(0,134),words,HORIZONTAL_ALIGNMENT_CENTER,size.x,18 if day == 1 else 14,Trim.CREAM)
 
 func link(a: Vector2, b: Vector2, walked: bool) -> void:
 	if walked:
-		draw_line(a,b,Color(Trim.GOLD,.95),2.6,true)
-	else:
-		draw_dashed_line(a,b,Color(Trim.MIST,.42),2.,4.,true,true)
+		draw_line(a,b,Trim.CREAM,5.,true)
+		return
+	for i in 3:
+		draw_circle(a.lerp(b,.38+.12*i),2.2,Color("7a6cd8"),true,-1.,true)
 
-func icon(i: int, at: Vector2, tint: Color) -> void:
-	draw_set_transform(at,0.,Vector2.ONE*.71)
-	var o := Vector2.ZERO
+# One flat shape for each room. `hole` is the colour behind it.
+func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
+	draw_set_transform(at,0.,Vector2.ONE*.66)
 	match i:
 		0:
-			draw_polyline(PackedVector2Array([o+Vector2(-9,8),o+Vector2(-9,-2),o+Vector2(0,-10),o+Vector2(9,-2),o+Vector2(9,8),o+Vector2(-9,8)]),tint,2.4,true)
-			draw_line(o+Vector2(0,-9),o+Vector2(0,8),tint,2.,true)
-			draw_line(o+Vector2(-9,1),o+Vector2(9,1),tint,1.6,true)
+			# Glasshouse: an arched window.
+			draw_circle(Vector2(0,-2),8.5,tint,true,-1.,true)
+			draw_rect(Rect2(-8.5,-2,17,11),tint)
+			draw_line(Vector2(0,-9),Vector2(0,9),hole,2.6)
+			draw_line(Vector2(-8,1),Vector2(8,1),hole,2.6)
 		1:
-			draw_circle(o,10.,tint,true,-1.,true)
-			draw_circle(o+Vector2(5,-4),8.8,INK,true,-1.,true)
+			draw_circle(Vector2.ZERO,10.,tint,true,-1.,true)
+			draw_circle(Vector2(5,-4),8.6,hole,true,-1.,true)
 		2:
-			Trim.sun(self,o,12.,tint,tint.lightened(.35),12)
+			draw_circle(Vector2.ZERO,6.6,tint,true,-1.,true)
+			for k in 8:
+				draw_circle(Vector2.from_angle(TAU*k/8.)*10.4,2.2,tint,true,-1.,true)
 		3:
-			draw_colored_polygon(PackedVector2Array([o+Vector2(0,-12),o+Vector2(8,-2),o+Vector2(5,9),o+Vector2(0,13),o+Vector2(-5,9),o+Vector2(-8,-2)]),tint)
-			draw_polyline(PackedVector2Array([o+Vector2(-8,-2),o+Vector2(0,2),o+Vector2(8,-2)]),INK,1.4,true)
-			draw_line(o+Vector2(0,2),o+Vector2(0,12),INK,1.4,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-12),Vector2(8,-2),Vector2(0,12),Vector2(-8,-2)]),tint)
 		4:
-			draw_colored_polygon(PackedVector2Array([o+Vector2(0,-13),o+Vector2(4,-6),o+Vector2(3,-3),o+Vector2(7,-5),o+Vector2(9,3),o+Vector2(6,9),o+Vector2(0,12),o+Vector2(-6,9),o+Vector2(-9,3),o+Vector2(-6,-4),o+Vector2(-3,-1),o+Vector2(-3,-7)]),tint)
-			draw_circle(o+Vector2(0,5),3.6,INK,true,-1.,true)
+			draw_circle(Vector2(0,3.5),7.6,tint,true,-1.,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(-7.2,1),Vector2(0,-13),Vector2(7.2,1)]),tint)
 		5:
-			for k in 7:
-				var a := -PI*.5+(k-3)*.47
-				var way := Vector2.from_angle(a)
-				var side := way.orthogonal()
-				var long := 15.-1.9*absf(k-3)
-				draw_colored_polygon(PackedVector2Array([o+Vector2(0,5),o+Vector2(0,5)+way*long*.5+side*2.1,o+Vector2(0,5)+way*long,o+Vector2(0,5)+way*long*.5-side*2.1]),tint)
-			draw_line(o+Vector2(0,5),o+Vector2(0,12),tint,1.8,true)
+			for k in 5:
+				var way := Vector2.from_angle(-PI*.5+(k-2)*.62)
+				for u in 4:
+					draw_circle(Vector2(0,6)+way*(3.+u*(3.6-.35*absf(k-2))),[2.2,3.0,2.7,1.5][u],tint,true,-1.,true)
+			draw_line(Vector2(0,5),Vector2(0,12),tint,2.6,true)
 		6:
-			for x in [-7,0,7]:
-				draw_line(o+Vector2(x,-5),o+Vector2(x,7),tint,2.)
-			draw_colored_polygon(PackedVector2Array([o+Vector2(-11,-5),o+Vector2(0,-12),o+Vector2(11,-5)]),tint)
-			draw_line(o+Vector2(-11,9),o+Vector2(11,9),tint,2.4,true)
+			# Sunken Temple: a shell.
+			for k in 5:
+				var tip := Vector2(0,8)+Vector2.from_angle(-PI*.5+(k-2)*.46)*13.
+				draw_line(Vector2(0,7),tip,tint,5.4,true)
+				draw_circle(tip,3.1,tint,true,-1.,true)
+			draw_circle(Vector2(0,8),3.4,tint,true,-1.,true)
 		7:
-			# A covered sun with two slanted eyes.
-			draw_colored_polygon(Trim.ring_points(o,12,14.,9.5),tint)
-			draw_circle(o,9.2,INK,true,-1.,true)
+			# The boss: two slanted eyes and a grin.
 			for side in [-1.,1.]:
-				draw_colored_polygon(PackedVector2Array([o+Vector2(side*1.4,-.6),o+Vector2(side*6.8,-4.4),o+Vector2(side*5.6,.8)]),tint)
-			draw_colored_polygon(PackedVector2Array([o+Vector2(-5.6,2.6),o+Vector2(-3.4,5.4),o+Vector2(-1.7,3.2),o+Vector2(0,6.2),o+Vector2(1.7,3.2),o+Vector2(3.4,5.4),o+Vector2(5.6,2.6)]),tint)
+				draw_colored_polygon(PackedVector2Array([Vector2(side*1.6,-1),Vector2(side*9.5,-7),Vector2(side*7.6,1.6)]),tint)
+			draw_colored_polygon(PackedVector2Array([Vector2(-8,4),Vector2(-4.6,9),Vector2(-2.3,5.4),Vector2(0,10),Vector2(2.3,5.4),Vector2(4.6,9),Vector2(8,4)]),tint)
 	draw_set_transform(Vector2.ZERO)

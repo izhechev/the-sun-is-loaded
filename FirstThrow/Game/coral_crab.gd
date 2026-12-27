@@ -30,27 +30,17 @@ func _ready() -> void:
 		for i in 3:
 			legs.append(model.find_child("Leg%s%d" % [side,i],true,false))
 		var socket: Node3D = model.find_child("Eye"+side,true,false)
-		eyeball(socket,Vector3(.175,.173,.150))
-		face.add_eye(socket,Vector3.ZERO,Vector3(.177,.175,.153),Color(1.,.50,.03),Face.leather(),Color("8e1a24"),Color("2c0710"))
-	hides = {
-		"Shell":Decor.hide("crab",{"rough":.40,"shine":.55,"rim":.26,"rim_tone":Vector3(.45,.80,.95),"least":.08}),
-		"Coral":Decor.hide("crab",{"rough":.80,"shine":.20,"rim":.20,"rim_tone":Vector3(1.,.72,.55),"soak":.30,"under":Vector3(1.,.42,.25),"least":.14})}
+		face.add_ball(socket,Vector3.ZERO,Vector3(.195,.200,.165))
+		face.add_eye(socket,Vector3.ZERO,Vector3(.198,.203,.168),Color(1.,.68,.04),face.eyelid(),Color("ff5a48"),Color("6a1228"))
+	hides = {"Skin":Decor.skin("crab",{"rim_tone":Vector3(1.,.72,.60)})}
 	Decor.dress(model,hides)
-	face.add_mouth(model.find_child("CrabBody",true,false),preload("res://art/jaws_crab.glb"),Vector2(0,.005),.27,Vector3(.72,.50,.585),Vector3(0,-.03,0),
-		{"stand":.010,"gape":.85,"curve":.40,"skin":Vector3(.110,.014,.020),"inner":Vector3(.070,.005,.010),"room":Vector3(.20,.50,.56)})
+	face.add_mouth(model.find_child("CrabBody",true,false),preload("res://art/jaws_crab.glb"),Vector2(0,.010),.300,Vector3(.80,.56,.62),Vector3(0,-.03,0),
+		{"stand":.010,"gape":.80,"curve":.40,"rest":.80,"skin":Vector3(.62,.018,.050),"inner":Vector3(.16,.006,.030)})
 	add_child(face)
 	add_child(wave)
-	var breaker := PlaneMesh.new()
-	breaker.size = Vector2(6.4,1.24)
-	breaker.subdivide_width = 100
-	breaker.subdivide_depth = 20
-	var swell := Shapes.model(wave,breaker,Vector3(0,0,-.52),"46fcff")
-	var foam := ShaderMaterial.new()
-	foam.shader = preload("res://breaker.gdshader")
-	swell.material_override = foam
-	for i in 38:
-		var bead := Shapes.ball(wave,Vector3((i-19)*.151,.54+.12*sin(i*1.72),-.38+.19*cos(i)),.014+.031*absf(sin(i*3.4)),"baffff")
-		bead.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var water := ShaderMaterial.new()
+	water.shader = preload("res://breaker.gdshader")
+	Decor.place(wave,preload("res://art/wave.glb"),{"Sea":water,"Foam":water})
 	drops = Shapes.make_glints(self,16)
 	hide()
 

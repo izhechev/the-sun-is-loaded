@@ -1,18 +1,20 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, blend_mix, depth_prepass_alpha;
-varying float ridge;
-void vertex(){
-	float x=VERTEX.x;
-	float u=UV.y;
-	ridge=sin(7.*x+TIME*4.)*.52+sin(11.*x-TIME*3.)*.28+sin(23.*x+TIME)*.2;
-	VERTEX.y=.045+(.48+.09*ridge)*pow(sin(u*3.141592*.84),2.);
-	VERTEX.z+=.08*ridge+.19*sin(u*6.28);
+render_mode unshaded;
+// The crab's wave, water and foam. It rolls: every lobe rises and sinks in its turn. Colour comes from Sculpt/wave.py.
+#include "res://bubble.gdshaderinc"
+void vertex() {
+	float beat = sin(TIME*7.+VERTEX.x*4.9);
+	VERTEX.y *= 1.+.07*beat;
+	VERTEX.z += .035*beat*smoothstep(.1,.5,VERTEX.y);
 }
-void fragment(){
-	float u=UV.y;
-	float foam=smoothstep(.57,.78,u+.125*ridge+.04*sin(UV.x*205.+TIME*8.));
-	vec3 col=mix(vec3(.006,.16,.51),vec3(.01,1.25,1.18),u);
-	col+=vec3(.12,.49,.5)*pow(abs(sin(u*11.+ridge+TIME*3.)),8.);
-	ALBEDO=mix(col,vec3(1.75,2.,1.9),foam);
-	ALPHA=smoothstep(0.,.26,u)*.94;
+void fragment() {
+	vec4 paint = clamp(COLOR,0.,1.);
+	vec3 tone = paint.rgb*paint.rgb;
+	vec3 n = normalize(NORMAL);
+	float up = normalize((INV_VIEW_MATRIX*vec4(n,0.)).xyz).y;
+	float edge = 1.-clamp(dot(n,VIEW),0.,1.);
+	float foam = smoothstep(.40,.60,tone.r);
+	vec3 water = tone*(.95+.45*smoothstep(-.5,.9,up)+.5*edge*edge);
+	vec3 froth = mix(vec3(.62,.90,1.25),vec3(1.62),smoothstep(-.75,.55,up))*mix(.80,1.,paint.a)+vec3(.8)*window_light(n,VIEW);
+	ALBEDO = mix(water,froth,foam);
 }

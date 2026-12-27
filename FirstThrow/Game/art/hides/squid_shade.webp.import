@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3efrs7u4e30f"
-path="res://.godot/imported/squid_relief.webp-119445daa4f58cc2391611ed2e083090.ctex"
+uid="uid://bfyiuu64ei4ig"
+path="res://.godot/imported/squid_shade.webp-d79cfeced2ce7486150f809addbe6a11.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/hides/squid_relief.webp"
-dest_files=["res://.godot/imported/squid_relief.webp-119445daa4f58cc2391611ed2e083090.ctex"]
+source_file="res://art/hides/squid_shade.webp"
+dest_files=["res://.godot/imported/squid_shade.webp-d79cfeced2ce7486150f809addbe6a11.ctex"]
 
 [params]
 
@@ -21,7 +21,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

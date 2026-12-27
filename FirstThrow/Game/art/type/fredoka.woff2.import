@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dhdqq4xugdme5"
-path="res://.godot/imported/fraunces.woff2-22e81f38e5c98062cd91c048cf11d299.fontdata"
+uid="uid://ddcqspsvo7u0r"
+path="res://.godot/imported/fredoka.woff2-f94282ba2503d74bb74c77501314bd79.fontdata"
 
 [deps]
 
-source_file="res://art/type/fraunces.woff2"
-dest_files=["res://.godot/imported/fraunces.woff2-22e81f38e5c98062cd91c048cf11d299.fontdata"]
+source_file="res://art/type/fredoka.woff2"
+dest_files=["res://.godot/imported/fredoka.woff2-f94282ba2503d74bb74c77501314bd79.fontdata"]
 
 [params]
 

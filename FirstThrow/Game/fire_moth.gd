@@ -47,9 +47,8 @@ func _ready() -> void:
 	var model: Node3D = preload("res://art/moth.glb").instantiate()
 	body.add_child(model)
 	hides = {
-		"Chitin":Decor.hide("moth",{"rough":.44,"shine":.50,"rim":.22,"rim_tone":Vector3(1.,.55,.25),"least":.10}),
-		"Fur":Decor.hide("moth",{"rough":.92,"shine":.10,"rim":.50,"rim_tone":Vector3(1.,.66,.34),"soak":.25,"under":Vector3(1.,.45,.15),"least":.16}),
-		"Wing":Decor.hide("moth",{"rough":.70,"shine":.25,"flutter":.075,"root":.75,"through":.55,"flicker":.55,"power":1.5,"least":.3},true)}
+		"Skin":Decor.skin("moth",{"rim_tone":Vector3(1.,.72,.60)}),
+		"Wing":Decor.skin("moth",{"rim_tone":Vector3(1.,.85,.45),"rim":.55,"inner":.26,"flutter":.060,"root":.75,"flicker":1.})}
 	Decor.dress(model,hides)
 	# The abdomen curls forward like a wasp's when it takes aim.
 	tail = model.find_child("Tail",true,false)
@@ -62,12 +61,12 @@ func _ready() -> void:
 		for i in 3:
 			legs.append(model.find_child("Leg%s%d" % [side,i],true,false))
 	for side in [-1,1]:
-		var eye := Vector3(.213*side,.275,.425)
-		var size := Vector3(.155,.172,.112)
-		oval(body,eye,size,"17060f")
-		face.add_eye(body,eye,size*1.01,Color(1.,.46,.02),face.leather(),Color("5e2a34"),Color("1c0713"),Color(1.,.10,.01))
-	face.add_mouth(body,preload("res://art/jaws_moth.glb"),Vector2(0,.085),.205,Vector3(.48,.42,.37),Vector3(0,.20,.12),
-		{"gape":.70,"curve":.36,"skin":Vector3(.060,.016,.030),"inner":Vector3(.045,.004,.012),"room":Vector3(.85,.42,.18)})
+		var eye := Vector3(.222*side,.285,.400)
+		var size := Vector3(.178,.184,.150)
+		face.add_ball(body,eye,size)
+		face.add_eye(body,eye,size*1.015,Color(1.,.60,.03),face.eyelid(),Color("b03a6a"),Color("3a0c30"),Color(1.,.10,.01))
+	face.add_mouth(body,preload("res://art/jaws_moth.glb"),Vector2(0,.075),.235,Vector3(.50,.45,.42),Vector3(0,.21,.08),
+		{"gape":.62,"curve":.36,"rest":.80,"skin":Vector3(.22,.020,.090),"inner":Vector3(.070,.004,.030)})
 	add_child(face)
 	oval(missile,Vector3.ZERO,Vector3.ONE*.225,"ff3904",2.)
 	oval(missile,Vector3(0,0,.075),Vector3.ONE*.181,"ffda49",3.)
@@ -149,8 +148,8 @@ func stalk(dt: float, viewer: Vector3, aim := 0., strike := 0.) -> void:
 		var pluck := sin(age*.9-i*.8)
 		legs[i].rotation = Vector3(.10*pluck-.55*hold+.50*clap,side*(.08*pluck-.20*hold),side*(.10*sin(age*.6+i)+.22*hold-.30*clap))
 	# The fire in its wings wakes up while it takes aim.
-	hides["Wing"].set_shader_parameter("power",.78+.75*hold+.8*flinch)
-	hides["Chitin"].set_shader_parameter("power",.9+2.2*hold+1.5*clap)
+	hides["Wing"].set_shader_parameter("glow",.60+.75*hold+.8*flinch)
+	hides["Skin"].set_shader_parameter("glow",.8+1.6*hold+1.2*clap)
 	for paint in hides.values():
 		paint.set_shader_parameter("hit",flare())
 	face.express(nerves,viewer,flare()*.45)

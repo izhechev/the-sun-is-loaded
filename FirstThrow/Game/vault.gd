@@ -1,14 +1,16 @@
 extends Node3D
 signal beat
-# One rotunda, two moods: the Sun Vault in full light, and the same room eclipsed and overgrown.
+# One round hall, two moods: the Sun Vault in full light, and the same room when its sun has gone out and roses grow in it.
 const Decor := preload("res://decor.gd")
+const DARK := Basis(Vector3(.16,.03,.26),Vector3(.14,.08,.28),Vector3(.06,.06,.24))
+const ROSE := Basis(Vector3(.85,.10,.42),Vector3(.15,.12,.30),Vector3(.0,.0,.20))
 var lid: Node3D
 var chest: Node3D
 var jewel: Node3D
 var gold: Node3D
 var sky := Sky.new()
 var night := ShaderMaterial.new()
-var floor_paint := ShaderMaterial.new()
+var floor_paint: ShaderMaterial
 var shell := {}
 var crystals := {}
 var bright: Array[Node3D] = []
@@ -21,42 +23,34 @@ var flare: OmniLight3D
 var shaft: MeshInstance3D
 
 func _ready() -> void:
-	var ground := PlaneMesh.new()
-	ground.size = Vector2(20.,20.)
-	var slab := MeshInstance3D.new()
-	slab.mesh = ground
-	floor_paint.shader = preload("res://vault_floor.gdshader")
-	slab.material_override = floor_paint
-	slab.position = Vector3(0,.004,3.4)
-	add_child(slab)
+	floor_paint = Decor.plane(self,Vector2(20.,20.),Vector3(0,.004,3.4),preload("res://vault_floor.gdshader"))
 	Decor.place(self,preload("res://art/rotunda.glb"),shell)
-	gold = Decor.place(self,preload("res://art/sun_vault.glb"),{},{"Glow":{"power":2.3}})
-	jewel = Decor.place(self,preload("res://art/thorn_vault.glb"),crystals,{"Glow":{"power":2.6}})
+	gold = Decor.place(self,preload("res://art/sun_vault.glb"),{},{"Glow":{"power":1.3}})
+	jewel = Decor.place(self,preload("res://art/thorn_vault.glb"),crystals,{"Glow":{"power":1.5},"Crystal":{"glow":.30,"velvet":1.0}})
 	jewel.name = "Jewel"
 	chest = gold.find_child("Chest",true,false)
 	lid = gold.find_child("Lid",true,false)
 	night.shader = preload("res://vault_sky.gdshader")
 	sky.sky_material = night
 	for spot in [Vector3(-2.5,1.18,.55),Vector3(2.5,1.18,.55),Vector3(-3.6,1.18,5.6),Vector3(3.6,1.18,5.6)]:
-		bright.append(Decor.flame(self,spot,Vector2(.62,.86)))
-		bright.append(Decor.flame(self,spot+Vector3(.07,.0,.05),Vector2(.42,.62)))
+		bright.append(Decor.flame(self,spot,Vector2(.66,.92),Vector3(1.7,1.15,.30),Vector3(1.25,.30,.03)))
 		bright.append(Decor.lamp(self,spot+Vector3.UP*.55,"ff9a3d",1.9,4.6))
-	bright.append(Decor.beam(self,Vector3(.9,10.4,1.4),Vector3(0,.2,2.42),1.25,2.1,Vector3(1.,.74,.36),.055))
+	bright.append(Decor.beam(self,Vector3(.9,10.4,1.4),Vector3(0,.2,2.42),1.25,2.1,Vector3(1.,.84,.56),.030))
 	var noon := SpotLight3D.new()
 	noon.name = "VaultLight"
 	noon.position = Vector3(1.2,9.6,1.2)
 	noon.spot_range = 16.
 	noon.spot_angle = 48.
 	noon.spot_angle_attenuation = .7
-	noon.light_color = Color("ffd9a0")
-	noon.light_energy = 12.
+	noon.light_color = Color("fff0d0")
+	noon.light_energy = 6.5
 	noon.shadow_enabled = true
-	noon.shadow_blur = 1.6
+	noon.shadow_blur = 2.6
 	add_child(noon)
 	noon.look_at_from_position(noon.position,Vector3(0,.4,2.9),Vector3.FORWARD)
 	bright.append(noon)
-	bright.append(Decor.lamp(self,Vector3(0,3.6,5.2),"ffe0ae",2.6,11.))
-	bright.append(Decor.lamp(self,Vector3(0,4.2,-2.6),"ffb04a",3.4,6.5))
+	bright.append(Decor.lamp(self,Vector3(0,3.6,5.2),"fff0d8",2.0,11.))
+	bright.append(Decor.lamp(self,Vector3(0,4.2,-2.6),"ffc070",1.8,6.5))
 	gloom.append(Decor.beam(self,Vector3(.9,10.4,1.4),Vector3(0,.2,2.42),.9,1.7,Vector3(.95,.16,.80),.07))
 	gloom.append(Decor.lamp(self,Vector3(0,2.1,2.9),"ff2f9c",4.2,6.5))
 	gloom.append(Decor.lamp(self,Vector3(0,5.2,-2.8),"ff3bb4",3.2,7.))
@@ -89,8 +83,8 @@ func enter(dark: bool, claimed: bool) -> void:
 		item.visible = not dark
 	for item in gloom:
 		item.visible = dark
-	for paint in shell.values():
-		paint.set_shader_parameter("night",1. if dark else 0.)
+	for name in shell:
+		shell[name].set_shader_parameter("dye",(ROSE if name == "Gilt" else DARK) if dark else Basis.IDENTITY)
 	floor_paint.set_shader_parameter("night",1. if dark else 0.)
 	night.set_shader_parameter("night",1. if dark else 0.)
 

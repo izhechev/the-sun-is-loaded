@@ -78,19 +78,19 @@ func present() -> void:
 
 func draw_menu() -> void:
 	const WIDE := 306.
-	Trim.panel(menu,Rect2(0,0,WIDE,532),20,Color("b9d96a"),Color("0b221ef2"))
+	Trim.panel(menu,Rect2(0,0,WIDE,532),24,Color("9be84a"),Color("14523af7"))
 	Trim.say(menu,Trim.TITLE,Vector2(22,44),"The Green Room",27,Color("e9f7c9"))
 	Trim.coin(menu,Vector2(WIDE-52.,35),9.5)
 	Trim.say(menu,Trim.BOLD,Vector2(WIDE-37.,41.5),str(coins),19,Trim.CREAM)
-	menu.draw_line(Vector2(22,60),Vector2(WIDE-22.,60),Color("b9d96a55"),1.)
+	menu.draw_line(Vector2(22,60),Vector2(WIDE-22.,60),Color("9be84a55"),3.)
 	for i in STOCK.size():
 		var y := 72.+i*35.5
 		var here := i == selection
 		var able: bool = coins >= PRICES[i]
 		if here:
-			menu.draw_style_box(Trim.box(Color("c6ea72"),11,Color("f0ffc2")),Rect2(12,y,WIDE-24.,33))
+			menu.draw_style_box(Trim.box(Color("c4f05a"),14),Rect2(12,y,WIDE-24.,33))
 		elif i%2 == 1:
-			menu.draw_style_box(Trim.box(Color("ffffff08"),11),Rect2(12,y,WIDE-24.,33))
+			menu.draw_style_box(Trim.box(Color("ffffff0c"),14),Rect2(12,y,WIDE-24.,33))
 		var ink := Color("17301c") if here else (Trim.CREAM if able else Color(Trim.MIST,.62))
 		var at := Vector2(36,y+16.5)
 		match i:
@@ -103,7 +103,7 @@ func draw_menu() -> void:
 		Trim.say(menu,Trim.BOLD,Vector2(58,y+23.),STOCK[i],18,ink)
 		Trim.coin(menu,Vector2(WIDE-52.,y+16.5),7.5,able or here)
 		Trim.say(menu,Trim.BOLD,Vector2(WIDE-39.,y+23.),str(PRICES[i]),18,ink)
-	menu.draw_line(Vector2(22,438),Vector2(WIDE-22.,438),Color("b9d96a55"),1.)
+	menu.draw_line(Vector2(22,438),Vector2(WIDE-22.,438),Color("9be84a55"),3.)
 	var detail: String = DETAILS[selection] if selection < 4 else Health.FEEL[selection-4]
 	Trim.say(menu,Trim.TEXT,Vector2(22,463),note if note else detail,17,Trim.PALE if note else Trim.MIST)
 	var x := 22.
@@ -127,16 +127,8 @@ func _ready() -> void:
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.draw.connect(draw_menu)
 	menu.hide()
-	var ground := PlaneMesh.new()
-	ground.size = Vector2(12.,13.)
-	var parquet := MeshInstance3D.new()
-	parquet.mesh = ground
-	var oak := ShaderMaterial.new()
-	oak.shader = preload("res://parquet.gdshader")
-	parquet.material_override = oak
-	parquet.position = Vector3(0,.004,3.75)
-	add_child(parquet)
-	var room := Decor.place(self,preload("res://art/green_room.glb"),{},{"Glow":{"power":2.1,"flicker":.03}})
+	Decor.plane(self,Vector2(12.,13.),Vector3(0,.004,3.75),preload("res://parquet.gdshader"))
+	var room := Decor.place(self,preload("res://art/green_room.glb"),{},{"Glow":{"power":1.25,"flicker":.03},"Shade":{"glow":.30}})
 	keeper = room.find_child("Keeper",true,false)
 	head = room.find_child("Head",true,false)
 	rest = head.position
@@ -149,31 +141,31 @@ func _ready() -> void:
 		ball.mesh.height = 2.
 		ball.scale = Vector3(.158,.150,.118)
 		var white := StandardMaterial3D.new()
-		white.albedo_color = Color("f0c4b4")
+		white.albedo_color = Color("fff4ec")
 		white.roughness = .2
 		ball.material_override = white
 		head.add_child(ball)
 		ball.position = eye
-		face.add_eye(head,eye,Vector3(.158,.150,.118),Color(.36,.20,.05),face.leather(),Color("9c5932"),Color("4a2214"))
+		face.add_eye(head,eye,Vector3(.158,.150,.118),Color(.36,.20,.05),face.eyelid(),Color("f0a468"),Color("5a2a1a"))
 	var air := ShaderMaterial.new()
 	air.shader = preload("res://room_sky.gdshader")
 	air.set_shader_parameter("warm",Vector3(1.6,.86,.32))
 	air.set_shader_parameter("cool",Vector3(.03,.10,.07))
 	sky.sky_material = air
 	for spot in [Vector3(-.62,2.82,1.95),Vector3(2.02,2.82,1.95)]:
-		Decor.lamp(self,spot,"ffb765",2.2,4.2)
-	Decor.lamp(self,Vector3(.64,2.7,-1.2),"ffab4a",2.4,4.)
-	Decor.lamp(self,Vector3(-3.4,3.0,4.6),"ffb765",2.6,6.)
-	Decor.lamp(self,Vector3(4.2,3.0,4.6),"ffb765",2.6,6.)
+		Decor.lamp(self,spot,"ffd9a0",1.5,4.2)
+	Decor.lamp(self,Vector3(.64,2.7,-1.2),"ffc070",1.4,4.)
+	Decor.lamp(self,Vector3(-3.4,3.0,4.6),"ffd9a0",1.7,6.)
+	Decor.lamp(self,Vector3(4.2,3.0,4.6),"ffd9a0",1.7,6.)
 	Decor.lamp(self,Vector3(5.1,2.8,3.0),"54f0c0",1.2,2.6)
-	Decor.lamp(self,Vector3(0,3.4,8.2),"ffc27a",2.0,6.)
+	Decor.lamp(self,Vector3(0,3.4,8.2),"ffd9a0",1.5,6.)
 	var key := SpotLight3D.new()
 	key.spot_range = 9.
 	key.spot_angle = 34.
 	key.light_color = Color("ffe2b8")
-	key.light_energy = 7.5
+	key.light_energy = 4.2
 	key.shadow_enabled = true
-	key.shadow_blur = 1.8
+	key.shadow_blur = 2.6
 	add_child(key)
 	key.look_at_from_position(Vector3(-1.3,4.5,5.2),Vector3(.62,1.55,1.2))
 	for i in 7:

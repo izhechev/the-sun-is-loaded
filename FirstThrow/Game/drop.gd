@@ -21,14 +21,14 @@ func setup(level: int, type: int, at: Vector3, to: Vector3, pill_name: String) -
 	if kind >= 2:
 		var text := Label3D.new()
 		text.text = ["Twinflare","Shield",pill_name][kind-2]
-		text.font = preload("res://art/type/figtree_bold.tres")
+		text.font = preload("res://art/type/fredoka_name.tres")
 		text.font_size = 44
 		text.pixel_size = .0028
 		text.outline_size = 16
 		# Drawn after the portals, which would otherwise cover the dark edge.
 		text.outline_render_priority = 4
 		text.render_priority = 5
-		text.outline_modulate = Color("0a1626")
+		text.outline_modulate = Color("1d1747")
 		text.modulate = Goods.HUES[kind].lerp(Color.WHITE,.55)
 		text.position.y = .43
 		text.billboard = BaseMaterial3D.BILLBOARD_ENABLED

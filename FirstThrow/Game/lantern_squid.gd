@@ -30,19 +30,19 @@ func _ready() -> void:
 	for side in ["L","R"]:
 		fins.append(model.find_child("Fin"+side,true,false))
 		var socket: Node3D = model.find_child("Orb"+side,true,false)
-		eyeball(socket,Vector3(.162,.160,.140))
-		face.add_eye(socket,Vector3.ZERO,Vector3(.164,.162,.142),Color(.12,.86,.88),Face.leather(),Color("4c2a86"),Color("160a30"),Color(.72,1.,.05))
+		face.add_ball(socket,Vector3.ZERO,Vector3(.180,.182,.155))
+		face.add_eye(socket,Vector3.ZERO,Vector3(.183,.185,.158),Color(.10,.88,.92),face.eyelid(),Color("9a58ff"),Color("2e1478"),Color(.72,1.,.05))
 	for i in 8:
 		tentacles.append(model.find_child("Frill"+str(i),true,false))
 		curls.append(model.find_child("Curl"+str(i),true,false))
 	lure = model.find_child("Lure",true,false)
 	hides = {
-		"Skin":Decor.hide("squid",{"rough":.24,"shine":.62,"rim":.55,"rim_tone":Vector3(.50,.55,1.),"soak":.85,"under":Vector3(1.,.55,1.),"cool":Vector3(.02,.42,.55),"hot":Vector3(.55,2.4,2.5),"least":.10}),
-		"Fin":Decor.hide("squid",{"rough":.30,"shine":.5,"flutter":.10,"root":.22,"through":.75,"least":.25},true),
-		"Lamp":Decor.hide("squid",{"rough":.2,"shine":.6,"cool":Vector3(1.1,.45,.08),"hot":Vector3(2.6,1.75,.55),"least":.5})}
+		"Skin":Decor.skin("squid",{"rim_tone":Vector3(.85,.70,1.),"cool":Vector3(.05,.70,1.0),"hot":Vector3(.6,2.2,2.4)}),
+		"Fin":Decor.skin("squid",{"rim_tone":Vector3(1.,.75,1.),"flutter":.10,"root":.12}),
+		"Lamp":Decor.skin("squid",{"cool":Vector3(1.4,.75,.15),"hot":Vector3(2.2,1.6,.6)})}
 	Decor.dress(model,hides)
-	face.add_mouth(model.find_child("SquidBody",true,false),preload("res://art/jaws_squid.glb"),Vector2(0,-.212),.235,Vector3(.48,.346,.323),Vector3(0,-.052,.241),
-		{"stand":.008,"chin":Vector3(-.29,-.345,.034),"gape":.52,"curve":.20,"skin":Vector3(.060,.022,.105),"inner":Vector3(.045,.006,.055),"room":Vector3(.20,.50,.56),"stain":Vector3(.20,.16,.09)})
+	face.add_mouth(model.find_child("SquidBody",true,false),preload("res://art/jaws_squid.glb"),Vector2(0,-.215),.262,Vector3(.545,.400,.440),Vector3(0,-.060,.110),
+		{"stand":.008,"gape":.50,"curve":.26,"rest":.82,"skin":Vector3(.18,.028,.62),"inner":Vector3(.060,.006,.16)})
 	add_child(face)
 	add_child(bubble)
 	add_child(line)
@@ -142,8 +142,8 @@ func stalk(dt: float) -> void:
 		fins[i].rotation = Vector3(-.30+.40*gather,0.,side*(-.40+.10*sin(age*.95+i*.6)+.55*gather+.22*squeeze))
 	lure.rotation = Vector3(.10*sin(age*.8)-.12*swell+.22*fling,0.,.14*sin(age*.62+1.)-nerves.cock)
 	# The lamp brightens while it takes aim, and the lights on its hood run along with it.
-	hides["Lamp"].set_shader_parameter("power",.85+.10*sin(age*1.7)+1.1*gather+1.3*fling)
-	hides["Skin"].set_shader_parameter("power",.55+.25*sin(age*1.7)+1.5*gather)
+	hides["Lamp"].set_shader_parameter("glow",.85+.10*sin(age*1.7)+1.1*gather+1.3*fling)
+	hides["Skin"].set_shader_parameter("glow",.55+.25*sin(age*1.7)+1.5*gather)
 	for paint in hides.values():
 		paint.set_shader_parameter("hit",flare())
 	face.express(nerves,prey,flare()*.45)

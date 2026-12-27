@@ -27,13 +27,3 @@ float face_z(vec2 p) {
 	vec2 q = (p-core.xy)/shell.xy;
 	return core.z+shell.z*sqrt(max(.03,1.-dot(q,q)))+chin.z*smoothstep(chin.x,chin.y,p.y);
 }
-float hash(vec2 p) {
-	vec3 q = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
-	q += dot(q,q.yzx+33.33);
-	return fract((q.x+q.y)*q.z);
-}
-float noise(vec2 x) {
-	vec2 i = floor(x), f = fract(x);
-	f = f*f*(3.-2.*f);
-	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
-}

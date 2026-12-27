@@ -11,9 +11,8 @@ void fragment() {
     vec2 delta=(UV-vec2(.48,.47))*vec2(1.19,.92);
     float d=length(delta);
     float outer=smoothstep(.33,.80,d);
-    float floor_shade=smoothstep(.76,1.,UV.y);
-    float shade=.29*outer+.158*floor_shade;
-    vec3 tone=vec3(.008,.066,.094);
+    float shade=.12*outer;
+    vec3 tone=vec3(.17,.10,.42);
     if (fall>0.) {
         float weight=smoothstep(.03,.46,fall)*(1.-smoothstep(.76,.995,fall));
         float close=smoothstep(.22,.62,fall)*(1.-smoothstep(.70,.98,fall));

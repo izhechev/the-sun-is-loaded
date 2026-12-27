@@ -88,12 +88,12 @@ func caps(words: String, at: Vector2, size_px: int, tint: Color) -> void:
 	var text := words.to_upper()
 	var gap := size_px*.16
 	var wide := caps_width(words,size_px)
-	# First the halo of every letter, then the letters, so none is dimmed by its neighbour.
-	for ring in [[13,.12],[8,.22],[4,.50],[0,0.]]:
+	# First the outline of every letter, then the letters, so none is covered by its neighbour.
+	for ring in [8,0]:
 		var x := at.x-wide*.5
 		for letter in text:
-			if ring[0]:
-				draw_string_outline(Trim.CAPS,Vector2(x,at.y+1.),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px,ring[0],Color(.02,.05,.10,ring[1]*tint.a))
+			if ring:
+				draw_string_outline(Trim.CAPS,Vector2(x,at.y+1.),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px,ring,Color(Trim.NIGHT,tint.a))
 			else:
 				draw_string(Trim.CAPS,Vector2(x,at.y),letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px,tint)
 			x += Trim.CAPS.get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size_px).x+gap

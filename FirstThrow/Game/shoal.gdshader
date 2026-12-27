@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_burley, shadows_disabled;
+render_mode cull_disabled, shadows_disabled;
 // Fish follow one another round a slow loop. With `wings` on, the same path carries a ray that beats its fins.
 uniform vec3 reach = vec3(5.,1.,3.);
 uniform float size = 1.;
@@ -41,3 +41,4 @@ void fragment() {
 	ROUGHNESS = .42;
 	EMISSION = tone*glow;
 }
+#include "res://soft_light.gdshaderinc"

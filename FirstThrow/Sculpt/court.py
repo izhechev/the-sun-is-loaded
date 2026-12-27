@@ -1,309 +1,212 @@
-# The Moon Court: a stone dais on a still lake, lanterns, a plum tree, and a moon gate at the end of the causeway.
-from kit import *
+# The Moon Court, all the way around: a stage like a cake on a still lake, lanterns like pumpkins, trees like cotton candy,
+# a pagoda, a red bridge, and a gate like a doughnut at the end of the causeway. court_looks.py adds what its other looks need.
+from toy import *
 
-LACQUER, COPPER, TILE, STONE, PAPER = '#5a1528', '#d98a4a', '#27305a', '#6f7aa6', '#ffb258'
-rng = random.Random(411)
-WATER = -.32
-
-
-def roof(r, h, lift, colour, corners=4, ribs=5, start=0., rows=9):
-    """A curved roof with swept-up corners."""
-    s = Shape()
-    for k in range(corners):
-        a0, a1 = start+tau*k/corners, start+tau*(k+1)/corners
-        def at(u, v, a0=a0, a1=a1):
-            p = np.array([cos(a0), sin(a0)])*(1-u)+np.array([cos(a1), sin(a1)])*u
-            e = abs(u*2-1)
-            out = r*(.10+.90*v)*(1+.07*v*v*e**4)
-            y = h*(1-v)**1.75+lift*v**3*e**3.2+.012*cos(u*ribs*tau)*v
-            return (p[0]*out, y, -p[1]*out)
-        s += grid('Stone', at, ribs*3, rows, colour)
-        s += grid('Stone', lambda u, v, at=at: tuple(np.array(at(u, 1.))-np.array([0, .045*v, 0])), ribs*3, 1, '#151a33')
-        # A gilt ridge along each corner, ending in a curl.
-        ridge = [np.array(at(0., t))+np.array([0, .018, 0]) for t in np.linspace(.02, 1, rows)]
-        d = ridge[-1]-ridge[-2]
-        ridge += [ridge[-1]+d*.7+np.array([0, r*.05, 0]), ridge[-1]+d*.9+np.array([0, r*.14, 0])]
-        s += tube('Gilt', ridge, [r*.032]*rows+[r*.026, r*.010], COPPER, 5)
-    under = [(r*.96*cos(start+tau*k/corners), r*.96*sin(start+tau*k/corners)) for k in range(corners)]
-    s += plate('Wood', under, .01, '#1a0c18').turn(x=pi/2).move(0, -.03, 0)
-    return s
+WATER, CZ, R = -.32, 1.4, 4.10
+RED, GOLD, LILAC, PERI, INK, CREAM = '#f0406a', '#ffc23c', '#c6b6ff', '#7a80f4', '#3c3cae', '#fff0d8'
+BLOSSOM = ('#f0609c', '#ffd2e6')
 
 
-def bud(h, colour=COPPER, finish='Gilt'):
-    return lathe(finish, [(h*.20, 0), (h*.26, h*.06), (h*.14, h*.14), (h*.12, h*.20), (h*.30, h*.34), (h*.36, h*.50), (h*.25, h*.72), (h*.08, h*.92), (0, h)], colour, 14)
+def on(a, r, y=0.):
+    """A point on a circle around the middle of the stage. The angle runs from the right, over the far side, to the left."""
+    return (r*cos(a), y, CZ-r*sin(a))
 
 
-def lantern(h, s=1., fine=True):
-    """A lacquered post carrying a paper lamp under a small roof."""
-    o = lathe('Stone', [(.44, -.5), (.44, .07), (.40, .10), (.40, .17), (.33, .21), (.30, .25)], ['#2f365e', '#3b4474', '#4b568c', '#4b568c', '#55619c', '#55619c'], 8, start=pi/8)
-    o += lathe('Gloss', [(.205, .24), (.180, .34), (.150, h*.5), (.165, h-.12), (.205, h-.04)], LACQUER, 8, start=pi/8)
-    for y in (.27, .40, h-.16, h-.05):
-        o += ring('Gilt', .19 if y < .45 or y > h-.1 else .175, .018, COPPER, 16 if fine else 8, 5 if fine else 3).move(y=y)
-    o += lathe('Gloss', [(.20, h-.04), (.33, h+.05), (.34, h+.09), (.28, h+.10)], LACQUER, 4, start=pi/4)
-    o += lathe('Gilt', [(.345, h+.045), (.352, h+.065), (.345, h+.085)], COPPER, 4, start=pi/4, cap=False)
-    # Paper panes behind a lattice.
-    w, t = .172, .46
-    for k in range(4):
-        pane = grid('Glow', lambda u, v: ((u*2-1)*w, h+.10+t*v, w), 4, 6, lambda v, h=h: mix('#ff8a2e', '#ffd490', ease(h+.62, h+.12, v[:, 1])))
-        bars = Shape()
-        for x in (-.057, .057) if fine else ():
-            bars += box('Wood', .012, t, .014, '#2a0d16', .003).move(x, h+.10+t/2, w+.006)
-        for y in (.13, .23, .33) if fine else ():
-            bars += box('Wood', w*2, .012, .014, '#2a0d16', .003).move(0, h+.10+y, w+.006)
-        bars += box('Gloss', .034, t+.03, .034, LACQUER, .008).move(w, h+.10+t/2, w)
-        bars += box('Gloss', w*2, .03, .034, LACQUER, .008).move(0, h+.10+t-.01, w)+box('Gloss', w*2, .03, .034, LACQUER, .008).move(0, h+.115, w)
-        o += (pane+bars).turn(y=k*pi/2)
-    o += roof(.60, .40, .15, TILE, 4, 5 if fine else 2, pi/4, 8 if fine else 4).move(0, h+.10+t+.01, 0)+bud(.26).move(0, h+.10+t+.38, 0)
-    for k in range(4 if fine else 0):
-        a = pi/4+k*pi/2
-        o += (tube('Gilt', [(0, 0, 0), (0, -.07, 0)], .005, COPPER, 4)+lathe('Gilt', [(.012, -.07), (.030, -.10), (.036, -.15), (.040, -.155)], COPPER, 10, cap=False)).move(.585*cos(a), h+.10+t+.13, -.585*sin(a))
-    return o.size(s)
-
-
-def lotus(r, candle=True, tone='#ff8fbe'):
-    o = Shape()
-    for ring_i, (n, lean, size) in enumerate([(9, 1.22, 1.), (8, .84, .90), (6, .46, .76)]):
-        for i in range(n):
-            a = tau*(i+.5*(ring_i % 2))/n
-            p = leaf('Petal', r*size, r*.27*size, lambda v, r=r: mix('#fff2f6', tone, ease(r*.2, r*.95, np.linalg.norm(v, axis=1))), -.55, .55, 5, 1.2)
-            o += p.turn(x=-(pi/2-lean)).turn(y=a).move(r*.10*sin(a), 0, r*.10*cos(a))
-    if candle:
-        o += lathe('Glow', [(r*.10, r*.05), (r*.115, r*.30), (0, r*.33)], '#ffd28a', 10)+lathe('Glow', [(r*.02, r*.33), (r*.055, r*.44), (.0, r*.66)], '#fff0c0', 8)
-    else:
-        o += lathe('Leaf', [(r*.10, r*.04), (r*.16, r*.26), (0, r*.28)], '#c9c04a', 12)
-    return o
-
-
-def pad(r, tone):
-    gap = .32
-    o = grid('Leaf', lambda u, v: (r*v*cos(gap+(tau-gap*2)*u), .012+.05*r*v**6+.012*cos(9*tau*u)*v*v, -r*v*sin(gap+(tau-gap*2)*u)), 36, 5, lambda v, r=r: mix(tone, '#0d2f3c', ease(r*.2, r, np.hypot(v[:, 0], v[:, 2]))))
-    return o.flip() if False else o
-
-
-def rock(rx, ry, rz, seed, colour='#39426c'):
-    q = random.Random(seed)
-    waves = [(q.uniform(1.5, 4), q.uniform(1.5, 4), q.uniform(1.5, 4), q.uniform(0, 6)) for _ in range(5)]
-    s = ball('Stone', 1, 1, 1, colour, 18, 11)
-    def rough(v):
-        k = 1+sum(.085*np.sin(a*v[:, 0]*2+b*v[:, 1]*2+c*v[:, 2]*2+d) for a, b, c, d in waves)
-        k = np.round(k*9)/9*.45+k*.55
-        return v*k[:, None]*np.array([rx, ry, rz])
-    s = s.bend(rough)
-    return s.tint(lambda v, c: c*(.55+.75*ease(-ry*.4, ry*.9, v[:, 1]))[:, None])
-
-
-def plum(seed, h, spread, count):
-    """An old plum tree: a twisting trunk and clouds of blossom."""
-    q = random.Random(seed)
-    o, tips = Shape(), []
-    def limb(at, d, length, r, depth):
-        nonlocal o
-        pts = [np.array(at, float)]
-        d = np.array(d, float)
-        for i in range(4):
-            d = d+np.array([q.uniform(-.34, .34), q.uniform(-.14, .22), q.uniform(-.34, .34)]); d /= np.linalg.norm(d)
-            pts.append(pts[-1]+d*length/4)
-        path = smooth_path(pts, 9)
-        o += tube('Bark', path, np.linspace(r, r*.55, 10), lambda v: mix('#1b0f1c', '#4a2a3a', .5+.5*np.sin(v[:, 1]*23+v[:, 0]*17)), 8 if depth < 2 else 5)
-        if depth >= 2:
-            tips.extend(path[3:])
-        if depth < 3:
-            for i in range(3 if depth < 2 else 2):
-                k = path[q.randint(5, 9)]
-                a = q.uniform(0, tau)
-                limb(k, (d[0]*.4+cos(a)*spread, .34+q.uniform(-.1, .4), d[2]*.4+sin(a)*spread), length*q.uniform(.52, .74), r*.52, depth+1)
-    limb((0, 0, 0), (.18, 1, .06), h*.52, h*.060, 0)
-    for i in range(count):
-        c = np.array(tips[q.randrange(len(tips))])+np.array([q.gauss(0, .12), q.gauss(.02, .09), q.gauss(0, .12)])*h*.30
-        tone = q.choice(['#ff9cc2', '#ffc4da', '#ff7fae', '#fff0f5', '#e8649a'])
-        z = h*q.uniform(.020, .032)
-        tilt = (q.uniform(-1.2, 1.2), q.uniform(0, tau), q.uniform(-1.2, 1.2))
-        f = Shape()
-        for k in range(5):
-            f += grid('Petal', lambda u, v, z=z: ((u*2-1)*z*.55*sin(pi*min(1, v*.86+.08)), z*.18*v*v, z*1.05*v), 1, 2, tone).turn(y=tau*k/5)
-        o += f.turn(*tilt).move(*c)
-    return o
-
-
-def balustrade(r, a0, a1, n):
-    o = Shape()
-    at = lambda a, k=1.: (r*k*cos(a), -r*k*sin(a))
+def stage(r):
+    gap = math.asin(2.30/R)
+    round_ = lambda rad, y, wide=0.: [on(a, rad, y) for a in np.linspace(-pi/2+gap+wide, pi*1.5-gap-wide, 90)]
+    r.put(sausage('Gloss', round_(R+.04, -.02, .02), .135, LILAC, 14))
+    r.put(sausage('Gloss', round_(R+.26, -.24, .03), .200, PERI, 14))
+    r.put(sausage('Gloss', round_(R+.50, -.48, .05), .260, INK, 14))
+    for i in range(36):
+        a = -pi/2+gap+.10+(tau-2*gap-.20)*(i+.5)/36
+        r.put(ball('Gilt', .085, .085, .085, GOLD, 14, 9).move(*on(a, R+.43, -.17)))
+    # A railing of fat posts with a doughnut in every bay.
+    a0, a1, n = .28, pi-.28, 8
     for i in range(n+1):
         a = a0+(a1-a0)*i/n
-        x, z = at(a)
-        post = box('Stone', .15, .50, .15, '#9aa5d0', .018).move(0, .25, 0)+box('Stone', .21, .05, .21, '#aeb8de', .012).move(0, .50, 0)+box('Stone', .21, .07, .21, '#7f8abb', .012).move(0, .035, 0)
-        post += lathe('Stone', [(.040, .52), (.036, .55), (.075, .60), (.088, .66), (.066, .74), (.024, .80), (0, .83)], '#c3ccec', 12, flutes=6, depth=.16)
-        o += post.turn(y=a+pi/2).move(x, 0, z)
-    arc = [a0+(a1-a0)*i/(n*6) for i in range(n*6+1)]
-    for y, rad, c in ((.43, .036, '#b4bee4'), (.14, .028, '#8b96c6')):
-        o += tube('Stone', [(at(a)[0], y, at(a)[1]) for a in arc], rad, c, 8)
+        r.put((pill('Gloss', .125, .66, RED, 18)+ring('Gilt', .115, .042, GOLD, 20, 8).move(0, .10, 0)+ring('Gilt', .115, .042, GOLD, 20, 8).move(0, .56, 0)+ball('Gilt', .125, .125, .125, GOLD, 18, 11).move(0, .76, 0)).move(*on(a, R-.10)))
+    arc = np.linspace(a0, a1, 60)
+    r.put(sausage('Gloss', [on(a, R-.10, .48) for a in arc], .068, LILAC, 12)); r.put(sausage('Gloss', [on(a, R-.10, .13) for a in arc], .055, LILAC, 10))
     for i in range(n):
-        # A cloud-shaped piece fills each bay.
         a = a0+(a1-a0)*(i+.5)/n
-        x, z = at(a)
-        cloud = Shape()
-        for dx, dy, q in ((-.17, .0, .052), (0, .03, .072), (.17, .0, .052)):
-            cloud += ring('Stone', q, .014, '#a5b0da', 20, 6).turn(x=pi/2).move(dx, .285+dy, 0)
-        for dx in (-.085, .085):
-            cloud += box('Stone', .022, .26, .022, '#94a0cf', .005).move(dx, .285, 0)
-        o += cloud.turn(y=a+pi/2).move(x, 0, z)
+        o = ring('Gloss', .105, .044, '#ff9cc4', 24, 10).turn(x=pi/2)
+        for s in (-1, 1):
+            o += ball('Gloss', .060, .060, .050, '#8ce8e0', 14, 9).move(s*.24, 0, 0)
+        r.put(o.turn(y=a+pi/2).move(*on(a, R-.10, .305)))
+
+
+def lantern(h, s=1., post=RED, roof=INK):
+    """A fat post that carries a glowing pumpkin under a little roof."""
+    o = bun('Stone', .74, .46, .74, PERI, .9).move(0, -.10, 0)+bun('Stone', .54, .22, .54, LILAC, .9).move(0, .20, 0)
+    o += pill('Gloss', .125, h-.12, post, 18).move(0, .16, 0)
+    for y in (.38, h-.10):
+        o += ring('Gilt', .120, .050, GOLD, 22, 8).move(0, y, 0)
+    o += bun('Gloss', .52, .13, .52, post, .9).move(0, h+.06, 0)
+    o += pumpkin(.27).move(0, h+.40, 0)
+    for k in range(4):
+        a = pi/4+k*pi/2
+        o += pill('Gloss', .040, .62, post, 10).move(.215*cos(a), h+.08, .215*sin(a))
+    return (o+hat(.56, .34, roof).move(0, h+.72, 0)).size(s)
+
+
+def pagoda(r, h, floors, body=CREAM):
+    """Round rooms on top of each other, each with its own roof. Light behind round windows."""
+    o = turned_('Stone', [(r*1.45, -.6), (r*1.50, -.05), (r*1.30, .16), (r*1.0, .20), (0, .20)], PERI, 40)
+    y = .18
+    for f in range(floors):
+        k = 1-.22*f; w, t = r*k, h*k
+        o += turned_('Gloss', [(0, 0), (w*.80, 0), (w*.98, t*.20), (w*1.0, t*.60), (w*.86, t), (0, t)], body, 36).move(0, y, 0)
+        for i in range(6):
+            a = tau*i/6
+            o += pill('Gloss', w*.105, t*1.02, RED, 14).move(w*1.0*cos(a), y, w*1.0*sin(a))
+            b = a+tau/12
+            win = ball('Glow', w*.23, w*.23, w*.05, '#ffdc8c', 20, 8)+ring('Gilt', w*.25, w*.055, GOLD, 24, 8).turn(x=pi/2)
+            o += win.turn(y=pi/2-b).move(w*.98*cos(b), y+t*.50, w*.98*sin(b))
+        o += hat(w*1.75, w*.62, INK if f % 2 == 0 else '#6a4ad8', 6, .20, GOLD, 0.).move(0, y+t*.98, 0)
+        y += t*.98+w*.50
     return o
 
 
-def pavilion(r, h, floors=1):
-    """A small six-sided pavilion, lit from inside."""
-    o = lathe('Stone', [(r*1.25, -.6), (r*1.25, .10), (r*1.14, .16), (r*1.14, .26), (0, .27)], ['#2f365e', '#4b568c', '#4b568c', '#5c68a2', '#5c68a2'], 6)
-    y = .26
-    for f in range(floors):
-        k = 1-.22*f
+def pavilion(r, h):
+    """Six posts, a roof, and one big lantern in the middle."""
+    o = turned_('Stone', [(r*1.40, -.6), (r*1.45, -.02), (r*1.28, .20), (r*1.0, .24), (0, .24)], PERI, 40)
+    for i in range(6):
+        a = tau*i/6
+        o += pill('Gloss', .13, h+.10, RED, 16).move(r*cos(a), .16, r*sin(a))+ring('Gilt', .13, .05, GOLD, 20, 8).move(r*cos(a), .34, r*sin(a))
+        b = a+tau/6
+        o += sausage('Gloss', [(r*cos(a), h*.42, r*sin(a)), (r*cos(b), h*.42, r*sin(b))], .06, LILAC, 8)
+    o += sausage('Gilt', [(0, h+.4, 0), (0, h*.95, 0)], .03, GOLD, 6)+pumpkin(r*.42).move(0, h*.62, 0)
+    return o+hat(r*1.62, .62*r, INK, 6, .20, GOLD, 0.).move(0, h+.22, 0)
+
+
+def boat():
+    """A tub of a boat with a lamp on a hook."""
+    o = ball('Wood', 1.35, .46, .56, two('#8a2a5a', '#d85a80', -.4, 0), 36, 7, -1., 0.).move(0, .30, 0)
+    o += tube('Gloss', [(1.35*cos(a), .30+.10*cos(a)**4, .56*sin(a)) for a in np.linspace(0, tau, 41)[:-1]], .085, GOLD, 10, True)
+    o += ball('Wood', 1.25, .06, .48, '#7a2450', 32, 5).move(0, .22, 0)
+    for x in (-.55, .35):
+        o += bun('Wood', .26, .10, .86, '#ff9a6a', .9).move(x, .30, 0)
+    o += sausage('Gloss', [(1.0, .30, 0), (1.08, .95, 0), (.92, 1.22, 0), (.68, 1.20, 0)], .045, PERI, 10, 12)
+    return o+pumpkin(.17).move(.66, .99, 0)
+
+
+def bridge(r, a, b, high):
+    """A red hump from one bank to the other."""
+    a, b = np.array(a, float), np.array(b, float)
+    d = b-a; side = np.array([-d[2], 0, d[0]]); side /= np.linalg.norm(side)
+    at = lambda t: a+d*t+np.array([0, high*sin(pi*t), 0])
+    n = 13
+    for i in range(n):
+        t = (i+.5)/n; q = at(min(1, t+.02))-at(max(0, t-.02))
+        r.put(bun('Wood', np.linalg.norm(d)/n*1.02, .15, 1.15, '#ff8a6a' if i % 2 else '#ffb07a', .9, 6).turn(z=math.atan2(q[1], np.hypot(q[0], q[2]))).turn(y=math.atan2(-d[2], d[0])).move(*at(t)))
+    for s in (-1, 1):
+        for y, k in ((.62, .070), (.0, .095)):
+            r.put(sausage('Gloss', [at(t)+side*s*.62+np.array([0, y, 0]) for t in np.linspace(0, 1, 22)], k, RED, 10))
         for i in range(6):
-            a = tau*i/6
-            o += tube('Gloss', [(r*k*.9*cos(a), y, r*k*.9*sin(a)), (r*k*.9*cos(a), y+h*k, r*k*.9*sin(a))], .075*k*r**.5, LACQUER, 8)
-            b = tau*(i+.5)/6
-            w = r*k*.9*.5
-            pane = grid('Glow', lambda u, v, w=w, k=k: ((u*2-1)*w*.90, .05+h*k*.86*v, 0), 3, 5, lambda v: mix('#ff7a28', '#ffd08a', ease(h, 0, v[:, 1])))
-            for q in range(-2, 3):
-                pane += box('Wood', .022, h*k*.88, .03, '#2a0d16', .004).move(q*w*.36, h*k*.47, .02)
-            for q in (.25, .55, .8):
-                pane += box('Wood', w*1.9, .022, .03, '#2a0d16', .004).move(0, h*k*q, .02)
-            o += pane.turn(y=pi/2-b).move(r*k*.78*cos(b), y, r*k*.78*sin(b))
-            o += box('Gloss', w*2.05, .09, .09, LACQUER, .015).turn(y=pi/2-b).move(r*k*.78*cos(b), y+h*k*.95, r*k*.78*sin(b))
-        o += roof(r*k*1.42, .62*k*r**.6, .24*k, TILE, 6, 4).move(0, y+h*k, 0)
-        y += h*k+.36*k*r**.6
-    return o+bud(.46*r**.5).move(0, y+.22*r**.5, 0)
+            p = at(i/5)+side*s*.62
+            r.put(pill('Gloss', .085, .74, RED, 14).move(*p)); r.put(ball('Gilt', .11, .11, .11, GOLD, 14, 9).move(*(p+np.array([0, .80, 0]))))
 
 
 def gate(r):
     """The moon gate at the end of the causeway."""
-    z, R, cy, W, H = 15.5, 2.25, 2.42, 12., 5.0
+    z, rad, cy, W, H = 15.5, 2.35, 2.42, 12., 5.0
     def wall(side):
         def at(u, v):
-            a = tau*u
-            c, s = cos(a), sin(a)
+            c, s = cos(tau*u), sin(tau*u)
             k = min(W/max(1e-6, abs(c)), (H-cy)/s if s > 1e-6 else (cy+.6)/max(1e-6, -s))
             q = v**1.4
-            return (R*c*(1-q)+k*c*q, cy+R*s*(1-q)+k*s*q, side*.24)
-        return grid('Stone', at, 96, 7, lambda v: mix('#59639a', '#9aa6d6', ease(-.2, 4.6, v[:, 1])))
+            return (rad*c*(1-q)+k*c*q, cy+rad*s*(1-q)+k*s*q, side*.26)
+        return grid('Stone', at, 96, 7, two('#6a68dc', '#b4a8ff', -.4, 4.8))
     o = wall(-1).flip()+wall(1)
-    o += grid('Stone', lambda u, v: (R*cos(tau*u), cy+R*sin(tau*u), -.24+.48*v), 72, 2, '#48528a').flip()
-    for k, c, t in ((1.0, '#8894c8', .10), (1.075, COPPER, .035), (.955, COPPER, .022)):
-        for side in (-1, 1):
-            o += tube('Gilt' if c == COPPER else 'Stone', [(R*k*cos(tau*i/72), cy+R*k*sin(tau*i/72), side*.25) for i in range(72)], t, c, 8, True)
-    # Tiled coping.
-    n = 60
-    for i in range(n):
-        x = -W+2*W*(i+.5)/n
-        o += tube('Stone', [(x, H+.42, 0), (x, H+.24, -.42), (x, H-.02, -.72)], [.115, .118, .118], TILE, 5)+tube('Stone', [(x, H+.42, 0), (x, H+.24, .42), (x, H-.02, .72)], [.115, .118, .118], TILE, 5)
-        o += ball('Gilt', .062, .062, .022, COPPER, 8, 4).move(x, H-.03, -.735)
-    o += tube('Stone', [(-W-.1, H+.50, 0), (W+.1, H+.50, 0)], .15, '#1b2246', 10)+box('Stone', 2*W, .16, .9, '#2c3562', .03).move(0, H+.02, 0)
-    # Lattice windows, lit from behind.
+    o += tube('Gloss', [(rad*cos(tau*i/64), cy+rad*sin(tau*i/64), 0) for i in range(64)], .40, '#ff86b8', 16, True)
+    for i in range(16):
+        a = tau*(i+.5)/16
+        for s in (-1, 1):
+            o += ball('Gilt', .13, .13, .10, GOLD, 16, 9).move(rad*cos(a), cy+rad*sin(a), s*.38)
+    for i in range(38):
+        x = -W+2*W*(i+.5)/38
+        for s in (-1, 1):
+            o += sausage('Gloss', [(x, H+.40, 0), (x, H+.24, s*.38), (x, H-.04, s*.66)], .29, INK, 16)
+    o += sausage('Gloss', [(-W, H+.62, 0), (W, H+.62, 0)], .24, PERI, 14)
     for sx in (-1, 1):
-        for cx in (4.7, 8.6):
-            win = grid('Glow', lambda u, v: ((u*2-1)*.95, -.70+1.4*v, 0), 3, 5, lambda v: mix('#ff8a34', '#ffcf86', ease(.7, -.6, v[:, 1])))
-            for q in range(-3, 4):
-                win += box('Wood', .035, 1.4, .05, '#241022', .006).move(q*.27, 0, -.03)
-            for q in (-.42, 0, .42):
-                win += box('Wood', 1.9, .035, .05, '#241022', .006).move(0, q, -.03)
-            for y in (-.76, .76):
-                win += box('Gloss', 2.1, .12, .13, LACQUER, .02).move(0, y, -.02)
-            for x in (-.99, .99):
-                win += box('Gloss', .12, 1.5, .13, LACQUER, .02).move(x, 0, -.02)
+        for cx in (5.0, 8.8):
+            win = ball('Glow', .82, .82, .08, lambda v: mix('#ff9a3c', '#ffe6a0', ease(.8, -.5, v[:, 1])), 32, 8)+ring('Gloss', .86, .15, RED, 40, 12).turn(x=pi/2)
+            win += sausage('Gloss', [(-.8, 0, -.08), (.8, 0, -.08)], .06, RED, 8)+sausage('Gloss', [(0, -.8, -.08), (0, .8, -.08)], .06, RED, 8)
             o += win.move(sx*cx, 2.55, -.27)
-        # A round paper lantern on each side of the opening.
-        lamp = lathe('Glow', [(.10, -.34), (.25, -.27), (.34, -.12), (.36, .02), (.32, .16), (.22, .28), (.10, .33)], ['#ff6a22', '#ff8a34', '#ffa94e', '#ffb65e', '#ffa94e', '#ff8a34', '#ff6a22'], 24, flutes=12, depth=.09)
-        lamp += lathe('Gilt', [(.12, .32), (.13, .37), (.05, .40)], COPPER, 14)+lathe('Gilt', [(.05, -.41), (.13, -.38), (.12, -.33)], COPPER, 14)+tube('Cloth', [(0, -.40, 0), (0, -.72, 0)], [.022, .046], '#a01f34', 8)+tube('Iron', [(0, .40, 0), (0, .95, 0)], .010, '#15101c', 4)
-        o += lamp.move(sx*2.95, 3.35, -.58)+tube('Iron', [(sx*2.95, 4.28, -.22), (sx*2.95, 4.32, -.60)], .025, '#15101c', 6)
-        o += tube('Bark', smooth_path([(sx*10.2, -.3, 14.6), (sx*10.5, 1.6, 14.7), (sx*9.8, 3.4, 14.4)], 8), np.linspace(.17, .09, 9), '#2a1826', 7)
+        o += sausage('Gilt', [(sx*3.15, 4.5, -.30), (sx*3.15, 4.42, -.62), (sx*3.15, 3.9, -.64)], .035, GOLD, 8)+pumpkin(.42).move(sx*3.15, 3.42, -.64)
     r.put(o.move(0, 0, z))
     for sx in (-1, 1):
-        r.put(plum(50+sx, 4.6, .95, 340).move(sx*8.4, -.2, z-2.0))
+        r.put(puff_tree(4.6, 50+sx, *BLOSSOM).move(sx*8.4, -.2, z-2.2))
 
 
 def court():
     r = Room('MoonCourt')
-    cx, cz, R = 0, 1.4, 4.10
-    side = lathe('Stone', [(R+.34, -.70), (R+.34, -.24), (R+.28, -.20), (R+.16, -.19), (R+.14, -.05), (R+.10, .0), (R+.0, .035), (R-.06, .012), (R-.08, 0)],
-                 ['#1c2245', '#3c4678', '#4e5a92', '#3c4678', '#5b679f', '#7f8bc0', '#99a5d6', '#7f8bc0', '#55619c'], 96, cap=False)
-    side += ring('Gilt', R+.15, .020, COPPER, 96, 6).move(y=-.10)
-    r.put(side.move(cx, 0, cz))
-    r.put(balustrade(R-.14, .28, pi-.28, 12).move(cx, 0, cz))
-    # The causeway: low kerbs and small lamps down to the gate.
+    stage(r)
+    # The causeway: round kerbstones and small lamps down to the gate.
     for sx in (-1, 1):
-        for i in range(9):
-            r.put(box('Stone', .20, .62, 1.10, '#6f7ab0', .03).move(sx*2.38, -.21, 5.55+1.13*i))
+        for i in range(10):
+            r.put(bun('Stone', .36, .62, .98, LILAC if i % 2 else PERI, .9, 6).move(sx*2.46, -.20, 5.50+1.0*i))
         for i in range(4):
-            z = 6.7+2.45*i
-            post = box('Stone', .22, .46, .22, '#7a86ba', .02).move(0, .30, 0)+box('Glow', .15, .17, .15, '#ffb054', .01).move(0, .62, 0)+roof(.23, .15, .05, TILE, 4, 3, pi/4).move(0, .72, 0)
-            for a in range(4):
-                post += box('Stone', .026, .19, .026, '#4b568c', .004).move(.078*(1 if a % 2 else -1), .62, .078*(1 if a > 1 else -1))
-            r.put(post.move(sx*2.38, 0, z))
-    # Lantern towers, near and far.
+            with coarse(.55):
+                r.put((pill('Gloss', .105, .62, RED, 14)+ring('Gilt', .10, .045, GOLD, 18, 8).move(0, .20, 0)+pumpkin(.19).move(0, .76, 0)+hat(.30, .17, INK).move(0, .95, 0)).move(sx*2.46, .04, 6.5+2.5*i))
+    # Lanterns, near and far.
     lamps = []
     for sx in (-1, 1):
-        for i in range(4):
-            h = 1.18 if i < 2 else 2.45
-            at = (sx*(3.74+.54*i+(.42 if i == 0 else 0)), WATER+.30, 2.8-2.42*i)
-            r.put(lantern(h).turn(y=.2*sx*i).move(*at)); lamps.append((at[0], at[1]+h+.33, at[2]))
-        for i in range(6):
-            h = 3.2+1.9*sin(i*3.9)
-            at = (sx*(5.4+i*3.1), WATER+.30, -13.-i % 3*3.)
-            r.put(lantern(h/1.35, 1.35, False).move(*at)); lamps.append((at[0], at[1]+h+.45, at[2]))
-        for x, z, h in ((8.4, 8.2, 1.9), (13.5, 11.0, 2.6), (17., 4.0, 3.0)):
-            r.put(lantern(h, 1., False).turn(y=.4*sx).move(sx*x, WATER+.30, z)); lamps.append((sx*x, WATER+h+.6, z))
-    # Lily pads and lotus, some carrying candles.
-    spots = []
+        for i, (x, z, h) in enumerate(((4.40, 2.7, 1.10), (4.85, .20, 1.20), (5.35, -2.3, 2.30), (6.1, -5.0, 2.30))):
+            with coarse(.72):
+                r.put(lantern(h, 1., RED if i % 2 == 0 else '#ff8a4a', INK if i % 2 == 0 else '#6a4ad8').turn(y=.25*sx*i).move(sx*x, WATER+.20, z)); lamps.append((sx*x, WATER+.6+h, z))
+        for x, z, h in ((8.4, 8.2, 1.7), (13.5, 11.0, 2.2), (17., 4.0, 2.6)):
+            with coarse(.5):
+                r.put(lantern(h, 1.1).turn(y=.4*sx).move(sx*x, WATER+.20, z)); lamps.append((sx*x, WATER+.7+h, z))
+        # Small lamps that float on the lake.
+        for x, z in ((3.1, -7.4), (1.4, -10.4), (5.2, -12.2), (9.4, -14.5), (11.5, -4.2)):
+            x += .6*(sx > 0)
+            with coarse(.5):
+                r.put((bun('Gloss', .62, .20, .62, RED, .9)+pumpkin(.24).move(0, .30, 0)).move(sx*x, WATER+.06, z)); lamps.append((sx*x, WATER+.36, z))
     q = random.Random(9)
-    while len(spots) < 58:
-        a = q.uniform(0, tau); d = q.uniform(5.0, 12.5)
-        x, z = d*cos(a), cz+d*sin(a)*.95
-        if abs(x) < 3.0 and z > 3 or any(abs(x-l[0])+abs(z-l[2]) < .8 for l in lamps) or any(math.hypot(x-u, z-v) < .72 for u, v in spots):
+    spots = []
+    while len(spots) < 30:
+        a = q.uniform(0, tau); d = q.uniform(5.4, 12.0)
+        x, z = d*cos(a), CZ+d*sin(a)*.95
+        if abs(x) < 3.4 and z > 3 or any(math.hypot(x-l[0], z-l[2]) < 1.1 for l in lamps) or any(math.hypot(x-u, z-v) < 1.25 for u, v in spots) or math.hypot(x+10.4, z+7.2) < 3.4 or math.hypot(x-11.0, z+1.4) < 4.6:
             continue
         spots.append((x, z))
     for i, (x, z) in enumerate(spots):
-        s = q.uniform(.26, .52)
-        r.put(pad(s, q.choice(['#2f7a5a', '#3f8f62', '#246a5c'])).turn(y=q.uniform(0, tau)).move(x, WATER+.012, z))
-        if i % 3 == 0:
-            r.put(lotus(s*.86, i % 2 == 0, q.choice(['#ff8fbe', '#ffb0cf', '#d58cff'])).turn(y=q.uniform(0, tau)).move(x+s*.35, WATER+.03, z+s*.3))
-    # Left: an islet with an old plum tree and a small pagoda.
-    for x, y, z, sx, sy, sz, k in ((-8.9, -.6, .4, 1.5, .85, 1.2, 1), (-7.7, -.6, 1.3, .8, .6, .7, 2), (-10.2, -.7, 1.0, 1.1, .75, 1.0, 3), (-14.4, -.8, 5.4, 2.6, .9, 2.2, 4), (-12.6, -.7, 6.7, 1.1, .6, 1.0, 5)):
-        r.put(rock(sx, sy, sz, k).move(x, y, z))
-    r.put(plum(7, 4.7, .95, 700).move(-8.8, .1, .5))
-    r.put(pavilion(1.15, 1.05, 3).move(-14.6, .0, 5.2))
-    # Right: a red bridge to an islet with a lit pavilion.
-    for x, y, z, sx, sy, sz, k in ((12.6, -.8, 1.6, 2.9, .8, 2.4, 11), (10.4, -.7, 2.6, .9, .55, .8, 12), (14.9, -.7, 3.2, 1.3, .7, 1.1, 13), (8.6, -.7, -3.3, .9, .7, .8, 14)):
-        r.put(rock(sx, sy, sz, k).move(x, y, z))
-    r.put(pavilion(1.75, 1.75, 1).turn(y=.3).move(13.0, -.02, 1.2))
-    arch = lambda t: np.array([5.0+5.6*t, WATER+.36+1.05*sin(pi*t), 2.5-.15*t])
-    for i in range(22):
-        t = (i+.5)/22
-        d = arch(min(1, t+.02))-arch(max(0, t-.02))
-        r.put(box('Wood', .25, .05, 1.10, '#6e2434' if i % 2 else '#7c2c3c', .01).turn(z=math.atan2(d[1], d[0])).move(*arch(t)))
-    for s in (-1, 1):
-        for y, rad in ((.62, .036), (.34, .024), (-.03, .055)):
-            r.put(tube('Gloss', [arch(t)+np.array([0, y, s*.56]) for t in np.linspace(0, 1, 24)], rad, '#a2243a', 8))
-        for i in range(9):
-            t = i/8
-            p = arch(t)+np.array([0, 0, s*.56])
-            r.put(tube('Gloss', [p, p+np.array([0, .72, 0])], .040, '#a2243a', 8)); r.put(bud(.15).move(*(p+np.array([0, .71, 0]))))
-    # A moored boat with a lamp.
-    boat = grid('Wood', lambda u, v: ((v*2-1)*1.5, .30*abs(v*2-1)**3+(.34*abs(u*2-1)**2.2), (u*2-1)*.42*max(.02, 1-abs(v*2-1)**2.6)), 10, 22, lambda v: mix('#2b1420', '#6a3340', ease(0, .5, v[:, 1])))
-    boat += tube('Gloss', [(-1.5*c, .30*abs(c)**3+.36, .42*max(.02, 1-abs(c)**2.6)) for c in np.linspace(-1, 1, 22)], .022, '#a2243a', 6)+tube('Gloss', [(-1.5*c, .30*abs(c)**3+.36, -.42*max(.02, 1-abs(c)**2.6)) for c in np.linspace(-1, 1, 22)], .022, '#a2243a', 6)
-    boat += box('Wood', .26, .03, .70, '#5a2a34', .008).move(.4, .24, 0)+box('Wood', .26, .03, .70, '#5a2a34', .008).move(-.5, .24, 0)+tube('Iron', smooth_path([(1.1, .30, 0), (1.12, .95, 0), (.92, 1.12, 0), (.78, 1.02, 0)], 10), .016, '#1c1626', 6)
-    boat += lathe('Glow', [(.05, -.12), (.105, -.05), (.115, .03), (.08, .12)], '#ffae52', 14).move(.78, .87, 0)
-    r.put(boat.turn(y=.55).move(-6.6, WATER+.02, 5.6))
-    gate(r)
-    r.write('moon_court.glb', reach=.9)
+        s = q.uniform(.42, .78)
+        r.put(pad(s, '#2fae8c', '#7ef0c0', i).move(x, WATER+.012, z))
+        if i % 2 == 0:
+            with coarse(.75):
+                r.put(lotus(s*.52, ('#ff8cc0', '#ffd0e6', '#b89cff')[i//2 % 3], '#ffffff').move(x+.08, WATER+.07, z-.08))
+    # Left: an islet with a pagoda between two trees.
+    with coarse(.6):
+        r.put(islet(2.9, 2.3, seed=3).move(-10.6, WATER, -7.4)); r.put(pagoda(1.05, 1.25, 3).move(-10.9, WATER+.34, -7.9))
+    with coarse(.8):
+        r.put(puff_tree(3.7, 7, *BLOSSOM).move(-8.75, WATER+.22, -6.6)); r.put(puff_tree(2.6, 12, *BLOSSOM).move(-12.6, WATER+.22, -6.3))
+    r.put(islet(1.5, 1.3, seed=5).move(-7.9, WATER, 1.5)); r.put(puff_tree(3.9, 23, *BLOSSOM).move(-7.9, WATER+.24, 1.4))
+    # Right: a bridge to a pavilion.
+    with coarse(.62):
+        r.put(islet(3.0, 2.5, seed=8).move(11.4, WATER, -2.6)); r.put(pavilion(1.45, 1.70).turn(y=.3).move(11.6, WATER+.34, -2.9))
+    with coarse(.75):
+        r.put(puff_tree(3.2, 31, *BLOSSOM).move(13.3, WATER+.22, -1.0))
+    bridge(r, (4.95, WATER+.42, 1.10), (9.1, WATER+.42, -1.5), .85)
+    r.put(islet(1.3, 1.1, seed=6).move(7.4, WATER, 5.6)); r.put(puff_tree(3.4, 41, *BLOSSOM).move(7.4, WATER+.24, 5.6))
+    with coarse(.7):
+        r.put(boat().turn(y=.55).move(-6.7, WATER+.02, 5.4))
+    with coarse(.62):
+        gate(r)
+    with coarse(.8):
+        hills(r, ((27, 13, 9.5, 5.0, '#3a3aa8', '#6a68e0'), (42, 14, 14., 9.5, '#4a48b8', '#8a7cf0'), (62, 14, 22., 17., '#6a5cc8', '#a890f4')), 14, lift=-1.6)
+    r.write('moon_court.glb', reach=.9, samples=32, no_bake=('Glow', 'Distant'))
     return lamps
 
 
 def sky_lantern():
     r = Room('SkyLantern')
-    s = lathe('Glow', [(.115, 0), (.150, .10), (.172, .24), (.165, .38), (.110, .48), (0, .52)], ['#ffd27a', '#ffb04a', '#ff8a30', '#f26a22', '#c8481c', '#a03418'], 14, flutes=7, depth=.07, cap=False)
-    s += ring('Iron', .115, .008, '#5a2010', 18, 5)+lathe('Glow', [(.02, .0), (.045, .05), (0, .13)], '#fff2c4', 8)
-    r.put(s)
+    r.put(turned_('Glow', [(.13, 0), (.19, .10), (.215, .24), (.18, .39), (.09, .46), (0, .47)], lambda v: mix('#fff0b0', '#ff7a30', ease(.0, .46, v[:, 1])), 16, 16)+ring('Gilt', .135, .022, GOLD, 18, 6))
     r.write('sky_lantern.glb', bake=False)
 
 
 if __name__ == '__main__':
     lamps = court(); sky_lantern()
-    print('lamps', [tuple(round(c, 2) for c in l) for l in lamps])
+    print('lamps', ','.join('Vector3(%.2f,%.2f,%.2f)' % (l[0], l[1], l[2]) for l in lamps))

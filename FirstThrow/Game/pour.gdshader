@@ -1,15 +1,11 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled, shadows_disabled;
-// Molten metal falling from the crucible.
-#include "res://lava.gdshaderinc"
+// Molten metal on its way down: a fat stream with lumps in it.
 uniform mat3 dye = mat3(1.);
-void vertex() {
-	VERTEX.xz *= .82+.24*sin(VERTEX.y*5.+TIME*7.)*.25+.18*smoothstep(0.,1.8,VERTEX.y);
-}
+void vertex() { VERTEX.xz *= 1.+.17*sin(VERTEX.y*3.4+TIME*5.)+.10*sin(VERTEX.y*7.3+TIME*7.); }
 void fragment() {
-	float t = TIME*2.2;
-	float s = smooth_noise(vec2(UV.x*9.,UV.y*5.-t))*.6+smooth_noise(vec2(UV.x*23.,UV.y*13.-t*1.7))*.4;
-	float core = max(0.,dot(NORMAL,VIEW));
-	ALBEDO = mix(vec3(.55,.035,.006),mix(vec3(1.02,.115,.010),vec3(1.75,.46,.055),smoothstep(.60,1.,s*.65+core*.45)),smoothstep(.15,.60,s*.6+core*.5));
-	ALBEDO = max(dye*ALBEDO,vec3(0.));
+	float core = abs(dot(NORMAL,VIEW))+.10*sin(UV.y*17.-TIME*5.+sin(UV.x*6.2831853)*1.3);
+	vec3 c = mix(vec3(.92,.13,.016),vec3(1.30,.44,.040),smoothstep(.30,.52,core));
+	c = mix(c,vec3(1.8,1.10,.24),smoothstep(.76,.92,core));
+	ALBEDO = max(dye*c,vec3(0.));
 }

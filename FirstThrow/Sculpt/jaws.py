@@ -1,12 +1,11 @@
-# Real mouths for the creatures: separate teeth with roots, gums that grow around them, a tongue and a throat.
+# Mouths for the creatures: fat teeth with round points in a soft pink gum, a tongue like a cushion and a throat.
 # Units are half a mouth width. X right, Y up, Z out toward the player. mouth.gdshader wraps this onto each face
 # and drops everything marked "lower" when the jaw opens.
 #
-# What each mouth is modelled on:
-#   rose   big cat     flat incisors, long canines, cutting premolars
-#   crab   sand tiger  ragged, slender shark teeth in two rows
-#   squid  viperfish   uneven needles and two long tusks outside the lip
-#   moth   vampire bat small cutting incisors between two thin fangs
+#   rose   two fat fangs with small round teeth between them
+#   crab   a crooked row of thick triangles
+#   squid  uneven pegs and two big tusks that stick out over the upper lip
+#   moth   two long fangs and hardly anything else
 import math, random
 from math import sin, cos, pi, tau, exp, sqrt
 from pathlib import Path
@@ -14,7 +13,7 @@ import bpy
 import numpy as np
 
 ART = Path(__file__).resolve().parents[1]/'Game'/'art'
-ENAMEL, GUM, TONGUE, THROAT, DROOL, FANG, TUSK = range(7)  # a fang hangs over the lower lip, a tusk over the upper one
+ENAMEL, GUM, TONGUE, THROAT, FANG, TUSK = range(6)  # a fang hangs over the lower lip, a tusk over the upper one
 
 
 def rgb(code):
@@ -43,67 +42,25 @@ class Arch:
         return np.array([x, self.up*y, -self.deep-self.bow*x*x])
 
 
-def tooth(style, w, d, length, hook=1., lean=0., seed=0, n=14):
-    """One tooth pointing along +Y with its gum line at y=0 and its outer face toward +Z."""
-    r = random.Random(seed)
-    ts = np.array([-.46, -.10, 0, .06, .13, .22, .33, .45, .57, .69, .80, .885, .945, .982, 1.])
+def tooth(w, d, length, tip=.30, hook=1., lean=0., n=18):
+    """One tooth pointing along +Y with its gum line at y=0: a fat cone with a round point. `tip` is how thick that point is."""
+    ts = np.array([-.46, -.14, 0, .10, .22, .35, .48, .61, .73, .83, .905, .955, .985, 1.])
     u = np.maximum(ts, 0)
-    wob = r.uniform(-.03, .03)
-    if style == 'canine':
-        k = np.maximum((1-u**1.9)**.86, .035)*(1+.09*np.exp(-((ts-.06)/.10)**2))
-        a, b = w/2*k, d/2*k
-        z = length*(.20*u-.42*hook*u*u)
-    elif style == 'incisor':
-        a = w/2*(.80+.21*ease(0, .7, u))*(1-.50*np.maximum(0, (u-.80)/.20)**2.4)
-        b = d/2*(1-.80*u**.9)*(1+.10*np.exp(-((ts-.06)/.10)**2))+.008
-        z = length*(.16*u-.30*hook*u*u)
-    elif style == 'blade':
-        a = w/2*np.maximum((1.02-u**1.25), 0)**.88
-        a = np.maximum(a, .006)
-        b = d/2*np.maximum(1-.92*u**.9, .03)
-        z = length*(.10*u-.26*hook*u*u)
-    elif style == 'shark':
-        a = w/2*(.46*np.maximum(1-u**1.8, 0)**.80+.56*np.exp(-(u/.15)**2))
-        a = np.maximum(a, .004)
-        b = np.minimum(d/2*(1-.45*u), a*.86+.004)*np.where(u > .97, .5, 1)
-        z = length*(.42*u-.62*hook*u*u+.16*hook*u**3)
-    else:
-        k = np.maximum((1-u)**.62, .02)*(1+.35*np.exp(-(u/.07)**2))
-        a, b = w/2*k, d/2*k
-        z = length*(.34*u-.52*hook*u*u)
-    x = length*(lean*u+wob*np.sin(u*3.))
-    y = length*ts
-    axis = np.c_[x, y, z]
+    k = np.maximum((1-tip)*(1-u**1.25)**.85+tip*np.sqrt(1-u**9), .0)*(1+.05*np.exp(-((u-.10)/.16)**2))
+    axis = np.c_[length*lean*u, length*ts, length*(.12*u-.26*hook*u*u)]
     t = np.gradient(axis, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]
     side = np.array([1., 0, 0])-t*t[:, :1]; side /= np.linalg.norm(side, axis=1)[:, None]
     out = np.cross(side, t)
     v, uv = [], []
-    grooves = r.uniform(0, tau)
-    for j in range(len(ts)):
+    for j in range(len(ts)-1):
         for i in range(n):
-            p = tau*i/n
-            c, s = cos(p), sin(p)
-            g = 1.
-            if style in ('canine', 'needle'):
-                # A cutting ridge front and back, and shallow flutes down the crown.
-                g += .07*abs(c)**9*ease(.05, .4, u[j])-.030*(.5+.5*cos(5*p+grooves))*ease(.0, .3, u[j])*(1-u[j])
-            if style == 'incisor':
-                g += .05*abs(c)**6
-                if s < 0:
-                    s *= 1-.30*ease(.2, .8, u[j])*(1-abs(c))
-            if style == 'blade':
-                g += .06*abs(c)**7
-            q = axis[j]+side[j]*a[j]*c*g+out[j]*b[j]*s*g
-            if style == 'incisor' and j >= len(ts)-3:
-                q[1] += length*.018*sin(c*4.2+grooves)
-            v.append(q)
-            uv.append((.5+.5*c, (ts[j]+.46)/1.46))
-    f = [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(len(ts)-1) for i in range(n)]
-    v.append(axis[-1]+t[-1]*length*.006); uv.append((.5, 1.))
-    k = (len(ts)-1)*n
-    f += [(k+i, k+(i+1) % n, len(v)-1) for i in range(n)]
-    f = [tuple(reversed(q)) for q in f]
-    return np.array(v), f, np.array(uv)
+            c, s = cos(tau*i/n), sin(tau*i/n)
+            v.append(axis[j]+side[j]*w/2*k[j]*c+out[j]*d/2*k[j]*s); uv.append((.5+.5*c, (ts[j]+.46)/1.46))
+    m = len(ts)-1
+    f = [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(m-1) for i in range(n)]
+    v.append(axis[-1]); uv.append((.5, 1.))
+    f += [((m-1)*n+i, (m-1)*n+(i+1) % n, len(v)-1) for i in range(n)]
+    return np.array(v), [tuple(reversed(q)) for q in f], np.array(uv)
 
 
 class Mouth:
@@ -114,16 +71,15 @@ class Mouth:
     def add(self, v, f, uv, kind, lower, tint):
         self.pieces.append((np.asarray(v, float), f, np.asarray(uv, float), kind, np.broadcast_to(np.asarray(lower, float), (len(v),)), np.broadcast_to(tint, (len(v), 3))))
 
-    def plant(self, arch, style, x, w, d, length, back=0., free=False, **k):
-        """Set a tooth in the arch. It leans with the curve of the jaw and gets its own slight flaws."""
+    def plant(self, arch, x, w, d, length, free=False, **k):
+        """Set a tooth in the arch. It leans with the curve of the jaw, and no two are quite the same."""
         r = self.rng
         root = arch(x)
-        root[2] -= back
-        length *= r.uniform(.94, 1.06)
-        v, f, uv = tooth(style, w*r.uniform(.96, 1.04), d, length, seed=r.randrange(9999), **k)
+        length *= r.uniform(.93, 1.07)
+        v, f, uv = tooth(w*r.uniform(.95, 1.05), d, length, **k)
         # Turn to follow the arch, then tip a little at random.
         yaw = math.atan(2*arch.bow*x)*.72+r.uniform(-.07, .07)
-        roll = r.uniform(-.045, .045)
+        roll = r.uniform(-.09, .09)
         c, s = cos(yaw), sin(yaw)
         v = v@np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]).T
         c, s = cos(roll), sin(roll)
@@ -131,17 +87,15 @@ class Mouth:
         if arch.up > 0:
             v = v*np.array([1, -1, 1]); f = [tuple(reversed(q)) for q in f]
         lower = 0. if arch.up > 0 else 1.
-        old = r.random()
-        self.add(v+root, f, uv, (FANG if arch.up > 0 else TUSK) if free else ENAMEL, lower, rgb('#f3ead6')*(1-old)+rgb('#e6d2a6')*old)
-        # The gum hugs it: a swelling over the root and a collar around the neck.
+        self.add(v+root, f, uv, (FANG if arch.up > 0 else TUSK) if free else ENAMEL, lower, rgb('#ffffff'))
+        # The gum hugs it: a cushion over the root and a collar around the neck.
         blob = self.blobs[int(lower)]
         up = arch.up
         out = np.array([sin(yaw), 0, cos(yaw)])
-        blob.append((root+np.array([0, up*(.12+.10*length), 0])+out*d*.10, (w*.45, .16+.20*length, d*.62), yaw))
-        blob.append((root+np.array([0, up*.040, 0]), (w*.53+.008, .044, d*.55+.012), yaw))
+        blob.append((root+np.array([0, up*(.13+.06*length), 0])+out*d*.12, (w*.56, .15+.12*length, d*.66), yaw))
 
     def gums(self, arch, cuts, reach=.52, thick=.082, voxel=.0165):
-        """Fuse a ridge, the root swellings and the points between the teeth into one soft surface."""
+        """Fuse a ridge and the cushions over the roots into one soft surface."""
         lower = arch.up < 0
         blob = self.blobs[int(lower)]
         xs = np.linspace(-1.12, 1.12, 57)
@@ -150,11 +104,6 @@ class Mouth:
             yaw = math.atan(2*arch.bow*x)*.72
             blob.append((p+np.array([0, arch.up*.115, -.012]), (.062, .098, thick), yaw))
             blob.append((p+np.array([0, arch.up*(.10+reach*.5), -.030]), (.066, reach*.5, thick*.92), yaw))
-        for a, b in zip(cuts, cuts[1:]):
-            # A little peak of gum fills the gap between two teeth.
-            x = (a+b)/2
-            p = arch(x)
-            blob.append((p+np.array([0, arch.up*.012, .012]), (min(.040, (b-a)*.20), .062, thick*.72), math.atan(2*arch.bow*x)*.72))
         parts = []
         for at, (rx, ry, rz), yaw in blob:
             bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=9, radius=1)
@@ -168,7 +117,7 @@ class Mouth:
         bpy.ops.object.join()
         o = bpy.context.object
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-        for kind, opts in (('REMESH', {'mode': 'VOXEL', 'voxel_size': voxel}), ('SMOOTH', {'iterations': 5, 'factor': .5}), ('DECIMATE', {'ratio': .26})):
+        for kind, opts in (('REMESH', {'mode': 'VOXEL', 'voxel_size': voxel}), ('SMOOTH', {'iterations': 9, 'factor': .5}), ('DECIMATE', {'ratio': .22})):
             m = o.modifiers.new(kind, kind)
             for key, value in opts.items():
                 setattr(m, key, value)
@@ -178,41 +127,39 @@ class Mouth:
         v = np.c_[v[:, 0], v[:, 2], -v[:, 1]]
         f = [tuple(p.vertices) for p in me.polygons]
         bpy.data.objects.remove(o, do_unlink=True)
-        # Paler where the gum is stretched over a root or into a point, darker toward the lip.
+        # Paler where the gum is stretched over a root, darker toward the lip.
         away = np.array([arch.up*(q[1]-arch(max(-1., min(1., q[0])))[1]) for q in v])
         near = np.min(np.abs(v[:, :1]-np.array(cuts)[None]), axis=1)
         edge = np.exp(-(away/.05)**2)
         root = np.exp(-(near/.05)**2)*ease(.02, .12, away)*(1-ease(.22, .42, away))
-        c = rgb('#a8343f')[None]*(1-ease(.10, .50, away)*.55)[:, None]
-        c = c+(rgb('#d9807c')-c)*(.42*edge+.34*root)[:, None]
+        c = rgb('#e8506e')[None]*(1-ease(.10, .50, away)*.45)[:, None]
+        c = c+(rgb('#ff9aa8')-c)*(.45*edge+.45*root)[:, None]
         self.add(v, f, np.c_[near, np.clip(away, 0, 1)], GUM, float(lower), c)
 
-    def tongue(self, wide=.40, tip=.05, floor=-.36, front=-.27, fork=0.):
+    def tongue(self, wide=.46, tip=.07, floor=-.36, front=-.24):
         n, rows = 22, 24
         v, uv = [], []
         path = np.array([(-1.45, -.42), (-1.10, -.02), (-.78, .10), (-.50, .08), (front-.06, .03), (front, .0)])
         for j in range(rows+1):
             t = j/rows
             x = t*(len(path)-1); i = min(int(x), len(path)-2); g = x-i
-            g = g*g*(3-2*g) if False else g
             z, y = path[i]*(1-g)+path[i+1]*g
             half = wide*(1-.16*t)*max(.02, 1-max(0, (t-.70)/.30)**2.6)**.5+tip*.2
-            fat = .135*(1-.42*t)*max(.03, 1-max(0, (t-.78)/.22)**2.4)**.5
+            fat = .180*(1-.30*t)*max(.03, 1-max(0, (t-.78)/.22)**2.4)**.5
             for k in range(n):
                 p = tau*k/n
                 c, s = cos(p), sin(p)
                 cx = math.copysign(abs(c)**.72, c)
-                dip = .050*exp(-(cx/.13)**2)*ease(.0, .3, t)*(1-ease(.86, 1., t)) if s > 0 else 0
-                rim = .055*cx*cx*(1-t*.4)
-                v.append((half*cx, floor+y+fat*(s if s > 0 else s*.8)-dip+rim, z))
+                dip = .060*exp(-(cx/.16)**2)*ease(.0, .3, t)*(1-ease(.86, 1., t)) if s > 0 else 0
+                v.append((half*cx, floor+y+fat*(s if s > 0 else s*.8)-dip, z))
                 uv.append((.5+.5*cx, t))
         f = [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(rows) for i in range(n)]
         v.append((0, floor, front+.004)); uv.append((.5, 1))
         f += [(rows*n+i, rows*n+(i+1) % n, len(v)-1) for i in range(n)]
-        self.add(v, f, uv, TONGUE, 1., rgb('#b04450'))
+        self.add(v, f, uv, TONGUE, 1., rgb('#ff6d86'))
 
     def throat(self):
-        """A ribbed bag behind the teeth, seen from inside."""
+        """A smooth bag behind the teeth, seen from inside."""
         n, rows = 36, 16
         v, uv, c = [], [], []
         for j in range(rows+1):
@@ -221,25 +168,10 @@ class Mouth:
             z = -.22-1.75*t
             for i in range(n):
                 p = tau*i/n
-                rib = 1+.030*sin(t*46)*(1 if sin(p) > 0 else .4)*(1-t)
-                v.append((1.24*k*cos(p)*rib, -.46+1.16*k*sin(p)*rib, z))
+                v.append((1.24*k*cos(p), -.46+1.16*k*sin(p), z))
                 uv.append((i/n, t))
         f = [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(rows) for i in range(n)]
-        self.add(v, f, uv, THROAT, 0., rgb('#7a1d28'))
-
-    def drool(self, top, foot, r=.0085):
-        """A thread of spit. Its foot moves with the jaw, so it stretches as the mouth opens."""
-        n, rows = 5, 14
-        v, uv, low = [], [], []
-        for j in range(rows+1):
-            t = j/rows
-            at = np.array(top)*(1-t)+np.array(foot)*t+np.array([0, 0, .02*sin(pi*t)])
-            k = r*(1.9*(1-t)**6+1.9*t**6+.55+.9*exp(-((t-.56)/.07)**2))
-            for i in range(n):
-                p = tau*i/n
-                v.append(at+np.array([k*cos(p), 0, k*sin(p)])); uv.append((i/n, t)); low.append(t)
-        f = [tuple(reversed((j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i))) for j in range(rows) for i in range(n)]
-        self.add(v, f, uv, DROOL, low, rgb('#fff6e8'))
+        self.add(v, f, uv, THROAT, 0., rgb('#6a1440'))
 
     def write(self):
         objs, base = [], 0
@@ -254,7 +186,7 @@ class Mouth:
             tone.data.foreach_set('color', np.c_[tint, np.ones(len(v))].ravel())
             o = bpy.data.objects.new('piece', me); bpy.context.scene.collection.objects.link(o)
             # Bake contact shadows with the jaw wide open, so the two rows do not darken each other.
-            if lower.max() > .5 and kind != DROOL:
+            if lower.max() > .5:
                 o.location.z = -1.1
             objs.append((o, me, kind))
         scene = bpy.context.scene
@@ -262,7 +194,7 @@ class Mouth:
         world = bpy.data.worlds.new('World'); scene.world = world; world.light_settings.distance = .26
         bpy.ops.object.select_all(action='DESELECT')
         for o, me, kind in objs:
-            if kind in (THROAT, DROOL):
+            if kind == THROAT:
                 o.hide_render = True
                 continue
             ao = me.color_attributes.new('AO', 'FLOAT_COLOR', 'POINT')
@@ -307,90 +239,62 @@ def fresh():
 
 
 def both(m, arch, rows):
-    """Plant mirrored pairs from (style, x, width, depth, length, options) and return where they stand."""
+    """Plant mirrored pairs from (x, width, length, options) and return where they stand."""
     xs = []
-    for style, x, w, d, length, opts in rows:
+    for x, w, length, opts in rows:
         for s in (-1, 1):
             o = dict(opts)
             if 'lean' in o:
                 o['lean'] *= s
-            m.plant(arch, style, s*x, w, d, length, **o)
-            if not o.get('back'):
-                xs.append(s*x)
+            m.plant(arch, s*x, w, w*.90, length, **o)
+            xs.append(s*x)
     return sorted(xs)
+
+
+def row(m, arch, rows):
+    for x, w, length, opts in rows:
+        m.plant(arch, x, w, w*.90, length, **opts)
+    return [q[0] for q in rows]
+
+
+UP, LOW = Arch(1, .17, 0), Arch(-1, .26, 0)
+
+
+def finish(m, a, b, thick=.100, **k):
+    m.gums(UP, a, thick=thick); m.gums(LOW, b, thick=thick)
+    m.tongue(**k); m.throat(); m.write()
 
 
 def rose():
     fresh()
     m = Mouth('rose', 4)
-    up, low = Arch(1, .17, 0), Arch(-1, .26, 0)
-    a = both(m, up, [('incisor', .078, .150, .115, .175, {}), ('incisor', .228, .145, .115, .195, {'lean': .03}),
-                     ('canine', .415, .190, .180, .47, {'lean': .05, 'free': True}), ('blade', .600, .175, .115, .235, {}), ('blade', .765, .160, .115, .205, {}), ('blade', .905, .125, .095, .14, {})])
-    b = both(m, low, [('incisor', .062, .120, .100, .135, {}), ('incisor', .183, .122, .100, .150, {'lean': .04}),
-                      ('canine', .322, .165, .160, .36, {'lean': .10}), ('blade', .490, .165, .110, .205, {}), ('blade', .655, .165, .110, .205, {}), ('blade', .815, .150, .100, .165, {}), ('blade', .945, .105, .085, .11, {})])
-    m.gums(up, a); m.gums(low, b)
-    m.tongue(); m.throat()
-    for x, y, z, X, Y in ((-.40, -.30, -.15, -.35, -.10), (.41, -.30, -.15, .30, -.10), (.60, -.08, -.26, .62, -.10), (-.17, .0, -.12, -.12, -.10)):
-        m.drool((x, y, z), (X, Y, z+.02), .0075)
-    m.write()
+    a = both(m, UP, [(.135, .215, .165, {'tip': .55}), (.440, .300, .560, {'lean': .04, 'free': True, 'tip': .26}), (.710, .220, .220, {'tip': .42}), (.915, .150, .130, {'tip': .5})])
+    b = both(m, LOW, [(.105, .180, .140, {'tip': .55}), (.330, .225, .330, {'lean': .08, 'tip': .28}), (.565, .205, .190, {'tip': .45}), (.785, .190, .170, {'tip': .45}), (.950, .120, .100, {'tip': .5})])
+    finish(m, a, b)
 
 
 def crab():
     fresh()
     m = Mouth('crab', 21)
-    up, low = Arch(1, .17, 0), Arch(-1, .26, 0)
-    r = random.Random(3)
-    a, b = [], []
-    for arch, size, at in ((up, 1., a), (low, .86, b)):
-        x = -.93 if arch is up else -.86
-        while x < .95:
-            k = .55+.55*lens(x)
-            w = .135*(.8+.3*k)*r.uniform(.92, 1.1)
-            length = .36*k*size*r.uniform(.74, 1.18)
-            m.plant(arch, 'shark', x, w*1.25, .115, length, lean=r.uniform(-.10, .10)+.06*x, hook=r.uniform(.7, 1.1))
-            at.append(x)
-            # The next row waits behind, lying back.
-            m.plant(arch, 'shark', x+w*.55, w, .09, length*.72, back=.13, hook=1.5, lean=r.uniform(-.1, .1))
-            x += w*1.12+r.uniform(.01, .045)
-    m.gums(up, a); m.gums(low, b)
-    m.tongue(.34, .05, -.40, -.42); m.throat()
-    for x, X in ((-.33, -.30), (.38, .44), (.02, .05)):
-        m.drool((x, -.12, -.15), (X, -.12, -.14), .0075)
-    m.write()
+    a = row(m, UP, [(-.88, .19, .17, {}), (-.66, .24, .30, {'lean': .10}), (-.405, .27, .40, {}), (-.135, .25, .30, {'lean': -.08}), (.130, .27, .43, {}), (.395, .25, .32, {'lean': .10}), (.645, .24, .36, {}), (.875, .19, .18, {})])
+    b = row(m, LOW, [(-.80, .20, .20, {}), (-.55, .24, .32, {'lean': -.10}), (-.285, .24, .24, {}), (-.010, .26, .35, {'lean': .06}), (.265, .24, .26, {}), (.525, .25, .34, {'lean': -.08}), (.780, .20, .19, {})])
+    finish(m, a, b, wide=.40, floor=-.40, front=-.36)
 
 
 def squid():
     fresh()
     m = Mouth('squid', 8)
-    up, low = Arch(1, .17, 0, .10, .34), Arch(-1, .26, 0, .10, .34)
-    r = random.Random(12)
-    a, b = [], []
-    # Two long tusks rise from the lower jaw outside the upper lip. Everything else stays behind the lips.
-    for arch, spots, at in ((up, [(-.86, .22), (-.68, .34), (-.50, .27), (-.31, .46), (-.12, .28), (.07, .37), (.25, .25), (.43, .48), (.62, .30), (.80, .25)], a),
-                            (low, [(-.80, .24), (-.60, .31), (-.375, .66), (-.19, .24), (.0, .32), (.19, .23), (.365, .62), (.58, .33), (.78, .24)], b)):
-        for x, length in spots:
-            tusk = length > .55
-            w = .150 if tusk else .078+.10*length
-            m.plant(arch, 'needle', x+r.uniform(-.012, .012), w, w, length, lean=(.10 if x > 0 else -.10) if tusk else r.uniform(-.10, .10), hook=.75 if tusk else r.uniform(.5, 1.0), free=tusk)
-            at.append(x)
-    m.gums(up, a, thick=.074); m.gums(low, b, thick=.074)
-    m.tongue(.26, .03, -.36, -.40); m.throat()
-    m.drool((-.31, -.30, -.12), (-.20, -.10, -.12), .0075); m.drool((.43, -.30, -.14), (.52, -.10, -.14), .0075)
-    m.write()
+    a = row(m, UP, [(-.82, .18, .22, {}), (-.58, .21, .34, {'lean': -.08}), (-.30, .20, .24, {}), (-.03, .23, .40, {}), (.25, .20, .25, {'lean': .08}), (.53, .22, .37, {}), (.80, .18, .22, {})])
+    b = row(m, LOW, [(-.72, .19, .22, {}), (-.42, .28, .48, {'lean': -.10, 'free': True, 'hook': .6, 'tip': .26}), (-.13, .20, .22, {}), (.13, .21, .27, {}), (.41, .27, .44, {'lean': .10, 'free': True, 'hook': .6, 'tip': .26}), (.71, .19, .24, {})])
+    finish(m, a, b, wide=.36, floor=-.38, front=-.34)
 
 
 def moth():
     fresh()
     m = Mouth('moth', 6)
-    up, low = Arch(1, .17, 0), Arch(-1, .26, 0)
-    a = both(m, up, [('blade', .085, .150, .095, .200, {'lean': -.05}), ('blade', .225, .105, .085, .135, {}),
-                     ('canine', .400, .150, .150, .62, {'lean': .02, 'hook': .9, 'free': True}), ('blade', .575, .150, .105, .24, {}), ('blade', .735, .150, .105, .21, {}), ('blade', .880, .120, .09, .14, {})])
-    b = both(m, low, [('incisor', .055, .100, .090, .100, {}), ('incisor', .160, .100, .090, .110, {}),
-                      ('canine', .290, .130, .130, .34, {'lean': .08}), ('blade', .440, .140, .105, .19, {}), ('blade', .600, .150, .105, .20, {}), ('blade', .760, .145, .100, .17, {}), ('blade', .900, .115, .085, .12, {})])
-    m.gums(up, a); m.gums(low, b)
-    m.tongue(.25, .02, -.38, -.22); m.throat()
-    m.drool((-.39, -.40, -.14), (-.31, -.12, -.12), .0070); m.drool((.39, -.40, -.14), (.32, -.12, -.12), .0070)
-    m.write()
+    a = both(m, UP, [(.125, .200, .150, {'tip': .55}), (.405, .270, .640, {'lean': .02, 'hook': .8, 'free': True, 'tip': .20}), (.680, .210, .220, {'tip': .42}), (.890, .160, .140, {'tip': .5})])
+    b = both(m, LOW, [(.095, .165, .120, {'tip': .55}), (.300, .205, .280, {'lean': .06, 'tip': .30}), (.530, .200, .180, {'tip': .45}), (.755, .190, .165, {'tip': .45}), (.935, .125, .110, {'tip': .5})])
+    finish(m, a, b, wide=.36, floor=-.38, front=-.24)
 
 
 if __name__ == '__main__':

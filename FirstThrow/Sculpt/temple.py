@@ -1,346 +1,322 @@
-# The Sunken Temple: a drowned sanctuary of the sun, overgrown with coral.
-from kit import *
-from court import rock
+# The Sunken Temple: columns like candles, corals like balloons, a pearl hung in a round gate, a toy ship that sank,
+# and the head of whoever used to live here. temple_looks.py adds what its other looks need.
+from toy import *
 
-MARBLE, SHADE, GOLD, JADE, PEARL = '#cfdcd6', '#7fa3a8', '#d9a03c', '#1f7a72', '#fff3dc'
-CORALS = ['#ff5a4e', '#ff8a3c', '#ff6fae', '#b45cff', '#ffc23c', '#ff4f7f']
-rng = random.Random(53)
+CREAM, SAND, PEACH, AQUA, TEAL, DEEP = '#fff0dc', '#ffdf9c', '#ffc49a', '#4adccc', '#1a9cae', '#2468c0'
+CORAL, ORANGE, YELLOW, PINK, VIOLET, GOLD = '#ff5f6a', '#ff9440', '#ffd23f', '#ff86c0', '#a878f4', '#ffc23c'
+CORALS = ((CORAL, '#ffb0a0'), (PINK, '#ffd6ea'), (ORANGE, '#ffd58a'), (VIOLET, '#dcc4ff'), (YELLOW, '#fff0a8'), ('#ff6ab0', '#ffc0dc'))
 
 
-def aged(v):
-    """Marble gone green low down and pale on top."""
-    t = .5+.5*np.sin(v[:, 0]*4.1+np.sin(v[:, 1]*5.3)*1.2+v[:, 2]*3.7)
-    c = mix('#7fb0a6', MARBLE, ease(-.2, 2.6, v[:, 1]))
-    return c*(.80+.24*t)[:, None]
+def star(r, tone, dots='#fff0dc'):
+    """A starfish, lying flat."""
+    c = Clay((-1.25, -.3, -1.25), (1.25, .5, 1.25), .06)
+    c.egg((0, .06, 0), (.42, .24, .42))
+    for i in range(5):
+        a = tau*i/5+pi/2
+        c.rope([(0, .08, 0), (.55*cos(a), .06, .55*sin(a)), (1.0*cos(a), .02, 1.0*sin(a))], [.30, .22, .13], k=.12, n=8)
+    h = lighten(c.hide(0).smooth(2), lod(700, 200))
+    o = make('Skin', h.v, [tuple(q) for q in h.f.tolist()], two(mix(tone, '#8a1a5a', .25), tone, 0, .22))
+    for i in range(5):
+        a = tau*i/5+pi/2
+        for d, k in ((.34, .070), (.60, .058), (.82, .044)):
+            o += ball('Skin', k, k, k, dots, 8, 6).move(d*cos(a), .27-.13*d, d*sin(a))
+    return o.size(r)
 
 
 def column(h, broken=False, seed=0):
-    q = random.Random(seed)
-    o = box('Stone', 1.50, .26, 1.50, aged, .05).move(0, .10, 0)
-    o += lathe('Stone', [(.70, .22), (.74, .30), (.70, .38), (.60, .42), (.63, .48), (.58, .54), (.52, .60)], aged, 36)+ring('Gilt', .615, .026, GOLD, 40, 6).move(y=.44)
-    top = h if broken else h-.75
-    n, rows = 40, 7
-    def shaft(u, v):
-        a = tau*u
-        flute = .040*abs(sin(a*10))
-        r = (.50-.085*v+.020*sin(pi*v))-flute*min(1, v*14, 1 if broken else (1-v)*14)
-        y = .60+(top-.60)*v
-        if broken and v >= 1:
-            y += .30*sin(a+q.random()*.01+seed)+.12*sin(a*3+seed*2)
-        return (r*cos(a), y, -r*sin(a))
-    o += grid('Stone', shaft, n, rows, aged, True)
+    """A fat candle of a column."""
+    o = bun('Stone', 1.45, .42, 1.45, PEACH, .9).move(0, .16, 0)+ring('Stone', .60, .17, CREAM, 34, 10).move(0, .46, 0)
+    top = h-.75 if not broken else h
+    o += lathe('Stone', [(.50, .4), (.52, h*.4), (.47, top)], two(PEACH, CREAM, 0, h*.55), 40, 8, .22, cap=False)
     if broken:
-        o += grid('Stone', lambda u, v: ((.42-.40*v)*cos(tau*u), top+.30*sin(tau*u+seed)*(1-v)+.12*sin(tau*u*3+seed*2)*(1-v)-.10*v, -(.42-.40*v)*sin(tau*u)), 24, 3, '#a9bdb8', True)
-    else:
-        o += ring('Gilt', .435, .030, GOLD, 40, 6).move(y=top+.02)
-        o += lathe('Stone', [(.42, top), (.40, top+.10), (.46, top+.34), (.62, top+.52), (.66, top+.56)], '#dfe8e0', 28)
-        for ring_i, (m, y, s) in enumerate(((8, top+.10, .34), (8, top+.28, .32))):
-            for i in range(m):
-                a = tau*(i+.5*ring_i)/m
-                o += leaf('Stone', s, s*.30, '#eef3ea', -1.5, .25, 3, 1.6).turn(x=-pi/2+.18).turn(y=a).move(.41*sin(a), y, .41*cos(a))
-        o += box('Stone', 1.36, .17, 1.36, '#d5e0da', .04).move(0, top+.64, 0)
-    return o
+        o += ball('Stone', .48, .22, .48, CREAM, 26, 8).move(0, top, 0)
+        return o+star(.42, (CORAL, ORANGE, PINK)[seed % 3]).turn(y=seed).move(0, top+.18, 0)
+    o += ring('Gilt', .50, .105, GOLD, 32, 9).move(0, top-.10, 0)+ring('Stone', .60, .20, CREAM, 34, 11).move(0, top+.14, 0)
+    for s in (-1, 1):
+        o += ring('Stone', .19, .105, PEACH, 22, 9).turn(x=pi/2).move(s*.56, top+.22, .42)
+    return o+bun('Stone', 1.50, .40, 1.50, CREAM, .9).move(0, h-.20, 0)
 
 
-def branch(h, tone, seed, spread=.75, depth=4):
-    """Staghorn coral."""
+def branch(h, tones, seed):
+    """A coral like a little tree made of balloons."""
     q = random.Random(seed)
-    o = Shape()
-    tip = mix(tone, '#fff0dc', .62)
+    o = ball('Skin', .20*h, .08*h, .20*h, tones[0], 14, 7)
+    c = lambda v: mix(tones[0], tones[1], ease(.25*h, 1.0*h, v[:, 1]))
     def grow(at, d, length, r, k):
         nonlocal o
-        d = np.array(d, float); d /= np.linalg.norm(d)
-        end = at+d*length
-        mid = (at+end)/2+np.array([q.uniform(-1, 1), q.uniform(-.3, .3), q.uniform(-1, 1)])*length*.10
-        last = k == 0
-        o += tube('Skin', [at, mid, end], [r, r*.88, r*(.55 if last else .78)], (lambda v, a=at, l=length: mix(tone, tip, ease(l*.35, l, np.linalg.norm(v-a, axis=1)))) if last else tone, 5)
-        if last:
-            o += ball('Skin', r*.60, r*.60, r*.60, tip, 5, 3).move(*end)
+        to = at+d*length
+        mid = at+d*length*.5+np.array([0, .10*length, 0])
+        o += sausage('Skin', smooth_path([at, mid, to], 5), np.linspace(r, r*.86, 6), c, 9)
+        if k == 0:
             return
-        for i in range(2 if q.random() < .55 else 3):
-            a = q.uniform(0, tau)
-            grow(end, d*.9+np.array([cos(a)*spread, .30, sin(a)*spread]), length*q.uniform(.62, .86), r*.76, k-1)
-    for i in range(3):
-        a = tau*i/3+q.uniform(-.4, .4)
-        grow(np.array([0., -.05, 0.]), (cos(a)*.45, 1, sin(a)*.45), h*.34, h*.062, depth-1)
+        n = 3 if k == 2 else 2
+        a0 = q.uniform(0, tau)
+        for i in range(n):
+            a = a0+tau*i/n; lean = .62 if k == 2 else .75
+            e = d*.75+np.array([cos(a)*lean, .30, sin(a)*lean]); e /= np.linalg.norm(e)
+            grow(to-d*r*.4, e, length*.74, r*.80, k-1)
+    grow(np.array([0., 0, 0]), np.array([.05, 1, 0]), h*.36, h*.095, 2)
     return o
 
 
-def fan(h, tone, seed):
-    """A sea fan: one flat lace of branches."""
+def fan(h, tones, seed):
+    """A flat hand of coral."""
+    q = random.Random(seed)
+    o = ball('Skin', .18*h, .08*h, .14*h, tones[0], 14, 7)
+    for i in range(7):
+        a = (i-3)*.31; l = h*(1.0-.05*abs(i-3))*q.uniform(.92, 1.06)
+        p = smooth_path([(0, .02, 0), (.22*l*sin(a), .45*l, 0), (l*sin(a)*.92, l*cos(a)*.98, .04*h*sin(i*2.))], 6)
+        o += sausage('Skin', p, np.linspace(.050, .072, 7)*h, lambda v: mix(tones[0], tones[1], ease(.2*h, 1.0*h, v[:, 1])), 9)
+    return o
+
+
+def tubes(h, tones, seed):
+    """Sponges like organ pipes."""
     q = random.Random(seed)
     o = Shape()
-    def grow(x, y, a, length, r, k):
-        nonlocal o
-        X, Y = x+length*sin(a), y+length*cos(a)
-        o += tube('Skin', [(x, y, .02*sin(y*9)), ((x+X)/2, (y+Y)/2, .02*sin(y*9+1)), (X, Y, .02*sin(Y*9))], [r, r*.85, r*.7], mix(tone, '#ffe2c8', .10*(5-k)), 4)
-        if k:
-            for s in (-1, 0, 1) if k > 2 else (-1, 1):
-                grow(X, Y, a+s*q.uniform(.28, .50), length*q.uniform(.72, .90), r*.72, k-1)
-    grow(0, -.04, 0, h*.26, h*.030, 4)
+    for i in range(5):
+        a = i*2.4; d = .20*h*(0 if i == 0 else 1.); l = h*(1. if i == 0 else q.uniform(.5, .85)); r = h*q.uniform(.12, .15)
+        x, z = d*1.25*cos(a), d*1.25*sin(a)
+        o += (turned_('Skin', [(r*.7, 0), (r*.92, l*.4), (r*1.12, l*.92), (r*1.02, l), (r*.66, l*.97)], two(tones[0], tones[1], 0, l), 16, 18)+ball('Skin', r*.80, r*.22, r*.80, mix(tones[0], '#5a1a5a', .55), 14, 6).move(0, l*.93, 0)).turn(z=-.20*cos(a)*(i > 0), x=.20*sin(a)*(i > 0)).move(x, 0, z)
     return o
 
 
-def tubes(h, tone, seed):
-    """Tube sponges."""
+def brain(r, tones, seed=0):
+    """A heap of round bumps."""
+    o = ball('Skin', r, r*.82, r, tones[0], 20, 12).move(0, r*.3, 0)
+    for i in range(22):
+        y = 1-1.25*(i+.5)/22; a = i*2.399963; k = sqrt(max(0, 1-y*y))
+        o += ball('Skin', r*.24, r*.24, r*.24, tones[1] if i % 3 == 0 else mix(tones[0], tones[1], .45), 9, 6).move(r*.92*k*cos(a), r*.3+r*.76*y, r*.92*k*sin(a))
+    return o
+
+
+def anemone(r, tones, seed=0):
+    o = turned_('Skin', [(0, 0), (r*.80, .0), (r*.70, r*.5), (r*.92, r*.9), (0, r*.86)], tones[0], 20, 14)
+    for i in range(17):
+        k = .85 if i < 11 else .42
+        a = i*tau/(11 if i < 11 else 6)
+        d = np.array([cos(a), 0, sin(a)])
+        o += sausage('Skin', smooth_path([d*r*k*.8+(0, r*.8, 0), d*r*k*1.25+(0, r*1.35, 0), d*r*k*1.15+(0, r*1.85, 0)], 5), r*.115, lambda v: mix(tones[0], tones[1], ease(r*.9, r*1.7, v[:, 1])), 7)+ball('Skin', r*.16, r*.16, r*.16, tones[1], 9, 6).move(*(d*r*k*1.15+(0, r*1.95, 0)))
+    return o
+
+
+def kelp(h, seed, lo='#1f9a6a', hi='#8ee66c'):
     q = random.Random(seed)
-    o = Shape()
-    for i in range(6):
-        a, d = i*2.4, h*.20*sqrt(i/6)
-        k = h*q.uniform(.55, 1.)
-        r = h*q.uniform(.07, .10)
-        o += lathe('Skin', [(r*.8, -.05), (r*1.05, k*.5), (r*1.12, k*.92), (r*1.0, k), (r*.70, k*.97), (r*.62, k*.70)], lambda v, k=k: mix(tone, '#ffe9d2', ease(k*.4, k*1.05, v[:, 1])*.6), 12, cap=False).turn(x=q.uniform(-.2, .2), z=q.uniform(-.2, .2)).move(d*cos(a), 0, d*sin(a))
+    p = smooth_path([(0, 0, 0), (.16*h*.2, h*.3, .05), (-.10*h*.3, h*.65, -.05), (.06, h, 0)], 12)
+    o = sausage('Leaf', p, np.linspace(.055, .028, 13), two(lo, hi, 0, h), 7)
+    for i in range(int(h*2.6)):
+        t = (i+.6)/(h*2.6); at = p[min(12, int(t*12))]; a = i*2.4+seed
+        with coarse(1.):
+            o += fat_leaf('Leaf', .62*(1.1-.4*t), .22, .06, lambda v: mix(lo, hi, ease(0, .55, np.linalg.norm(v, axis=1))), .7, 5, 7).turn(x=.85).turn(y=a).move(*at)
     return o
 
 
-def brain(r, tone):
-    s = ball('Skin', 1, .74, 1, tone, 30, 16, -.25, 1.)
-    def wrinkle(v):
-        k = np.sin(v[:, 0]*13+3*np.sin(v[:, 2]*7))*np.sin(v[:, 2]*12+3*np.sin(v[:, 1]*9))
-        return v*(1+.055*k)[:, None]*r
-    return s.bend(wrinkle).tint(lambda v, c: c*(.62+.55*np.clip((np.linalg.norm(v*np.array([1, 1/.74, 1]), axis=1)/r-.95)/.11, 0, 1))[:, None])
-
-
-def anemone(r, tone):
-    o = lathe('Skin', [(r*.55, -.05), (r*.50, r*.5), (r*.62, r*.62), (0, r*.60)], mix(tone, '#3a1030', .45), 16)
-    for i in range(34):
-        a, d = i*2.399963, r*.60*sqrt((i+.5)/34)
-        out = .25+d/r*1.25
-        p = [(d*cos(a), r*.58, d*sin(a)), ((d+.30*r*out)*cos(a), r*(1.0-.05*out), (d+.30*r*out)*sin(a)), ((d+.62*r*out)*cos(a), r*(1.18-.22*out), (d+.62*r*out)*sin(a))]
-        o += tube('Leaf', smooth_path(p, 4), [r*.055, r*.052, r*.048, r*.043, r*.050], lambda v, r=r: mix(tone, '#fff2d8', ease(r*.7, r*1.25, v[:, 1])), 4)
-    return o
-
-
-def kelp(h, seed, tone='#3f9a4c'):
-    q = random.Random(seed)
-    lean = q.uniform(-.4, .4)
-    p = smooth_path([(0, 0, 0), (lean*.3, h*.35, .12*sin(seed)), (-lean*.2, h*.7, -.10*sin(seed)), (lean*.5, h, .1)], 18)
-    o = tube('Leaf', p[::2], np.linspace(.024, .008, 10), '#5a7a34', 3)
-    for i in range(1, 19):
-        s = -1 if i % 2 else 1
-        d = np.array([s*cos(i*.5), q.uniform(.15, .75), s*sin(i*.5)])
-        o += leaf('Leaf', h*.17*(1.15-.5*i/19), .105, mix(tone, '#a8c84a', q.uniform(0, .6)), .7, .1, 3).aim(p[i], d, (0, 1, .3))
-        if i % 3 == 0:
-            o += ball('Leaf', .026, .034, .026, '#b8b04a', 5, 3).move(*p[i])
-    return o
-
-
-def grass(n, h, seed, tone='#2f9a78'):
-    q = random.Random(seed)
-    o = Shape()
-    for i in range(n):
-        a, d = i*2.4, .05*sqrt(i)
-        o += leaf('Leaf', h*q.uniform(.6, 1.1), h*.055, mix(tone, '#8fd06a', q.uniform(0, .6)), .7, .25, 6).turn(x=-q.uniform(1.05, 1.5), y=q.uniform(0, tau)).move(d*cos(a), 0, d*sin(a))
-    return o
+def shell(r, tones=(PINK, '#fff4ee'), n=9):
+    """Half a scallop. It stands on its hinge and opens toward +Z."""
+    def at(u, v):
+        a = (u-.5)*2.5; ribs = .5+.5*cos((u*n-.5)*tau)
+        k = r*v*(1+.045*ribs)
+        return k*sin(a), k*cos(a)*1.02, r*(.34*sin(pi*v*.72)-.02)-r*.055*(1-ribs)*v
+    lo, hi = tones
+    o = grid('Gloss', at, n*5, 9, lambda v: mix(lo, hi, ease(.15*r, .95*r, np.hypot(v[:, 0], v[:, 1]))))+grid('Gloss', lambda u, v: tuple(np.array(at(u, v))-np.array([0, 0, r*.05])), n*5, 9, hi).flip()
+    rim = [np.array(at(i/40, 1.))-np.array([0, 0, r*.025]) for i in range(41)]
+    return o+sausage('Gloss', rim, r*.045, hi, 8)+bun('Gloss', r*.55, r*.20, r*.18, lo, .9).move(0, -.02*r, 0)
 
 
 def clam(r):
-    o = Shape()
-    for s, tilt in ((1, .0), (-1, .95)):
-        def shell(u, v, s=s):
-            a = pi*(u-.5)*1.12
-            k = r*v*(1+.10*cos(a*9))*(1-.10*abs(sin(a))**3)
-            return (k*sin(a)*1.05, s*(-.30*r*sin(pi*min(1, v*.92))-.02*cos(a*9)*v*r), k*cos(a))
-        half = grid('Skin', shell, 40, 8, lambda v, r=r: mix('#f6e2c4', '#d98ab0', ease(r*.3, r*1.1, np.linalg.norm(v, axis=1))))
-        o += half.turn(x=-tilt) if s < 0 else half
-    o += grid('Skin', lambda u, v: ((.92*r*v*(1+.07*cos(u*tau*4.5)))*sin(pi*(u-.5)*1.05), .02*r+.05*r*sin(u*50)*v, .90*r*v*cos(pi*(u-.5)*1.05)), 40, 5, '#7a3fb0')
-    return o+ball('Glow', r*.19, r*.19, r*.19, '#ffeccc', 20, 14).move(0, r*.20, r*.42)
+    """An open shell with a pearl in it."""
+    return shell(r).turn(x=-pi/2+.10).move(0, r*.10, r*.55).size(1, 1, 1)+shell(r).turn(x=-.42).move(0, r*.14, -r*.42)+ball('Glow', r*.27, r*.27, r*.27, '#fff2dc', 18, 12).move(0, r*.52, r*.16)
 
 
-def amphora(h, tone='#b8643a'):
-    r = h*.26
-    o = lathe('Stone', [(r*.30, 0), (r*.34, h*.03), (r*.62, h*.20), (r, h*.50), (r*.92, h*.68), (r*.42, h*.80), (r*.36, h*.94), (r*.52, h*.98), (r*.50, h), (r*.34, h*.97)], tone, 22)
-    o += ring('Gilt', r*.98, .010, GOLD, 24, 5).move(y=h*.55)
+def amphora(h, tone=ORANGE):
+    r = h*.30
+    o = turned_('Gloss', [(0, 0), (r*.45, .01), (r*.95, h*.36), (r*.90, h*.62), (r*.42, h*.80), (r*.46, h*.92)], tone, 24)+ring('Gloss', r*.48, r*.16, CREAM, 26, 9).move(0, h*.94, 0)+ring('Gilt', r*.97, r*.09, GOLD, 30, 8).move(0, h*.48, 0)
     for s in (-1, 1):
-        o += tube('Stone', smooth_path([(s*r*.40, h*.92, 0), (s*r*.92, h*.88, 0), (s*r*.88, h*.70, 0)], 8), h*.024, tone, 6)
+        o += sausage('Gloss', smooth_path([(s*r*.45, h*.88, 0), (s*r*1.05, h*.86, 0), (s*r*.92, h*.62, 0)], 8), h*.038, tone, 8)
     return o
 
 
 def head(s):
-    """A colossal statue's face, sunk to the cheek in sand."""
-    o = ball('Stone', .80, 1.02, .82, aged, 36, 24)
-    o += ball('Stone', .56, .46, .50, aged, 26, 14).move(0, -.62, .22)
+    """The head of a statue, asleep, sunk to the cheek in sand."""
+    o = ball('Stone', .86, 1.0, .82, two(PEACH, CREAM, -.8, .5), 34, 22)
     for k in (-1, 1):
-        o += ball('Stone', .22, .20, .16, '#c4d4cc', 16, 10).move(k*.36, -.22, .62)
-        o += tube('Stone', smooth_path([(k*.10, .26, .80), (k*.32, .33, .76), (k*.56, .22, .58)], 9), [.050, .075, .085, .085, .080, .070, .058, .044, .030, .020], '#cbd9d2', 8)
-        # Blank eyes under heavy lids.
-        o += ball('Stone', .165, .115, .10, '#e6efe8', 18, 10).move(k*.33, .10, .70)+tube('Stone', smooth_path([(k*.15, .10, .80), (k*.33, .21, .82), (k*.51, .09, .70)], 9), .030, '#b7c9c1', 7)+tube('Stone', smooth_path([(k*.17, .06, .79), (k*.33, .0, .79), (k*.49, .06, .69)], 9), .022, '#b7c9c1', 7)
-        o += ball('Stone', .09, .17, .12, '#b7c9c1', 12, 8).move(k*.80, .02, .06)
-    o += tube('Stone', smooth_path([(0, .26, .80), (0, .06, .92), (0, -.12, 1.03), (0, -.19, .98)], 9), [.085, .085, .080, .080, .085, .095, .105, .115, .110, .08], '#cbd9d2', 10)
-    for k in (-1, 1):
-        o += ball('Stone', .065, .055, .07, '#c0d0c8', 10, 7).move(k*.10, -.17, .90)
-    o += tube('Stone', smooth_path([(-.25, -.42, .72), (-.09, -.385, .84), (0, -.405, .86), (.09, -.385, .84), (.25, -.42, .72)], 14), .046, '#cbd9d2', 8)+tube('Stone', smooth_path([(-.21, -.47, .72), (0, -.525, .84), (.21, -.47, .72)], 12), .056, '#cbd9d2', 8)
-    # Curls and a sun crown.
-    for i in range(46):
-        a = pi*(i % 23)/22
-        k = i//23
-        o += ball('Stone', .13, .12, .13, '#b3c6bf', 9, 6).move((.80+.06*k)*cos(a), .42+.66*sin(a)*(1-.12*k)+.02*(i % 2), .34-.42*k)
-    for i in range(11):
-        a = pi*(i+.0)/10
-        o += spike('Gilt', .62 if i % 2 == 0 else .42, .11, .07, GOLD, 0., 7, 1.).turn(z=a-pi/2).move(.86*cos(a), .46+.72*sin(a), .16)
+        o += ball('Stone', .24, .20, .18, PEACH, 16, 10).move(k*.46, -.18, .62)+ball('Stone', .12, .19, .14, CREAM, 14, 9).move(k*.86, .02, .05)
+        o += sausage('Stone', [(k*.14, .30, .80), (k*.38, .40, .74), (k*.62, .28, .56)], [.085, .10, .07], CREAM, 10, 8)
+        o += sausage('Gloss', [(k*.17, .08, .82), (k*.34, .00, .80), (k*.52, .08, .68)], .040, '#7a5aa0', 8, 8)
+    o += ball('Stone', .15, .20, .17, CREAM, 18, 12).move(0, -.03, .88)
+    o += sausage('Stone', [(-.17, -.36, .80), (0, -.42, .84), (.17, -.36, .80)], .055, CORAL, 9, 8)
+    for i in range(15):
+        a = -.25-pi*.84*i/14
+        for j, d in enumerate((.92, 1.10)):
+            if j and i % 2:
+                continue
+            o += ball('Stone', .19, .19, .19, AQUA if (i+j) % 2 else TEAL, 12, 8).move(d*cos(a)*.86, d*sin(a)*.95-.10, .30+.18*abs(sin(a)))
+    for i in range(13):
+        a = pi*i/12
+        o += ball('Stone', .20, .20, .20, AQUA if i % 2 else TEAL, 12, 8).move(.86*cos(a), .34+.72*sin(a), .20)
+    o += ring('Gilt', .74, .11, GOLD, 40, 10).move(0, .82, 0)
+    for i in range(9):
+        a = tau*i/9
+        o += turned_('Gilt', [(.10, 0), (.085, .16), (0, .34)], GOLD, 12, 8).move(.74*cos(a), .88, .74*sin(a))+ball('Gloss', .075, .075, .075, CORAL if i % 2 else AQUA, 10, 7).move(.74*cos(a), 1.26, .74*sin(a))
     return o.size(s)
 
 
-def wreck():
-    """The ribs of a ship, with its cargo spilled out."""
-    o = tube('Wood', smooth_path([(-3.4, 1.7, 0), (-2.7, .35, 0), (-.8, -.05, 0), (1.6, .0, 0), (3.0, .55, 0)], 24), .15, '#4a3226', 8)
-    for i in range(11):
-        x = -2.6+.52*i
-        w = 1.25*sqrt(max(.05, 1-((x-.1)/3.4)**2)); h = 2.1-.13*(i % 3)*(1 if i > 5 else .4)
-        for s in (-1, 1):
-            if (i, s) in ((3, 1), (7, 1), (8, 1), (5, -1)):
-                h2 = h*.42
-            else:
-                h2 = h
-            pts = [(x, .02, 0), (x, .18, s*w*.62), (x, h2*.55, s*w*1.0), (x-.06, h2, s*w*1.04)]
-            o += tube('Wood', smooth_path(pts, 10), np.linspace(.105, .060, 11), mix('#3a281f', '#6a4a38', (i % 4)/4), 7)
-        if i < 10:
-            for k, y in ((-1, .38), (-1, .72), (-1, 1.02), (1, .38)):
-                if (i+int(y*10)) % 5 != 0:
-                    w2 = w*(.80 if y < .5 else .97)
-                    o += box('Wood', .60, .24, .05, mix('#3a281f', '#7a5a44', ((i*3+int(y*7)) % 5)/5), .012).move(x+.26, y+.05, k*(w2+.06))
-    o += tube('Wood', [(-.4, .2, .1), (-.9, 3.3, .25)], [.13, .09], '#5a4030', 9)+tube('Wood', [(-1.9, 2.5, .5), (.3, 2.9, -.1)], .055, '#5a4030', 7)
-    return o
+def ship():
+    """A toy ship that has run into the sand."""
+    wood, dark = '#c8743c', '#8a4426'
+    o = ball('Wood', 2.7, 1.45, 1.05, two(dark, wood, -1.3, 0), 40, 10, -1., 0.).move(0, 1.45, 0)
+    rim = [(2.7*cos(a), 1.45+.42*cos(a)**4, 1.05*sin(a)) for a in np.linspace(0, tau, 49)[:-1]]
+    o += tube('Gloss', rim, .13, YELLOW, 11, True)+ball('Wood', 2.55, .08, .95, dark, 36, 5).move(0, 1.38, 0)
+    for y, k in ((1.08, .965), (.72, .85)):
+        o += tube('Wood', [(2.72*k*cos(a), y, 1.07*k*sin(a)) for a in np.linspace(0, tau, 45)[:-1]], .055, dark, 8, True)
+    for s in (-1, 1):
+        for x in (-1.3, -.45, .40, 1.25):
+            z = 1.05*sqrt(1-(x/2.7)**2)*.94
+            o += ring('Gilt', .17, .055, GOLD, 22, 8).turn(x=pi/2).move(x, .92, s*z)+ball('Gloss', .16, .16, .05, '#2a3a8a', 16, 8).move(x, .92, s*z)
+    o += pill('Wood', .13, 3.6, wood, 14).move(-.1, 1.3, 0)+ring('Gloss', .30, .10, wood, 24, 9).move(-.1, 3.9, 0)+sausage('Wood', [(-1.3, 3.25, 0), (1.1, 3.25, 0)], .075, wood, 10)
+    sail = grid('Cloth', lambda u, v: ((u-.5)*2.2*(1-.10*v)-.1, 3.2-1.35*v, .55*sin(pi*v)*(1-.5*(2*u-1)**2)+.10), 12, 8, lambda v: mix(CREAM, CORAL, (np.sin(v[:, 0]*5.7) > 0)*1.))
+    return o+sail+grid('Cloth', lambda u, v: ((u-.5)*2.2*(1-.10*v)-.1, 3.2-1.35*v, .55*sin(pi*v)*(1-.5*(2*u-1)**2)+.06), 12, 8, CREAM).flip()+ball('Cloth', .30, .18, .05, CORAL, 14, 8).move(.20, 4.95, 0)
+
+
+def coin(r=.10):
+    return lathe('Gilt', [(0, 0), (r*.85, 0), (r, r*.16), (r, r*.30), (r*.85, r*.46), (0, r*.46)], GOLD, 14)
 
 
 def gateway(r):
     z, R = -6.4, 3.05
     o = Shape()
     for s in (-1, 1):
-        o += box('Stone', 1.35, 4.0, 1.3, aged, .06).move(s*(R+.70), 1.8, 0)+box('Stone', 1.65, .36, 1.6, aged, .05).move(s*(R+.70), .12, 0)+box('Stone', 1.62, .26, 1.56, '#dfe8e0', .05).move(s*(R+.70), 3.86, 0)
-        o += box('Gilt', 1.40, .08, 1.35, GOLD, .015).move(s*(R+.70), 3.66, 0)
-        # A carved trident on each pier.
-        for dx, h in ((-.26, .55), (0, .80), (.26, .55)):
-            o += tube('Gilt', [(s*(R+.70)+dx, 1.75, .67), (s*(R+.70)+dx, 1.75+h, .67)], .034, GOLD, 7)+spike('Gilt', .22, .085, .05, GOLD, 0., 5).move(s*(R+.70)+dx, 1.75+h-.02, .66)
-        o += tube('Gilt', smooth_path([(s*(R+.70)-.26, 1.78, .67), (s*(R+.70), 1.62, .67), (s*(R+.70)+.26, 1.78, .67)], 10), .034, GOLD, 7)+tube('Gilt', [(s*(R+.70), .75, .67), (s*(R+.70), 1.8, .67)], .034, GOLD, 7)
-    # Wedge stones of the arch, one of them slipped.
-    n = 15
+        x = s*(R+.72)
+        for i, (w, y, h, c) in enumerate(((1.75, .24, .62, PEACH), (1.45, 1.10, 1.14, CREAM), (1.45, 2.26, 1.14, CREAM), (1.45, 3.36, 1.02, CREAM), (1.75, 4.02, .42, PEACH))):
+            o += bun('Stone', w, h, w*.95, c, .85, 8).move(x, y, 0)
+        o += ring('Gilt', .74, .10, GOLD, 34, 9).move(x, 3.88, 0)+shell(.52, (AQUA, CREAM), 7).turn(z=0).move(x, 1.55, .66)
+    n = 13
     for i in range(n):
-        a0, a1 = pi*i/n+.012, pi*(i+1)/n-.012
-        k = 1.0 if i != 10 else .93
-        pts = [(cos(a)*q*k, sin(a)*q*k) for a, q in ((a0, R), (a0, R+1.05), ((a0+a1)/2, R+1.09), (a1, R+1.05), (a1, R))]
-        o += plate('Stone', pts, 1.05, aged, .05, .05).move(0, 4.0, -.55)
-    o += tube('Gilt', [((R+.09)*cos(pi*i/40), 4.0+(R+.09)*sin(pi*i/40), .56) for i in range(41)], .05, GOLD, 8)+tube('Gilt', [((R+.96)*cos(pi*i/40), 4.0+(R+.96)*sin(pi*i/40), .54) for i in range(41)], .04, GOLD, 8)
-    # The scallop on the keystone.
-    o += grid('Stone', lambda u, v: (.78*v*sin(pi*(u-.5)*1.25)*(1+.05*cos(u*pi*13)), .78*v*cos(pi*(u-.5)*1.25), .18*sin(pi*v*.8)+.045*cos(u*pi*13)*v), 52, 6, '#e8efe6').move(0, 7.35, .58)+ball('Glow', .14, .14, .14, '#ffeccc', 16, 10).move(0, 7.42, .80)
-    # The sun of pearl.
-    sun = ring('Stone', 1.50, .20, aged, 56, 10).turn(x=pi/2)+ring('Gilt', 1.74, .055, GOLD, 64, 7).turn(x=pi/2)+ring('Gilt', 1.27, .045, GOLD, 56, 7).turn(x=pi/2).move(0, 0, .10)
+        a = pi*(i+.5)/n
+        o += bun('Stone', .98, 1.18, 1.15, (CREAM, PEACH)[i % 2], .85, 8).move(0, R+.62, 0).turn(z=a-pi/2).move(0, 4.05, 0)
+    o += sausage('Gilt', [((R+.02)*cos(pi*i/40), 4.05+(R+.02)*sin(pi*i/40), .50) for i in range(41)], .085, GOLD, 10)
+    o += shell(1.05, (CORAL, CREAM)).move(0, 7.15, .55)+ball('Glow', .25, .25, .25, '#fff2dc', 18, 12).move(0, 7.32, 1.0)
+    # The pearl in its ring.
+    sun = tube('Gloss', [(1.62*cos(tau*i/56), 1.62*sin(tau*i/56), 0) for i in range(56)], .27, AQUA, 14, True)
     for i in range(16):
-        sun += spike('Gilt', .52 if i % 2 == 0 else .36, .13, .08, GOLD, 0. if i % 2 == 0 else .055, 8, 1.).move(0, .68, .06).turn(z=tau*i/16)
-        sun += spike('Gilt', .62 if i % 2 == 0 else .42, .15, .08, GOLD, 0. if i % 2 == 0 else .06, 8, 1.).move(0, 1.80, .0).turn(z=tau*i/16)
-    sun += ball('Glow', .58, .58, .34, lambda v: mix('#ffd9a0', '#fff6e6', ease(-.4, .5, v[:, 1])), 36, 18)+lathe('Gilt', [(.66, .0), (.68, .08), (.60, .12)], GOLD, 40, cap=False).turn(x=pi/2)
+        a = tau*i/16
+        sun += ball('Gilt', .115, .115, .10, GOLD, 12, 8).move(1.62*cos(a), 1.62*sin(a), .24)
+        sun += turned_('Gilt' if i % 2 else 'Gloss', [(.17, 0), (.14, .22), (0, .52 if i % 2 else .66)], GOLD if i % 2 else CORAL, 12, 8).move(0, 1.80, 0).turn(z=a)
+        if i % 2:
+            sun += turned_('Gilt', [(.13, 0), (.10, .20), (0, .46)], GOLD, 12, 8).move(0, .74, 0).turn(z=a)
+    sun += ball('Glow', .74, .74, .46, lambda v: mix('#ffcfa4', '#fff8ea', ease(-.5, .5, v[:, 1])), 34, 18)+ring('Gilt', .76, .10, GOLD, 40, 9).turn(x=pi/2)
     for s in (-1, 1):
-        sun += box('Gilt', 1.5, .12, .12, GOLD, .02).move(s*2.45, 0, 0)
-    o += sun.move(0, 2.75, .10)+tube('Gilt', [(0, 4.55, .1), (0, 7.0, .1)], .05, GOLD, 8)
-    for i in range(4):
-        o += box('Stone', 7.4-.55*i, .20, .62, aged, .035).move(0, .02+.17*i, 2.0-.52*i)
+        sun += sausage('Gilt', [(s*1.85, 0, 0), (s*3.1, 0, 0)], .10, GOLD, 10)
+    o += sun.move(0, 2.75, .10)+sausage('Gilt', [(0, 4.6, .1), (0, 7.0, .1)], .08, GOLD, 9)
+    for i in range(3):
+        o += bun('Stone', 7.3-.7*i, .36, .78, (PEACH, CREAM, PEACH)[i], .9).move(0, .02+.24*i, 1.95-.62*i)
     r.put(o.move(0, 0, z))
-    for i, (x, y, dz) in enumerate(((-3.2, 4.3, .5), (3.0, 5.2, .55), (-1.7, 6.9, .4), (3.9, 4.1, .6))):
-        for k in range(3):
-            r.put(kelp(1.2+.4*k, i*5+k).turn(z=pi+.2*sin(i+k)).move(x+.14*k, y, z+dz+.05*k))
+    for i, (x, y, dz) in enumerate(((-3.4, 4.4, .75), (3.3, 5.0, .75), (4.1, 4.2, .7))):
+        for k in range(2):
+            r.put(kelp(1.2+.5*k, i*5+k).turn(z=pi+.2*sin(i+k)).move(x+.22*k, y, z+dz+.05*k))
 
 
-def garden(r, x, z, seed, s=1.):
-    """A clump of reef."""
+def reef(r, x, z, seed, s=1.):
+    """A clump of coral on a round stone."""
     q = random.Random(seed)
-    r.put(rock(.62*s, .40*s, .54*s, seed, '#4d7f86').move(x, .02, z))
-    kinds = [lambda t, k: branch(.95*s, t, k), lambda t, k: fan(1.15*s, t, k).turn(y=q.uniform(-.6, .6)), lambda t, k: tubes(.72*s, t, k), lambda t, k: brain(.34*s, t), lambda t, k: anemone(.24*s, t)]
-    for i in range(4):
-        a = tau*i/4+q.uniform(-.4, .4)
-        d = .42*s*q.uniform(.6, 1.2)
+    r.put(pebble('Stone', .74*s, .36*s, .66*s, DEEP, '#6aa8f0', seed).move(x, .02, z))
+    kinds = [lambda t, k: branch(1.0*s, t, k), lambda t, k: fan(1.05*s, t, k).turn(y=q.uniform(-.6, .6)), lambda t, k: tubes(.80*s, t, k), lambda t, k: brain(.32*s, t, k), lambda t, k: anemone(.25*s, t, k)]
+    for i in range(3):
+        a = tau*i/3+q.uniform(-.3, .3)+seed; d = .46*s
         kind = (seed+i*2) % 5
-        r.put(kinds[kind](CORALS[(seed*3+i) % 6], seed*7+i).turn(y=q.uniform(0, tau) if kind != 1 else 0).move(x+d*cos(a), .16*s if kind in (0, 1, 2) else .24*s, z+d*sin(a)))
-    r.put(grass(11, .62*s, seed).move(x+.62*s, -.02, z+.3*s))
+        r.put(kinds[kind](CORALS[(seed*3+i) % 6], seed*7+i).turn(y=q.uniform(0, tau) if kind != 1 else 0).move(x+d*cos(a), .16*s if kind in (0, 1, 2) else .20*s, z+d*sin(a)))
+    r.put(bush(5, .62*s, .17*s, '#1a8a7a', '#7ae8b0', seed, (.10, .60), .06).move(x+.66*s, -.02, z+.35*s))
 
 
 def temple():
     r = Room('SunkenTemple')
-    gateway(r)
+    with coarse(.82):
+        gateway(r)
     for sx in (-1, 1):
         for i, (x, z, h, broken) in enumerate(((4.55, 2.2, 5.6, False), (4.35, -1.4, 5.6, False), (4.75, -5.0, 2.6, True), (6.9, -8.6, 5.6, False), (7.2, -12.6, 3.4, True), (4.85, 7.4, 5.6, False), (4.85, 11.4, 5.6 if sx < 0 else 2.2, sx > 0))):
-            r.put(column(h, broken, i+(3 if sx > 0 else 0)).turn(y=.3*i).move(sx*x, -.03, z))
+            with coarse(.8 if abs(z) < 5 else .6):
+                r.put(column(h, broken, i+(3 if sx > 0 else 0)).turn(y=.3*i).move(sx*x, -.03, z))
         # The beam the columns once carried.
-        beam = box('Stone', 1.05, .46, 4.9, aged, .05).move(0, .23, 0)+box('Stone', 1.22, .16, 5.0, '#dfe8e0', .04).move(0, .54, 0)+box('Gilt', 1.09, .06, 4.95, GOLD, .012).move(0, .43, 0)
-        r.put(beam.turn(x=.0).move(sx*4.45, 5.56, .4))
-        if sx < 0:
-            r.put(beam.move(sx*4.85, 5.56, 9.4))
-        else:
-            r.put(beam.size(1, 1, .62).turn(x=.28, y=.5, z=.35).move(6.6, .25, 9.6))
-        # Lamp bowls between the columns.
+        beam = bun('Stone', 1.15, .62, 5.0, CREAM, .9, 8).move(0, .30, 0)+bun('Stone', 1.35, .30, 5.2, PEACH, .9, 8).move(0, .68, 0)
+        for i in range(6):
+            beam += ball('Gilt', .11, .11, .11, GOLD, 12, 8).move(-sx*.60, .28, -2.0+.8*i)
+        r.put(beam.move(sx*4.45, 5.56, .4))
+        r.put(beam.move(sx*4.85, 5.56, 9.4) if sx < 0 else beam.size(1, 1, .62).turn(x=.28, y=.5, z=.35).move(6.6, .25, 9.6))
+        # Lamps between the columns: a pearl in a shell.
         for z in (.4, 9.3):
-            r.put((lathe('Stone', [(.30, 0), (.30, .08), (.12, .16), (.10, .62), (.18, .70), (.40, .84), (.44, .94), (.38, .92), (.14, .80)], aged, 24, flutes=8, depth=.05)+ring('Gilt', .43, .024, GOLD, 32, 6).move(y=.92)+ball('Glow', .20, .20, .20, '#8affd8', 18, 12).move(0, 1.02, 0)).move(sx*(4.5 if z < 1 else 4.8), 0, z))
-    # Coral, everywhere the player is not.
+            r.put((turned_('Stone', [(0, 0), (.36, .02), (.30, .14), (.14, .28), (.15, .62), (.34, .82), (.44, .94), (0, .90)], CREAM, 26)+ring('Gilt', .42, .07, GOLD, 32, 9).move(0, .95, 0)+ball('Glow', .27, .27, .27, '#a4ffe0', 20, 14).move(0, 1.10, 0)).move(sx*(4.5 if z < 1 else 4.8), 0, z))
     spots = [(-3.7, -2.9), (3.6, -3.2), (-5.9, .2), (5.9, .5), (-5.7, 4.4), (5.6, 4.6), (-6.1, 8.9), (3.9, -5.9), (-4.2, -6.6), (-7.4, 2.6), (7.6, 2.9), (-3.9, 9.6), (4.0, 9.9), (-7.9, 6.4), (8.4, 6.2), (-6.4, -3.8), (6.3, -4.4)]
     for i, (x, z) in enumerate(spots):
-        garden(r, x, z, i+1, 1.0+.32*sin(i*2.1))
+        with coarse(.85 if i < 6 else .6):
+            reef(r, x, z, i+1, 1.05+.30*sin(i*2.1))
     q = random.Random(31)
-    for i in range(34):
+    for i in range(24):
         a = q.uniform(0, tau); d = q.uniform(7.0, 15)
         x, z = d*cos(a), 3.8+d*sin(a)
         if abs(x) < 4.2 and z < 0:
             continue
-        r.put(kelp(q.uniform(2.6, 5.6), i).turn(y=q.uniform(0, tau)).move(x, -.05, z))
-    # Cliffs of the drop-off.
-    for i in range(26):
-        a = tau*i/26
-        d = 15.5+2.5*sin(i*2.7)
-        s = 2.4+1.4*abs(sin(i*1.9))
-        r.put(rock(s, s*(1.1+.9*abs(sin(i*3.1))), s*.9, 60+i, '#2f5f7a').move(d*cos(a), -.4, 3.8+d*sin(a)))
-    # Left: the god who used to live here. Right: someone who came looking for him.
-    r.put(head(1.75).turn(x=-.30, z=.26).turn(y=1.18).move(-8.7, .62, 4.4))
-    r.put(wreck().turn(z=.10).turn(y=1.20).move(9.4, -.10, 5.4))
-    for x, z, h, t in ((6.9, 6.9, .85, 1.35), (7.4, 6.4, .7, .0), (6.7, 7.5, .6, 1.5), (7.9, 7.1, .9, .15), (7.2, 5.6, .55, 1.4)):
-        r.put(amphora(h).turn(z=t, y=x*3).move(x, .10 if t > 1 else -.05, z))
-    for i in range(46):
-        a, d = i*2.4, .46*sqrt(i/46)
-        r.put(lathe('Gilt', [(.055, 0), (.055, .012), (0, .013)], GOLD, 10).turn(x=q.uniform(-.5, .5), z=q.uniform(-.5, .5)).move(7.1+d*cos(a), .03+.05*(1-d*2), 6.2+d*sin(a)))
-    r.put(clam(.62).turn(y=.7).move(-3.75, .10, 7.4)); r.put(clam(.44).turn(y=-.5).move(3.75, .08, 7.7)); r.put(clam(.50).turn(y=.2).move(-5.0, .10, -3.0))
-    # Behind the player: the way down, and a bronze door with waves on it.
+        with coarse(.8):
+            r.put(kelp(q.uniform(2.6, 5.2), i).size(1.35, 1, 1.35).turn(y=q.uniform(0, tau)).move(x, -.05, z))
+    # Round rocks where the sea floor drops off.
+    for i in range(24):
+        a = tau*i/24; d = 16+2.5*sin(i*2.7); s = 2.9+1.4*abs(sin(i*1.9))
+        r.put(pebble('Stone', s, s*(1.1+.8*abs(sin(i*3.1))), s*.95, '#1f5ab0', '#5aa0e8', 60+i).move(d*cos(a), -.6, 3.8+d*sin(a)))
+    r.put(head(1.75).turn(x=-.30, z=.26).turn(y=1.18).move(-8.7, .72, 4.4))
+    with coarse(.8):
+        r.put(ship().turn(z=.20).turn(y=1.20).move(9.6, -.30, 5.2))
+    for x, z, h, t in ((6.9, 6.9, .95, 1.35), (7.4, 6.2, .8, .0), (6.6, 7.6, .7, 1.5), (7.9, 7.3, 1.0, .15)):
+        r.put(amphora(h, (ORANGE, PINK, VIOLET, TEAL)[int(h*20) % 4]).turn(z=t, y=x*3).move(x, .20 if t > 1 else -.05, z))
+    for i in range(22):
+        a, d = i*2.4, .56*sqrt(i/22)
+        r.put(coin(.12).turn(x=q.uniform(-.5, .5), z=q.uniform(-.5, .5)).move(6.7+d*cos(a), .05+.12*(1-d*1.6), 5.4+d*sin(a)))
+    r.put(clam(.66).turn(y=.7).move(-3.75, .04, 7.4)); r.put(clam(.50).turn(y=-.5).move(3.75, .04, 7.7)); r.put(clam(.56).turn(y=.2).move(-5.0, .04, -3.0))
+    for x, z, k, t, a in ((-3.3, -1.2, .30, CORAL, .4), (3.4, .4, .26, ORANGE, 1.4), (-2.6, -4.2, .28, PINK, 2.0), (2.7, -3.9, .24, YELLOW, .2), (-5.0, 6.0, .34, ORANGE, 1.1), (3.7, 5.6, .26, VIOLET, .7)):
+        r.put(star(k, t).turn(y=a).move(x, .01, z))
+    # Behind the player: the way down, a door with waves on it and a shell over it.
     z = 14.
-    o = box('Stone', 7.2, .8, 1.4, aged, .06).move(0, 6.1, 0)+box('Stone', 7.8, .30, 1.7, '#dfe8e0', .05).move(0, 6.65, 0)+box('Gilt', 7.3, .08, 1.45, GOLD, .015).move(0, 5.72, 0)
-    o += plate('Stone', [(-3.9, 0), (3.9, 0), (0, 1.9)], 1.3, aged, .06, .12).move(0, 6.8, -.65)+ball('Glow', .34, .34, .18, '#ffeccc', 24, 14).move(0, 7.45, .72)
-    for i in range(12):
-        o += spike('Gilt', .34 if i % 2 == 0 else .22, .09, .05, GOLD, 0., 6, 1.).move(0, .40, .0).turn(z=tau*i/12).move(0, 7.45, .74)
-    for s in (-1, 1):
-        o += box('Stone', 1.2, 5.9, 1.3, aged, .06).move(s*3.0, 2.8, 0)
-        door = box('Gilt', 2.34, 5.3, .18, '#2f8a7c', .03).move(s*1.19, 2.95, .1)
-        for k in range(3):
-            y = 1.25+1.62*k
-            door += box('Gilt', 1.9, 1.36, .06, '#1f6a62', .02).move(s*1.19, y, .20)
-            for w in range(3):
-                pts = [(s*1.19-.80+1.6*t, y-.38+.36*w+.11*sin(t*tau*2+w), .245) for t in np.linspace(0, 1, 26)]
-                door += tube('Gilt', pts, .026, GOLD, 6)
-        door += ring('Gilt', .22, .035, GOLD, 28, 7).turn(x=pi/2).move(s*.36, 2.85, .26)+ball('Gilt', .07, .07, .06, GOLD, 12, 8).move(s*.36, 3.08, .25)
-        o += door
-    o += grid('Glow', lambda u, v: ((u-.5)*.07, .3+5.2*v, .13), 1, 4, '#7affdf')
-    for i in range(3):
-        o += box('Stone', 7.6-.5*i, .20, .60, aged, .03).move(0, .02+.17*i, 1.7-.5*i)
+    with coarse(.8):
+        o = bun('Stone', 7.6, .85, 1.6, CREAM, .9, 8).move(0, 6.15, 0)+bun('Stone', 8.2, .42, 1.9, PEACH, .9, 8).move(0, 6.72, 0)
+        o += shell(1.55, (CORAL, CREAM), 11).move(0, 6.95, .35)+ball('Glow', .34, .34, .34, '#fff2dc', 22, 14).move(0, 7.25, .98)
+        for s in (-1, 1):
+            for i in range(5):
+                o += bun('Stone', 1.4, 1.16, 1.4, (CREAM, PEACH)[i % 2], .85, 8).move(s*3.15, .5+1.16*i, 0)
+            door = bun('Gloss', 2.36, 5.4, .42, TEAL, .9, 9).move(s*1.21, 2.95, .1)
+            for k in range(4):
+                pts = [(s*1.21-.80+1.6*t, 1.10+1.22*k+.15*sin(t*tau*1.5+k), .32) for t in np.linspace(0, 1, 18)]
+                door += sausage('Gloss', pts, .085, AQUA if k % 2 else CREAM, 9)
+            door += ring('Gilt', .23, .07, GOLD, 26, 9).turn(x=pi/2).move(s*.42, 2.85, .42)+ball('Gilt', .11, .11, .10, GOLD, 14, 9).move(s*.42, 3.10, .38)
+            o += door
+        o += grid('Glow', lambda u, v: ((u-.5)*.10, .3+5.2*v, .30), 1, 4, '#a4ffe0')
+        for i in range(3):
+            o += bun('Stone', 7.8-.6*i, .36, .78, (PEACH, CREAM, PEACH)[i], .9).move(0, .02+.24*i, 1.9-.6*i)
     r.put(o.turn(y=pi).move(0, 0, z))
-    r.write('sunken_temple.glb', reach=.9)
+    r.write('sunken_temple.glb', reach=.9, samples=32)
 
 
 def fish():
+    """It swims toward -Z."""
     r = Room('Fish')
-    s = lathe('Skin', [(0, -.10), (.018, -.085), (.036, -.04), (.040, .0), (.030, .05), (.012, .085), (.006, .095)], ['#ffb03c', '#ffb03c', '#ffd25a', '#ffe9a0', '#ff9a3c', '#ff7a2c', '#ff6a24'], 9).turn(x=-pi/2).size(.52, 1.15, 1)
-    s += grid('Skin', lambda u, v: (0, (u-.5)*(.03+.09*v), .09+.055*v+.018*abs(u-.5)*2*v), 4, 2, '#ff6a24')+grid('Skin', lambda u, v: (0, .036+.030*sin(pi*u)*v, -.045+.085*u), 5, 1, '#ff8a2c')
+    s = ball('Skin', .042, .055, .080, lambda v: mix('#ff8a2c', '#ffe08a', .5+.5*np.sign(np.sin(v[:, 2]*70+1.))), 12, 8)
+    for y in (-1, 1):
+        s += ball('Skin', .012, .034, .022, '#ff6a24', 7, 5).turn(x=-y*.55).move(0, y*.024, .098)
+    s += ball('Skin', .010, .024, .030, '#ff6a24', 7, 5).move(0, .055, .010)
+    for k in (-1, 1):
+        s += ball('Skin', .012, .014, .014, '#ffffff', 7, 5).move(k*.030, .014, -.052)+ball('Skin', .007, .009, .009, '#14082a', 6, 4).move(k*.039, .014, -.057)
     r.put(s); r.write('fish.glb', bake=False)
 
 
 def manta():
-    """A ray that circles high above the temple."""
+    """A round ray that circles high above the temple."""
     r = Room('Manta')
-    def wing(u, v, top=True):
-        x = u*2-1
-        a = abs(x)
-        front = .62*(1-a**1.5)-.10*a
-        back = -.42*(1-a**.85)-.16*a
+    def wing(u, v, top=1.):
+        x = u*2-1; a = abs(x)
+        front, back = .60*(1-a**1.7), -.46*(1-a**1.2)
         z = front+(back-front)*v
-        thick = .12*(1-a)**1.4*sin(pi*min(1, v*.94+.03))
-        return (x*1.55, (thick if top else -thick*.6), z)
-    s = grid('Skin', wing, 26, 9, lambda v: mix('#1d3a5e', '#4d7ea8', ease(0, 1.4, np.abs(v[:, 0]))))+grid('Skin', lambda u, v: wing(u, v, False), 26, 9, '#cfe6ea').flip()
-    s += tube('Skin', smooth_path([(0, 0, -.38), (0, .02, -1.1), (0, .0, -1.9)], 10), np.linspace(.035, .004, 11), '#1d3a5e', 5)
+        return x*1.45, top*.20*(1-a**1.6)**.8*sin(pi*(.02+.96*v))**.7, z
+    s = grid('Skin', wing, 22, 9, lambda v: mix('#3a4ab8', '#7a8cf4', ease(0, 1.3, np.abs(v[:, 0]))))+grid('Skin', lambda u, v: wing(u, v, -.7), 22, 9, '#e8f0ff').flip()
+    s += sausage('Skin', smooth_path([(0, 0, -.38), (0, .02, -1.0), (0, .0, -1.6)], 8), np.linspace(.055, .020, 9), '#3a4ab8', 7)
     for k in (-1, 1):
-        s += tube('Skin', smooth_path([(k*.16, 0, .52), (k*.20, -.03, .72), (k*.13, -.07, .84)], 6), [.05, .045, .04, .035, .03, .02, .008], '#2a4f78', 6)
+        s += sausage('Skin', smooth_path([(k*.18, 0, .50), (k*.24, -.02, .72), (k*.14, -.06, .84)], 6), .055, '#4a5ac8', 7)+ball('Skin', .05, .06, .05, '#ffffff', 9, 6).move(k*.30, .10, .40)
     r.put(s); r.write('manta.glb', bake=False)
 
 

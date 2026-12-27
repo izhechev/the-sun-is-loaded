@@ -1,13 +1,13 @@
 shader_type spatial;
-render_mode cull_disabled, depth_draw_never, shadows_disabled, specular_schlick_ggx;
-// Jars and domes: clear in the middle, bright at the edge.
-uniform vec3 tint = vec3(.55,.92,.80);
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+// Jars and domes: clear in the middle, with a light outline and a fat highlight, like a soap bubble.
+#include "res://bubble.gdshaderinc"
+uniform vec3 tint = vec3(.62,.96,.88);
 void fragment() {
-	float rim = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),2.6);
-	ALBEDO = tint*.35;
-	METALLIC = 0.;
-	ROUGHNESS = .06;
-	SPECULAR = .8;
-	EMISSION = tint*rim*.30;
-	ALPHA = .05+.42*rim;
+	vec3 n = normalize(NORMAL);
+	if (!FRONT_FACING) { n = -n; }
+	float rim = pow(1.-clamp(dot(n,VIEW),0.,1.),2.4);
+	float bow_light = FRONT_FACING ? window_light(n,VIEW) : 0.;
+	ALBEDO = mix(tint,vec3(1.),clamp(bow_light,0.,1.));
+	ALPHA = clamp((FRONT_FACING ? .04+.50*rim : .03)+.75*bow_light,0.,.95);
 }

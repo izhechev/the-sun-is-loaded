@@ -27,7 +27,7 @@ func _init() -> void:
 	cues = ["eye_wake","eye_stare"]
 
 func _ready() -> void:
-	model = Decor.place(self,preload("res://art/sun_eye.glb"),paints,{"Glow":{"power":2.2},"Gloss":{"velvet":.3},"Gilt":{"rough":.30}})
+	model = Decor.place(self,preload("res://art/sun_eye.glb"),paints,{"Glow":{"power":1.2}})
 	ball = model.find_child("Ball",true,false)
 	upper = model.find_child("Upper",true,false)
 	lower = model.find_child("Lower",true,false)
@@ -97,9 +97,9 @@ func pose(dt: float, viewer: Vector3) -> void:
 	ball.rotation = Vector3(-asin(to.normalized().y)*.65,atan2(to.x,to.z)*.5,0.)*open
 	upper.rotation.x = -.98*open
 	lower.rotation.x = .80*open
-	paints["Glow"].set_shader_parameter("power",1.2+2.2*open)
+	paints["Glow"].set_shader_parameter("power",1.0+.75*open)
 	light.visible = open > .02
-	light.light_energy = 3.4*open
+	light.light_energy = 2.0*open
 	ray.visible = open > .12
 	if ray.visible:
 		var from := model.position+to.normalized()*1.1*model.scale.x

@@ -23,7 +23,7 @@ func _init() -> void:
 	cues = ["creeper_rise","creeper_sweep"]
 
 func _ready() -> void:
-	model = Decor.place(self,preload("res://art/creeper.glb"),paints,{"Bone":{"glow":.10},"Gloss":{"velvet":.12}})
+	model = Decor.place(self,preload("res://art/creeper.glb"),paints,{"Bone":{"glow":.10}})
 	for part in model.find_children("*","MeshInstance3D",true,false):
 		part.extra_cull_margin = 14.
 	hide()
@@ -31,7 +31,7 @@ func _ready() -> void:
 func dress() -> void:
 	Decor.tune(paints["Creeper"],TURNS[look])
 	Decor.tune(paints["Bone"],{"glow":[.10,.55,.10][look],"snow":[0.,0.,.35][look]})
-	Decor.tune(paints["Gloss"],{"glow":[.55,.85,.45][look]})
+	Decor.tune(paints["Gloss"],{"glow":[.12,.55,.12][look]})
 
 func aim(_viewer: Vector3) -> void:
 	side = 1. if rng.randf() < .5 else -1.

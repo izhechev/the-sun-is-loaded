@@ -1,6 +1,7 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
-// A jellyfish made of light. The bell opens and closes, everything below it trails after.
+render_mode unshaded, depth_prepass_alpha, shadows_disabled, fog_disabled;
+// A jellyfish like a glass bubble with light in it. The bell opens and closes, everything below it trails after.
+#include "res://bubble.gdshaderinc"
 uniform vec3 tint = vec3(.10,.75,1.);
 uniform vec3 heart = vec3(1.,.95,.85);
 uniform float power = 1.;
@@ -23,10 +24,12 @@ void vertex() {
 	VERTEX.x += .22*sin(t*.23+id*2.);
 }
 void fragment() {
-	vec3 paint = clamp(COLOR.rgb,0.,1.);
+	float paint = clamp(COLOR.r,0.,1.);
 	paint *= paint;
-	float rim = pow(clamp(1.-abs(dot(NORMAL,VIEW)),0.,1.),1.5);
-	float inside = exp(-9.*dot(own-vec3(0.,.10,0.),own-vec3(0.,.10,0.)));
-	ALBEDO = (tint*paint*(.10+.95*rim)+heart*tint*paint*inside*.55)*power*(.72+.45*beat);
-	ALPHA = 1.;
+	vec3 n = normalize(NORMAL);
+	float rim = pow(clamp(1.-abs(dot(n,VIEW)),0.,1.),1.6);
+	float inside = exp(-7.*dot(own-vec3(0.,.10,0.),own-vec3(0.,.10,0.)));
+	vec3 tone = tint*(.42+.75*rim)+mix(tint,heart,.6)*inside*.45;
+	ALBEDO = tone*paint*power*(.85+.30*beat)+vec3(.95)*window_light(n,VIEW);
+	ALPHA = clamp(.50+.45*rim+.25*inside,0.,1.);
 }

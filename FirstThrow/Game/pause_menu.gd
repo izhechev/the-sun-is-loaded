@@ -54,8 +54,8 @@ func _ready() -> void:
 	letters.add_theme_color_override("font_color",Trim.PALE)
 	letters.add_theme_color_override("caret_color",Trim.GOLD)
 	letters.add_theme_color_override("selection_color",Color(Trim.GOLD,.30))
-	letters.add_theme_stylebox_override("normal",Trim.box(Color("081522"),15,Color(Trim.GOLD,.30),1))
-	letters.add_theme_stylebox_override("focus",Trim.box(Color.TRANSPARENT,15,Color(Trim.GOLD,.90),2))
+	letters.add_theme_stylebox_override("normal",Trim.box(Color("1d1747"),16,Color(Trim.EDGE,.60),3))
+	letters.add_theme_stylebox_override("focus",Trim.box(Color.TRANSPARENT,15,Trim.GOLD,3))
 	card.add_child(letters)
 	letters.position = Vector2(76,356)
 	letters.size = Vector2(156,46)
@@ -73,11 +73,11 @@ func button(words: String, place: Rect2, bright: bool) -> Button:
 	for state in ["normal","hover","pressed","disabled"]:
 		var style: StyleBoxFlat
 		if bright:
-			style = Trim.box({"normal":Color("f3c063"),"hover":Color("ffdc93"),"pressed":Color("d9a146"),"disabled":Color("8d8268")}[state],16,Color("fff0c4"),1)
+			style = Trim.box({"normal":Color("ffc233"),"hover":Color("ffdc7a"),"pressed":Color("e8a21c"),"disabled":Color("8d84b8")}[state],18,Color("fff0c4"),3)
 			style.shadow_color = Color(.95,.66,.20,.26 if state == "hover" else .12)
 			style.shadow_size = 14
 		else:
-			style = Trim.box({"normal":Color("14303fcc"),"hover":Color("24506299"),"pressed":Color("0d2230"),"disabled":Color("14202c")}[state],15,Color(Trim.GOLD,.85 if state == "hover" else .42),1)
+			style = Trim.box({"normal":Color("4538a0"),"hover":Color("5a4bc4"),"pressed":Color("2a2170"),"disabled":Color("2a2260")}[state],18,Trim.CREAM if state == "hover" else Trim.EDGE,3)
 		item.add_theme_stylebox_override(state,style)
 	for tone in ["font_color","font_hover_color","font_pressed_color"]:
 		item.add_theme_color_override(tone,Color("2a1c08") if bright else Trim.CREAM)
@@ -90,7 +90,7 @@ func button(words: String, place: Rect2, bright: bool) -> Button:
 func draw_card() -> void:
 	var game := get_parent()
 	var wide := card.size.x
-	Trim.panel(card,Rect2(Vector2.ZERO,card.size),28,Trim.GOLD,Color("0a1a2bf2"))
+	Trim.panel(card,Rect2(Vector2.ZERO,card.size),30,Trim.EDGE,Color("2a2168f7"))
 	# A sun rises over the edge of the card.
 	for i in 5:
 		card.draw_circle(Vector2(wide*.5,8),34.+i*9.,Color(1.,.72,.28,.055),true,-1.,true)

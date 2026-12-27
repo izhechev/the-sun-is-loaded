@@ -8,32 +8,32 @@ const Nerves := preload("res://menace.gd")
 static var hatched := 0
 # One body, but it turns into what its room is made of. Colours are sRGB here; `hot` and `cool` are light.
 const KINDS := {
-	"Rose": {"dark":"48061c","middle":"d81742","light":"ff7f80","vein":"7a0c38","freckle":"ffeed6","cool":Vector3(.95,.16,.10),"hot":Vector3(2.5,1.05,.55),
-		"inner":.40,"molten":0.,"rough":.18,"lid":"8e1c38","lips":"a81c3a","iris":Color(1.,.55,.02),"name":"ffa4ac"},
-	"Blue": {"dark":"0a0f3c","middle":"2563cf","light":"b4ecff","vein":"1a1c78","freckle":"f4feff","cool":Vector3(.06,.42,1.1),"hot":Vector3(.75,1.9,2.6),
-		"inner":.42,"molten":0.,"rough":.16,"lid":"223a92","lips":"1f3f9c","iris":Color(1.,.10,.16),"name":"79ebff"},
-	"Ember": {"dark":"2a0703","middle":"8c1f0c","light":"f08a34","vein":"1a0605","freckle":"ffd08a","cool":Vector3(1.15,.085,.008),"hot":Vector3(2.7,.92,.11),
-		"inner":.14,"molten":.80,"rough":.38,"lid":"5a1a10","lips":"4a120a","iris":Color(1.,.72,.05),"name":"ffb873"},
-	"Ash": {"dark":"0c0a0d","middle":"3a363c","light":"a49a96","vein":"120c0e","freckle":"dcd0c4","cool":Vector3(1.0,.05,.02),"hot":Vector3(2.4,.55,.08),
-		"inner":.06,"molten":.60,"rough":.62,"lid":"2c272c","lips":"1c1618","iris":Color(1.,.24,.03),"name":"c9bdb8"},
-	"Tide": {"dark":"04222c","middle":"128a86","light":"c4ffd2","vein":"06414e","freckle":"f6ffe0","cool":Vector3(.10,.75,.30),"hot":Vector3(1.2,2.5,.95),
-		"inner":.38,"molten":0.,"rough":.16,"lid":"145a5c","lips":"0f5c60","iris":Color(1.,.86,.10),"name":"8ff2d4"},
-	"Glow": {"dark":"041a1c","middle":"0c5a58","light":"7affd8","vein":"3a0a4a","freckle":"ff7af0","cool":Vector3(.05,.90,.70),"hot":Vector3(.9,2.4,2.0),
-		"inner":.36,"molten":.30,"rough":.20,"lid":"0e3c40","lips":"0a3034","iris":Color(1.,.35,.90),"name":"8affdc"},
-	"Frost": {"dark":"285488","middle":"78bcea","light":"f4fcff","vein":"6a9cc8","freckle":"ffffff","cool":Vector3(.30,.65,1.1),"hot":Vector3(1.2,1.7,2.2),
-		"inner":.30,"molten":0.,"rough":.10,"lid":"6e9cc2","lips":"6494bc","iris":Color(.10,.50,1.),"name":"cdeeff"},
-	"Blood": {"dark":"140105","middle":"6a0612","light":"e24048","vein":"050103","freckle":"ffb09c","cool":Vector3(.90,.04,.03),"hot":Vector3(2.4,.50,.20),
-		"inner":.34,"molten":.22,"rough":.15,"lid":"32050c","lips":"240307","iris":Color(1.,.80,.15),"name":"ff8a84"},
-	"Blossom": {"dark":"b03a68","middle":"ff8cb8","light":"fff0f5","vein":"c04a78","freckle":"ffffff","cool":Vector3(1.,.42,.58),"hot":Vector3(1.9,1.1,1.3),
-		"inner":.28,"molten":0.,"rough":.20,"lid":"c85c88","lips":"b84672","iris":Color(.90,.10,.22),"name":"ffc2d8"},
-	"Ghost": {"dark":"04101f","middle":"12406e","light":"8fd8ff","vein":"04152a","freckle":"d8f4ff","cool":Vector3(.02,.30,1.15),"hot":Vector3(.6,1.9,2.8),
-		"inner":.16,"molten":.80,"rough":.36,"lid":"12304e","lips":"0c2440","iris":Color(.55,.95,1.),"name":"9fdcff"},
-	"Venom": {"dark":"0c1a04","middle":"3c7a10","light":"c8f060","vein":"2a0838","freckle":"f0ffb0","cool":Vector3(.22,.80,.03),"hot":Vector3(1.2,2.6,.5),
-		"inner":.30,"molten":.42,"rough":.18,"lid":"34521a","lips":"32103e","iris":Color(.85,.25,1.),"name":"c4f46a"},
-	"Abyss": {"dark":"02030c","middle":"141a4a","light":"5a7cff","vein":"0a0420","freckle":"5ff4ff","cool":Vector3(.10,.25,1.),"hot":Vector3(.5,1.6,2.6),
-		"inner":.30,"molten":.25,"rough":.14,"lid":"10143c","lips":"0c0e2c","iris":Color(.30,1.,.95),"name":"9fb4ff"},
-	"Amber": {"dark":"3a2604","middle":"b87c14","light":"fff0a0","vein":"5a3a08","freckle":"fffbe0","cool":Vector3(.90,.50,.05),"hot":Vector3(2.2,1.5,.4),
-		"inner":.38,"molten":0.,"rough":.15,"lid":"72500f","lips":"62400e","iris":Color(.35,.85,.15),"name":"ffe08a"}}
+	"Rose": {"dark":"8c0838","middle":"f01d4e","bright":"ff9cae","deep":"c00f45","pale":"fff0e8","cool":Vector3(1.0,.25,.30),"hot":Vector3(2.2,1.0,.8),
+		"inner":.26,"molten":0.,"rough":.16,"lid":"ff5a80","lips":"d8244f","iris":Color(1.,.66,.05),"name":"ffa4ac"},
+	"Blue": {"dark":"14207e","middle":"2f7df5","bright":"b8ecff","deep":"2a3ad0","pale":"f4feff","cool":Vector3(.10,.45,1.2),"hot":Vector3(.8,1.8,2.4),
+		"inner":.34,"molten":0.,"rough":.15,"lid":"4f96ff","lips":"2a5ad8","iris":Color(1.,.14,.22),"name":"79ebff"},
+	"Ember": {"dark":"6e0f08","middle":"e8401a","bright":"ffb45a","deep":"a01808","pale":"fff0b8","cool":Vector3(1.4,.30,.03),"hot":Vector3(2.8,1.5,.30),
+		"inner":.22,"molten":.80,"rough":.20,"lid":"f0581e","lips":"b82c10","iris":Color(1.,.84,.12),"name":"ffb873"},
+	"Ash": {"dark":"201c28","middle":"5c5468","bright":"c8bcc4","deep":"38303f","pale":"f0e4dc","cool":Vector3(1.2,.15,.05),"hot":Vector3(2.6,.9,.2),
+		"inner":.14,"molten":.60,"rough":.26,"lid":"6e6478","lips":"443b50","iris":Color(1.,.34,.06),"name":"c9bdb8"},
+	"Tide": {"dark":"0a5060","middle":"19bfae","bright":"c8ffdc","deep":"0f8a90","pale":"f8ffe8","cool":Vector3(.12,.80,.40),"hot":Vector3(1.2,2.3,1.2),
+		"inner":.32,"molten":0.,"rough":.15,"lid":"36cdbc","lips":"13908a","iris":Color(1.,.86,.10),"name":"8ff2d4"},
+	"Glow": {"dark":"063a44","middle":"12a08e","bright":"8cffe0","deep":"5a1c80","pale":"ff9af4","cool":Vector3(.05,.90,.70),"hot":Vector3(.9,2.4,2.0),
+		"inner":.34,"molten":.30,"rough":.17,"lid":"22b49e","lips":"0c7a74","iris":Color(1.,.35,.90),"name":"8affdc"},
+	"Frost": {"dark":"4a86c8","middle":"8fd0ff","bright":"f6fdff","deep":"6aaae6","pale":"ffffff","cool":Vector3(.30,.65,1.1),"hot":Vector3(1.2,1.7,2.2),
+		"inner":.28,"molten":0.,"rough":.10,"lid":"a4daff","lips":"6cace4","iris":Color(.10,.50,1.),"name":"cdeeff"},
+	"Blood": {"dark":"4a0410","middle":"c01024","bright":"ff6a6a","deep":"780618","pale":"ffc4b4","cool":Vector3(1.0,.08,.06),"hot":Vector3(2.4,.60,.30),
+		"inner":.32,"molten":.22,"rough":.15,"lid":"d01c30","lips":"800a18","iris":Color(1.,.80,.15),"name":"ff8a84"},
+	"Blossom": {"dark":"d4508a","middle":"ff9cc6","bright":"fff2f8","deep":"f070a6","pale":"ffffff","cool":Vector3(1.,.42,.58),"hot":Vector3(1.9,1.1,1.3),
+		"inner":.26,"molten":0.,"rough":.16,"lid":"ffaed0","lips":"ee6ea4","iris":Color(.90,.10,.30),"name":"ffc2d8"},
+	"Ghost": {"dark":"0a2a58","middle":"2070b8","bright":"a8e4ff","deep":"143f88","pale":"e4f8ff","cool":Vector3(.05,.45,1.3),"hot":Vector3(.8,2.0,2.8),
+		"inner":.22,"molten":.80,"rough":.20,"lid":"3486cc","lips":"17508f","iris":Color(.55,.95,1.),"name":"9fdcff"},
+	"Venom": {"dark":"2a5208","middle":"74c41a","bright":"dcff78","deep":"5a1a80","pale":"f4ffc0","cool":Vector3(.22,.80,.03),"hot":Vector3(1.2,2.6,.5),
+		"inner":.28,"molten":.42,"rough":.16,"lid":"8ed42a","lips":"5c9a18","iris":Color(.85,.25,1.),"name":"c4f46a"},
+	"Abyss": {"dark":"0a1048","middle":"2c3cae","bright":"86a4ff","deep":"30109a","pale":"7af8ff","cool":Vector3(.10,.25,1.),"hot":Vector3(.5,1.6,2.6),
+		"inner":.32,"molten":.25,"rough":.14,"lid":"3c4ec8","lips":"222c92","iris":Color(.30,1.,.95),"name":"9fb4ff"},
+	"Amber": {"dark":"9a5a08","middle":"f0aa1e","bright":"fff2ac","deep":"c87a10","pale":"fffde8","cool":Vector3(.90,.50,.05),"hot":Vector3(2.2,1.5,.4),
+		"inner":.32,"molten":0.,"rough":.15,"lid":"f8bc3a","lips":"d08a16","iris":Color(.35,.85,.15),"name":"ffe08a"}}
 # Alone or next to somebody else, and as one of two. By place (places.gd).
 const NATIVE := {1:["Rose","Rose","Blue"],2:["Blue","Rose","Blue"],5:["Ember","Ember","Ash"],7:["Tide","Tide","Blue"],
 	11:["Glow","Glow","Rose"],21:["Frost","Frost","Blue"],12:["Blood","Blood","Ash"],22:["Blossom","Blossom","Blue"],
@@ -108,9 +108,9 @@ func _ready() -> void:
 	for suffix in ["L","R"]:
 		var eye: Node3D = model.find_child("Eye"+suffix,true,false)
 		eyes.append(eye)
-		face.add_eye(eye,Vector3(0,.004,-.004),Vector3(.172,.198,.128),Color(1.,.55,.02),lids,Color("ffffff"),Color("453a40"))
-	face.add_mouth(model,preload("res://art/jaws_rose.glb"),Vector2(0,-.140),.285,Vector3(.70,.857,.75),Vector3(0,-.235,.009),
-		{"gape":.70,"curve":.36,"chin":Vector3(-.16,-.27,.046)})
+		face.add_eye(eye,Vector3(0,.004,-.004),Vector3(.203,.223,.144),Color(1.,.66,.05),lids,Color("ffffff"),Color("5a3a4c"))
+	face.add_mouth(model,preload("res://art/jaws_rose.glb"),Vector2(0,-.150),.330,Vector3(.80,.80,.80),Vector3(0,-.18,0),
+		{"gape":.66,"curve":.36,"rest":.80})
 	simple_mouth = model.find_child("Mouth",true,false)
 	simple_mouth.hide()
 	become("Rose")
@@ -132,7 +132,7 @@ func become(what: String) -> void:
 	kind = what
 	var looks: Dictionary = KINDS[what]
 	for material in [bell,skin]:
-		for key in ["dark","middle","light","vein","freckle"]:
+		for key in ["dark","middle","bright","deep","pale"]:
 			var c := Color(looks[key]).srgb_to_linear()
 			material.set_shader_parameter(key,Vector3(c.r,c.g,c.b))
 		for key in ["cool","hot","inner","molten","rough"]:
@@ -143,12 +143,10 @@ func become(what: String) -> void:
 	face.lips.set_shader_parameter("skin",Vector3(lip.r,lip.g,lip.b))
 	face.lips.set_shader_parameter("inner",Vector3(lip.r,lip.g,lip.b)*.22)
 	face.recolor(looks.iris)
-	burst.recolor(Color(looks.dark),Color(looks.middle),Color(looks.light),looks.molten)
+	burst.recolor(Color(looks.dark),Color(looks.middle),Color(looks.bright),looks.molten)
 
 func gel() -> ShaderMaterial:
-	var material := Decor.hide("jelly")
-	material.shader = preload("res://gel.gdshader")
-	return material
+	return Decor.skin("jelly",{},preload("res://gel.gdshader"))
 
 func respawn(t: float) -> void:
 	# Rise out of a crouch in one slow movement, with the eyes shut until the end.

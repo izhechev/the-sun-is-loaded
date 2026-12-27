@@ -4,8 +4,6 @@ const Ornament := preload("res://ornament.gdshader")
 const Ember := preload("res://ember.gdshader")
 const SPECIAL := {
 	"Glow": Ember,
-	"Mosaic": preload("res://mosaic.gdshader"),
-	"Paper": preload("res://paper.gdshader"),
 	"Stained": preload("res://stained.gdshader"),
 	"Night": preload("res://nightglass.gdshader"),
 	"Glass": preload("res://glass.gdshader"),
@@ -13,27 +11,27 @@ const SPECIAL := {
 	"Broth": preload("res://broth.gdshader"),
 	"Ghost": preload("res://ghost.gdshader"),
 	"Medusa": preload("res://medusa.gdshader"),
-	"Ice": preload("res://ice.gdshader"),
+	"Distant": preload("res://valley.gdshader"),
 }
 const LOOKS := {
-	"Gilt": {"metal":.94,"rough":.27,"shine":.5,"grain":.24},
-	"Iron": {"metal":.72,"rough":.46,"shine":.45,"grain":.34},
-	"Stone": {"rough":.74,"shine":.28,"grain":.20},
-	"Gloss": {"rough":.15,"shine":.62,"grain":.05,"velvet":.22},
-	"Wood": {"rough":.50,"shine":.38,"grain":.30},
-	"Bark": {"rough":.70,"shine":.36,"grain":.42,"velvet":.55},
-	"Cloth": {"rough":.95,"shine":.08,"grain":.13,"velvet":.5},
-	"Skin": {"rough":.52,"shine":.34,"grain":.03,"velvet":.30,"through":.16},
-	"Leaf": {"rough":.58,"shine":.32,"grain":.16,"sway":1.,"through":.45},
-	"Petal": {"rough":.62,"shine":.24,"grain":.05,"velvet":.55,"through":.7},
-	"Crystal": {"rough":.20,"shine":.6,"grain":0.,"glow":.42,"beat":.30,"velvet":1.6},
-	"Shade": {"rough":.18,"shine":.6,"grain":.04,"glow":.55,"through":1.},
-	"Hoard": {"metal":.45,"rough":.28,"shine":.5,"grain":.10,"glow":.62},
-	"Lining": {"rough":.95,"shine":.06,"grain":.14,"velvet":.45,"glow":.02},
-	"Bone": {"rough":.55,"shine":.34,"grain":.10,"velvet":.25,"glow":.05},
-	"Snow": {"rough":.95,"shine":.12,"grain":.04,"velvet":.45,"glow":.05},
-	"Creeper": {"rough":.50,"shine":.40,"grain":.30,"velvet":.35,"through":.15},
-	"Void": {"rough":.95,"shine":0.,"grain":0.},
+	"Gilt": {"metal":1.,"rough":.30,"shine":.6,"gleam":.55},
+	"Iron": {"metal":.45,"rough":.36,"shine":.5,"gleam":.35},
+	"Stone": {"rough":.75,"shine":.25},
+	"Gloss": {"rough":.30,"shine":.5,"gleam":.50,"velvet":.20},
+	"Wood": {"rough":.50,"shine":.35,"gleam":.16},
+	"Bark": {"rough":.60,"shine":.30,"gleam":.12,"velvet":.4},
+	"Cloth": {"rough":.95,"shine":.08,"velvet":.5},
+	"Skin": {"rough":.36,"shine":.45,"gleam":.40,"velvet":.30},
+	"Leaf": {"rough":.46,"shine":.36,"gleam":.22,"velvet":.35,"sway":1.,"through":.5},
+	"Petal": {"rough":.50,"shine":.30,"gleam":.22,"velvet":.45,"through":.6,"glow":.06},
+	"Crystal": {"rough":.18,"shine":.6,"gleam":.7,"glow":.42,"beat":.30,"velvet":1.6},
+	"Shade": {"rough":.24,"shine":.5,"gleam":.4,"glow":.55,"through":1.},
+	"Hoard": {"metal":1.,"rough":.28,"shine":.6,"gleam":.5,"glow":.40},
+	"Lining": {"rough":.95,"shine":.06,"velvet":.45,"glow":.02},
+	"Bone": {"rough":.42,"shine":.4,"gleam":.3,"velvet":.25,"glow":.05},
+	"Snow": {"rough":.90,"shine":.12,"velvet":.45,"glow":.06},
+	"Creeper": {"rough":.36,"shine":.45,"gleam":.45,"velvet":.35,"through":.15},
+	"Void": {"rough":.95,"shine":0.},
 }
 
 static func finish(name: String, extra := {}) -> ShaderMaterial:
@@ -65,11 +63,21 @@ static func place(parent: Node, set_piece: PackedScene, paints := {}, extra := {
 	return model
 
 # The hide of a sculpted monster: two textures from art/hides and a few numbers. See Sculpt/clay.py.
-static func hide(name: String, looks := {}, thin := false) -> ShaderMaterial:
+static func hide(name: String, looks := {}) -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
-	paint.shader = preload("res://wing.gdshader") if thin else preload("res://hide.gdshader")
+	paint.shader = preload("res://hide.gdshader")
 	paint.set_shader_parameter("tone",load("res://art/hides/%s_tone.webp" % name))
 	paint.set_shader_parameter("relief",load("res://art/hides/%s_relief.webp" % name))
+	for key in looks:
+		paint.set_shader_parameter(key,looks[key])
+	return paint
+
+# The smooth, shiny skin of the smaller monsters. Colour and shade were baked in Blender, see Sculpt/bubble.py.
+static func skin(name: String, looks := {}, shader: Shader = preload("res://bubble.gdshader")) -> ShaderMaterial:
+	var paint := ShaderMaterial.new()
+	paint.shader = shader
+	paint.set_shader_parameter("tone",load("res://art/hides/%s_tone.webp" % name))
+	paint.set_shader_parameter("shade",load("res://art/hides/%s_shade.webp" % name))
 	for key in looks:
 		paint.set_shader_parameter(key,looks[key])
 	return paint
@@ -80,6 +88,22 @@ static func dress(model: Node3D, hides: Dictionary) -> void:
 		var paint: Material = part.mesh.surface_get_material(0)
 		if paint and hides.has(paint.resource_name):
 			part.material_override = hides[paint.resource_name]
+
+# Something flat with a surface of its own: floors, water, sand.
+static func plane(parent: Node, size: Vector2, at: Vector3, shader: Shader, looks := {}) -> ShaderMaterial:
+	var sheet := PlaneMesh.new()
+	sheet.size = size
+	var part := MeshInstance3D.new()
+	part.mesh = sheet
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var paint := ShaderMaterial.new()
+	paint.shader = shader
+	for key in looks:
+		paint.set_shader_parameter(key,looks[key])
+	part.material_override = paint
+	parent.add_child(part)
+	part.position = at
+	return paint
 
 # Many copies of one small model, each where `spots` puts it. One draw call for each of its finishes.
 static func scatter(parent: Node, scene: PackedScene, spots: Array, extra := {}) -> Node3D:

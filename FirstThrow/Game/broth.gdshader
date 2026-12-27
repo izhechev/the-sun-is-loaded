@@ -21,6 +21,6 @@ void fragment() {
 		float big = .06+.10*dice(id+11.);
 		light += step(.45,dice(id+5.))*(smoothstep(big,big*.8,r)*smoothstep(big*.45,big*.85,r)+.8*smoothstep(big*.35,big*.1,length(fract(p)-at-vec2(-.3,.3)*big)));
 	}
-	ALBEDO = tone*(.55+1.1*rim)+vec3(.75,1.,.45)*light*.9;
-	ALPHA = clamp(.34+.40*rim+.45*light,0.,.9);
+	ALBEDO = tone*(.72+.8*rim)+vec3(.75,1.,.45)*light*.9;
+	ALPHA = clamp(.52+.36*rim+.45*light,0.,.95);
 }

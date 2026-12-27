@@ -63,14 +63,14 @@ func _draw() -> void:
 		var from: float = middle+side*(wide*.5+14.)
 		draw_polyline_colors(PackedVector2Array([Vector2(from,15.),Vector2(from+side*70.,15.)]),PackedColorArray([Color(RED,.95),Color(RED,0.)]),1.6,true)
 	var track := Rect2(18.,32.,size.x-36.,19.)
-	Trim.panel(self,track.grow(3.),12,Trim.GOLD.lerp(Color("ffb0a0"),knock))
+	Trim.panel(self,track.grow(4.),14,Trim.EDGE.lerp(Color("ffb0a0"),knock))
 	var inner := track.grow(-2.)
 	var bar := func(amount: float, tint: Color, low: Color) -> void:
 		var long: float = inner.size.x*clampf(amount/most,0.,1.)
 		if long < 2.:
 			return
-		draw_style_box(Trim.box(low,7),Rect2(inner.position,Vector2(maxf(14.,long),inner.size.y)))
-		draw_style_box(Trim.box(tint,6),Rect2(inner.position+Vector2(1.,1.),Vector2(maxf(12.,long-2.),inner.size.y*.56)))
+		draw_style_box(Trim.box(low,9),Rect2(inner.position,Vector2(maxf(14.,long),inner.size.y)))
+		draw_style_box(Trim.box(tint,8),Rect2(inner.position+Vector2(1.,1.),Vector2(maxf(12.,long-2.),inner.size.y*.56)))
 	bar.call(trail,Color("fff0d0"),Color("f0c890"))
 	bar.call(shown,Color("ff5a5e").lerp(Color("ff8a4a"),fury),Color("b3121f").lerp(Color("d23a10"),fury))
 	# Each mark is a sun in its crown.

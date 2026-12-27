@@ -1,5 +1,5 @@
 extends Node3D
-# Eyelids, slit pupils and a mouth full of real teeth for any creature. The mood comes from menace.gd.
+# Fat eyelids, slit pupils and a mouth full of teeth for any creature. The mood comes from menace.gd.
 
 const Nerves := preload("res://menace.gd")
 const EyeInk := preload("res://evil_eye.gdshader")
@@ -9,6 +9,7 @@ const RIM := deg_to_rad(62.)
 const SHUT := deg_to_rad(-40.)
 
 var eyes: Array[Dictionary] = []
+var whites: Array[ShaderMaterial] = []
 var mouth: Node3D
 var maw := ShaderMaterial.new()
 var lips := ShaderMaterial.new()
@@ -43,10 +44,11 @@ static func lid(flesh: Color, edge: Color, sink := 0.) -> ArrayMesh:
 	var rows := []
 	for j in 11:
 		var t := PI*.5*(1.-j/10.)
-		rows.append([Vector2(cos(t),sin(t)),Vector2(cos(t),sin(t)),smoothstep(.62,1.,j/10.)])
-	rows.append([Vector2(1.035,-.035),Vector2(.9,-.45),1.])
-	rows.append([Vector2(.99,-.085),Vector2(.2,-1.),1.])
-	rows.append([Vector2(.90,-.06),Vector2(-.3,-1.),1.])
+		rows.append([Vector2(cos(t),sin(t)),Vector2(cos(t),sin(t)),0.])
+	rows.append([Vector2(1.045,-.030),Vector2(1.,.05),0.])
+	rows.append([Vector2(1.050,-.080),Vector2(.85,-.55),.35])
+	rows.append([Vector2(1.005,-.125),Vector2(.2,-1.),1.])
+	rows.append([Vector2(.90,-.09),Vector2(-.3,-1.),1.])
 	for row in rows:
 		for i in SIDES+1:
 			var a := TAU*i/SIDES
@@ -70,11 +72,25 @@ func part(parent: Node3D, shape: Mesh, paint: Material) -> MeshInstance3D:
 	parent.add_child(piece)
 	return piece
 
-# Lids for creatures whose bodies are lit by the room.
-static func leather() -> ShaderMaterial:
+static func eyelid() -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://lid.gdshader")
 	return paint
+
+# A white ball for the iris to slide over. It goes black when its owner is about to strike.
+func add_ball(parent: Node3D, at: Vector3, size: Vector3) -> void:
+	var globe := SphereMesh.new()
+	globe.radius = 1.
+	globe.height = 2.
+	globe.radial_segments = 32
+	globe.rings = 16
+	var white := ShaderMaterial.new()
+	white.shader = preload("res://sclera.gdshader")
+	white.set_shader_parameter("size",Vector2.ONE)
+	whites.append(white)
+	var ball := part(parent,globe,white)
+	ball.position = at
+	ball.scale = size
 
 # `size` is the radius of the eyeball on each axis; `skin` paints the lids from their vertex colours.
 func add_eye(parent: Node3D, at: Vector3, size: Vector3, tone: Color, skin: Material, flesh: Color, edge: Color, fury := Color(1.,.20,.015)) -> void:
@@ -132,6 +148,8 @@ func hug(node: MeshInstance3D, size: Vector3, turn: Basis) -> void:
 	node.transform = Transform3D(Basis.from_scale(size)*turn,Vector3.ZERO)
 
 func express(mood: Nerves, prey: Vector3, flash := 0.) -> void:
+	for white in whites:
+		white.set_shader_parameter("hollow",.97*smoothstep(.12,.75,mood.rage))
 	for eye in eyes:
 		var pivot: Node3D = eye.pivot
 		if not pivot.is_visible_in_tree():

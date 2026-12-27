@@ -1,99 +1,64 @@
-# What only one look of Moon Court has. Blood Moon: spider lilies, crows, bats and dead trees. Blossom Court: cherry trees and petals on the lake.
-from kit import *
-from court import plum, WATER
-
-RED = '#d21a22'
+# What only one look of Moon Court has. Blood Moon: spider lilies, round crows, bats and trees that curl. Blossom Court: cherry trees and petals on the lake.
+from toy import *
+from court import WATER, on, CZ
 
 
-def ribbon(finish, path, width, colour, up=(0, 1, 0)):
-    """A thin strip along a path, folded a little in the middle."""
-    p, t, _, _ = frames(path, False)
-    side = np.cross(t, np.array(up, float)); side /= np.linalg.norm(side, axis=1)[:, None]+1e-9
-    lift = np.cross(side, t)
-    w = np.broadcast_to(np.asarray(width, float), (len(p),))[:, None]
-    v = np.stack([p-side*w, p+lift*w*.35, p+side*w], 1).reshape(-1, 3)
-    f = [(i*3+k, i*3+k+1, i*3+k+4, i*3+k+3) for i in range(len(p)-1) for k in (0, 1)]
-    return make(finish, v, f, colour)
-
-
-def lily(seed, h):
-    """A red spider lily: no leaves, a bare stem, petals that curl right back and long whiskers."""
-    q = random.Random(seed)
-    lean = np.array([q.uniform(-.09, .09), 0, q.uniform(-.09, .09)])
-    stem = smooth_path([(0, -.05, 0), lean*.3+(0, h*.5, 0), lean+(0, h, 0)], 6)
-    o = tube('Leaf', stem, np.linspace(.0100, .0070, 7), lambda v: mix('#1c2a14', '#5a2418', ease(h*.4, h, v[:, 1])), 5)
-    top = stem[-1]
-    n = q.choice((6, 7))
-    for i in range(n):
-        a = tau*i/n+q.uniform(-.2, .2)
-        out = np.array([cos(a), 0, sin(a)])
-        heart = top+out*.028+(0, .016, 0)
-        # Five petals to a flower, all curling out and down again.
-        for k in range(5):
-            b = a+(k-2)*.62+q.uniform(-.1, .1)
-            d = np.array([cos(b), 0, sin(b)])
-            r = q.uniform(.060, .078)
-            curl = [heart, heart+d*r*.45+(0, .036, 0), heart+d*r*.95+(0, .044, 0), heart+d*r*1.28+(0, .018, 0), heart+d*r*1.22+(0, -.016, 0)]
-            tone = q.uniform(.75, 1.15)
-            o += ribbon('Petal', smooth_path(curl, 5), [.0055, .0085, .0090, .0075, .0050, .0014], lambda v, tone=tone, heart=heart: mix('#7c0610', '#f0303a', ease(.0, .10, np.linalg.norm(v-heart, axis=1)))*tone)
-        for k in range(4):
-            b = a+(k-1.5)*.42+q.uniform(-.08, .08)
-            d = np.array([cos(b), 0, sin(b)])
-            whisker = smooth_path([heart, heart+d*.070+(0, .020, 0), heart+d*.135+(0, .052, 0), heart+d*.165+(0, .105, 0)], 4)
-            o += tube('Petal', whisker, [.0020, .0019, .0017, .0015, .0013], '#ff5a52', 3)
-            o += ball('Petal', .0050, .0032, .0050, '#ffd27a', 5, 3).move(*whisker[-1])
-    return o
-
-
-def crow(turn=0., nod=0.):
-    """It sits on a post and looks at you."""
-    ink = lambda v: mix('#050407', '#241a2c', ease(-.05, .26, v[:, 1])*(.6+.4*np.sin(v[:, 2]*60)))
-    body = ball('Gloss', .085, .105, .165, ink, 20, 12).turn(x=-.55).move(0, .155, -.015)
-    body += ball('Gloss', .066, .080, .085, ink, 16, 9).move(0, .235, .065)
-    for s in (-1, 1):
-        # Folded wings: three rows of long feathers.
-        for row, (n, long, y) in enumerate(((5, .23, .205), (5, .27, .180), (4, .30, .150))):
-            for i in range(n):
-                t = i/(n-1)
-                f = leaf('Gloss', long*(1-.12*t), .024, lambda v, t=t: mix('#07060a', '#32263c', .25+.5*t+.25*np.sin(v[:, 2]*40)), .25, .10, 5)
-                body += f.turn(x=.70+.10*t, y=pi+s*(.10+.05*t)).move(s*(.070+.012*row), y-.030*t, .055-.030*t-.02*row)
-        for i in range(3):
-            body += tube('Iron', [(s*.032, .065, .005), (s*.034, .010, .012), (s*.034+(i-1)*.016, .002, .045)], .0052, '#1a1418', 5)
-    for i in range(5):
-        body += leaf('Gloss', .24, .020, '#0b090e', .12, .05, 4).turn(x=.62, y=pi+(i-2)*.13).move(0, .105, -.115)
-    head = ball('Gloss', .056, .054, .062, ink, 18, 11)
-    beak = grid('Gloss', lambda u, v: (.020*(1-v)**.8*cos(tau*u), (.021*(1-v)**.9)*sin(tau*u)-.020*v*v, .045+.105*v), 10, 7, '#17121a', True)
-    head += beak+tube('Iron', [(0, -.004, .050), (0, -.010, .100), (0, -.022, .138)], .0022, '#000000', 4)
-    for s in (-1, 1):
-        head += ball('Glow', .0110, .0110, .0080, '#ff2a14', 10, 6).turn(y=s*.9).move(s*.044, .014, .036)
-        head += tube('Gloss', [(s*.030, .034, .052), (s*.050, .024, .040), (s*.056, .012, .022)], .0060, '#030205', 5)
+def lily(h):
+    """A red spider lily: a bare stem, fat petals that curl right back, and whiskers with a ball on the end."""
+    o = sausage('Leaf', smooth_path([(0, -.05, 0), (.02, h*.5, .01), (0, h, 0)], 6), .020, two('#4a1a3a', '#8a2440', 0, h), 7)
     for i in range(7):
-        a = pi*(i+.5)/7
-        head += leaf('Gloss', .07, .013, '#0a080d', .3, .1, 3).turn(x=1.0, y=pi).move(.036*cos(a), .010, -.020-.012*sin(a))
-    return body+head.turn(x=nod, y=turn).move(0, .305, .095)
+        a = tau*i/7
+        d = np.array([cos(a), 0, sin(a)])
+        curl = [d*.01+(0, h, 0), d*.09+(0, h+.060, 0), d*.17+(0, h+.052, 0), d*.205+(0, h-.010, 0), d*.165+(0, h-.050, 0)]
+        o += sausage('Petal', curl, [.022, .036, .040, .034, .024], lambda v, h=h: mix('#c4102c', '#ff5a5a', ease(.02, .20, np.hypot(v[:, 0], v[:, 2]))), 8, 8)
+        b = a+tau/14; d = np.array([cos(b), 0, sin(b)])
+        w = [d*.02+(0, h+.02, 0), d*.13+(0, h+.10, 0), d*.22+(0, h+.20, 0)]
+        o += sausage('Petal', w, .0075, '#ff7a6a', 5, 5)+ball('Petal', .022, .022, .022, '#ffd27a', 8, 6).move(*w[-1])
+    return o+ball('Petal', .040, .034, .040, '#ff8a5a', 10, 7).move(0, h+.03, 0)
+
+
+def crow():
+    """A round crow. It sits on a post and looks at you."""
+    ink = lambda v: mix('#1c1030', '#5a3a78', ease(-.05, .30, v[:, 1]))
+    o = blob('Gloss', [(0, .13, -.01, .115, .115, .125), (0, .27, .035, .098), (0, .10, -.13, .055, .040, .090)], ink, .05, .018, 1300)
+    for s in (-1, 1):
+        o += ball('Gloss', .030, .085, .100, two('#160c28', '#46306a', -.08, .08), 14, 9).turn(x=-.35).move(s*.112, .14, -.02)
+        o += ball('Glow', .030, .030, .018, '#ff3a1c', 14, 9).turn(y=s*.42).move(s*.046, .285, .112)+ball('Gloss', .010, .020, .010, '#120410', 8, 6).turn(y=s*.42).move(s*.050, .284, .128)
+        o += sausage('Gloss', [(s*.012, .298, .128), (s*.046, .322, .122), (s*.084, .336, .092)], .0135, '#120a22', 7)
+        o += sausage('Gloss', [(s*.045, .03, .02), (s*.045, .006, .05)], .014, '#ff9a3c', 7)
+    o += turned_('Gloss', [(0, .115), (.012, .095), (.034, .03), (.030, .0), (0, -.01)][::-1], '#ffb03c', 14).turn(x=pi/2).move(0, .252, .118)
+    for x in (-.02, .02, 0):
+        o += sausage('Gloss', [(x, .355, .03), (x*2.2, .405, .0)], [.016, .009], '#2a1840', 7)
+    return o
 
 
 def bat():
     """Wings along X, flying toward -Z."""
-    o = ball('Wing', .024, .022, .052, '#07050a', 10, 6)
+    o = ball('Wing', .050, .046, .060, '#6a1a4a', 14, 9)
     for s in (-1, 1):
-        o += tube('Wing', [(s*.010, .012, -.040), (s*.016, .040, -.048)], [.010, .001], '#0c0810', 4)
-        tips = [(0, .030), (.10, .062), (.20, .070), (.30, .040), (.385, -.030)]
-        edge = []
-        for i in range(len(tips)-1):
-            a, b = np.array(tips[i]), np.array(tips[i+1])
-            for t in (0, .33, .66):
-                p = a+(b-a)*t
-                edge.append((p[0], p[1]-.028*sin(pi*t)))
-        edge.append(tips[-1])
-        front = [(0, -.022), (.07, -.052), (.15, -.075), (.24, -.066), (.32, -.044), (.385, -.030)]
-        def at(u, v, edge=edge, front=front):
-            def along(line, t):
-                x = t*(len(line)-1); i = min(int(x), len(line)-2); k = x-i
-                return np.array(line[i])*(1-k)+np.array(line[i+1])*k
-            p = along(front, u)*(1-v)+along(edge, u)*v
-            return (s*p[0], .006*sin(pi*v), p[1])
-        o += grid('Wing', at, 12, 2, lambda v: mix('#0a0610', '#3a0d14', ease(.02, .36, np.abs(v[:, 0]))))
+        o += sausage('Wing', [(s*.020, .030, -.030), (s*.030, .072, -.040)], [.016, .006], '#8a2a58', 6)
+        for x, rx, rz, z in ((.11, .10, .075, .010), (.215, .085, .062, .002), (.310, .070, .046, -.012), (.375, .040, .028, -.030)):
+            o += ball('Wing', rx, .014, rz, lambda v: mix('#c42a5a', '#6a1a4a', ease(-.02, .06, v[:, 2])), 14, 6).move(s*x, 0, z)
+        o += sausage('Wing', [(s*.04, .004, -.040), (s*.22, .008, -.060), (s*.40, .0, -.040)], [.016, .015, .009], '#4a1038', 6)
+    return o
+
+
+def curl_tree(h, seed):
+    """A bare tree whose branches roll up at the end."""
+    q = random.Random(seed)
+    c = lambda v: mix('#3a1038', '#9a3a5a', ease(0, h*.9, v[:, 1]))
+    trunk = smooth_path([(0, -.06*h, 0), (.06*h, .18*h, 0), (-.05*h, .40*h, .02*h), (.02*h, .62*h, 0)], 12)
+    o = sausage('Bark', trunk, np.linspace(.085, .045, 13)*h, c, 12)+ball('Bark', .14*h, .06*h, .14*h, c, 16, 8)
+    for i in range(5):
+        a = seed+i*2.399963
+        d = np.array([cos(a), 0, sin(a)]); root = trunk[[12, 9, 11, 7, 12][i]]
+        out, up, k = h*q.uniform(.22, .34), h*q.uniform(.16, .34), h*q.uniform(.060, .085)
+        eye = root+d*out+np.array([0, up, 0])
+        roll = [eye+d*(-k*(1-t*.75)*cos(t*8.2-.2))+np.array([0, k*(1-t*.75)*sin(t*8.2-.2), 0]) for t in np.linspace(0, 1, 12)]
+        o += sausage('Bark', smooth_path([root, root+d*out*.35+np.array([0, up*.25, 0])]+roll, 26), np.linspace(.038, .016, 27)*h, c, 9)
+        for j in range(2):
+            b = q.uniform(0, tau); s = h*q.uniform(.022, .034)
+            o += ball('Petal', s, s, s, '#ff3a4a', 10, 7).move(*(eye+np.array([k*1.3*cos(b), k*1.4*sin(b)-k, k*.6])))
     return o
 
 
@@ -104,65 +69,36 @@ def sheet(name, shape, **bake):
 
 
 def blood():
-    sheet('spider_lily', lily(3, .56), reach=.12, samples=32)
+    sheet('spider_lily', lily(.60), reach=.12, samples=32)
     sheet('crow', crow(), reach=.10, samples=40)
     sheet('bat', bat(), bake=False)
     r = Room('blood_moon')
-    q = random.Random(66)
-    # Dead trees on both sides, with a few last leaves.
-    for seed, h, x, z, turn in ((21, 5.6, -6.7, -3.6, .4), (24, 6.2, 6.9, -5.0, 2.2), (28, 4.6, -7.4, 7.4, 1.0), (29, 4.8, 7.6, 6.4, 3.0)):
-        tree = plum(seed, h, 1.05, 46).tint(lambda v, c: c)
-        parts = []
-        for k, v, f, c, s in tree.parts:
-            tone = np.tile(rgb('#8c0f16'), (len(v), 1))*(.5+q.random()) if k == 'Petal' else mix('#060407', '#1d1016', .5+.5*np.sin(v[:, 1]*19+v[:, 0]*13))
-            parts.append((k, v, f, tone, s))
-        r.put(Shape(parts).turn(y=turn).move(x, WATER-.1, z))
-    from court import rock
-    for x, z, sx, sz, k in ((-6.7, -3.6, 1.2, 1.0, 31), (6.9, -5.0, 1.3, 1.1, 32), (-7.4, 7.4, 1.1, .9, 33), (7.6, 6.4, 1.2, 1., 34),
-                            (-5.3, 1.2, .9, 1.5, 35), (5.3, 1.0, .9, 1.4, 36), (-4.3, -2.9, 1.3, .8, 37), (4.2, -3.1, 1.2, .8, 38), (0.2, -4.6, 1.9, .7, 39)):
-        r.put(rock(sx, .42, sz, k, '#2a1720').move(x, WATER-.10, z))
-    r.write('blood_moon.glb', reach=.8)
-
-
-def cherry(seed, h, spread, count, leanx=0.):
-    """A wild cherry in full bloom: rounder clouds than the old plum, and nearly white."""
-    tree = plum(seed, h, spread, count)
-    q = random.Random(seed*7)
-    parts = []
-    for k, v, f, c, s in tree.parts:
-        if k == 'Petal':
-            tone = rgb(q.choice(['#fff4f7', '#ffdbe7', '#ffc2d8', '#ffb0cb', '#ffe8ef']))
-            c = np.tile(tone, (len(v), 1))
-        else:
-            c = mix('#2a1a1c', '#6a4a48', .5+.5*np.sin(v[:, 1]*31+v[:, 0]*9))
-        parts.append((k, v, f, c, s))
-    return Shape(parts)
+    for seed, h, x, z, turn in ((21, 5.0, -4.7, -8.4, .4), (24, 5.4, 5.4, -9.0, 2.2), (28, 4.4, -7.7, -2.0, 1.0), (29, 4.2, 7.9, -6.4, 3.0), (33, 3.9, -7.6, 7.2, 1.0)):
+        with coarse(.8):
+            r.put(curl_tree(h, seed).turn(y=turn).move(x, WATER+.2, z)); r.put(islet(1.25, 1.05, '#5a1230', '#c03a4a', ('#4a1440', '#b04a6a'), seed).move(x, WATER, z))
+    r.write('blood_moon.glb', reach=.8, samples=32)
 
 
 def blossom():
-    from court import rock
-    sheet('cherry', cherry(71, 6.4, 1.02, 1500), reach=.7)
+    sheet('cherry', puff_tree(5.2, 71, '#ff8cba', '#fff0f6', ('#7a4a4a', '#c48a7a'), 6), reach=.7, samples=32)
     r = Room('blossom_court')
-    # The trees stand on these four islets (moon_court.gd).
-    for seed, x, z in ((71, -6.6, -2.4), (75, 6.7, -3.6), (73, 7.6, 5.4), (78, -7.8, 6.6)):
-        r.put(rock(1.5, .55, 1.25, seed, '#7d7f86').move(x, WATER-.12, z))
-        r.put(ball('Leaf', 1.25, .20, 1.05, lambda v: mix('#4f7a34', '#a8c45c', ease(-.02, .2, v[:, 1])), 26, 6, 0., 1.).move(x, WATER+.20, z))
-    # Petals lie on the lake in long rafts.
+    # The trees stand on these islets (moon_court.gd).
+    for seed, x, z in ((71, -4.9, -8.5), (75, 5.4, -9.1), (73, -7.8, -2.3), (78, -7.7, 7.2), (79, 8.3, -6.9)):
+        with coarse(.8):
+            r.put(islet(1.35, 1.15, '#4aa84a', '#b8ec7c', seed=seed).move(x, WATER, z))
+    # Petals lie on the lake.
     q = random.Random(12)
-    raft = Shape()
-    for i in range(1500):
-        a = q.uniform(0, tau); d = 4.7+q.expovariate(.42)
-        x, z = d*cos(a)+.6*sin(d*2+a*3), 1.4+d*sin(a)*1.05
-        if (abs(x) < 2.7 and z > 3.) or math.hypot(x, z-1.4) < 4.55 or d > 17:
+    for i in range(230):
+        a = q.uniform(0, tau); d = 5.0+q.expovariate(.36)
+        x, z = d*cos(a), CZ+d*sin(a)*1.05
+        if (abs(x) < 2.9 and z > 3.) or d > 15:
             continue
-        s = q.uniform(.030, .058)
-        raft += grid('Petal', lambda u, v, s=s: ((u*2-1)*s*.62*sin(pi*min(1, v*.86+.08)), .004*sin(v*3), s*1.6*(v-.5)), 1, 2, q.choice(['#ffd3e2', '#ffeaf1', '#ffb7d0'])).turn(y=q.uniform(0, tau)).move(x, WATER+.012, z)
-    r.put(raft)
-    r.write('blossom_court.glb', reach=.7)
+        s = q.uniform(.075, .125)
+        r.put(ball('Petal', s, .018, s*.66, q.choice(['#ffb4d0', '#ffe4ee', '#ff94bc']), 9, 4).turn(y=q.uniform(0, tau)).move(x, WATER+.012, z))
+    r.write('blossom_court.glb', reach=.7, samples=32)
 
 
 if __name__ == '__main__':
     import sys
-    todo = sys.argv[1:] or ['blood', 'blossom']
-    for name in todo:
+    for name in sys.argv[1:] or ['blood', 'blossom']:
         globals()[name]()

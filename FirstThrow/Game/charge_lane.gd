@@ -20,6 +20,7 @@ func aim_at(start: Vector3, end: Vector3, radius: float) -> void:
 	rotation.y = atan2(offset.x,offset.z)
 	scale = Vector3(radius*2.,1.,length)
 	paint.set_shader_parameter("distance_to_player",length)
+	paint.set_shader_parameter("reach",radius)
 	show()
 
 func timing(progress: float) -> void:

@@ -36,22 +36,27 @@ func _ready() -> void:
 	core.material_override = hot
 	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ring := TorusMesh.new()
-	ring.rings = 64
-	ring.ring_segments = 10
-	ring.inner_radius = .291
-	ring.outer_radius = .328
+	ring.rings = 56
+	ring.ring_segments = 14
+	ring.inner_radius = .222
+	ring.outer_radius = .318
 	halo = Shapes.model(self,ring,Vector3.ZERO,"fff1a4")
 	rim.shader = hot.shader
 	rim.set_shader_parameter("brass",1.)
 	halo.material_override = rim
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for i in 8:
-		var a := i*TAU/8.
-		var bead := Shapes.ball(halo,Vector3(cos(a),0,sin(a))*.312,.024,"ffc846")
-		bead.scale = Vector3(2.4 if i%2==0 else 1.48,1.,1.)
-		bead.rotation.y = -a
-		bead.material_override = rim
-		bead.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ray := CylinderMesh.new()
+	ray.top_radius = .008
+	ray.bottom_radius = .050
+	ray.height = .13
+	ray.radial_segments = 14
+	for i in 10:
+		var a := i*TAU/10.
+		var spike := Shapes.model(halo,ray,Vector3(cos(a),0,sin(a))*(.358 if i%2 == 0 else .345),"ffc846")
+		spike.scale.y = 1. if i%2 == 0 else .76
+		spike.rotation = Vector3(0.,-a,-PI*.5)
+		spike.material_override = rim
+		spike.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var gradient := QuadMesh.new()
 	gradient.size = Vector2(1.59,1.59)
 	var corona := Shapes.model(self,gradient,Vector3.ZERO,"ffc557")

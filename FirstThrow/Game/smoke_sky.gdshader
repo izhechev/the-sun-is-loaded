@@ -1,24 +1,24 @@
 shader_type sky;
-// Smoke over the forge. Metal reflects a furnace and a cool gap in the roof that you never see directly.
+render_mode use_half_res_pass;
+// What hangs over the forge: warm below, violet above, and round puffs of smoke in between.
 uniform mat3 dye = mat3(1.);
-float hash(vec2 p) { return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-float noise(vec2 x) {
-	vec2 i = floor(x), f = fract(x);
-	f = f*f*(3.-2.*f);
-	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
-}
+float dice(float n) { return fract(sin(n*91.345)*47453.5453); }
 void sky() {
-	vec3 d = EYEDIR;
-	float y = max(0.,d.y);
-	vec3 c = mix(vec3(.30,.050,.022),vec3(.022,.014,.034),smoothstep(0.,.55,y));
-	vec2 p = d.xz/(y+.35);
-	float smoke = noise(p*1.8+TIME*.03)*.55+noise(p*4.1-TIME*.05)*.30+noise(p*9.)*.15;
-	c = mix(c,mix(vec3(.16,.036,.026),vec3(.050,.028,.050),smoothstep(.1,.8,y)),smoothstep(.40,.80,smoke)*.9);
-	if (AT_CUBEMAP_PASS) {
-		c += vec3(2.6,.72,.12)*smoothstep(.45,.0,length(d-normalize(vec3(0.,.18,-1.))));
-		c += vec3(1.1,.26,.04)*smoothstep(.0,-.8,d.y);
-		c += vec3(.38,.44,.80)*smoothstep(.80,.97,d.y);
-		c += vec3(.9,.34,.10)*smoothstep(.90,.99,abs(d.x))*smoothstep(.5,.0,abs(d.y-.1));
+	if (AT_HALF_RES_PASS || AT_CUBEMAP_PASS) {
+		vec3 d = EYEDIR;
+		vec3 c = mix(vec3(.62,.12,.10),vec3(.13,.045,.34),smoothstep(-.05,.42,d.y));
+		c = mix(c,vec3(.045,.018,.16),smoothstep(.40,.95,d.y));
+		vec2 p = vec2(atan(d.x,-d.z),d.y);
+		for (int i=0;i<16;i++) {
+			float k = float(i);
+			vec2 q = p-vec2(-3.1415927+6.2831853*(k+dice(k))/16.,.30+.45*dice(k+7.)+.03*sin(TIME*.2+k));
+			q.x = mod(q.x+3.1415927,6.2831853)-3.1415927;
+			float r = .09+.09*dice(k+3.);
+			float puff = max(r-length(q),max(r*.75-length(q-vec2(r*.9,-r*.2)),r*.7-length(q+vec2(r*.85,r*.25))));
+			c = mix(c,mix(vec3(.10,.035,.26),vec3(.26,.10,.52),smoothstep(-r,r,q.y)),smoothstep(0.,.02,puff));
+		}
+		COLOR = max(dye*c,vec3(0.));
+	} else {
+		COLOR = HALF_RES_COLOR.rgb;
 	}
-	COLOR = max(dye*c,vec3(0.));
 }

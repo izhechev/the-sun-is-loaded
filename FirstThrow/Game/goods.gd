@@ -9,7 +9,7 @@ const CAPS := [Color("b7c0d8"),Color("7a5cff"),Color("d9803a"),Color("4fd6e8"),C
 static func make(kind: int, pill := 0) -> Node3D:
 	var paints := {}
 	var holder := Node3D.new()
-	var tray := Decor.place(holder,preload("res://art/pickups.glb"),paints,{"Glow":{"power":1.7,"tint":Vector3(1.,.60,.16)} if kind == 2 else {"power":.92},"Gilt":{"rough":.26,"glow":.26},"Gloss":{"rough":.10,"velvet":.35,"glow":.24}})
+	var tray := Decor.place(holder,preload("res://art/pickups.glb"),paints,{"Glow":{"power":1.7,"tint":Vector3(1.,.60,.16)} if kind == 2 else {"power":.92},"Gilt":{"glow":.34},"Gloss":{"velvet":.35,"glow":.20}})
 	for name in NAMES:
 		tray.find_child(name,true,false).visible = name == NAMES[kind]
 	var cap := ShaderMaterial.new()

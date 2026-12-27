@@ -38,12 +38,6 @@ func enter(at: Vector3, living: bool, single := true) -> void:
 	nerves.reset()
 	cancel()
 
-# A dark, wet ball for the iris to slide over.
-func eyeball(parent: Node3D, size: Vector3) -> void:
-	var ball := Shapes.ball(parent,Vector3.ZERO,1.,"1a0a18")
-	ball.scale = size
-	ball.material_override.roughness = .18
-
 func leave() -> void:
 	alive = false
 	hide()

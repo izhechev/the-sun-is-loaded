@@ -1,78 +1,57 @@
 shader_type spatial;
-render_mode unshaded, fog_disabled;
-// Six-sided basalt slabs with a brass sun let into them, floating on lava.
+render_mode specular_schlick_ggx, fog_disabled;
+// A round platform with a fat sun on it, floating on lava.
+#include "res://floor.gdshaderinc"
 #include "res://lava.gdshaderinc"
-varying vec3 world;
-uniform mat3 dye = mat3(1.);
-void vertex() { world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
-float line(float d, float w) { float a = max(fwidth(d),.001); return 1.-smoothstep(w,w+a,abs(d)); }
+const vec3 PLUM = vec3(.085,.035,.32);
+const vec3 VIOLET = vec3(.20,.075,.62);
+const vec3 LILA = vec3(.43,.26,.92);
+const vec3 GOLD = vec3(1.,.52,.045);
+const vec3 CORAL = vec3(1.,.15,.045);
+const vec3 GROOVE = vec3(.022,.009,.10);
+
 void fragment() {
 	vec2 p = world.xz-vec2(0.,4.35);
-	float r = length(p), a = atan(p.x,-p.y);
-	float t = TIME;
-	vec3 tone;
-	if (r > 5.36) {
-		tone = lava(p,t);
-		// It cools against the rim and the ledges.
-		tone *= mix(.35,1.,smoothstep(5.4,6.1,r));
-		tone *= mix(1.,.55,smoothstep(14.,30.,r));
+	float r = length(p);
+	if (r > 5.30) {
+		vec3 hot = lava(p,TIME);
+		// It cools against the rim and the ledges, and far away.
+		hot *= mix(.45,1.,smoothstep(5.4,6.2,r))*mix(1.,.55,smoothstep(14.,30.,r));
+		ALBEDO = vec3(0.); SPECULAR = 0.; ROUGHNESS = 1.;
+		EMISSION = max(dye*hot,vec3(0.));
 	} else {
-		// Hexagons.
-		vec2 s = vec2(1.,1.7320508);
-		vec2 q = p*1.55;
-		vec4 c = floor(vec4(q,q-vec2(.5,.8660254))/s.xyxy)+.5;
-		vec4 h = vec4(q-c.xy*s,q-(c.zw+.5)*s);
-		vec2 g = dot(h.xy,h.xy) < dot(h.zw,h.zw) ? h.xy : h.zw;
-		vec2 id = dot(h.xy,h.xy) < dot(h.zw,h.zw) ? c.xy : c.zw+37.;
-		vec2 k = abs(g);
-		float rim = .5-max(dot(k,s*.5),k.x);
-		float worn = smooth_noise(p*2.1)*.5+smooth_noise(p*7.)*.3+smooth_noise(p*31.)*.2;
-		vec3 stone = mix(vec3(.034,.030,.060),vec3(.078,.066,.110),grain(id))*(.66+.62*worn);
-		// Bevelled edges catch the furnace on one side.
-		float bevel = smoothstep(.085,.02,rim);
-		stone += vec3(.30,.085,.022)*bevel*smoothstep(-.1,.5,-g.y)*(.4+.6*worn);
-		stone *= mix(1.,.25,smoothstep(.030,.008,rim));
-		// Heat finds the joints near the rim.
-		float seam = smoothstep(.026,.006,rim)*smoothstep(2.6,5.2,r)*(.45+.55*smooth_noise(p*1.3+t*.25));
-		stone += vec3(1.7,.34,.035)*seam;
-		// The brass sun.
-		float brass = max(line(r-3.85,.030),line(r-4.08,.012));
-		brass = max(brass,max(line(r-1.55,.030),line(r-1.40,.010)));
-		float n = 16.;
-		float u = a/6.2831853*n;
-		float ray = floor(u+.5);
-		float across = abs(u-ray)/n*6.2831853*r;
-		bool tall = mod(ray,2.) < .5;
-		float reach = tall ? 3.55 : 2.75;
-		float bend = tall ? 0. : .055*sin((r-1.6)*7.);
-		float side = abs((u-ray)/n*6.2831853*r-bend);
-		float wide = (tall ? .20 : .15)*max(0.,1.-(r-1.62)/(reach-1.62));
-		if (r > 1.66 && r < reach) {
-			float inside = wide-side;
-			brass = max(brass,line(inside,.013)*step(-.02,inside));
-			brass = max(brass,line(side,.007)*step(0.,inside)*.8);
-		}
-		float face = 0.;
-		if (r < 1.3) {
-			for (int i=0;i<12;i++) {
-				float b = float(i)*.5235988;
-				vec2 o = p-.98*vec2(cos(b),sin(b));
-				face = max(face,line(length(o)-.27,.010));
+		vec3 tone; float d; float wide = .14;
+		if (r > 4.42) {
+			vec2 s = round_table(p,30.);
+			float bead = .20-length(vec2(r-4.86,r*sin(s.x)));
+			tone = bead > 0. ? GOLD : CORAL;
+			d = bead > 0. ? bead : min(min(r-4.44,5.28-r),-bead);
+		} else {
+			vec2 s = round_table(p,12.);
+			float disc = 1.02-r;
+			float along = clamp(r,1.42,mod(s.y,2.) == 0. ? 2.85 : 2.20);
+			float ray = mix(.27,.09,(along-1.42)/1.43)-length(vec2(r*cos(s.x)-along,r*sin(s.x)));
+			if (disc > 0.) { tone = GOLD; d = disc; wide = .30; }
+			else if (ray > 0.) { tone = mod(s.y,2.) == 0. ? GOLD : CORAL; d = ray; }
+			else {
+				// Fat six-sided tiles.
+				vec2 g2 = vec2(1.,1.7320508);
+				vec2 q = p*1.18;
+				vec4 c = floor(vec4(q,q-vec2(.5,.8660254))/g2.xyxy)+.5;
+				vec4 h = vec4(q-c.xy*g2,q-(c.zw+.5)*g2);
+				bool one = dot(h.xy,h.xy) < dot(h.zw,h.zw);
+				vec2 g = abs(one ? h.xy : h.zw);
+				vec2 id = one ? c.xy : c.zw+37.;
+				float a = dot(g,g2*.5), b = g.x;
+				float hex = .485-max(max(a,b),(a+b)*.5+.030)-.0;
+				float pick = dice(id);
+				tone = pick < .45 ? PLUM : (pick < .82 ? VIOLET : LILA);
+				d = min(min(hex/1.18,min(-disc,-ray)),4.42-r);
 			}
-			face = max(face,line(r-.62,.018));
-			face = max(face,1.-smoothstep(.10,.105,r));
-			face = max(face,line(r-.24,.012));
 		}
-		brass = clamp(max(brass,face),0.,1.);
-		vec3 metal = mix(vec3(.46,.20,.050),vec3(1.05,.58,.18),worn)*(.55+.45*smoothstep(4.,-5.,p.y));
-		stone = mix(stone,metal,brass);
-		// Firelight falls across the slabs from the furnace mouth.
-		vec3 v = normalize(world-CAMERA_POSITION_WORLD);
-		vec3 bounce = reflect(v,normalize(vec3((worn-.5)*.16,1.,(grain(id)-.5)*.05)));
-		stone += vec3(1.3,.34,.055)*.34*pow(max(0.,dot(bounce,normalize(vec3(0.,.17,-1.)))),18.);
-		stone += vec3(.36,.075,.015)*smoothstep(1.,-5.2,p.y)*(.4+.6*worn)*.55;
-		stone += vec3(.40,.07,.012)*smoothstep(4.1,5.3,r)*.35;
-		tone = stone;
+		LAY(tone,d,wide,.36,GROOVE)
+		// The fire lies on the floor.
+		EMISSION += max(dye*vec3(1.,.22,.03),vec3(0.))*(.16*smoothstep(1.,-5.2,p.y)+.10*smoothstep(4.2,5.3,r))*(.4+ALBEDO);
 	}
-	ALBEDO = max(dye*tone,vec3(0.));
 }
+#include "res://soft_light.gdshaderinc"

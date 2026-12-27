@@ -16,6 +16,7 @@ from PIL import Image
 from pathlib import Path
 from numba import njit, prange
 from scipy import sparse
+from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 from kit import ART, rgb, mix, ease, smooth_path, frames
 
@@ -605,7 +606,7 @@ class Figure:
         self.say('unwrapped: %d charts, %d pages, %.0f%% used, %d x %d' % (a.chart_count, a.atlas_count, 100*float(np.max(a.utilization)), a.width, a.height))
         assert a.atlas_count == 1, 'does not fit on one page'
 
-    def bake(self, extras=('open', 'shut', 'fire')):
+    def bake(self, extras=('open', 'shut', 'fire'), bent=True):
         """tone.rgb with fire in alpha, and relief: the bend of the surface in two channels, how open it is in the other two."""
         s = fresh(1)
         b = s.render.bake
@@ -625,7 +626,7 @@ class Figure:
         for p in self.parts:
             h = p['high']
             me = mesh_of('high', h.v, h.f)
-            colours(me, 'tone', np.clip(h.tone, 0, 4)); colours(me, 'more', np.stack([np.asarray(h.extra.get(k, np.zeros(len(h.v))), float) for k in extras], 1))
+            colours(me, 'tone', np.clip(h.tone, 0, 4)); colours(me, 'more', np.stack([np.asarray(h.extra.get(k, np.zeros(len(h.v))), float) for k in (tuple(extras)+('', ''))[:3]], 1))
             me.materials.append(glow)
             hi = add('high', me)
             lv = p['low'].v[p['back']]
@@ -636,7 +637,7 @@ class Figure:
             bpy.ops.object.select_all(action='DESELECT')
             hi.select_set(True); lo.select_set(True); bpy.context.view_layer.objects.active = lo
             b.cage_extrusion = p['reach']; b.max_ray_distance = p['reach']*2.2
-            for key in ('bend', 'tone', 'more'):
+            for key in ('bend', 'tone', 'more') if bent else ('tone', 'more'):
                 slot.image = images[key]
                 if key != 'bend':
                     source.attribute_name = key
@@ -671,6 +672,29 @@ class Figure:
                 note.write_text(IMPORT % (file.name, 2 if key == 'relief' else 0))
             self.say('%s %d KB' % (file.name, file.stat().st_size//1024))
 
+    def polish(self, n=6):
+        """For smooth skins: the light copies take over the soft bend of the fine surface, so a mirrored window on them has no kinks."""
+        for p in self.parts:
+            h = p['high']
+            m = h.soften(h.normal(), n)
+            _, i = cKDTree(h.v).query(p['low'].v)
+            p['bend'] = m[i]/np.linalg.norm(m[i], axis=1)[:, None]
+
+    def save_skin(self, plain=False):
+        """Two pictures for bubble.gdshader and gel.gdshader: the colour, and three numbers (light, glow and one mask)."""
+        folder = ART/'hides'; folder.mkdir(exist_ok=True)
+        near = lambda x: np.clip(np.round(x*255), 0, 255).astype(np.uint8)
+        c = np.clip(self.maps['tone'][..., :3], 0, 1)
+        if not plain:
+            c = np.where(c <= .0031308, c*12.92, 1.055*np.maximum(c, 1e-9)**(1/2.4)-.055)
+        for key, a in (('tone', c), ('shade', self.maps['more'][..., :3])):
+            file = folder/('%s_%s.webp' % (self.name.lower(), key))
+            Image.fromarray(near(a)).save(file, 'WEBP', quality=93, method=6)
+            note = Path(str(file)+'.import')
+            if not note.exists():
+                note.write_text(IMPORT % (file.name, 0))
+            self.say('%s %d KB' % (file.name, file.stat().st_size//1024))
+
     def pivot(self, node):
         at, parent = self.nodes[node]
         return np.array(at)+(0 if parent is None else self.pivot(parent))
@@ -686,7 +710,7 @@ class Figure:
                 o.parent = empties[parent]
         total = 0
         for p in self.parts:
-            v, n = p['low'].v[p['back']], p['low'].normal()[p['back']]
+            v, n = p['low'].v[p['back']], p.get('bend', p['low'].normal())[p['back']]
             c = np.ones((len(v), 4), np.float32) if p['vertex'] is None else np.asarray(p['vertex'](v), np.float32)
             for node, fn, flip in ((p['node'],)+tuple(p['first']),)+tuple(p['copies']):
                 q, m, f = v-p['at'], n, p['f']

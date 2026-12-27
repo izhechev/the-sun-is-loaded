@@ -24,9 +24,9 @@ func _ready() -> void:
 	face.material_override = paint
 	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(face)
-	frame = Decor.place(self,preload("res://art/portal.glb"),gems,{"Glow":{"power":1.7},"Gilt":{"rough":.24,"glow":.10}})
+	frame = Decor.place(self,preload("res://art/portal.glb"),gems,{"Glow":{"power":1.25},"Gilt":{"glow":.12},"Gloss":{"glow":.08}})
 	frame.position.z = .02
-	horns = Decor.place(self,preload("res://art/horns.glb"),{},{"Gloss":{"rough":.24,"velvet":.10}})
+	horns = Decor.place(self,preload("res://art/horns.glb"),{},{"Gloss":{"glow":.08}})
 	horns.position.z = .02
 	glow.omni_range = 3.4
 	glow.light_energy = 1.5

@@ -1,0 +1,53 @@
+shader_type spatial;
+render_mode specular_schlick_ggx;
+// The skin of a monster: one smooth colour that runs into the next, blown up and shiny. Painted in Blender, see Sculpt/bubble.py.
+#include "res://bubble.gdshaderinc"
+uniform sampler2D tone : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
+uniform sampler2D shade : repeat_disable, filter_linear_mipmap_anisotropic; // light, glow, and what may flutter
+uniform float rough = .26;
+uniform float inner = .16;    // light of its own
+uniform vec3 rim_tone = vec3(.75,.80,1.);
+uniform float rim = .40;
+uniform float glow = 1.;
+uniform vec3 cool = vec3(1.2,.30,.03);
+uniform vec3 hot = vec3(2.6,1.4,.30);
+uniform float flicker = 0.;
+uniform float flutter = 0.;   // how far the loose edge waves
+uniform float root = .5;      // still up to here, along x
+uniform float hit = 0.;
+varying vec3 place;
+
+void vertex() {
+	float loose = max(0.,abs(VERTEX.x)-root);
+	VERTEX.z += flutter*loose*(sin(TIME*2.3+VERTEX.x*3.1+VERTEX.y*3.)+.35*sin(TIME*4.1-VERTEX.x*5.3+VERTEX.y*6.));
+	place = VERTEX;
+}
+void fragment() {
+	vec3 paint = texture(tone,UV).rgb;
+	vec3 form = texture(shade,UV).rgb;
+	vec3 n = normalize(NORMAL);
+	n = normalize(n+VIEW*max(0.,.10-dot(n,VIEW)));
+	NORMAL = n;
+	float open = .28+.72*form.r;
+	float edge = 1.-clamp(dot(n,VIEW),0.,1.);
+	float fire = form.g*(1.+flicker*.30*sin(place.x*9.+place.y*7.-TIME*2.4));
+	ALBEDO = paint;
+	EMISSION = paint*inner*(.55+.45*open)*(.7+.9*edge*edge);
+	EMISSION += fire*fire*glow*mix(cool,hot,smoothstep(.30,.95,fire));
+	EMISSION += mix(rim_tone,film(edge,n),.35)*rim*pow(edge,3.5)*open;
+	EMISSION += mix(paint,vec3(1.),.70)*window_light(n,VIEW)*.70*(.45+.55*open);
+	EMISSION += hit*(paint*.8+vec3(1.,.50,.24)*(.06+1.2*edge*edge*edge));
+	ROUGHNESS = rough;
+	SPECULAR = .45;
+	AO = open;
+	AO_LIGHT_AFFECT = .35;
+}
+void light() {
+	float d = dot(NORMAL,LIGHT);
+	float round_ = smoothstep(-.42,.92,d);
+	float seen = LIGHT_IS_DIRECTIONAL ? mix(.42,1.,ATTENUATION) : ATTENUATION;
+	// Where the light fades out it takes on a warm blush, never black.
+	DIFFUSE_LIGHT += LIGHT_COLOR/PI*seen*round_*mix(blush*1.25,vec3(1.),smoothstep(0.,.75,round_));
+	float g = ROUGHNESS*ROUGHNESS;
+	SPECULAR_LIGHT += LIGHT_COLOR/PI*ATTENUATION*SPECULAR_AMOUNT*.10*pow(max(0.,dot(NORMAL,normalize(VIEW+LIGHT))),2./max(.004,g*g))/max(.03,g);
+}

@@ -31,7 +31,7 @@ func _init() -> void:
 	cues = ["blade_wake","blade_fly"]
 
 func _ready() -> void:
-	model = Decor.place(self,preload("res://art/moon_blade.glb"),paints,{"Glow":{"power":.3},"Gilt":{"rough":.24},"Bone":{"glow":.10}})
+	model = Decor.place(self,preload("res://art/moon_blade.glb"),paints,{"Glow":{"power":.3},"Bone":{"glow":.10}})
 	model.scale = Vector3.ONE*SIZE
 	var disc := QuadMesh.new()
 	disc.size = Vector2(1.5,1.5)
@@ -141,12 +141,12 @@ func pose(dt: float, viewer: Vector3) -> void:
 	model.position = Vector3(at.x,lerpf(BED.y,PERCH.y,up),at.z)
 	model.basis = (Basis(Vector3.UP,facing)*Basis(Vector3.RIGHT,lean)*Basis(Vector3.BACK,spin)).scaled_local(Vector3.ONE*SIZE)
 	var whirl := speed/SPIN
-	paints["Glow"].set_shader_parameter("power",lerpf(.10,3.2,wake))
+	paints["Glow"].set_shader_parameter("power",lerpf(.12,1.7,wake))
 	paints["Gilt"].set_shader_parameter("glow",.10*wake)
 	mist.set_shader_parameter("whirl",whirl)
 	blur.visible = whirl > .02
 	light.visible = wake > .01
-	light.light_energy = 1.7*wake
+	light.light_energy = 1.2*wake
 	light.position = Vector3(0,0,.35)
 	draw_tail()
 

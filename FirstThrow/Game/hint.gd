@@ -118,12 +118,12 @@ func spread(words: String, x: float) -> float:
 	return at-start
 
 func divider(x: float) -> void:
-	draw_line(Vector2(x,14),Vector2(x,HEIGHT-14.),Color(Trim.GOLD,.42),1.2,true)
+	draw_circle(Vector2(x,HEIGHT*.5),2.4,Trim.EDGE,true,-1.,true)
 
 func pointer(x: float) -> void:
 	var y := HEIGHT*.5-15.
 	draw_style_box(Trim.box(Color("fffaf0"),11),Rect2(x,y,22,31))
-	draw_style_box(Trim.box(Color("1b2c3c"),10),Rect2(x+2,y+2,18,27))
+	draw_style_box(Trim.box(Trim.NIGHT,10),Rect2(x+2,y+2,18,27))
 	var bright := StyleBoxFlat.new()
 	bright.bg_color = Color("ffbf4a")
 	bright.corner_radius_top_left = 9

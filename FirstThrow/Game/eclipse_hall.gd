@@ -5,7 +5,7 @@ const NIGHT := {"ambient":Color("b2b6d6"),"light":.30,"haze":Color("23253f"),"fo
 const DAY := {"ambient":Color("ffe0bd"),"light":.34,"haze":Color("ffbf88"),"fog":.0020,"exposure":.88,"contrast":1.03,"colour":1.05}
 var sky := Sky.new()
 var air := ShaderMaterial.new()
-var ground := ShaderMaterial.new()
+var ground: ShaderMaterial
 var rings: Array[Node3D] = []
 var loose: Array[Node3D] = []
 var back := DirectionalLight3D.new()
@@ -18,19 +18,12 @@ var embers: MultiMeshInstance3D
 func _ready() -> void:
 	air.shader = preload("res://eclipse_sky.gdshader")
 	sky.sky_material = air
-	var model := Decor.place(self,preload("res://art/eclipse_hall.glb"),{},{"Glow":{"power":1.7,"flicker":.05},"Stone":{"rough":.60,"shine":.40,"velvet":.35},"Gilt":{"rough":.30,"glow":.03}})
+	var model := Decor.place(self,preload("res://art/eclipse_hall.glb"),{},{"Glow":{"power":1.2,"flicker":.05},"Stone":{"rough":.60,"velvet":.35}})
 	for name in ["RingA","RingB"]:
 		rings.append(model.find_child(name,true,false))
 	for name in ["DriftA","DriftB","Husks"]:
 		loose.append(model.find_child(name,true,false))
-	var disc := PlaneMesh.new()
-	disc.size = Vector2.ONE*11.3
-	var slab := MeshInstance3D.new()
-	slab.mesh = disc
-	ground.shader = preload("res://eclipse_floor.gdshader")
-	slab.material_override = ground
-	slab.position = Vector3(0,.0,4.8)
-	add_child(slab)
+	ground = Decor.plane(self,Vector2.ONE*11.3,Vector3(0,0,4.8),preload("res://eclipse_floor.gdshader"))
 	add_child(back)
 	back.look_at_from_position(Vector3(1.4,4.2,-9.),Vector3(0,.4,2.))
 	back.shadow_enabled = true
@@ -56,8 +49,8 @@ func _ready() -> void:
 		Decor.lamp(self,at,"ff6a24",1.5,2.6)
 	Decor.lamp(self,Vector3(0,2.6,11.0),"ff4030",1.6,4.)
 	var spark := QuadMesh.new()
-	spark.size = Vector2(.020,.034)
-	embers = Decor.drift(self,spark,130,Vector3(-9,-1.5,-6),Vector3(18,9.,20),{"wind":Vector3(.06,.32,.03),"stray":Vector3(.35,.2,.35),"facing":true,"power":2.4,"tint":Vector3(1.,.30,.14),"least":.3})
+	spark.size = Vector2(.045,.045)
+	embers = Decor.drift(self,spark,80,Vector3(-9,-1.5,-6),Vector3(18,9.,20),{"wind":Vector3(.06,.32,.03),"stray":Vector3(.35,.2,.35),"facing":true,"power":2.4,"tint":Vector3(1.,.30,.14),"least":.3})
 	set_dawn(1.)
 	hide()
 

@@ -9,8 +9,8 @@ const NEAREST := 1.5      # the first burner that burns
 const STEP := .8
 const BURNERS := 11
 const RUN := .020         # the fire needs this long for every meter
-const HOT := Vector3(1.40,.62,.12)
-const COOL := Vector3(1.00,.13,.012)
+const HOT := Vector3(1.55,.95,.20)
+const COOL := Vector3(1.10,.20,.020)
 var gutters: Array[Node3D] = []
 var coals: Array[ShaderMaterial] = []
 var fires := [[],[],[]]
@@ -27,7 +27,7 @@ func _init() -> void:
 func _ready() -> void:
 	var iron := {}
 	for i in 3:
-		var gutter := Decor.place(self,preload("res://art/fire_lane.glb"),iron,{"Iron":{"rough":.42},"Gilt":{"rough":.28}})
+		var gutter := Decor.place(self,preload("res://art/fire_lane.glb"),iron)
 		gutter.position = Vector3(LANES[i],.004,MIDDLE)
 		gutters.append(gutter)
 		var heat := {}
@@ -101,7 +101,7 @@ func pose(_dt: float, _viewer: Vector3) -> void:
 		var lit := i != dark and phase != Phase.REST
 		var glow := 0.
 		if lit:
-			glow = {Phase.WARN:.25+2.3*t*t,Phase.STRIKE:3.,Phase.HOME:3.*(1.-smoothstep(0.,1.,clock/times[Phase.HOME]))}[phase]
+			glow = {Phase.WARN:.25+1.35*t*t,Phase.STRIKE:1.6,Phase.HOME:1.6*(1.-smoothstep(0.,1.,clock/times[Phase.HOME]))}[phase]
 		coals[i].set_shader_parameter("power",glow)
 		if phase == Phase.WARN and lit:
 			marks[i].timing(t)
