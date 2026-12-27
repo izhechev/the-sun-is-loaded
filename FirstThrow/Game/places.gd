@@ -3,7 +3,7 @@ extends RefCounted
 # A place is numbered by its room. A fight room can have a second look, 10 higher, and a third, 20 higher.
 const ALL := {
 	1: {"name":"Glasshouse","ink":Color("7df0b8"),"glow":Color("4df0a8"),"view":preload("res://art/views/1.webp"),
-		"air":{"ambient":"e6f0ff","light":.62,"haze":"b0dfdc","fog":.0006,"exposure":.66,"contrast":1.04,"colour":1.30}},
+		"air":{"ambient":"f2f2ff","light":.80,"haze":"b0dfdc","fog":.0006,"exposure":.64,"contrast":1.04,"colour":1.30}},
 	11: {"name":"Night Garden","ink":Color("8affdc"),"glow":Color("28e8c4"),"view":preload("res://art/views/11.webp"),
 		"air":{"ambient":"6a8ce0","light":.52,"haze":"123048","fog":.002,"exposure":.86,"contrast":1.04,"colour":1.18}},
 	21: {"name":"Frost House","ink":Color("cdeeff"),"glow":Color("9cd8ff"),"view":preload("res://art/views/21.webp"),

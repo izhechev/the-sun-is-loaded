@@ -38,7 +38,7 @@ var only := [[],[],[]]   # what you see in one look only
 var worn := 0
 
 func setup() -> void:
-	Decor.place(self,preload("res://art/glasshouse.glb"),things,{"Glow":{"power":1.25}})
+	Decor.place(self,preload("res://art/glasshouse.glb"),things,{"Glow":{"power":1.25},"Gloss":{"glow":.18}})
 	things["Floor"] = Decor.plane(self,Vector2(7.2,13.8),Vector3(0,0,4.0),preload("res://house_floor.gdshader"))
 	things["Pond"] = Decor.plane(self,Vector2(26.,24.),Vector3(0,-.155,0),preload("res://pond.gdshader"))
 	add_pollen()
@@ -46,7 +46,7 @@ func setup() -> void:
 	key.name = "LGT_Key_Morning"
 	key.rotation_degrees = Vector3(-46,-144,0)
 	key.light_color = Color("fff0cc")
-	key.light_energy = 1.55
+	key.light_energy = 1.30
 	key.shadow_enabled = true
 	key.shadow_bias = .04
 	key.shadow_normal_bias = 1.0

@@ -15,8 +15,8 @@ vec3 lane(float a) {
 void vertex() {
 	float id = float(INSTANCE_ID)+1.+floor(seed*7.);
 	float slow = mix(.14,.10,wings);
-	float a = TIME*slow+seed-dice(id)*1.05*(1.-wings);
-	vec3 off = vec3(dice(id+.2)-.5,dice(id+.4)-.5,dice(id+.6)-.5)*vec3(1.6,1.1,1.6)*(1.-wings);
+	float a = TIME*slow+seed-dice(id)*1.7*(1.-wings);
+	vec3 off = vec3(dice(id+.2)-.5,dice(id+.4)-.5,dice(id+.6)-.5)*vec3(2.6,1.9,2.6)*(1.-wings);
 	off += vec3(sin(TIME*.6+id),sin(TIME*.8+id*2.),cos(TIME*.5+id))*.10*(1.-wings);
 	vec3 at = lane(a)+off;
 	vec3 way = normalize(lane(a+.05)-lane(a));

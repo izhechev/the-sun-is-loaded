@@ -306,17 +306,23 @@ def fish():
 
 
 def manta():
-    """A round ray that circles high above the temple."""
+    """A fat, round ray that circles high above the temple. You mostly see it from below, so it smiles down at you."""
     r = Room('Manta')
+    blue = lambda v: mix(mix('#3a4ac8', '#8a9cff', ease(0, 1.4, np.abs(v[:, 0]))), '#f2f6ff', ease(.0, -.05, v[:, 1]))
     def wing(u, v, top=1.):
         x = u*2-1; a = abs(x)
-        front, back = .60*(1-a**1.7), -.46*(1-a**1.2)
+        front, back = .62*(1-a**2.2)**.9, -.44*(1-a**1.6)
         z = front+(back-front)*v
-        return x*1.45, top*.20*(1-a**1.6)**.8*sin(pi*(.02+.96*v))**.7, z
-    s = grid('Skin', wing, 22, 9, lambda v: mix('#3a4ab8', '#7a8cf4', ease(0, 1.3, np.abs(v[:, 0]))))+grid('Skin', lambda u, v: wing(u, v, -.7), 22, 9, '#e8f0ff').flip()
-    s += sausage('Skin', smooth_path([(0, 0, -.38), (0, .02, -1.0), (0, .0, -1.6)], 8), np.linspace(.055, .020, 9), '#3a4ab8', 7)
+        return x*1.42, (.10 if top > 0 else -.09)*(1-a**2.4)**.7*sin(pi*(.01+.98*v))**.5, z
+    s = grid('Skin', wing, 26, 10, lambda v: mix('#3a4ac8', '#8a9cff', ease(0, 1.4, np.abs(v[:, 0]))))+grid('Skin', lambda u, v: wing(u, v, -1.), 26, 10, '#f2f6ff').flip()
+    s += ball('Skin', .47, .25, .60, blue, 26, 16).move(0, .01, .06)
+    s += sausage('Skin', smooth_path([(0, .02, -.46), (0, .06, -1.0), (0, .02, -1.55)], 10), np.linspace(.075, .030, 11), '#3a4ac8', 9)
     for k in (-1, 1):
-        s += sausage('Skin', smooth_path([(k*.18, 0, .50), (k*.24, -.02, .72), (k*.14, -.06, .84)], 6), .055, '#4a5ac8', 7)+ball('Skin', .05, .06, .05, '#ffffff', 9, 6).move(k*.30, .10, .40)
+        s += sausage('Skin', [(k*.27, .0, .50), (k*.31, .0, .72), (k*.24, -.02, .88)], [.095, .085, .050], '#5a6ae0', 10, 8)
+        s += ball('Skin', .085, .095, .085, '#ffffff', 14, 9).move(k*.40, .13, .34)+ball('Skin', .040, .055, .040, '#14082a', 10, 7).move(k*.465, .15, .375)
+        s += ball('Skin', .075, .020, .055, '#ff9ac0', 10, 6).move(k*.25, -.205, .33)
+        s += ball('Skin', .032, .022, .040, '#14082a', 9, 6).move(k*.13, -.235, .36)
+    s += sausage('Skin', [(.10*cos(q), -.236-.004*sin(q), .22-.055*sin(q)) for q in np.linspace(.15, pi-.15, 9)], .014, '#14082a', 7)
     r.put(s); r.write('manta.glb', bake=False)
 
 

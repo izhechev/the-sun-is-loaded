@@ -21,7 +21,7 @@ def arch(radius, foot, fat, z=0., beads=0):
 
 
 def column(h, r=.36):
-    o = pill('Gloss', r, h, CREAM, 22)
+    o = pill('Gloss', r, h, two('#ff9c8c', '#ffe08e', .2, h*.85), 22)
     for y, c, k in ((.16, TEAL, 1.45), (.44, GOLD, 1.18), (h*.33, TEAL, 1.12), (h-.72, GOLD, 1.18), (h-.38, TEAL, 1.50)):
         o += ring('Gilt' if c == GOLD else 'Gloss', r*k*.80, r*k*.36, c, 26, 10).move(0, y, 0)
     return o
