@@ -18,6 +18,8 @@ uniform float root = .5;      // still up to here, along x
 uniform float hit = 0.;
 uniform float sway = 0.;      // how far the tips of a flame lean, and in which colour everything that glows burns
 uniform mat3 dye = mat3(1.);
+uniform float gild = -99.;    // up to this height, seen from the floor, it has turned to gold
+varying float tall;
 varying vec3 place;
 
 void vertex() {
@@ -27,11 +29,14 @@ void vertex() {
 	VERTEX.x += sway*high*high*(sin(TIME*2.6-VERTEX.y*4.)+.5*sin(TIME*4.3-VERTEX.y*6.+VERTEX.z*5.));
 	VERTEX.z += sway*.6*high*high*sin(TIME*2.1-VERTEX.y*3.5+1.);
 	place = VERTEX;
+	tall = (MODEL_MATRIX*vec4(VERTEX,1.)).y;
 }
 void fragment() {
 	vec3 paint = to_light(texture(tone,UV).rgb);
 	vec3 form = texture(shade,UV).rgb;
 	paint = mix(paint,max(vec3(0.),dye*paint),smoothstep(.10,.35,form.g));
+	float gold = 1.-smoothstep(gild-.05,gild+.05,tall);
+	paint = mix(paint,vec3(1.,.52,.055)*(.45+.75*dot(paint,vec3(.30,.55,.15))),gold);
 	vec3 n = normalize(NORMAL);
 	n = normalize(n+VIEW*max(0.,.10-dot(n,VIEW)));
 	NORMAL = n;
@@ -43,8 +48,10 @@ void fragment() {
 	EMISSION += fire*fire*glow*max(vec3(0.),dye*mix(cool,hot,smoothstep(.30,.95,fire)));
 	EMISSION += mix(rim_tone,film(edge,n),.35)*rim*pow(edge,3.5)*open;
 	EMISSION += mix(paint,vec3(1.),.70)*window_light(n,VIEW)*.70*(.45+.55*open);
+	EMISSION += vec3(2.4,1.5,.45)*exp(-pow((tall-gild)*9.,2.));
 	EMISSION += hit*(paint*.8+vec3(1.,.50,.24)*(.06+1.2*edge*edge*edge));
-	ROUGHNESS = rough;
+	ROUGHNESS = mix(rough,.22,gold);
+	METALLIC = .55*gold;
 	SPECULAR = .45;
 	AO = open;
 	AO_LIGHT_AFFECT = .35;

@@ -57,10 +57,12 @@ var court := preload("res://moon_court.gd").new()
 var forge := preload("res://forge.gd").new()
 var temple := preload("res://temple.gd").new()
 var hall := preload("res://eclipse_hall.gd").new()
+var roof := preload("res://daybreak_roof.gd").new()
 var moth := preload("res://fire_moth.gd").new()
 var crab := preload("res://coral_crab.gd").new()
 var squid := preload("res://lantern_squid.gd").new()
 var umbra := preload("res://umbra.gd").new()
+var kukurigu := preload("res://kukurigu.gd").new()
 var toad := preload("res://pond_toad.gd").new()
 var bat := preload("res://night_bat.gd").new()
 var puffer := preload("res://puffer.gd").new()
@@ -135,6 +137,7 @@ var player_hit_sound: AudioStreamPlayer
 var jelly_death_sound: AudioStreamPlayer
 var player_death_sound: AudioStreamPlayer
 var umbra_death_sound: AudioStreamPlayer
+var kukurigu_death_sound: AudioStreamPlayer
 var hop_sound: AudioStreamPlayer
 var warn_sound: AudioStreamPlayer
 var rush_sound: AudioStreamPlayer
@@ -159,7 +162,7 @@ func _ready() -> void:
 	add_child(back_gate)
 	add_child(shop)
 	shop.hide()
-	for place in [court,forge,temple,hall]:
+	for place in [court,forge,temple,hall,roof]:
 		add_child(place)
 	for device: Trap in traps.values():
 		add_child(device)
@@ -182,7 +185,7 @@ func _ready() -> void:
 	for i in 2:
 		hatch()
 	warning_motion = motion
-	for entry in [[Health.MOTH,moth],[Health.CRAB,crab],[Health.SQUID,squid],[Health.UMBRA,umbra],[Health.TOAD,toad],[Health.BAT,bat],[Health.PUFFER,puffer],[Health.CINDER,cinder]]:
+	for entry in [[Health.MOTH,moth],[Health.CRAB,crab],[Health.SQUID,squid],[Health.UMBRA,umbra],[Health.TOAD,toad],[Health.BAT,bat],[Health.PUFFER,puffer],[Health.CINDER,cinder],[Health.KUKURIGU,kukurigu]]:
 		adopt(entry[0],entry[1])
 	add_child(lane)
 	add_child(sun)
@@ -200,6 +203,9 @@ func _ready() -> void:
 		device.made.connect(foley.play)
 		device.resolved.connect(on_trap)
 	umbra.fired.connect(whoosh.play)
+	kukurigu.roof = roof
+	kukurigu.shed.connect(on_shed)
+	kukurigu.broke.connect(func() -> void: foley.hush(kukurigu.cues))
 	vault.beat.connect(foley.play.bind("pulse"))
 	var roar := sound(preload("res://art/foley/umbra_roar.wav"),-7)
 	umbra.woke.connect(roar.play)
@@ -273,7 +279,7 @@ func everybody() -> Array:
 func travel_light() -> void:
 	for light: Light3D in find_children("*","Light3D",true,false):
 		light.shadow_enabled = false
-	for sky: Sky in [morning,court.sky,forge.sky,temple.sky,hall.sky,vault.sky,shop.sky]:
+	for sky: Sky in [morning,court.sky,forge.sky,temple.sky,hall.sky,roof.sky,vault.sky,shop.sky]:
 		sky.process_mode = Sky.PROCESS_MODE_QUALITY
 
 func setup_ui() -> void:
@@ -331,14 +337,18 @@ func standing() -> int:
 	return health.foes.filter(func(left: int) -> bool: return left > 0).size()
 
 func boss() -> bool:
-	return cast.size() == 1 and cast[0] == Health.UMBRA
+	return cast.size() == 1 and cast[0] in Health.BOSSES
+
+# Umbra or Kukurigu, whoever waits here today.
+func chief() -> Creature:
+	return foes[0] if boss() else null
 
 func on_health_changed() -> void:
 	display_health()
 	update_tally()
 	if boss():
 		bar.set_left(health.jelly)
-		umbra.feel(health.jelly)
+		chief().feel(health.jelly)
 	if health.portal_open:
 		return
 	for i in cast.size():
@@ -371,7 +381,7 @@ func on_health_changed() -> void:
 		var cue := jelly_death_sound if health.player > 0 else player_death_sound
 		cue.pitch_scale = Health.EMPTY_SECONDS / death_length
 		if health.player > 0 and boss():
-			cue = umbra_death_sound
+			cue = umbra_death_sound if chief() == umbra else kukurigu_death_sound
 		cue.play()
 		feedback_left = 0.
 		lane.hide()
@@ -398,6 +408,7 @@ func setup_sound() -> void:
 	jelly_death_sound = sound(preload("res://art/foley/jelly_death.wav"),-7)
 	player_death_sound = sound(preload("res://art/foley/player_death.wav"),-10)
 	umbra_death_sound = sound(preload("res://art/foley/umbra_fall.wav"),-6)
+	kukurigu_death_sound = sound(preload("res://art/foley/kuku_fall.wav"),-6)
 	footwork.jumped.connect(sound(preload("res://art/foley/jump.wav"),-16).play)
 	footwork.landed.connect(sound(preload("res://art/foley/land.wav"),-20).play)
 	hop_sound = sound(preload("res://art/foley/bounce.wav"),-19)
@@ -617,21 +628,21 @@ func thaw(i: int) -> void:
 	chill[i] = 0.
 	spark.melt(i)
 
-# Straight into the open mouth.
+# Straight into the open mouth, or into the full throat.
 func feed() -> void:
-	if health.depleted() or not umbra.swallow():
+	if health.depleted() or not chief().swallow():
 		return
-	umbra.strike()
-	health.wound(umbra.FEAST)
+	chief().strike()
+	health.wound(chief().FEAST)
 	bell.pitch_scale = .8
 	bell.play()
 	sight.hit_left = .15
-	feedback = "Swallowed!"
+	feedback = "Swallowed!" if chief() == umbra else "Burst!"
 	feedback_left = .9
 
-# One of the suns in its crown has come loose.
+# One of the suns in its crown has come loose, or two of his tail feathers.
 func on_shed(at: Vector3) -> void:
-	make_pickup(Items.HEART if health.player < health.most() else Items.COIN,at,Vector3(-.9 if umbra.stage == 1 else .9,0.,5.0))
+	make_pickup(Items.HEART if health.player < health.most() else Items.COIN,at,Vector3(-.9 if chief().stage == 1 else .9,0.,5.0))
 
 func on_catch() -> void:
 	first = false
@@ -685,7 +696,7 @@ func on_lunge(connected: bool, i := 0) -> void:
 		feedback = "Dodged!"
 		nerves_of(i).seethe(.7)
 		# Fire, water and bubbles make their own noise when they miss.
-		if foe == null or foe == umbra:
+		if foe == null or foe == chief():
 			foley.play("dodge")
 	feedback_left = .66
 
@@ -961,9 +972,9 @@ func start_round(fresh_run: bool) -> void:
 	seat_them()
 	if boss():
 		var most := Health.full(cast[0],1,health.day)
-		umbra.most = most
-		umbra.feel(health.jelly)
-		bar.setup(health.jelly,most)
+		chief().most = most
+		chief().feel(health.jelly)
+		bar.setup(health.jelly,most,"Umbra" if chief() == umbra else "Kukurigu")
 	bar.visible = boss() and health.jelly > 0
 	for device: Trap in traps.values():
 		device.leave()
@@ -983,7 +994,8 @@ func start_round(fresh_run: bool) -> void:
 	court.visible = health.level == 2
 	forge.visible = health.level == Health.FORGE
 	temple.visible = health.level == Health.TEMPLE
-	hall.visible = health.level == Health.ECLIPSE
+	hall.visible = boss() and chief() == umbra
+	roof.visible = boss() and chief() == kukurigu
 	if trap:
 		trap.arm(health.looks.get(health.level,0),health.trapped(),cast.size() > 1)
 	court.things["Tiles"].set_shader_parameter("bed",1. if trap and court.visible else 0.)
@@ -1037,6 +1049,7 @@ func seat_them() -> void:
 		creature.leave()
 		foley.hush(creature.cues)
 	umbra.stage = 0
+	kukurigu.stage = 0
 	foes.clear()
 	while jellies.size() < many:
 		hatch()
@@ -1119,7 +1132,7 @@ func set_air() -> void:
 	elif health.level == Health.SHOP:
 		air.sky = shop.sky
 	else:
-		air.sky = {1:morning,2:court.sky,Health.FORGE:forge.sky,Health.TEMPLE:temple.sky,Health.ECLIPSE:hall.sky}[health.level]
+		air.sky = {1:morning,2:court.sky,Health.FORGE:forge.sky,Health.TEMPLE:temple.sky,Health.ECLIPSE:hall.sky if chief() == umbra else roof.sky}[health.level]
 	air.ambient_light_color = Color(mood.ambient)
 	air.ambient_light_energy = mood.light
 	air.fog_light_color = Color(mood.haze)
@@ -1128,11 +1141,15 @@ func set_air() -> void:
 	air.adjustment_enabled = true
 	air.adjustment_contrast = mood.contrast
 	air.adjustment_saturation = mood.colour
-	if hall.visible:
+	if boss():
 		dim_hall()
 
-# In Eclipse Hall the light follows the boss: day, total eclipse, and a new morning.
+# Where the boss lives the light follows him. In Eclipse Hall: day, total eclipse, and a new morning. On the roof it gets lighter heart by heart.
 func dim_hall() -> void:
+	if chief() == kukurigu:
+		roof.set_dawn(kukurigu.daylight())
+		roof.breathe(camera.environment)
+		return
 	hall.set_dawn(umbra.daylight())
 	hall.breathe(camera.environment)
 	hall.mirror(umbra.center(),umbra.glare(),umbra.blood)
@@ -1281,7 +1298,7 @@ func targets() -> Array:
 
 func center_of(i: int) -> Vector3:
 	if boss() and i == 1:
-		return umbra.mouth()
+		return chief().mouth()
 	if i >= cast.size():
 		var thrower := beast((i-cast.size())/LOOSE)
 		return thrower.loose_at((i-cast.size())%LOOSE) if thrower else Vector3.ZERO
@@ -1290,7 +1307,7 @@ func center_of(i: int) -> Vector3:
 
 func girth_of(i: int) -> Vector3:
 	if boss() and i == 1:
-		return umbra.GULLET if umbra.gaping() else Vector3.ZERO
+		return chief().GULLET if chief().gaping() else Vector3.ZERO
 	if i >= cast.size():
 		var thrower := beast((i-cast.size())/LOOSE)
 		return thrower.loose_size((i-cast.size())%LOOSE) if thrower else Vector3.ZERO
@@ -1355,8 +1372,8 @@ func step(dt: float) -> void:
 	for i in cast.size():
 		spark.hold(i,center_of(i),girth_of(i),chill[i],burn[i] > 0. and left_in(i) > 0)
 	if boss():
-		umbra.inside = sun.active and ((sun.position-umbra.center())/umbra.SKULL).length() < 1.
-		bar.advance(dt,smoothstep(2.1,3.1,umbra.age),umbra.nerves.rage)
+		umbra.inside = chief() == umbra and sun.active and ((sun.position-umbra.center())/umbra.SKULL).length() < 1.
+		bar.advance(dt,smoothstep(2.1,3.1,chief().age),chief().nerves.rage)
 	health.advance(dt, sun.active)
 	if back_gate.visible:
 		back_gate.advance(dt,camera.position)
@@ -1405,8 +1422,8 @@ func advance(dt: float) -> void:
 	vignette.set_shader_parameter("fall", glove.fall)
 	vignette.set_shader_parameter("stare",trap.glare() if trap and trap.visible else 0.)
 	sight.visible = not health.depleted()
-	focus.dof_blur_far_distance = camera.position.z+(6.5 if hall.visible else 1.25)
-	if hall.visible:
+	focus.dof_blur_far_distance = camera.position.z+(6.5 if boss() else 1.25)
+	if boss():
 		dim_hall()
 	if lane.visible:
 		lane.timing(warning_motion.progress() if warning_motion.phase==Motion.Phase.WARNING else 1.)
@@ -1417,7 +1434,7 @@ func advance(dt: float) -> void:
 	for i in cast.size():
 		var foe := beast(i)
 		if foe and foe.alive:
-			if foe.warning() >= 0. and not (foe == umbra and umbra.gaping()):
+			if foe.warning() >= 0. and not (boss() and foe.gaping()):
 				alarm = foe.warning()
 				marker = foe.crest()
 				alarmed = i
@@ -1434,8 +1451,9 @@ func advance(dt: float) -> void:
 		head.x = 0. if camera.to_local(marker).x < 0. else head.x*2.
 	else:
 		head = camera.unproject_position(marker)
-	sight.wave_countdown(wave if not health.depleted() else -1.,"Creeper" if trap and trap.busy() else "Wave")
-	sight.bait(umbra.gaping() and not health.depleted(),camera.unproject_position(umbra.mouth()),umbra.breath_drawn())
+	sight.wave_countdown(wave if not health.depleted() else -1.,"Creeper" if trap and trap.busy() else ("Arrow" if chief() == kukurigu else "Wave"))
+	var bait: bool = boss() and chief().gaping() and not health.depleted()
+	sight.bait(bait,camera.unproject_position(chief().mouth()) if bait else Vector2.ZERO,chief().breath_drawn() if bait else 0.)
 	sight.show_power(health.freeze)
 	miracle.play(health.freeze,health.blast)
 	sight.advance(dt,not health.depleted() and alarm >= 0.,head,maxf(0.,alarm),not sun.active)

@@ -21,7 +21,7 @@ const Seed := preload("res://seed.gd")
 const Items := preload("res://items.gd")
 
 # Who you can meet, and every fight there is. Between one and four monsters stand in a room (SEATS in first_throw.gd).
-enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, ROOSTER }
+enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, KUKURIGU }
 const POOL := [
 	[JELLY],[MOTH],[CRAB],[SQUID],                                                                  # 0
 	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID],    # 4
@@ -37,7 +37,8 @@ const POOL := [
 	[CRAB,CRAB,SQUID,PUFFER],[CRAB,JELLY,PUFFER,PUFFER]]                                            # 41
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
-const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3}   # in how many ways each of them can look
+const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:2}   # in how many ways each of them can look, and how many places the boss can wait in
+const BOSSES := [UMBRA,KUKURIGU]     # who waits there. They take turns, day by day
 const RIGGED := 2                    # so many rooms of a floor hold a trap. Never the first one, the chest, the shop or the boss
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
 # the toad sits by the pond in the glasshouse, bats hang around the moon, cinders fall out of the furnace, and the crab, the squid and the
@@ -148,11 +149,11 @@ func _init() -> void:
 
 # How many hearts a monster has. The more of them, the smaller they are. Every new day gives each of them one more.
 static func full(who: int, many := 1, morning := 1) -> int:
-	return BOSS_MAX+BOSS_MORE*(morning-1) if who == UMBRA else HEARTS[many-1]+morning-1
+	return BOSS_MAX+BOSS_MORE*(morning-1) if who in BOSSES else HEARTS[many-1]+morning-1
 
 func cast_in(room: int) -> Array:
 	if room == ECLIPSE:
-		return [UMBRA]
+		return [BOSSES[looks.get(ECLIPSE,0)]]
 	var place := ARENAS.find(room)
 	return [] if place < 0 else POOL[fights[place]]
 
@@ -207,9 +208,14 @@ static func lay_out(text: String, morning: int, before := {}) -> Dictionary:
 	var plan := {}
 	for i in 900:
 		plan = one_floor(dice,morning)
+		plan.looks[ECLIPSE] = 1-before.looks.get(ECLIPSE,0) if before else boss_of(text,morning)
 		if unlike(plan,before):
 			break
 	return plan
+
+# The first letter of the seed says which boss comes first, and after that they take turns.
+static func boss_of(text: String, morning: int) -> int:
+	return posmod(Seed.LETTERS.find(text.left(1))+morning,BOSSES.size())
 
 # The website draws the map of any seed with a copy of this in docs/site.js. Change both together.
 static func one_floor(dice: RandomNumberGenerator, morning := 1) -> Dictionary:
@@ -254,7 +260,7 @@ static func unlike(plan: Dictionary, before: Dictionary) -> bool:
 		var room: int = ARENAS[i]
 		if plan.order[i] == before.order[i] or LOOKS[room] > 1 and plan.looks[room] == before.looks[room]:
 			return false
-	return opener(plan) != opener(before)
+	return opener(plan) != opener(before) and plan.looks.get(ECLIPSE,0) != before.looks.get(ECLIPSE,0)
 
 static func opener(plan: Dictionary) -> int:
 	return plan.fights[ARENAS.find(plan.order[0])]
@@ -292,20 +298,21 @@ func remember() -> void:
 		return
 	var note := FileAccess.open(MEMORY,FileAccess.WRITE)
 	if note:
-		note.store_string(JSON.stringify([order,ARENAS.map(func(room: int) -> int: return looks[room]),fights]))
+		note.store_string(JSON.stringify([order,ARENAS.map(func(room: int) -> int: return looks[room]),fights,[looks.get(ECLIPSE,0)]]))
 
 static func recall() -> Dictionary:
 	if not FileAccess.file_exists(MEMORY):
 		return {}
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(MEMORY)) != OK or not json.data is Array or json.data.size() != 3:
+	if json.parse(FileAccess.get_file_as_string(MEMORY)) != OK or not json.data is Array or json.data.size() not in [3,4]:
 		return {}
 	var lists: Array = json.data.map(numbers)
-	if lists.any(func(list: Array) -> bool: return list.size() != ARENAS.size()) or not ARENAS.has(lists[0][0]):
+	if lists.slice(0,3).any(func(list: Array) -> bool: return list.size() != ARENAS.size()) or not ARENAS.has(lists[0][0]):
 		return {}
 	var faces := {}
 	for i in ARENAS.size():
 		faces[ARENAS[i]] = lists[1][i]
+	faces[ECLIPSE] = lists[3][0] if lists.size() > 3 and lists[3].size() == 1 else 0
 	return {"order":lists[0],"looks":faces,"fights":lists[2]}
 
 # JSON only knows fractions. A list that holds anything but whole numbers comes back empty.
@@ -470,7 +477,7 @@ func start_over(wish := "") -> void:
 	new_seed(wish)
 	new_morning()
 
-# Umbra is gone and the sun is up. You keep what you carry, and the rooms are dealt again.
+# The boss is gone and the sun is up. You keep what you carry, and the rooms are dealt again.
 func sunrise() -> void:
 	var plan := tomorrow()
 	day += 1
@@ -507,7 +514,7 @@ func enter_portal(destination := 0) -> void:
 		destination = out[0]
 	if destination not in out:
 		return
-	# In the middle of a fight only the way back is open, and Umbra's door is shut.
+	# In the middle of a fight only the way back is open, and the boss's door is shut.
 	if not portal_open and (depleted() or level not in ARENAS or destination != back()):
 		return
 	if level == ECLIPSE:

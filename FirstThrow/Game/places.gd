@@ -34,9 +34,11 @@ const ALL := {
 		"air":{"ambient":"f4f0b0","light":.55,"haze":"5a7a1c","fog":.014,"exposure":.70,"contrast":1.05,"colour":1.18}},
 	8: {"name":"Eclipse Hall","ink":Color("ff5668"),"glow":Color("ff2038"),"view":preload("res://art/views/8.webp"),
 		"air":{"ambient":"ffe0bd","light":.34,"haze":"ffbf88","fog":.002,"exposure":.88,"contrast":1.03,"colour":1.05}},
+	18: {"name":"Daybreak Roof","ink":Color("ffb868"),"glow":Color("ff7a3c"),"view":preload("res://art/views/18.webp"),
+		"air":{"ambient":"ffe6dc","light":.60,"haze":"ffc8a0","fog":.0012,"exposure":.68,"contrast":1.04,"colour":1.26}},
 }
 # What stands on the sign over the portal of a room that isn't there for a fight.
-const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",8:"Boss"}
+const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",8:"Boss",18:"Boss"}
 
 static func sign_of(place: int) -> String:
 	return SIGNS.get(place,ALL[place].name)

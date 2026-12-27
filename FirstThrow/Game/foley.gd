@@ -9,7 +9,7 @@ const SOUNDS := {
 	"prism":[-17.,.6,1], "ignite":[-16.7,.5,1], "freeze":[-7.5,.3,1],
 	"portal":[-20.,.3,1], "gate":[-19.,.5,1], "prick":[-12.,.4,1], "morning":[-13.5,0.,1],
 	"room_1":[-20.,0.,1], "room_2":[-16.6,0.,1], "room_3":[-18.,0.,1], "room_4":[-17.4,0.,1],
-	"room_5":[-9.,0.,1], "room_6":[-17.8,0.,1], "room_7":[-11.4,0.,1], "room_8":[-12.6,0.,1],
+	"room_5":[-9.,0.,1], "room_6":[-17.8,0.,1], "room_7":[-11.4,0.,1], "room_8":[-12.6,0.,1], "room_18":[-15.1,0.,1],
 	"eclipse":[-9.,0.,1], "second":[-13.4,.2,1], "thaw":[-19.,.2,1], "nova":[-4.8,0.,1], "deny":[-13.,.2,1],
 	"trip_good":[-13.3,.2,1], "trip_bad":[-12.7,.2,1], "sober":[-17.7,0.,1], "block":[-1.3,.3,1], "dodge":[-24.,1.,1],
 	"kindle":[-17.3,.4,1], "fireball":[-20.,.6,1], "scorch":[-10.4,.6,1], "fizzle":[-18.,.8,1,"scorch"],
@@ -19,6 +19,9 @@ const SOUNDS := {
 	"bat_scream":[-17.2,.4,1], "bat_dive":[-12.8,.5,1], "bat_flap":[-11.1,.6,1],
 	"puffer_fill":[-12.2,.4,1], "puffer_burst":[-8.7,.4,1], "puffer_deflate":[-13.6,.6,1],
 	"cinder_wind":[-14.5,.4,1], "cinder_lob":[-15.4,.6,1], "cinder_flare":[-12.6,.5,1], "cinder_burst":[-5.8,.7,1], "parry":[-8.1,.3,1],
+	"kuku_creak":[-17.8,0.,1], "kuku_wake":[-8.7,0.,1], "kuku_cluck":[-11.3,.4,1], "kuku_leap":[-11.8,.4,1], "kuku_peck":[-0.6,.4,1],
+	"kuku_stuck":[-11.3,.3,1], "kuku_free":[-8.2,.4,1], "kuku_breath":[-11.4,0.,1], "kuku_ku":[-7.6,.3,1], "kuku_ri":[-7.8,.2,1], "kuku_gu":[-9.2,0.,1],
+	"kuku_pop":[-2.5,0.,1], "kuku_pluck":[-15.3,.3,1], "kuku_dart":[-10.8,.8,1], "kuku_vane":[-13.8,0.,1], "kuku_swing":[-11.7,.3,1], "kuku_roar":[-8.,0.,1],
 	"comet":[-6.4,.6,1], "impact":[-11.,.8,1,"comet"], "bite":[-3.3,.4,1],
 	"blade_wake":[-15.9,.3,1], "blade_aim":[-13.5,.2,1], "blade_fly":[-14.,.4,1], "blade_bed":[-10.9,.3,1],
 	"fire_hiss":[-20.7,.4,1], "fire_burst":[-7.2,.5,1], "eye_wake":[-14.9,.4,1], "eye_stare":[-12.2,0.,1], "eye_shut":[-14.1,.3,1],
@@ -133,4 +136,8 @@ func arrive(room: int, look: int, known: bool, fresh: bool) -> void:
 		return
 	play("gate")
 	if not known:
-		play("room_%d" % room,[1.,.749,1.122][look],.26)
+		# The two bosses live in places of their own.
+		if room == 8 and look == 1:
+			play("room_18",1.,.26)
+		else:
+			play("room_%d" % room,[1.,.749,1.122][look],.26)

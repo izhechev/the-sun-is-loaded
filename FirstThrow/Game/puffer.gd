@@ -9,13 +9,14 @@ const ROWS := [-1.55,-.93,-.31,.31,.93,1.55]
 const REACH := .33       # a thorn hits you when you stand this close to its beam
 const BIG := 1.46
 const TALL := 1.46       # how high the thorns fly when they are at you
+const Beam := preload("res://aim_beam.gd")
 enum Act { SWIM, SWELL, SHOOT, WHIZ }
 var model: Node3D = preload("res://art/puffer.glb").instantiate()
 var spikes: Node3D
 var tail: Node3D
 var crest_fin: Node3D
 var fins: Array[Node3D] = []
-var beams: Array[MeshInstance3D] = []
+var beams: Array[Beam] = []
 var thorns: Array[MeshInstance3D] = []
 var drops: Array[MeshInstance3D] = []
 var hides := {}
@@ -54,23 +55,9 @@ func _ready() -> void:
 	face.add_mouth(model.find_child("PufferBody",true,false),preload("res://art/jaws_puffer.glb"),Vector2(0,-.135),.260,Vector3(.60,.55,.54),Vector3.ZERO,
 		{"stand":.010,"gape":.60,"curve":.30,"rest":.80,"skin":Vector3(.95,.30,.030),"inner":Vector3(.14,.010,.030)})
 	add_child(face)
-	var rod := CylinderMesh.new()
-	rod.top_radius = .030
-	rod.bottom_radius = .048
-	rod.height = 1.
-	rod.radial_segments = 10
-	rod.rings = 1
-	rod.cap_top = false
-	rod.cap_bottom = false
 	for i in ROWS.size():
-		var beam := MeshInstance3D.new()
-		beam.mesh = rod
-		var paint := ShaderMaterial.new()
-		paint.shader = preload("res://aimline.gdshader")
-		beam.material_override = paint
-		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var beam := Beam.new()
 		add_child(beam)
-		beam.hide()
 		beams.append(beam)
 		var thorn := MeshInstance3D.new()
 		thorn.mesh = loose.mesh
@@ -181,16 +168,7 @@ func aim(progress: float) -> void:
 		beams[i].visible = not i in gaps
 		if not beams[i].visible:
 			continue
-		var a := start(i)
-		var b := Vector3(ROWS[i],TALL,depth)
-		b += (b-a).normalized()*1.4
-		var way := (a-b).normalized()
-		var side := way.cross(Vector3.BACK).normalized()
-		beams[i].transform = Transform3D(Basis(side,(a-b),side.cross(way)),(a+b)*.5)
-		var paint: ShaderMaterial = beams[i].material_override
-		paint.set_shader_parameter("span",a.distance_to(b))
-		paint.set_shader_parameter("progress",progress)
-		paint.set_shader_parameter("hot",1. if absf(ROWS[i]-prey.x) < REACH else 0.)
+		beams[i].point(start(i),Vector3(ROWS[i],TALL,depth),progress,absf(ROWS[i]-prey.x) < REACH)
 
 func start(i: int) -> Vector3:
 	return Vector3(lerpf(body.position.x,ROWS[i],.45),body.position.y,body.position.z+.45*BIG*size)

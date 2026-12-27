@@ -19,18 +19,19 @@ func _initialize() -> void:
 		var level: int = place%10
 		if h.looks.has(level):
 			h.looks[level] = floori(place/10.)
-		h.level = level
 		h.traps = []
-		h.jelly = h.full(h.cast_in(level)[0])
-		h.twin = h.full(h.cast_in(level)[1])
-		game.start_round(false)
-		# Rooms are empty in their pictures. Only the boss looks back at you.
+		h._arrive(level,false)
+		# Rooms are empty in their pictures. Only a boss looks back at you.
 		game.umbra.pause = 99.
+		game.kukurigu.pause = 99.
 		for i in 250 if level == 8 else 72:
 			game.advance(1./60.)
-		for thing in [game.jelly,game.twin,game.moth,game.crab,game.squid,game.shade,game.twin_shadow,game.glove,game.sun,game.back_gate,game.portal,game.left_gate,game.right_gate]:
-			if thing is Node3D:
-				thing.hide()
+		if level != 8:
+			for i in game.foes.size():
+				if game.beast(i):
+					game.beast(i).hide()
+		for thing in game.shades+[game.glove,game.sun,game.back_gate,game.portal,game.left_gate,game.right_gate]:
+			thing.hide()
 		for layer in root.find_children("*","CanvasLayer",true,false):
 			layer.hide()
 		game.camera.attributes = null

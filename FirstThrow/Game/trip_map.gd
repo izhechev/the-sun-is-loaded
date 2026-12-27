@@ -73,7 +73,7 @@ func _draw() -> void:
 		draw_circle(at,R,hue,true,-1.,true)
 		if not done(room):
 			draw_circle(at,R-3.4,INK,true,-1.,true)
-		icon(room-1,at,INK if done(room) else hue,hue if done(room) else INK)
+		icon(room-1 if health.place(room) != 18 else 8,at,INK if done(room) else hue,hue if done(room) else INK)
 	var words: String = Places.ALL[health.place()].name
 	if day > 1:
 		words += "  ·  Day %d" % day
@@ -126,4 +126,12 @@ func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
 			for side in [-1.,1.]:
 				draw_colored_polygon(PackedVector2Array([Vector2(side*1.6,-1),Vector2(side*9.5,-7),Vector2(side*7.6,1.6)]),tint)
 			draw_colored_polygon(PackedVector2Array([Vector2(-8,4),Vector2(-4.6,9),Vector2(-2.3,5.4),Vector2(0,10),Vector2(2.3,5.4),Vector2(4.6,9),Vector2(8,4)]),tint)
+		8:
+			# The other boss: the head of a cock.
+			draw_circle(Vector2(-2,2.5),7.,tint,true,-1.,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(3.4,-1.5),Vector2(12.,3.6),Vector2(3.6,6.2)]),tint)
+			for k in 3:
+				draw_circle(Vector2(-6.6+4.4*k,-6.4-(1.6 if k == 1 else 0.)),2.9,tint,true,-1.,true)
+			draw_circle(Vector2(1.4,9.8),2.4,tint,true,-1.,true)
+			draw_circle(Vector2(.2,1.2),1.9,hole,true,-1.,true)
 	draw_set_transform(Vector2.ZERO)

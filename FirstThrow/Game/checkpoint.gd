@@ -183,6 +183,11 @@ func regroup(d: Dictionary) -> Variant:
 				fights[i] = fight
 				break
 	fresh.fights = fights
+	# In those days Umbra was the only boss.
+	var looks := Health.numbers(d.get("looks"))
+	while looks.size() < Health.LOOKS.size():
+		looks.append(0)
+	fresh.looks = looks
 	return fresh
 
 func read_slot(file: String) -> Variant:

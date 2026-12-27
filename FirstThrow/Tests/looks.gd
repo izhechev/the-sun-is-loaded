@@ -60,7 +60,7 @@ func _initialize():
 	game.free()
 	await create_timer(.48).timeout
 	print("Looks — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 40 else 1)
+	quit(0 if failed == 0 and passed == 41 else 1)
 
 func catalogue() -> void:
 	var names := {}
@@ -73,7 +73,8 @@ func catalogue() -> void:
 		whole = whole and card.view.get_size() == Vector2(576,672) and card.ink is Color and card.glow is Color
 		for key in ["ambient","light","haze","fog","exposure","contrast","colour"]:
 			whole = whole and card.air.has(key)
-	check(whole and names.size() == 16 and pictures.size() == 16,"Sixteen places, each with its own name, air and picture")
+	check(whole and names.size() == 17 and pictures.size() == 17,"Seventeen places, each with its own name, air and picture")
+	check(Health.LOOKS[Health.ECLIPSE] == Health.BOSSES.size() and Places.ALL.has(18),"A place for each boss")
 	for room in Health.ARENAS:
 		check(Health.LOOKS[room] == 3 and Places.ALL.has(room) and Places.ALL.has(room+10) and Places.ALL.has(room+20),"Three looks for room %d" % room)
 	check(Jelly.NATIVE.keys().size() == 12 and Jelly.NATIVE.values().all(func(kinds): return kinds.all(func(kind): return Jelly.KINDS.has(kind))),"A jelly for every place")

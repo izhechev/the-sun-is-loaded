@@ -4,6 +4,7 @@ const Trim := preload("res://trim.gd")
 const Places := preload("res://places.gd")
 const HOLD := 2.5
 const OPENING := 3.6
+const BOSSES := {8:"Umbra",18:"Kukurigu"}   # the last room belongs to whoever waits there
 var room := 1
 var opening := true
 var line := ""
@@ -31,7 +32,7 @@ func welcome(words: String) -> void:
 func play(t: float) -> void:
 	if opening and t >= OPENING:
 		opening = false
-	var length := OPENING if opening else (2.2 if room == 8 else HOLD)
+	var length := OPENING if opening else (2.2 if BOSSES.has(room) else HOLD)
 	age = t
 	# The shop has its own sign over the counter.
 	visible = t < length and (opening or room != 6 and not quiet)
@@ -54,8 +55,7 @@ func _draw() -> void:
 		caps("First Throw",Vector2(middle,y+36.),17,Trim.PALE)
 		return
 	var hue: Color = Places.ALL[room].ink
-	# Eclipse Hall belongs to its boss.
-	var name: String = Places.ALL[room].name if room != 8 or line != "Boss" else "Umbra"
+	var name: String = BOSSES[room] if BOSSES.has(room) and line == "Boss" else Places.ALL[room].name
 	var wide := Trim.wide(Trim.TITLE,name,58)
 	var y := size.y*.225+rise
 	caps(line,Vector2(middle,y-56.),16,hue)

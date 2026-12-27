@@ -123,6 +123,23 @@ static func eclipse(on: CanvasItem, at: Vector2, r: float) -> void:
 	on.draw_circle(at,r*.72,CREAM,true,-1.,true)
 	on.draw_circle(at,r*.60,NIGHT,true,-1.,true)
 
+# A fat feather that stands on `at` and leans.
+static func feather(on: CanvasItem, at: Vector2, lean: float, long: float, tint: Color) -> void:
+	var points := PackedVector2Array()
+	for i in 17:
+		var t := i/16.
+		var a := TAU*t
+		var y := .5-.5*cos(a)
+		points.append(at+(Vector2(signf(sin(a))*pow(absf(sin(a)),1.2)*.24*(1.25-.5*y),-y)*long).rotated(lean))
+	on.draw_colored_polygon(points,tint)
+
+# The comb of a cock: three flames on a red ball.
+static func comb(on: CanvasItem, at: Vector2, r: float) -> void:
+	on.draw_circle(at,r,NIGHT,true,-1.,true)
+	on.draw_circle(at,r-2.4,Color("ffb23c"),true,-1.,true)
+	for k in 3:
+		feather(on,at+Vector2((k-1)*r*.30,r*.42),(k-1)*.42,r*(1.18 if k == 1 else .95),Color("e8203a"))
+
 static func nova(on: CanvasItem, at: Vector2, r: float) -> void:
 	on.draw_colored_polygon(ring_points(at,8,r,r*.36),Color("ff7a2a"))
 	on.draw_colored_polygon(ring_points(at,8,r*.74,r*.30,-PI*.5+PI/8.),Color("ffc64a"))
