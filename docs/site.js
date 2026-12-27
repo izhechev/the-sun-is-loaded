@@ -33,26 +33,18 @@ void main() { uv = vec2(at.x*.5+.5, .5-at.y*.5); gl_Position = vec4(at, 0., 1.);
 const FRAGMENT = `precision highp float;
 uniform sampler2D view; uniform vec3 hue; uniform float age; uniform float open; uniform vec2 shift;
 varying vec2 uv;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }
-float noise(vec2 x) {
-  vec2 i = floor(x), f = fract(x);
-  f = f*f*(3.-2.*f);
-  return mix(mix(hash(i), hash(i+vec2(1., 0.)), f.x), mix(hash(i+vec2(0., 1.)), hash(i+vec2(1.)), f.x), f.y);
-}
 void main() {
   vec2 p = (uv-.5)*vec2(2.12, -2.12);
   float r = length(p), a = atan(p.y, p.x), t = age;
-  float rim = smoothstep(.42+.24*open, .93, r);
-  float turn = 1.15*rim*rim+.030*sin(r*19.-t*1.7)*(.25+rim);
-  vec2 q = mat2(cos(turn), sin(turn), -sin(turn), cos(turn))*p;
-  q *= (1.+.012*sin(a*3.+t*.9))*(1.-.10*open);
-  vec3 c = pow(texture2D(view, vec2(.5, .52)+q*vec2(.375, -.395)+shift).rgb, vec3(2.2))*1.12;
-  float arms = noise(vec2(a*1.9099+r*3.4-t*.32, r*5.-t*.35));
-  arms = max(arms, noise(vec2((a+6.2831853)*1.9099+r*3.4-t*.32, r*5.-t*.35))*smoothstep(-2.2, -3.1, a));
-  float spiral = .5+.5*sin(5.*a+15.*r-1.6*t+2.*arms);
-  c = mix(c, hue*(.35+.75*arms)*mix(.55, 1.25, spiral), smoothstep(.55+.16*open, .98, r+.16*(arms-.5)));
-  c += hue*.22*smoothstep(.72, 1., spiral)*smoothstep(.30, .80, r);
-  c += mix(hue, vec3(1.), .22)*(1.5*exp(-34.*abs(r-.918))+.20*exp(-8.*abs(r-.90)));
+  float rim = smoothstep(.46, .93, r);
+  float turn = .42*rim*rim*(1.-open);
+  vec2 q = mat2(cos(turn), sin(turn), -sin(turn), cos(turn))*p*(1.-.10*open);
+  vec3 c = pow(texture2D(view, vec2(.5, .52)+q*vec2(.375, -.395)+shift).rgb, vec3(2.2));
+  // Fat arms of light wind in from the edge, and draw back when you point at the portal.
+  float edge = .80+.09*open+.075*(1.-.6*open)*sin(a*7.-r*9.+t*.9);
+  vec3 pale = mix(hue, vec3(1.), .45);
+  c = mix(c, mix(hue, vec3(1.), .72), smoothstep(edge-.042, edge-.030, r));
+  c = mix(c, mix(hue*.95, pale, smoothstep(-.12, .12, sin(7.*a+15.*r-1.5*t))), smoothstep(edge-.012, edge, r));
   float inside = 1.-smoothstep(.945, .965, r);
   gl_FragColor = vec4(pow(clamp(c, 0., 1.), vec3(1./2.2))*inside, inside);
 }`;
@@ -114,7 +106,7 @@ function portals() {
       for (const gate of gates) {
         if (!gate.ready) continue;
         const r = gate.box.getBoundingClientRect();
-        const w = Math.round(Math.min(440, r.width*.8895*Math.min(2.5, devicePixelRatio))), h = Math.round(w*1.1775);
+        const w = Math.round(Math.min(440, r.width*.848*Math.min(2.5, devicePixelRatio))), h = Math.round(w*1.1775);
         if (!w) continue;
         if (gate.canvas.width !== w || gate.canvas.height !== h) { gate.canvas.width = w; gate.canvas.height = h; }
         if (scene.width !== w || scene.height !== h) { scene.width = w; scene.height = h; gl.viewport(0, 0, w, h); }
@@ -228,6 +220,7 @@ function arrange(floor) {
       const place = room+10*floor.looks[room];
       name.textContent = PLACES[place][0];
       box.dataset.hue = PLACES[place][1];
+      item.style.setProperty('--hue', '#'+PLACES[place][1]);
       view.src = `portals/view-${place}.webp`;
     }
     name.querySelector('.mark')?.remove();
@@ -281,7 +274,7 @@ document.addEventListener('click', async event => {
     await Promise.race([picture.decode().catch(() => {}), new Promise(done => setTimeout(done, 900))]);
   }
   const ring = (link.querySelector('.portal') || link).getBoundingClientRect();
-  const x = ring.left+ring.width/2, y = ring.top+ring.height*.5126;
+  const x = ring.left+ring.width/2, y = ring.top+ring.height*.512;
   const far = 1.25*Math.hypot(Math.max(x, innerWidth-x), Math.max(y, innerHeight-y));
   const trip = document.startViewTransition(() => {
     if (location.hash !== link.hash) location.hash = link.hash;
@@ -289,6 +282,6 @@ document.addEventListener('click', async event => {
   });
   await trip.ready;
   root.animate(
-    { clipPath: [`ellipse(${ring.width*.4}px ${ring.height*.4}px at ${x}px ${y}px)`, `ellipse(${far}px ${far*1.18}px at ${x}px ${y}px)`] },
+    { clipPath: [`ellipse(${ring.width*.38}px ${ring.height*.38}px at ${x}px ${y}px)`, `ellipse(${far}px ${far*1.18}px at ${x}px ${y}px)`] },
     { duration: 700, easing: 'cubic-bezier(.6, 0, .3, 1)', pseudoElement: '::view-transition-new(root)' });
 });

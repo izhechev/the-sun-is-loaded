@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The Sun Is Loaded</title>
   <meta name="description" content="A psychedelic first-person roguelike. Throw the sun, step sideways and hit a second monster on the return.">
-  <meta name="theme-color" content="#0b3b37">
+  <meta name="theme-color" content="#2c2374">
   <link rel="canonical" href="https://izhechev.github.io/the-sun-is-loaded/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://izhechev.github.io/the-sun-is-loaded/">
@@ -14,11 +14,11 @@
   <meta property="og:image" content="https://izhechev.github.io/the-sun-is-loaded/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A pink jelly with fangs and heavy brows floats in a glasshouse while the sun glows in your gauntlet">
+  <meta property="og:image:alt" content="A round pink jelly with fangs and heavy brows floats in a glasshouse while the sun glows in your glove">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="sun.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="sun.png">
-  <link rel="preload" href="type/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="type/fredoka.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -26,13 +26,15 @@
 <header class="hero" id="glasshouse">
   <picture>
     <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="hero-wide.webp" width="1920" height="1200">
-    <img src="hero-tall.webp" width="864" height="1296" fetchpriority="high" alt="A pink jelly with fangs and heavy brows floats in a glasshouse while the sun glows in your gauntlet">
+    <img src="hero-tall.webp" width="864" height="1296" fetchpriority="high" alt="A round pink jelly with fangs and heavy brows floats in a glasshouse while the sun glows in your glove">
   </picture>
   <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="words">
     <h1>The Sun <br>Is Loaded</h1>
-    <p>A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun, step sideways and hit a second monster on the return.</p>
-    <p class="doors"><a class="go" href="#play">How to play it</a> <a class="look" href="#watch">Watch a full run</a></p>
+    <div class="card">
+      <p>A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun, step sideways and hit a second monster on the return.</p>
+      <p class="doors"><a class="go" href="#play">How to play it</a> <a class="look" href="#watch">Watch a full run</a></p>
+    </div>
   </div>
   <button class="hold" type="button" hidden>Pause video</button>
 </header>
@@ -51,32 +53,32 @@
     </form>
   </div>
   <ul role="list">
-    <li data-room="7" data-side="0" style="--step: 1"><a href="#sunken-temple"><span class="portal" data-hue="e0b428"><img class="view" src="portals/view-27.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-7.webp" width="480" height="568" alt=""></span><span class="name">Kelp Forest</span></a></li>
-    <li data-room="3" data-side="-1" style="--step: 1"><a href="#sun-vault"><span class="portal" data-hue="ffc23a"><img class="view" src="portals/view-3.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-3.webp" width="480" height="568" alt=""></span><span class="name">Sun Vault</span></a></li>
-    <li data-room="4" data-side="1" style="--step: 1"><a href="#thorn-vault"><span class="portal" data-hue="e548ff"><img class="view" src="portals/view-4.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-4.webp" width="480" height="568" alt=""></span><span class="name">Thorn Vault</span></a></li>
-    <li data-room="1" data-side="0" style="--step: 2"><a href="#glasshouse"><span class="portal" data-hue="28e8c4"><img class="view" src="portals/view-11.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-1.webp" width="480" height="568" alt=""></span><span class="name">Night Garden<span class="mark"> (trapped)</span></span></a></li>
-    <li data-room="5" data-side="0" style="--step: 3"><a href="#ember-forge"><span class="portal" data-hue="8cf01c"><img class="view" src="portals/view-25.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-5.webp" width="480" height="568" alt=""></span><span class="name">Poison Forge</span></a></li>
-    <li data-room="6" data-side="-1" style="--step: 3"><a href="#green-room"><span class="portal" data-hue="a4ec3a"><img class="view" src="portals/view-6.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-6.webp" width="480" height="568" alt=""></span><span class="name">Green Room</span></a></li>
-    <li data-room="2" data-side="0" style="--step: 4"><a href="#moon-court"><span class="portal" data-hue="ff3222"><img class="view" src="portals/view-12.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-2.webp" width="480" height="568" alt=""></span><span class="name">Blood Moon<span class="mark"> (trapped)</span></span></a></li>
-    <li data-room="8" data-side="0" style="--step: 5"><a href="#eclipse-hall"><span class="portal" data-hue="ff2038"><img class="view" src="portals/view-8.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-8.webp" width="552" height="653" alt=""></span><span class="name">Eclipse Hall</span></a></li>
+    <li data-room="7" data-side="0" style="--step: 1; --hue: #e0b428"><a href="#sunken-temple"><span class="portal" data-hue="e0b428"><img class="view" src="portals/view-27.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-7.webp" width="480" height="568" alt=""></span><span class="name">Kelp Forest</span></a></li>
+    <li data-room="3" data-side="-1" style="--step: 1; --hue: #ffc23a"><a href="#sun-vault"><span class="portal" data-hue="ffc23a"><img class="view" src="portals/view-3.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-3.webp" width="480" height="568" alt=""></span><span class="name">Sun Vault</span></a></li>
+    <li data-room="4" data-side="1" style="--step: 1; --hue: #e548ff"><a href="#thorn-vault"><span class="portal" data-hue="e548ff"><img class="view" src="portals/view-4.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-4.webp" width="480" height="568" alt=""></span><span class="name">Thorn Vault</span></a></li>
+    <li data-room="1" data-side="0" style="--step: 2; --hue: #28e8c4"><a href="#glasshouse"><span class="portal" data-hue="28e8c4"><img class="view" src="portals/view-11.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-1.webp" width="480" height="568" alt=""></span><span class="name">Night Garden<span class="mark"> (trapped)</span></span></a></li>
+    <li data-room="5" data-side="0" style="--step: 3; --hue: #8cf01c"><a href="#ember-forge"><span class="portal" data-hue="8cf01c"><img class="view" src="portals/view-25.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-5.webp" width="480" height="568" alt=""></span><span class="name">Poison Forge</span></a></li>
+    <li data-room="6" data-side="-1" style="--step: 3; --hue: #a4ec3a"><a href="#green-room"><span class="portal" data-hue="a4ec3a"><img class="view" src="portals/view-6.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-6.webp" width="480" height="568" alt=""></span><span class="name">Green Room</span></a></li>
+    <li data-room="2" data-side="0" style="--step: 4; --hue: #ff3222"><a href="#moon-court"><span class="portal" data-hue="ff3222"><img class="view" src="portals/view-12.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-2.webp" width="480" height="568" alt=""></span><span class="name">Blood Moon<span class="mark"> (trapped)</span></span></a></li>
+    <li data-room="8" data-side="0" style="--step: 5; --hue: #ff2038"><a href="#eclipse-hall"><span class="portal" data-hue="ff2038"><img class="view" src="portals/view-8.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-8.webp" width="552" height="653" alt=""></span><span class="name">Eclipse Hall</span></a></li>
   </ul>
 </nav>
 
 <section class="places" aria-labelledby="places-title">
   <h2 id="places-title">Four rooms, twelve places</h2>
   <ul role="list">
-    <li><img src="places/glasshouse.webp" width="600" height="750" loading="lazy" alt="A pink jelly in a sunny glasshouse"><h3>Glasshouse</h3></li>
-    <li><img src="places/night-garden.webp" width="600" height="750" loading="lazy" alt="A dark green jelly between glowing mushrooms"><h3>Night Garden</h3></li>
-    <li><img src="places/frost-house.webp" width="600" height="750" loading="lazy" alt="A pale blue jelly in the snow, beside a snowman"><h3>Frost House</h3></li>
-    <li><img src="places/moon-court.webp" width="600" height="750" loading="lazy" alt="A blue jelly over a lake under a full moon"><h3>Moon Court</h3></li>
-    <li><img src="places/blood-moon.webp" width="600" height="750" loading="lazy" alt="A dark red jelly under a red moon"><h3>Blood Moon</h3></li>
-    <li><img src="places/blossom-court.webp" width="600" height="750" loading="lazy" alt="A pink and white jelly between cherry trees"><h3>Blossom Court</h3></li>
-    <li><img src="places/ember-forge.webp" width="600" height="750" loading="lazy" alt="A jelly of molten rock in front of a furnace"><h3>Ember Forge</h3></li>
-    <li><img src="places/ghost-forge.webp" width="600" height="750" loading="lazy" alt="An icy blue jelly between skulls and ghosts"><h3>Ghost Forge</h3></li>
-    <li><img src="places/poison-forge.webp" width="600" height="750" loading="lazy" alt="A bright green jelly between tanks of slime"><h3>Poison Forge</h3></li>
-    <li><img src="places/sunken-temple.webp" width="600" height="750" loading="lazy" alt="A sea green jelly among sunken pillars"><h3>Sunken Temple</h3></li>
-    <li><img src="places/black-abyss.webp" width="600" height="750" loading="lazy" alt="A glowing jelly in the dark, under giant jellyfish"><h3>Black Abyss</h3></li>
-    <li><img src="places/kelp-forest.webp" width="600" height="750" loading="lazy" alt="A golden jelly between tall kelp"><h3>Kelp Forest</h3></li>
+    <li style="--ink: #7df0b8"><img src="places/glasshouse.webp" width="600" height="750" loading="lazy" alt="A pink jelly in a sunny glasshouse"><h3>Glasshouse</h3></li>
+    <li style="--ink: #8affdc"><img src="places/night-garden.webp" width="600" height="750" loading="lazy" alt="A teal jelly between glowing mushrooms"><h3>Night Garden</h3></li>
+    <li style="--ink: #cdeeff"><img src="places/frost-house.webp" width="600" height="750" loading="lazy" alt="A pale blue jelly in the snow, beside a snowman"><h3>Frost House</h3></li>
+    <li style="--ink: #8accff"><img src="places/moon-court.webp" width="600" height="750" loading="lazy" alt="A blue jelly over a lake under a full moon"><h3>Moon Court</h3></li>
+    <li style="--ink: #ff8a7a"><img src="places/blood-moon.webp" width="600" height="750" loading="lazy" alt="A red jelly under a moon with an eye in it"><h3>Blood Moon</h3></li>
+    <li style="--ink: #ffb8d2"><img src="places/blossom-court.webp" width="600" height="750" loading="lazy" alt="A pale pink jelly between cherry trees"><h3>Blossom Court</h3></li>
+    <li style="--ink: #ff9f60"><img src="places/ember-forge.webp" width="600" height="750" loading="lazy" alt="A glowing orange jelly in front of a furnace"><h3>Ember Forge</h3></li>
+    <li style="--ink: #7cc8ff"><img src="places/ghost-forge.webp" width="600" height="750" loading="lazy" alt="A blue jelly with a ghost behind it"><h3>Ghost Forge</h3></li>
+    <li style="--ink: #b6f24a"><img src="places/poison-forge.webp" width="600" height="750" loading="lazy" alt="A bright green jelly in front of a green furnace"><h3>Poison Forge</h3></li>
+    <li style="--ink: #6ff2ee"><img src="places/sunken-temple.webp" width="600" height="750" loading="lazy" alt="A sea green jelly among sunken pillars"><h3>Sunken Temple</h3></li>
+    <li style="--ink: #a4b4ff"><img src="places/black-abyss.webp" width="600" height="750" loading="lazy" alt="A blue jelly in the dark, under giant jellyfish"><h3>Black Abyss</h3></li>
+    <li style="--ink: #e8d06a"><img src="places/kelp-forest.webp" width="600" height="750" loading="lazy" alt="A golden jelly between tall kelp"><h3>Kelp Forest</h3></li>
   </ul>
 </section>
 
@@ -87,15 +89,15 @@
   </div>
   <ul role="list">
     <li>
-      <img src="monsters/jelly.webp" width="900" height="1076" loading="lazy" alt="A pink jelly with heavy brows, yellow eyes and two fangs">
+      <img src="monsters/jelly.webp" width="900" height="1076" loading="lazy" alt="A round pink jelly with heavy brows, yellow eyes and two fangs">
       <div>
         <h3>Jelly</h3>
-        <p>Lunges along a red stripe on the floor. Jump, or get off the stripe.</p>
+        <p>Lunges along a red strip on the floor. Jump, or get off the strip.</p>
         <p>It turns up anywhere and takes on the look of the room.</p>
       </div>
     </li>
     <li>
-      <img src="monsters/moth.webp" width="900" height="1076" loading="lazy" alt="A dark moth with burning wings, each marked with a staring eye">
+      <img src="monsters/moth.webp" width="900" height="1076" loading="lazy" alt="A round purple moth with flaming wings, each marked with a staring eye">
       <div>
         <h3>Fire moth</h3>
         <p>Throws a fireball at the spot where you stand. Step sideways.</p>
@@ -103,7 +105,7 @@
       </div>
     </li>
     <li>
-      <img src="monsters/crab.webp" width="900" height="1076" loading="lazy" alt="A red crab covered in thorns raises both claws">
+      <img src="monsters/crab.webp" width="900" height="1076" loading="lazy" alt="A fat red crab raises both claws">
       <div>
         <h3>Coral crab</h3>
         <p>Raises its claws and sends a wave across the floor. Jump.</p>
@@ -111,7 +113,7 @@
       </div>
     </li>
     <li>
-      <img src="monsters/squid.webp" width="900" height="1076" loading="lazy" alt="A dark purple squid holds up a glowing lantern">
+      <img src="monsters/squid.webp" width="900" height="1076" loading="lazy" alt="A purple squid with a glowing lamp over its face">
       <div>
         <h3>Lantern squid</h3>
         <p>Takes aim at you and fires a bubble. Step sideways.</p>
@@ -128,7 +130,7 @@
   </div>
   <ul role="list">
     <li>
-      <img src="traps/blade.webp" width="900" height="1076" loading="lazy" alt="A golden crescent with a hooked mouth full of fangs hangs over the floor">
+      <img src="traps/blade.webp" width="900" height="1076" loading="lazy" alt="A yellow crescent moon with one eye and a toothy grin hangs over the floor">
       <div>
         <h3>The blade</h3>
         <p>The crescent in the floor of Moon Court gets up, flies at you and comes back. Step out of its lane.</p>
@@ -142,21 +144,21 @@
       </div>
     </li>
     <li>
-      <img src="traps/eye.webp" width="900" height="1076" loading="lazy" alt="A giant yellow eye with bronze lids stares down in the sunken temple">
+      <img src="traps/eye.webp" width="900" height="1076" loading="lazy" alt="A giant eye in a golden ring stares down in the sunken temple">
       <div>
         <h3>The eye</h3>
         <p>The drowned sun of the temple opens its lids. Don’t move until it shuts.</p>
       </div>
     </li>
     <li>
-      <img src="traps/creeper.webp" width="900" height="1076" loading="lazy" alt="A flytrap with long fangs rears up behind a jelly in the glasshouse">
+      <img src="traps/creeper.webp" width="900" height="1076" loading="lazy" alt="A flytrap with long fangs and angry eyes rears up in the glasshouse">
       <div>
         <h3>The creeper</h3>
         <p>It lives in the pond of the Glasshouse, falls down beside you and sweeps the floor. Jump.</p>
       </div>
     </li>
     <li>
-      <img src="traps/thorns.webp" width="900" height="1076" loading="lazy" alt="Rows of purple thorns stand in front of a crystal heart">
+      <img src="traps/thorns.webp" width="900" height="1076" loading="lazy" alt="Rows of purple thorns stand in front of a glowing heart">
       <div>
         <h3>The thorns</h3>
         <p>They guard the crystal in the Thorn Vault. Wait until they sink, then walk.</p>
@@ -165,6 +167,7 @@
   </ul>
 </section>
 
+<div class="rooms">
 <div class="pair">
   <section class="room" id="sun-vault">
     <img src="rooms/sun-vault-tall.webp" width="1080" height="1350" loading="lazy" alt="An open chest full of gold stands on a round step between two fires">
@@ -174,7 +177,7 @@
     </div>
   </section>
   <section class="room" id="thorn-vault">
-    <img src="rooms/thorn-vault-tall.webp" width="1080" height="1350" loading="lazy" alt="A crystal heart hangs in a cage of thorns under an arch of roses">
+    <img src="rooms/thorn-vault-tall.webp" width="1080" height="1350" loading="lazy" alt="A glowing heart hangs in a cage of thorns under an arch of roses">
     <div class="words">
       <h2>Thorn Vault</h2>
       <p>Getting in costs you one heart. The crystal inside is worth five coins, and leaving is free.</p>
@@ -216,7 +219,7 @@
 <section class="room left" id="ember-forge">
   <picture>
     <source media="(min-aspect-ratio: 1/1) and (min-width: 48rem)" srcset="rooms/ember-forge-wide.webp" width="2000" height="1250">
-    <img src="rooms/ember-forge-tall.webp" width="1080" height="1350" loading="lazy" alt="A jelly of molten rock and a moth with a fireball in front of a furnace">
+    <img src="rooms/ember-forge-tall.webp" width="1080" height="1350" loading="lazy" alt="A glowing orange jelly and a fire moth in front of a furnace">
   </picture>
   <div class="words">
     <h2>Ember Forge</h2>
@@ -246,6 +249,8 @@
     <p>Beat it and the next morning begins, with a new floor and full vaults. You keep everything you carry.</p>
   </div>
 </section>
+
+</div>
 
 <section class="watch" id="watch" aria-labelledby="watch-title">
   <h2 id="watch-title">A full run</h2>
