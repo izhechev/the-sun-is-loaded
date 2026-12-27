@@ -1,9 +1,15 @@
 extends CanvasLayer
 # Everything stops, the room goes soft behind glass, and the controls are there if you forgot them.
+# Here you also find the seed of this run. Type another one, or let the game pick, and you start over on a new floor.
 const Trim := preload("res://trim.gd")
-const CONTROLS := [[["W","A","S","D"],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[["R"],"Use your power"],[["Q"],"Take a capsule"],[["Esc"],"Pause"]]
+const Places := preload("res://places.gd")
+const Seed := preload("res://seed.gd")
+const ABOUT := "The same seed always builds the same rooms"
+const CONTROLS := [[["W","A","S","D"],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[["R"],"Use your power"],[["Q"],"Take a pill"],[["Esc"],"Pause"]]
 var sight: Control
 var exit := Button.new()
+var letters := LineEdit.new()
+var advice := ABOUT
 var card := Control.new()
 
 func _init(reticle: Control) -> void:
@@ -23,15 +29,39 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	veil.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	card.custom_minimum_size = Vector2(452,524)
+	card.custom_minimum_size = Vector2(452,604)
 	center.add_child(card)
 	card.draw.connect(draw_card)
-	var resume := button("Resume",Rect2(76,206,300,62),true)
+	var resume := button("Resume",Rect2(76,200,300,60),true)
+	resume.name = "Resume"
 	resume.pressed.connect(set_paused.bind(false))
-	exit = button("Save & Exit",Rect2(76,280,300,48),false)
+	exit = button("Save & Exit",Rect2(76,271,300,46),false)
 	exit.pressed.connect(save_and_exit)
 	exit.pressed.connect(func() -> void: get_parent().foley.play("press"))
-	for item in [resume,exit]:
+	var again := button("New run",Rect2(242,356,134,46),false)
+	again.name = "NewRun"
+	# Untouched letters are the ones you are playing now, and then the button picks others.
+	again.pressed.connect(func() -> void: begin("" if Seed.tidy(letters.text) == get_parent().health.seed_text else letters.text))
+	letters.name = "Seed"
+	letters.max_length = Seed.LENGTH+1
+	letters.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letters.context_menu_enabled = false
+	letters.select_all_on_focus = true
+	letters.placeholder_text = "Seed"
+	letters.accessibility_name = "Seed"
+	letters.add_theme_font_override("font",Trim.BOLD)
+	letters.add_theme_font_size_override("font_size",19)
+	letters.add_theme_color_override("font_color",Trim.PALE)
+	letters.add_theme_color_override("caret_color",Trim.GOLD)
+	letters.add_theme_color_override("selection_color",Color(Trim.GOLD,.30))
+	letters.add_theme_stylebox_override("normal",Trim.box(Color("081522"),15,Color(Trim.GOLD,.30),1))
+	letters.add_theme_stylebox_override("focus",Trim.box(Color.TRANSPARENT,15,Color(Trim.GOLD,.90),2))
+	card.add_child(letters)
+	letters.position = Vector2(76,356)
+	letters.size = Vector2(156,46)
+	letters.text_submitted.connect(begin)
+	letters.text_changed.connect(func(_words: String) -> void: tell(ABOUT))
+	for item in [resume,exit,again]:
 		item.mouse_entered.connect(func() -> void: if not item.disabled: get_parent().foley.play("hover"))
 
 func button(words: String, place: Rect2, bright: bool) -> Button:
@@ -67,20 +97,37 @@ func draw_card() -> void:
 	Trim.sun(card,Vector2(wide*.5,8),33.,Trim.GOLD,Trim.CREAM,16)
 	card.draw_string(Trim.TITLE,Vector2(0,106),"Paused",HORIZONTAL_ALIGNMENT_CENTER,wide,54,Trim.CREAM)
 	var h = game.health
-	var hue: Color = Trim.ROOMS[h.level]
-	card.draw_string(Trim.NAME,Vector2(0,139),Trim.ROOM_NAMES[h.level],HORIZONTAL_ALIGNMENT_CENTER,wide,20,hue.lerp(Color.WHITE,.3))
+	var here: Dictionary = Places.ALL[h.place()]
+	card.draw_string(Trim.NAME,Vector2(0,139),here.name,HORIZONTAL_ALIGNMENT_CENTER,wide,20,here.ink.lerp(Color.WHITE,.3))
 	var middle := wide*.5
 	Trim.coin(card,Vector2(middle-56.,168),8.)
 	Trim.say(card,Trim.BOLD,Vector2(middle-42.,174),str(h.coins),17,Trim.CREAM)
 	Trim.star(card,Vector2(middle+18.,168),8.,Color("9fe4ff"))
 	Trim.say(card,Trim.BOLD,Vector2(middle+32.,174),"%d XP" % h.xp,17,Trim.CREAM)
-	card.draw_line(Vector2(40,350),Vector2(wide-40,350),Color(Trim.GOLD,.28),1.)
+	for y in [337,440]:
+		card.draw_line(Vector2(40,y),Vector2(wide-40,y),Color(Trim.GOLD,.28),1.)
+	card.draw_string(Trim.TEXT,Vector2(0,424),advice,HORIZONTAL_ALIGNMENT_CENTER,wide,15,Trim.MIST if advice == ABOUT else Trim.BAD)
 	for i in CONTROLS.size():
 		var x := 36.+(i%2)*214.
-		var y := 371.+floorf(i/2.)*44.
+		var y := 461.+floorf(i/2.)*44.
 		for cap in CONTROLS[i][0]:
 			x += Trim.key(card,Vector2(x,y),cap,25.)+4.
 		Trim.say(card,Trim.TEXT,Vector2(x+6.,y+18.),CONTROLS[i][1],16,Trim.MIST)
+
+func tell(words: String) -> void:
+	advice = words
+	card.queue_redraw()
+
+# Start over. Empty letters let the game pick a seed.
+func begin(words: String) -> void:
+	var wish := Seed.tidy(words)
+	if words and wish.is_empty():
+		get_parent().foley.play("deny")
+		tell("A seed is 8 letters or numbers, without I, O, 0 and 1")
+		return
+	get_parent().foley.play("press")
+	set_paused(false)
+	get_parent().restart(wish)
 
 func save_and_exit() -> void:
 	var game := get_parent()
@@ -104,6 +151,9 @@ func set_paused(value: bool) -> void:
 	if value:
 		exit.disabled = get_parent().health.player <= 0
 		exit.text = "Run ended" if exit.disabled else "Save & Exit"
+		letters.text = Seed.pretty(get_parent().health.seed_text)
+		letters.release_focus()
+		advice = ABOUT
 		card.queue_redraw()
 		sight.leave()
 	else:

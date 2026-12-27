@@ -55,7 +55,7 @@ func go(room: int) -> void:
 
 func _initialize() -> void:
 	await process_frame
-	preload("res://health.gd").rigged = [0,4,1,5]
+	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()
 	h = game.health
 	game.foley.heard.connect(func(sound: String) -> void: log.append(sound))

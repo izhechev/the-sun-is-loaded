@@ -2,6 +2,7 @@ extends Control
 # The boss's name and health across the top. A pale trail shows what the last hits took off.
 const Trim := preload("res://trim.gd")
 const HIGH := 58.
+const RED := Color("ff5668")
 var title := "Umbra"
 var most := 24
 var left := 24
@@ -60,7 +61,7 @@ func _draw() -> void:
 	Trim.glow(self,Trim.TITLE,Vector2(middle-wide*.5,22.),title,25,Trim.CREAM)
 	for side in [-1.,1.]:
 		var from: float = middle+side*(wide*.5+14.)
-		draw_polyline_colors(PackedVector2Array([Vector2(from,15.),Vector2(from+side*70.,15.)]),PackedColorArray([Color(Trim.ROOMS[8],.95),Color(Trim.ROOMS[8],0.)]),1.6,true)
+		draw_polyline_colors(PackedVector2Array([Vector2(from,15.),Vector2(from+side*70.,15.)]),PackedColorArray([Color(RED,.95),Color(RED,0.)]),1.6,true)
 	var track := Rect2(18.,32.,size.x-36.,19.)
 	Trim.panel(self,track.grow(3.),12,Trim.GOLD.lerp(Color("ffb0a0"),knock))
 	var inner := track.grow(-2.)

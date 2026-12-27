@@ -22,7 +22,7 @@ func walk(keys: Array, seconds: float) -> void:
 
 func _initialize():
 	await process_frame
-	preload("res://health.gd").rigged = [0,4,1,5]
+	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -67,7 +67,6 @@ func _initialize():
 	check(h.power==3 and h.bonus==2 and h.active_effect==1,"Keep power, gear and timer")
 	for room in [5,7]:
 		game.advance(.8)
-		walk(["walk_right"],.56)
 		walk(["walk_forward"],1.43)
 		check(h.level == room,"Walk to room "+str(room))
 	check(game.temple.visible and game.crab.alive and game.squid.alive and not game.jelly.visible and not game.twin.visible,"Only temple enemies")
@@ -114,7 +113,8 @@ func _initialize():
 	for i in 5:
 		h.hit_jelly(true)
 	game.advance(2.4)
-	check(h.xp==60 and game.portal.destination==5 and h.map_flags()&64,"Temple complete")
+	check(h.xp==60 and game.left_gate.destination==5 and h.map_flags()&64,"Temple complete")
+	walk(["walk_left"],.72)
 	walk(["walk_forward"],2.1)
 	check(h.level==5 and h.portal_open,"Return to Ember Forge")
 	h.enter_portal(7)

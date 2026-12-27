@@ -1,13 +1,19 @@
 extends Control
-# The way through the run, in the corner where it covers nothing you need to see.
+# The floor, in the corner where it covers nothing you need to see: the four fights in a row, the boss at the end,
+# and above and below them the doors you have found so far. A fight you know nothing about yet is a question mark.
 const Trim := preload("res://trim.gd")
-const SIZE := Vector2(212,132)
-const NODES := [Vector2(81,76),Vector2(81,30),Vector2(31,76),Vector2(131,76),Vector2(131,30),Vector2(31,30),Vector2(181,30),Vector2(181,76)]
-const LINKS := [[0,1,1],[0,2,1],[0,3,1],[1,4,2],[1,5,2],[4,6,16],[6,7,64]]
+const Places := preload("res://places.gd")
+const Health := preload("res://health.gd")
+const SIZE := Vector2(212,144)
+const ROW := 62.
+const REACH := 37.
+const R := 13.5
 const INK := Color("0b1b2d")
+var health: Health
 var current := 1
 var cleared := 0
 var day := 1
+var shown := []
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -18,45 +24,75 @@ func _ready() -> void:
 func place() -> void:
 	position = Vector2(26.,get_viewport().get_visible_rect().size.y-SIZE.y-26.)
 
-func refresh(room: int, flags: int, morning := 1) -> void:
-	if current != room or cleared != flags or day != morning:
-		current = room
-		cleared = flags
-		day = morning
-		accessibility_name = "Map. You are in %s, day %d" % [Trim.ROOM_NAMES[room],day]
-		queue_redraw()
+func refresh(h: Health) -> void:
+	var state := [h.level,h.map_flags(),h.day,h.order,h.doors,h.looks]
+	if state == shown:
+		return
+	shown = state.duplicate(true)
+	health = h
+	current = h.level
+	cleared = h.map_flags()
+	day = h.day
+	accessibility_name = "Map. You are in %s, day %d. Fights before the boss: %d" % [Places.ALL[h.place()].name,day,h.order.filter(func(room: int) -> bool: return not done(room)).size()]
+	queue_redraw()
+
+func done(room: int) -> bool:
+	return cleared & (1<<(room-1)) != 0
+
+# You know the room you are in, everything you have cleared, and what their doors lead to.
+func met(room: int) -> bool:
+	return room in [current,Health.ECLIPSE,health.order[0]] or done(room) or done(health.back(room))
+
+func spot(room: int) -> Vector2:
+	if room in Health.SIDES:
+		return spot(health.back(room))+Vector2(0,REACH if room == 4 else -REACH)
+	var at: int = health.order.size() if room == Health.ECLIPSE else health.order.find(room)
+	return Vector2(26.+at*40.,ROW)
 
 func _draw() -> void:
+	if health == null:
+		return
 	Trim.panel(self,Rect2(Vector2.ZERO,size),16)
-	for link in LINKS:
-		var a: Vector2 = NODES[link[0]]
-		var b: Vector2 = NODES[link[1]]
-		if cleared & link[2]:
-			draw_line(a,b,Color(Trim.GOLD,.95),2.6,true)
-		else:
-			draw_dashed_line(a,b,Color(Trim.MIST,.42),2.,5.,true,true)
-	for i in NODES.size():
-		var at: Vector2 = NODES[i]
-		var hue: Color = Trim.ROOMS[i+1]
-		var here := i == current-1
+	var rooms: Array = health.order+[Health.ECLIPSE]
+	for i in rooms.size()-1:
+		link(spot(rooms[i]),spot(rooms[i+1]),done(rooms[i]))
+	for side in Health.SIDES:
+		if met(side):
+			link(spot(side),spot(health.back(side)),true)
+			rooms.append(side)
+	for room in rooms:
+		var at := spot(room)
+		var hue: Color = Places.ALL[health.place(room)].ink
+		if not met(room):
+			draw_circle(at,R,INK,true,-1.,true)
+			draw_circle(at,R,Color(Trim.MIST,.45),false,1.5,true)
+			draw_string(Trim.BOLD,at+Vector2(-R,6.),"?",HORIZONTAL_ALIGNMENT_CENTER,R*2.,17,Color(Trim.MIST,.80))
+			continue
+		var here: bool = room == current
 		if here:
 			for ring in 4:
-				draw_circle(at,16.+ring*2.6,Color(hue,.17-.035*ring),true,-1.,true)
-		draw_circle(at,16.,INK,true,-1.,true)
-		draw_circle(at,16.,hue if here else Color(hue,.62),false,2.6 if here else 1.5,true)
-		icon(i,at,hue if here or cleared & (1<<i) else Color(hue,.80))
-		if cleared & (1<<i):
-			var badge := at+Vector2(12,11)
-			draw_circle(badge,6.6,INK,true,-1.,true)
-			draw_circle(badge,5.4,Trim.GOOD,true,-1.,true)
-			draw_polyline(PackedVector2Array([badge+Vector2(-2.6,.1),badge+Vector2(-.7,2.1),badge+Vector2(2.8,-2.1)]),INK,1.7,true)
-	var words: String = Trim.ROOM_NAMES[current]
+				draw_circle(at,R+ring*2.6,Color(hue,.17-.035*ring),true,-1.,true)
+		draw_circle(at,R,INK,true,-1.,true)
+		draw_circle(at,R,hue if here else Color(hue,.62),false,2.6 if here else 1.5,true)
+		icon(room-1,at,hue if here or done(room) else Color(hue,.80))
+		if done(room):
+			var badge := at+Vector2(10.5,9.5)
+			draw_circle(badge,6.2,INK,true,-1.,true)
+			draw_circle(badge,5.,Trim.GOOD,true,-1.,true)
+			draw_polyline(PackedVector2Array([badge+Vector2(-2.4,.1),badge+Vector2(-.6,1.9),badge+Vector2(2.6,-1.9)]),INK,1.6,true)
+	var words: String = Places.ALL[health.place()].name
 	if day > 1:
 		words += "  ·  Day %d" % day
-	draw_string(Trim.NAME,Vector2(0,118),words,HORIZONTAL_ALIGNMENT_CENTER,size.x,17 if day == 1 else 14,(Trim.ROOMS[current] as Color).lerp(Color.WHITE,.35))
+	draw_string(Trim.NAME,Vector2(0,132),words,HORIZONTAL_ALIGNMENT_CENTER,size.x,17 if day == 1 else 14,(Places.ALL[health.place()].ink as Color).lerp(Color.WHITE,.35))
+
+func link(a: Vector2, b: Vector2, walked: bool) -> void:
+	if walked:
+		draw_line(a,b,Color(Trim.GOLD,.95),2.6,true)
+	else:
+		draw_dashed_line(a,b,Color(Trim.MIST,.42),2.,4.,true,true)
 
 func icon(i: int, at: Vector2, tint: Color) -> void:
-	draw_set_transform(at,0.,Vector2.ONE*.84)
+	draw_set_transform(at,0.,Vector2.ONE*.71)
 	var o := Vector2.ZERO
 	match i:
 		0:

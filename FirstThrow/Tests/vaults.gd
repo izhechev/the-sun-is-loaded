@@ -25,7 +25,7 @@ func use() -> void:
 
 func _initialize():
 	await process_frame
-	preload("res://health.gd").rigged = [0,4,1,5]
+	preload("res://health.gd").rig([0,4,1,5])
 	if exercise() != true:
 		check(false, "Incomplete room test")
 	game.queue_free()
@@ -45,10 +45,10 @@ func exercise() -> bool:
 	for i in 5:
 		h.hit_jelly()
 	game.advance(2.)
-	check(h.map_flags()==1 and game.treasure.visible and game.curse.visible,"Three routes unlock")
+	check(h.map_flags()==1 and game.left_gate.visible and game.right_gate.visible,"Three routes unlock")
 	walk("walk_right",.94)
 	walk("walk_forward",2.4)
-	check(h.player==1 and h.level==1 and game.locked_curse(),"Cannot spend the final heart")
+	check(h.player==1 and h.level==1 and game.locked_gate() != null,"Cannot spend the final heart")
 	walk("walk_back",2.)
 	walk("walk_left",1.87)
 	walk("walk_forward",2.8)

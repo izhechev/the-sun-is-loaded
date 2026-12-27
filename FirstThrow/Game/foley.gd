@@ -18,7 +18,7 @@ const SOUNDS := {
 	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4],
 	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
 	"pause":[-20.6,0.,1], "resume":[-21.7,0.,1], "hover":[-19.,.5,1], "press":[-13.3,.3,1]}
-const ALWAYS := ["pause","resume","hover","press"]   # these play while the game stands still
+const ALWAYS := ["pause","resume","hover","press","deny"]   # these play while the game stands still
 const FLOORS := {6:"step_wood",7:"step_wet"}         # every other room is paved with stone
 const STRIDE := .72
 const RUN := 1.1                                     # coins you take this close together climb

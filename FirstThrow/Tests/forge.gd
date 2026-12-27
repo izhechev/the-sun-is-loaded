@@ -22,7 +22,7 @@ func walk(keys: Array, seconds: float) -> void:
 
 func _initialize():
 	await process_frame
-	preload("res://health.gd").rigged = [0,4,1,5]
+	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -37,8 +37,7 @@ func _initialize():
 		h.hit_jelly()
 		h.hit_jelly(true)
 	game.advance(2.)
-	check(game.treasure.visible and game.treasure.destination == 5,"Unlock the forge gate")
-	walk(["walk_right"],.56)
+	check(game.portal.visible and game.portal.destination == 5 and game.left_gate.destination == 1 and game.right_gate.destination == 6,"On ahead, back on the left, the shop on the right")
 	walk(["walk_forward"],2.18)
 	check(h.level == 5 and game.forge.visible and game.moth.visible and not game.jelly.visible,"Walk to the forge")
 	check(game.chart.current == 5 and not h.claim(),"Forge is not a vault")
@@ -75,8 +74,9 @@ func _initialize():
 	for i in 4:
 		h.hit_jelly()
 	game.advance(2.2)
-	check(h.xp == 40 and h.map_flags()&16 and not game.moth.visible and game.portal.destination==2,"Clear the forge")
+	check(h.xp == 40 and h.map_flags()&16 and not game.moth.visible and game.left_gate.destination==2,"Clear the forge")
 	check(game.loot.size()+h.coins==8,"Four unique pairs of drops")
+	walk(["walk_left"],.72)
 	walk(["walk_forward"],2.5)
 	check(h.level == 2 and h.portal_open,"Walk back to Moon Court")
 	h.enter_portal(5)

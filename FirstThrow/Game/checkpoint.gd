@@ -1,7 +1,8 @@
 extends RefCounted
-# One saved run. Version 4 also remembers which fight stands in which room, and what day it is.
+# One saved run. Version 5 also remembers how the floor was dealt: the order of the rooms, their doors, their looks and the seed.
 const Health = preload("res://health.gd")
-const VERSION := 4
+const Seed = preload("res://seed.gd")
+const VERSION := 5
 const LIMITS := {
 	"level":[1,8], "player":[1,3], "coins":[0,9999], "xp":[0,99999],
 	"power":[0,3], "prize":[2,4], "bonus":[0,3], "claimed":[0,12],
@@ -12,7 +13,9 @@ var path := "user://first_throw_run.json"
 func snapshot(game) -> Dictionary:
 	var h: Health = game.health
 	var data := {"version":VERSION,"clear_met":h.clear_met,"combat_time":h.combat_time,"spent":h.spent,"good":h.good,"freeze":h.freeze,
-		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"fights":h.fights.duplicate(),"rooms":[],"loot":[]}
+		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"rooms":[],"loot":[],
+		"seed":h.seed_text,"order":h.order.duplicate(),"fights":h.fights.duplicate(),"gifts":h.gifts.duplicate(),
+		"doors":Health.SIDES.map(func(side: int) -> int: return h.doors[side]),"looks":Health.ARENAS.map(func(room: int) -> int: return h.looks[room])}
 	for key in LIMITS:
 		data[key] = h.get(key)
 	for i in h._rooms.size():
@@ -25,16 +28,37 @@ func snapshot(game) -> Dictionary:
 func number(value: Variant, low: float, high: float, whole := true) -> bool:
 	return (value is float or value is int) and value >= low and value <= high and (not whole or value == floor(value))
 
-# The fights a saved run was dealt. Runs from before the pool all had the same four.
-func hand(d: Dictionary) -> Array:
-	if d.version < 4:
-		return Health.CLASSIC.duplicate()
-	var fights := []
-	if d.get("fights") is Array:
-		for id in d.fights:
-			if number(id,0,Health.POOL.size()-1) and not int(id) in fights:
-				fights.append(int(id))
-	return fights if fights.size() == Health.ARENAS.size() else []
+# The floor a saved run was dealt, or nothing if it can't be one. Before floors were random there was only the classic one,
+# and before the pool of fights everybody met the same monsters on it.
+func floor_of(d: Dictionary) -> Dictionary:
+	var plan := Health.CLASSIC.duplicate(true)
+	if d.version >= 4:
+		plan.fights = Health.numbers(d.get("fights"))
+		if not deck(plan.fights,range(Health.POOL.size()),Health.ARENAS.size()):
+			return {}
+	if d.version >= 5:
+		plan.order = Health.numbers(d.get("order"))
+		plan.gifts = Health.numbers(d.get("gifts"))
+		var doors := Health.numbers(d.get("doors"))
+		var looks := Health.numbers(d.get("looks"))
+		if not deck(plan.order,Health.ARENAS,Health.ARENAS.size()) or not deck(plan.gifts,Health.GIFTS,Health.GIFTS.size()):
+			return {}
+		if doors.size() != Health.SIDES.size() or looks.size() != Health.ARENAS.size():
+			return {}
+		for i in looks.size():
+			if looks[i] < 0 or looks[i] >= Health.LOOKS[Health.ARENAS[i]]:
+				return {}
+			plan.looks[Health.ARENAS[i]] = looks[i]
+		for i in doors.size():
+			# One door hangs on each room, and two on the first.
+			if doors[i] not in plan.order or doors.count(doors[i]) > (2 if doors[i] == plan.order[0] else 1):
+				return {}
+			plan.doors[Health.SIDES[i]] = doors[i]
+	return plan
+
+# So many different cards, all from the right pack.
+func deck(cards: Array, pack: Array, count: int) -> bool:
+	return cards.size() == count and cards.all(func(card: int) -> bool: return card in pack and cards.count(card) == 1)
 
 func valid(d: Variant) -> bool:
 	if not d is Dictionary or not number(d.get("version"),1,VERSION):
@@ -51,15 +75,17 @@ func valid(d: Variant) -> bool:
 			return false
 	if not number(d.get("trip_seconds"),0,10 if d.version == 1 else Health.DURATION,false) or (d.trip_seconds > 0 and d.active_effect < 0):
 		return false
-	var fights := hand(d)
-	if fights.is_empty():
+	var plan := floor_of(d)
+	if plan.is_empty():
 		return false
-	if not d.get("rooms") is Array or d.rooms.size() != [6,6,7,8][int(d.version)-1] or not d.get("loot") is Array or d.loot.size() > 48:
+	if d.version >= 5 and (not d.get("seed") is String or d.seed != "" and Seed.tidy(d.seed) != d.seed):
+		return false
+	if not d.get("rooms") is Array or d.rooms.size() != [6,6,7,8,8][int(d.version)-1] or not d.get("loot") is Array or d.loot.size() > 48:
 		return false
 	if d.level > d.rooms.size():
 		return false
 	var rules := Health.new()
-	rules.fights = fights
+	rules.fights = plan.fights
 	for i in d.rooms.size():
 		var pair: Variant = d.rooms[i]
 		var cast := rules.cast_in(i+1)
@@ -107,10 +133,10 @@ func resume(game) -> bool:
 	if d == null:
 		return false
 	var h: Health = game.health
+	h.settle(floor_of(d))
+	h.seed_text = d.get("seed","")
 	for key in LIMITS:
 		h.set(key,int(d.get(key,1)))
-	h.fights = hand(d)
-	h.fill()
 	for i in d.rooms.size():
 		h._rooms[i] = Vector2i(int(d.rooms[i][0]),int(d.rooms[i][1]))
 	h.spent = d.spent
@@ -137,6 +163,8 @@ func resume(game) -> bool:
 		pick.age = 1.1
 	game.update_tally()
 	game.title.welcome("Recovered backup" if backup else "Run resumed")
+	if game.get_tree().current_scene == game:
+		h.remember()
 	# Consume the checkpoint so death cannot restore an older run.
 	for file in [path+".bak",path]:
 		if FileAccess.file_exists(file):

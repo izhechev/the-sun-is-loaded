@@ -12,7 +12,7 @@ func check(ok: bool, label: String):
 
 func _initialize():
 	await process_frame
-	preload("res://health.gd").rigged = [0,4,1,5]
+	preload("res://health.gd").rig([0,4,1,5])
 	var game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)

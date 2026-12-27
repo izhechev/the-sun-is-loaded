@@ -1,8 +1,7 @@
 extends Node3D
 # A carved ring you can look through. The frame is modelled in Sculpt/treasures.py, the pictures come from Sculpt/views.gd.
 const Decor := preload("res://decor.gd")
-const VIEWS := [null,preload("res://art/views/1.webp"),preload("res://art/views/2.webp"),preload("res://art/views/3.webp"),preload("res://art/views/4.webp"),preload("res://art/views/5.webp"),preload("res://art/views/6.webp"),preload("res://art/views/7.webp"),preload("res://art/views/8.webp")]
-const HUES := [Color.WHITE,Color("4df0a8"),Color("5ab8ff"),Color("ffc23a"),Color("e548ff"),Color("ff7424"),Color("a4ec3a"),Color("36e4e0"),Color("ff2038")]
+const Places := preload("res://places.gd")
 var paint := ShaderMaterial.new()
 var gems := {}
 var frame: Node3D
@@ -10,7 +9,8 @@ var horns: Node3D
 var glow := OmniLight3D.new()
 var stars: Array[MeshInstance3D]
 var age := 0.
-var destination := 2
+var destination := 2    # the room behind it
+var place := 2          # and how that room looks today
 var width := 1.03
 var amplitude := 1.
 var caption := preload("res://signpost.gd").new()
@@ -36,14 +36,15 @@ func _ready() -> void:
 	stars = preload("res://shapes.gd").make_glints(self,12)
 	hide()
 
-func open_at(home: Vector3, to := 2, small := false, text := "") -> void:
+func open_at(home: Vector3, to: int, look: int, small := false, text := "") -> void:
 	destination = to
+	place = look
 	width = .76 if small else 1.03
 	amplitude = .5 if small else 1.
 	position = Vector3(home.x,1.58,home.z+.72)
-	var hue: Color = HUES[to]
+	var hue: Color = Places.ALL[look].glow
 	caption.label(text,hue)
-	paint.set_shader_parameter("view",VIEWS[to])
+	paint.set_shader_parameter("view",Places.ALL[look].view)
 	var ink := hue.srgb_to_linear()
 	paint.set_shader_parameter("hue",Vector3(ink.r,ink.g,ink.b))
 	gems["Glow"].set_shader_parameter("tint",Vector3(ink.r,ink.g,ink.b))

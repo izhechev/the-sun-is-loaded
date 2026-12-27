@@ -8,7 +8,7 @@ var finished := []
 
 func _initialize() -> void:
 	await process_frame
-	preload("res://health.gd").rigged = [0,4,1,5]
+	preload("res://health.gd").rig([0,4,1,5])
 	if "--verify-exit-code" in OS.get_cmdline_user_args():
 		check(false, "Deliberate failure to test the runner")
 	elif await exercise() != true:

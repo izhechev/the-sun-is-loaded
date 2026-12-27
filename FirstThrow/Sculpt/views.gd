@@ -23,7 +23,7 @@ func _initialize() -> void:
 		# Rooms are empty in their pictures. Only the boss looks back at you.
 		game.umbra.pause = 99.
 		game.advance(4.2 if level == 7 else 1.2)
-		for thing in [game.jelly,game.twin,game.moth,game.crab,game.squid,game.shade,game.twin_shadow,game.glove,game.sun,game.back_gate,game.portal,game.treasure,game.curse]:
+		for thing in [game.jelly,game.twin,game.moth,game.crab,game.squid,game.shade,game.twin_shadow,game.glove,game.sun,game.back_gate,game.portal,game.left_gate,game.right_gate]:
 			if thing is Node3D:
 				thing.hide()
 		for layer in root.find_children("*","CanvasLayer",true,false):

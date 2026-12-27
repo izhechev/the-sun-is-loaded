@@ -4,21 +4,49 @@ Every monster, room and power, then how to test and change the game. To start pl
 
 ## Throw and dodge
 
-Aim with the center crosshair and **left-click** to throw. The sun can hit on the way out and again on the way back, so line up a second monster for the return. Move with **WASD** relative to your view. Nobody in the Glasshouse attacks before your first throw.
+Aim with the center crosshair and **left-click** to throw. The sun can hit on the way out and again on the way back, so line up a second monster for the return. Move with **WASD** relative to your view. Nobody in the first room attacks before your first throw.
 
 You have three hearts. Each monster has five. A kill earns 10 XP and drops a coin and a heart. Walk over them to pick them up. A spare heart stays on the floor when you're full.
 
-Your hearts carry over from room to room, and cleared rooms stay empty until the next morning. Lose your last heart and you wake up in the Glasshouse on the first day, with new fights and no loot or XP.
+Your hearts carry over from room to room, and cleared rooms stay empty until the next morning. Lose your last heart and a new run begins, with another seed, another floor and no loot or XP.
 
-## One morning
+## A new floor every run
 
 ```text
-Green Room ─── Moon Court ─── Ember Forge ─── Sunken Temple
-                   │                                │
-Sun Vault ─── Glasshouse ─── Thorn Vault       Eclipse Hall
+ Sun Vault                       Green Room
+     │                               │
+Ember Forge ─── Glasshouse ─── Sunken Temple ─── Moon Court ─── Eclipse Hall
+                    │
+               Thorn Vault
 ```
 
-Four rooms hold a fight: the Glasshouse, Moon Court, Ember Forge and the Sunken Temple. Each morning deals them anew. The Glasshouse always has one monster, and never the same kind two mornings in a row. Of the other three rooms, one has a single monster and two have a pair, so there are always six to beat before the boss. The map in the lower left shows where you are and what you've cleared.
+This is one floor out of thousands. Every run has a seed of eight letters and numbers, and the seed deals:
+
+- the order of the four rooms with a fight: the Glasshouse, Moon Court, Ember Forge and the Sunken Temple
+- which of them the chest, the cursed room and the shop hang on
+- who waits inside
+- what the chest holds
+
+No room stands where it stood on the last floor you saw, and the first monster is another one too, even if you close the game in between. The first room always has one monster. Of the other three, one has a single monster and two have a pair, so there are always six to beat before the boss. The shop never hangs on the first room, because you need coins first.
+
+The map in the lower left shows the way to the boss. A question mark is a room you know nothing about yet, and side rooms appear once you've found their door.
+
+Press **Esc** to see your seed. Type another one to play that floor, or click **New run** and let the game pick.
+
+## Portals
+
+![Three open portals in the Glasshouse: treasure, Moon Court and cursed](pictures/portals.jpg)
+
+Win a fight and the portals open. Straight ahead leads on, left leads back, and on the right is whatever hangs on the room. The first room has nothing behind it, so its left side can hold a second door. During a fight the way back on the left is already open.
+
+| Sign | Leads to | What's inside |
+| --- | --- | --- |
+| Treasure | [Sun Vault](#sun-vault) | A free chest |
+| Cursed | [Thorn Vault](#thorn-vault) | Five coins and 20 XP, for one heart |
+| Shop | [The Green Room](#the-green-room) | Hearts, shields and stranger things, for coins |
+| Boss | [Eclipse Hall](#eclipse-hall) | Umbra |
+
+Release **W** after crossing, then press it again to move.
 
 ## The monsters
 
@@ -39,15 +67,9 @@ The jelly takes on the look of its room: pink or blue in the Glasshouse and at M
 
 ## Glasshouse
 
-![Three open portals in the Glasshouse: treasure, Moon Court and cursed](pictures/portals.jpg)
+![A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet](pictures/glasshouse.jpg)
 
-Win the fight to open three portals. Each one shows the room behind it. Release **W** after crossing, then press it again to move.
-
-| Portal | Leads to | What's inside |
-| --- | --- | --- |
-| Left | [Sun Vault](#sun-vault) | A free chest |
-| Center | [Moon Court](#moon-court) | The next fight |
-| Right | [Thorn Vault](#thorn-vault) | Five coins and 20 XP, for one heart |
+Jellies and fire moths live here, among the flowers.
 
 ## Sun Vault
 
@@ -79,13 +101,13 @@ Bring at least two hearts, because entering costs one. Walk up to the crystal fo
 
 ![Two jellies hover over a lake under a full moon](pictures/moon-court.jpg)
 
-Any monster can turn up here. Win the fight and two more portals open: the lime one on the left leads to the [Green Room](#the-green-room), the orange one on the right to [Ember Forge](#ember-forge). The green portal takes you back to the Glasshouse, even during the fight.
+Any monster can turn up here, by the lake and under the lanterns.
 
 ## The Green Room
 
 ![A shopkeeper in a green beanie behind his counter](pictures/green-room.jpg)
 
-Browse with **↑ / ↓**, buy with **E** and take a pill with **Q**. The blue portal on the left leads back to Moon Court.
+Browse with **↑ / ↓**, buy with **E** and take a pill with **Q**. The portal on the left leads back.
 
 | Stock | Coins |
 | --- | ---: |
@@ -101,19 +123,19 @@ You can carry one item and one pill together. A full slot or full health blocks 
 
 ![A moth with burning wings in front of a furnace](pictures/ember-forge.jpg)
 
-Fire moths and molten jellies live here. The left portal takes you back to Moon Court during the fight. Win it and two portals open: the cyan one on the right leads to the [Sunken Temple](#sunken-temple), the blue one in the center back to Moon Court.
+Fire moths and molten jellies live here.
 
 ## Sunken Temple
 
 ![A red crab and a purple squid in a sunken temple](pictures/sunken-temple.jpg)
 
-Home of the coral crab and the lantern squid. The left portal takes you back to Ember Forge during the fight. Win it and two portals open: the one on the right leads to the boss in [Eclipse Hall](#eclipse-hall), the one in the center back to Ember Forge. Nobody leaves Eclipse Hall before the fight is over, so visit the shop first.
+Home of the coral crab and the lantern squid.
 
 ## Eclipse Hall
 
 ![A cracked black moon with burning eyes and a mouth full of teeth, in front of an eclipse](pictures/eclipse-hall.jpg)
 
-Umbra is a dead moon that swallows suns. It has 30 hearts, shown as a bar at the top.
+Umbra is a dead moon that swallows suns. It has 30 hearts, shown as a bar at the top. Nobody leaves before the fight is over, so visit the shop first.
 
 | Attack | What you see | What to do |
 | --- | --- | --- |
@@ -127,7 +149,7 @@ Beating Umbra earns 50 XP, four coins, two hearts and a Shield or a Twinflare. T
 
 ### The next morning
 
-Every room fills up again with new fights, both vaults pay again and your power is ready to use again. You keep your hearts, coins, XP, power, item and pill. Later days are no harder than the first.
+The portal leads to the first room of a new floor, where no room stands where it stood the day before. Both vaults pay again and your power is ready to use again. You keep your hearts, coins, XP, power, item and pill. Later days are no harder than the first.
 
 ## Pills
 
@@ -152,7 +174,7 @@ Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets 
 
 **Esc** pauses the game. Press it again or click **Resume** to continue.
 
-**Save & Exit** brings you back to the entrance of the same room on your next launch. The day and its fights, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving.
+**Save & Exit** brings you back to the entrance of the same room on your next launch. The day, its floor and its fights, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving.
 
 ## Run the tests
 

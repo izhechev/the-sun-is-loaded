@@ -22,7 +22,7 @@ func walk(keys: Array, seconds: float) -> void:
 
 func _initialize():
 	await process_frame
-	preload("res://health.gd").rigged = [0,4,1,5]
+	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -37,7 +37,7 @@ func _initialize():
 		h.hit_jelly()
 		h.hit_jelly(true)
 	game.advance(2.)
-	walk(["walk_left"],.72)
+	walk(["walk_right"],.72)
 	walk(["walk_forward"],2.25)
 	check(h.level == 6 and game.shop.visible and game.shop.menu.visible,"Walk into shop")
 	h.coins = 12

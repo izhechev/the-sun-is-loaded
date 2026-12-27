@@ -2,7 +2,7 @@
 
 ![A scowling pink jelly floats in a glasshouse while the sun glows in your gauntlet](FirstThrow/pictures/glasshouse.jpg)
 
-A first-person roguelike set in a greenhouse where the morning keeps starting over. Throw the sun, step sideways and hit a second creature on the return. At the far end waits Umbra, a dead moon that swallows suns.
+A first-person roguelike where the morning keeps starting over and the rooms never come in the same order twice. Throw the sun, step sideways and hit a second creature on the return. At the far end waits Umbra, a dead moon that swallows suns.
 
 ## Play
 
@@ -24,11 +24,11 @@ The game includes visual distortion and drug references.
 
 ![A pink jelly, a fire moth, a red crab with raised claws and a purple squid with a lantern](FirstThrow/pictures/monsters.jpg)
 
-Every morning deals new fights, one monster or two at a time. Each keeps to its own ground. The crab and the squid stay near water, the fire moth goes to flowers, lanterns and fire, and the jelly turns up anywhere and takes on the look of the room.
+You meet them one or two at a time. Each keeps to its own ground. The crab and the squid stay near water, the fire moth goes to flowers, lanterns and fire, and the jelly turns up anywhere and takes on the look of the room.
 
 ## The rooms
 
-Clear the Glasshouse and three portals open. Every portal shows the room behind it.
+Every run grows from its own seed. The seed deals the order of the rooms, the doors to the chest, the shop and the cursed room, and who waits inside. No room stands where it stood in your last run. Win a fight and the portals open. Each one shows the room behind it.
 
 | ![Two jellies hover over a lake under a full moon](FirstThrow/pictures/moon-court.jpg) | ![A treasure chest in front of golden mosaics](FirstThrow/pictures/sun-vault.jpg) |
 | :---: | :---: |

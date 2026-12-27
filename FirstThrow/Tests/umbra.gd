@@ -58,7 +58,7 @@ func attack(act: int) -> void:
 
 func _initialize():
 	await process_frame
-	preload("res://health.gd").rigged = [0,4,1,5]
+	preload("res://health.gd").rig([0,4,1,5])
 	for part in [way_in,arrival,slam,comets,gulp,bite,crown,items,saving,winning,losing,old_save]:
 		await part.call()
 	game.queue_free()
@@ -79,9 +79,8 @@ func way_in() -> void:
 		game.advance(2.2)
 		if room != 7:
 			h.enter_portal(2 if room == 1 else (5 if room == 2 else 7))
-	check(game.treasure.visible and game.treasure.destination == 8 and game.treasure.horns.visible and not game.portal.horns.visible,"A horned portal to the boss")
+	check(game.portal.visible and game.portal.destination == 8 and game.portal.horns.visible and not game.left_gate.horns.visible,"A horned portal to the boss")
 	game.advance(.8)
-	walk(["walk_right"],.60)
 	walk(["walk_forward"],2.3)
 	check(h.level == 8 and game.hall.visible and u.alive and h.jelly == h.BOSS_MAX,"Walk into Eclipse Hall")
 	check(game.bar.visible and not game.jelly_hearts.visible and not game.twin_hearts.visible and game.chart.current == 8,"A health bar instead of hearts")

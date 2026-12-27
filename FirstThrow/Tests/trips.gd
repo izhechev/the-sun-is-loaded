@@ -22,7 +22,7 @@ func walk(keys: Array, seconds: float) -> void:
 
 func _initialize():
 	await process_frame
-	preload("res://health.gd").rigged = [0,4,1,5]
+	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
@@ -58,8 +58,8 @@ func _initialize():
 	game.advance(1.4)
 	check(h.xp == 30 and game.portal.visible and game.loot.size() == 4, "Three unique kills in two trips")
 	walk(["walk_forward"],4.8)
-	check(h.level == 1 and h.jelly == 0 and h.portal_open, "Holding forward crosses only once")
-	walk(["walk_forward"],2.2)
+	check(h.level == 5 and not h.portal_open, "Straight ahead leads on, and holding forward crosses only once")
+	walk(["walk_left","walk_forward"],1.98)
 	check(h.level == 2 and h.portal_open and not game.twin.visible and not game.jelly.visible, "Moon Court remains clear")
 	check(h.xp == 30 and h.coins == 1, "No farming a cleared room")
 	check(not h.collect(true), "Full health leaves spare hearts on the ground")

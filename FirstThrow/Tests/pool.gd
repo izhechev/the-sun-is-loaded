@@ -38,25 +38,26 @@ func _initialize():
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Pool — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 63 else 1)
+	quit(0 if failed == 0 and passed == 69 else 1)
 
 func rolls() -> void:
 	var seen := {}
-	var openers := {}
-	var sets := {}
+	var starts := {}
+	var floors := {}
 	var fair := true
 	var fresh := true
 	var home := true
 	var dry := true
+	var hung := true
+	var joined := true
 	var ashore := 0
 	var crabs := 0
 	var health := Health.new()
 	for i in 600:
-		var before: Array = health.fights.duplicate()
-		health.roll()
-		health.fill()
+		var before: Dictionary = health.today()
+		health.new_seed()
 		var hand: Array = health.fights
-		var singles := hand.filter(func(id): return id < Health.LONE).size()
+		var path: Array = health.order
 		var unique := {}
 		var hearts := 0
 		for id in hand:
@@ -64,13 +65,11 @@ func rolls() -> void:
 			seen[id] = true
 		for pair in health._rooms.slice(0,7):
 			hearts += pair.x+pair.y
-		fair = fair and hand.size() == 4 and unique.size() == 4 and singles == 2 and hand[0] < Health.LONE and hearts == 30
-		fresh = fresh and hand[0] != before[0]
-		openers[hand[0]] = true
-		sets[str(hand)] = true
+		fair = fair and unique.size() == 4 and hand.filter(func(id): return id < Health.LONE).size() == 2 and Health.opener(health.today()) < Health.LONE and hearts == 30
 		for k in 4:
 			var room: int = Health.ARENAS[k]
 			var who := health.cast_in(room)
+			fresh = fresh and path[k] != before.order[k] and (Health.LOOKS[room] == 1 or health.looks[room] != before.looks[room])
 			home = home and Health.HOMES[room].has(hand[k])
 			if room in [1,Health.FORGE]:
 				dry = dry and Health.CRAB not in who and Health.SQUID not in who
@@ -79,21 +78,52 @@ func rolls() -> void:
 			if Health.CRAB in who:
 				crabs += 1
 				ashore += 1 if room != Health.TEMPLE else 0
+			hung = hung and health.side_doors(room).size() <= (2 if room == path[0] else 1)
+		fresh = fresh and Health.opener(health.today()) != Health.opener(before)
+		hung = hung and health.doors[Health.SHOP] != path[0] and health.doors.values().all(func(room): return room in path)
+		# Every door leads both ways, the last fight leads to the boss, and nothing is out of reach.
+		var reached := [path[0]]
+		for room in reached:
+			for to in health.ways(room):
+				joined = joined and (to == Health.ECLIPSE or room in health.ways(to))
+				if to not in reached and to != Health.ECLIPSE:
+					reached.append(to)
+		joined = joined and reached.size() == 7 and health.onward(path[3]) == Health.ECLIPSE and health.back(path[0]) == 0
+		starts[path[0]] = true
+		floors[str(health.today())] = true
 	check(fair,"Four different fights: two singles, two pairs, a single first, thirty hearts")
-	check(fresh,"The first monster is never the one you started with last time")
-	check(seen.size() == Health.POOL.size() and openers.size() == 2,"Every fight comes up, and the garden opens with a jelly or a moth")
-	check(sets.size() > 80,"Runs rarely repeat")
+	check(fresh,"No room stands where it stood last time or looks the same, and somebody else opens")
+	check(seen.size() == Health.POOL.size() and starts.size() == 4,"Every fight comes up, and every room can be the first")
+	check(floors.size() > 590,"Floors practically never repeat")
 	check(home and dry,"Everybody stays where they belong: sea creatures by the water, the moth out of it")
 	check(crabs > 300 and ashore < crabs*.35,"Most crabs are in the temple")
+	check(hung,"The chest, the cursed room and the shop hang on fight rooms, and the shop never on the first")
+	check(joined,"Every door leads somewhere and back, and the boss waits behind the last fight")
+	var one := Health.lay_out("K7QM2RTX",1)
+	var two := Health.lay_out("K7QM2RTX",2,one)
+	check(one == Health.lay_out("K7QM2RTX",1) and two == Health.lay_out("K7QM2RTX",2,one) and Health.unlike(two,one),"A seed always deals the same days, and every day is another one")
+	check(one != Health.lay_out("K7QM2RTY",1),"Another seed, another floor")
 	start()
-	var first: Array = h.fights.duplicate()
+	var old: String = h.seed_text
+	var first: Dictionary = h.today()
 	for i in 3:
 		h.hit_player()
 	game.advance(1.6)
-	check(h.fights != first and h.level == 1 and h.jelly == 5,"Falling deals new fights")
+	check(h.seed_text != old and Health.unlike(h.today(),first) and h.level == h.order[0] and h.jelly == 5,"Falling starts another run")
+	for room in Health.ARENAS:
+		h._rooms[room-1] = Vector2i.ZERO
+	h._arrive(Health.ECLIPSE,false)
+	h.wound(99)
+	game.advance(6.)
+	var next: Dictionary = h.tomorrow()
+	var yesterday: Dictionary = h.today()
+	check(game.portal.visible and game.portal.destination == next.order[0] and game.portal.place%10 == next.order[0],"The boss's portal shows where tomorrow starts")
+	h.enter_portal()
+	check(h.day == 2 and h.today().order == next.order and h.today().fights == next.fights and h.level == next.order[0] and Health.unlike(h.today(),yesterday),"And there you wake up")
 
 # Stand still in each fight for a while, then win it.
 func fights() -> void:
+	Health.rig([0,1,2,3])
 	start()
 	for id in h.POOL.size():
 		var who: Array = h.POOL[id]

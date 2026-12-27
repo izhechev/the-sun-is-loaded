@@ -20,6 +20,7 @@ const FAR_DISTANCE := 8.5
 const HAND_DEPTH := 1.54
 const FIELD := 51.
 const Trim = preload("res://trim.gd")
+const Places = preload("res://places.gd")
 const MORNING := Color(1.,.86,.57)
 
 var garden := Garden.new()
@@ -31,8 +32,8 @@ var miracle := preload("res://miracle.gd").new()
 var effect := ShaderMaterial.new()
 var chart := preload("res://trip_map.gd").new()
 var vault := preload("res://vault.gd").new()
-var treasure := preload("res://portal.gd").new()
-var curse := preload("res://portal.gd").new()
+var left_gate := preload("res://portal.gd").new()
+var right_gate := preload("res://portal.gd").new()
 var bonus_label := preload("res://satchel.gd").new()
 var tally := preload("res://purse.gd").new()
 var back_gate := preload("res://portal.gd").new()
@@ -75,16 +76,6 @@ var wings: Array[Sun] = []
 const LOOK_SPEED := .0024
 var yaw := 0.
 var pitch := deg_to_rad(-4.5)
-const AIR := {
-	1: {"ambient":"bce3ff","light":.41,"haze":"b0dfdc","fog":.0012,"exposure":.90,"contrast":1.,"colour":1.},
-	2: {"ambient":"b6b8ff","light":.42,"haze":"3a2a66","fog":0.,"exposure":.94,"contrast":1.03,"colour":1.05},
-	3: {"ambient":"ffdcae","light":.40,"haze":"ffd9a0","fog":.0008,"exposure":.90,"contrast":1.07,"colour":1.08},
-	4: {"ambient":"8a6bff","light":.42,"haze":"3a0f4a","fog":.022,"exposure":.95,"contrast":1.06,"colour":1.08},
-	5: {"ambient":"a99cff","light":.30,"haze":"4a1420","fog":.006,"exposure":.95,"contrast":1.04,"colour":1.04},
-	6: {"ambient":"a8e0b4","light":.34,"haze":"2f5a40","fog":.0,"exposure":.95,"contrast":1.05,"colour":1.06},
-	7: {"ambient":"9fd4ff","light":.40,"haze":"0d3f6c","fog":.030,"exposure":.94,"contrast":1.05,"colour":1.08},
-	8: {"ambient":"ffe0bd","light":.34,"haze":"ffbf88","fog":.002,"exposure":.88,"contrast":1.03,"colour":1.05},
-}
 var camera := Camera3D.new()
 var focus := CameraAttributesPractical.new()
 var shade := MeshInstance3D.new()
@@ -123,8 +114,8 @@ func _ready() -> void:
 	garden.setup()
 	camera.environment = garden.daybreak()
 	morning = camera.environment.sky
-	add_child(treasure)
-	add_child(curse)
+	add_child(left_gate)
+	add_child(right_gate)
 	add_child(vault)
 	add_child(portal)
 	add_child(back_gate)
@@ -232,7 +223,7 @@ func setup_ui() -> void:
 	twin_hearts.position.y += 56.
 	twin_hearts.hide()
 	ui.add_child(bar)
-	for gate in [portal,treasure,curse,back_gate]:
+	for gate in [portal,left_gate,right_gate,back_gate]:
 		ui.add_child(gate.caption)
 	ui.add_child(chart)
 	ui.add_child(bonus_label)
@@ -570,12 +561,13 @@ func move_player(dt: float) -> void:
 			direction.y = 0.
 	var travel := direction.rotated(-yaw)*WALK_SPEED*health.speed()*dt + footwork.advance(dt)
 	var next := camera.position
-	var branching := health.portal_open and health.level in [1,2]
+	var branching := health.portal_open and health.level in Health.ARENAS
 	next.x = clampf(next.x+travel.x,-2.14 if branching else spawn.x-SIDE_LIMIT,2.14 if branching else spawn.x+SIDE_LIMIT)
 	var near := NEAR_DISTANCE
 	if health.portal_open:
 		near = -1.52 if health.level in [3,4] else .99
-		if branching and locked_curse() and next.x > .78:
+		var shut := locked_gate()
+		if shut and next.x*signf(shut.position.x) > .78:
 			near = 2.
 	elif back_gate.visible and not sun.active:
 		near -= 1.28*smoothstep(1.03,1.42,spawn.x-next.x)
@@ -600,7 +592,7 @@ func fit_window() -> void:
 
 func update_tally() -> void:
 	tally.refresh(health.coins,health.xp)
-	chart.refresh(health.level,health.map_flags(),health.day)
+	chart.refresh(health)
 	bonus_label.refresh(health)
 	shop.count(health.coins)
 	sun.set_powered(health.bonus == Health.FLARE)
@@ -655,40 +647,45 @@ func pickups(dt: float, walked: bool) -> void:
 			loot.remove_at(i)
 			pick.queue_free()
 
+# Straight ahead leads on, left leads back, and on the right is whatever hangs on this room.
+# The first room has nothing behind it, so its left side can hold a second door.
 func open_paths() -> void:
 	# In a room that was already cleared they stand open when you walk in.
 	if arrival.is_empty() and respawn_age > .1:
 		foley.play("portal")
-	if health.level == 1:
-		portal.open_at(Vector3(0,0,spawn.z),2,true,"Moon Court")
-		treasure.open_at(Vector3(-1.54,0,spawn.z),3,true,"Treasure")
-		curse.open_at(Vector3(1.54,0,spawn.z),4,true,"Cursed" if health.claimed&8 else "Cursed  −1 HP")
+	if health.level in [3,4]:
+		portal.open_at(Vector3(0,0,-1.68),health.back(),health.place(health.back()),false,name_of(health.back()))
+	elif health.level == Health.SHOP:
+		lead(portal,-1.54,health.back())
+	elif health.level == Health.ECLIPSE:
+		var next := health.tomorrow()
+		var dawn: int = next.order[0]
+		portal.open_at(Vector3(0,0,spawn.z),dawn,dawn+10*next.looks[dawn],false,"Next morning")
 	else:
-		if health.level == 2:
-			curse.open_at(Vector3(-1.54,0,spawn.z),Health.SHOP,true,"Shop")
-			portal.open_at(Vector3(0,0,spawn.z),1,true,"Glasshouse")
-			treasure.open_at(Vector3(1.54,0,spawn.z),Health.FORGE,true,"Ember Forge")
-		elif health.level == Health.SHOP:
-			portal.open_at(Vector3(-1.54,0,spawn.z),2,true,"Moon Court")
-		elif health.level == Health.FORGE:
-			portal.open_at(Vector3(0,0,spawn.z),2,true,"Moon Court")
-			treasure.open_at(Vector3(1.54,0,spawn.z),Health.TEMPLE,true,"Sunken Temple")
-		elif health.level == Health.TEMPLE:
-			portal.open_at(Vector3(0,0,spawn.z),Health.FORGE,true,"Ember Forge")
-			treasure.open_at(Vector3(1.54,0,spawn.z),Health.ECLIPSE,true,"Boss")
-		elif health.level == Health.ECLIPSE:
-			portal.open_at(Vector3(0,0,spawn.z),1,false,"Next morning")
-		else:
-			portal.open_at(Vector3(0,0,-1.68),1,false,"Glasshouse")
+		lead(portal,0.,health.onward())
+		if health.back():
+			lead(left_gate,-1.54,health.back())
+		var sides := health.side_doors()
+		for i in sides.size():
+			lead(right_gate if i == sides.size()-1 else left_gate,1.54 if i == sides.size()-1 else -1.54,sides[i])
 	for item in [jelly,twin,jelly.burst,twin.burst,shade,twin_shadow]:
 		item.hide()
 	for creature in [moth,crab,squid,umbra]:
 		creature.leave()
 
+func lead(gate: Node3D, x: float, to: int) -> void:
+	var words := Places.sign_of(health.place(to))
+	if to == 4 and not health.claimed&8:
+		words += "  −1 HP"
+	gate.open_at(Vector3(x,0,spawn.z),to,health.place(to),true,words)
+
+func name_of(room: int) -> String:
+	return Places.ALL[health.place(room)].name
+
 func travel(dt: float, walked: bool) -> void:
 	if not portal.visible:
 		open_paths()
-	for gate in [portal,treasure,curse]:
+	for gate in [portal,left_gate,right_gate]:
 		if not gate.visible:
 			continue
 		if gate.advance(dt,camera.position) and walked:
@@ -698,11 +695,16 @@ func travel(dt: float, walked: bool) -> void:
 				foley.play("prick",1.,.12)
 			return
 
-func locked_curse() -> bool:
-	return health.level == 1 and health.player <= 1 and (health.claimed&8) == 0
+# The cursed room takes a heart, and it won't take your last one.
+func locked_gate() -> Node3D:
+	if health.player <= 1 and (health.claimed&8) == 0:
+		for gate in [left_gate,right_gate]:
+			if gate.visible and gate.destination == 4:
+				return gate
+	return null
 
 func start_round(fresh_run: bool) -> void:
-	passage = MORNING if fresh_run else passage_to(health.level)
+	passage = MORNING if fresh_run else passage_to(health.place())
 	arrival = "morning" if fresh_run else "portal"
 	death_length = 0.
 	death_progress = 0.
@@ -715,8 +717,8 @@ func start_round(fresh_run: bool) -> void:
 		loot.clear()
 	back_gate.hide()
 	portal.hide()
-	treasure.hide()
-	curse.hide()
+	left_gate.hide()
+	right_gate.hide()
 	vault.hide()
 	shop.enter(health.level == Health.SHOP)
 	cast = health.cast_in(health.level)
@@ -724,7 +726,7 @@ func start_round(fresh_run: bool) -> void:
 	turn = 0 if health.jelly > 0 else 1
 	breath = 0.
 	last_down = -1
-	calm = health.level == 1
+	calm = health.level == health.order[0]
 	for creature in [moth,crab,squid,umbra]:
 		creature.leave()
 		foley.hush(creature.cues)
@@ -764,8 +766,8 @@ func start_round(fresh_run: bool) -> void:
 	shade.visible = jelly.visible
 	twin.visible = cast[1] == Health.JELLY and health.twin > 0
 	twin_shadow.visible = twin.visible
-	if health.level in [2,Health.FORGE,Health.TEMPLE] and not health.portal_open:
-		back_gate.open_at(spawn,Health.WAYS[health.level][0])
+	if health.level in Health.ARENAS and health.back() and not health.portal_open:
+		back_gate.open_at(spawn,health.back(),health.place(health.back()))
 		back_gate.position = spawn + Vector3(-1.91,-.28,1.58)
 		back_gate.rotation.y = .57
 		back_gate.width = .65
@@ -787,8 +789,27 @@ func start_round(fresh_run: bool) -> void:
 	feedback_left = 0.
 	warning_motion = motion
 	respawn_age = 0.
-	title.arrive(health.level,health.map_flags() & (1<<(health.level-1)) != 0,health.day)
+	title.arrive(health.place(),greeting(),health.map_flags() & (1<<(health.level-1)) != 0)
 	first = true
+	if fresh_run and get_tree().current_scene == self:
+		health.remember()
+
+# A new run, from the pause menu. A sun that is still flying is back in your hand at once.
+func restart(wish := "") -> void:
+	for flying in [sun]+wings:
+		flying.active = false
+		flying.hide()
+		flying.trail.clear_surfaces()
+	glove.set_flight(false)
+	health.start_over(wish)
+	advance(0.)
+
+# What the title card says over the name of the room.
+func greeting() -> String:
+	var at := health.order.find(health.level)
+	if at < 0:
+		return Places.SIGNS[health.level]
+	return "Day %d" % health.day if at == 0 and health.day > 1 else "Trip "+["one","two","three","four"][at]
 
 # Two jellies go by their colours. Everybody else goes by what they are.
 func name_tag(meter: HeartMeter, i: int) -> void:
@@ -807,7 +828,7 @@ func name_tag(meter: HeartMeter, i: int) -> void:
 # Each room has its own ambient colour, haze and grade, so no two trips share a mood.
 func set_air() -> void:
 	var air := camera.environment
-	var mood: Dictionary = AIR.get(health.level,AIR[1])
+	var mood: Dictionary = Places.ALL[health.place()].air
 	if health.level in [3,4]:
 		air.sky = vault.sky
 	elif health.level == Health.SHOP:
@@ -848,18 +869,18 @@ func show_respawn() -> void:
 		fade = smoothstep(.82,.99,death_progress)
 		tint = MORNING
 	else:
-		for gate in [portal,treasure,curse,back_gate]:
-			if gate.visible and absf(camera.position.x-gate.position.x) < gate.width and not (gate==curse and locked_curse()):
+		for gate in [portal,left_gate,right_gate,back_gate]:
+			if gate.visible and absf(camera.position.x-gate.position.x) < gate.width and gate != locked_gate():
 				var close := 1.-smoothstep(.55,1.22,camera.position.z-gate.position.z)
 				if close > fade:
 					fade = close
-					tint = passage_to(gate.destination)
+					tint = passage_to(gate.place)
 	vignette.set_shader_parameter("gate",fade)
 	vignette.set_shader_parameter("gate_tint",Vector3(tint.r,tint.g,tint.b))
 
 # The light you walk through is the light of the room on the other side.
-func passage_to(level: int) -> Color:
-	return (Trim.ROOMS[level] as Color).lerp(Color.WHITE,.18)
+func passage_to(place: int) -> Color:
+	return (Places.ALL[place].ink as Color).lerp(Color.WHITE,.18)
 
 func lose_jelly(second: bool) -> void:
 	var actor := twin if second else jelly
@@ -1045,7 +1066,7 @@ func advance(dt: float) -> void:
 		effect.set_shader_parameter("kind",health.active_effect)
 		effect.set_shader_parameter("blend",health.mix_seed)
 	show_respawn()
-	for gate in [portal,treasure,curse]:
+	for gate in [portal,left_gate,right_gate]:
 		gate.place_caption(camera,bonus_label.get_rect() if bonus_label.visible else Rect2())
 		if title.covers(gate.caption.get_rect()):
 			gate.caption.hide()
@@ -1083,30 +1104,31 @@ func advance(dt: float) -> void:
 	sight.advance(dt,not health.depleted() and alarm >= 0.,head,maxf(0.,alarm),not sun.active)
 	update_hint()
 
+# In front of a door the hint says where it goes. From further away it names the one that leads on.
+func way_out() -> String:
+	if health.level == Health.ECLIPSE:
+		return "Walk into the next morning"
+	if health.level == Health.SHOP:
+		return "Left portal   ·   "+name_of(health.back())
+	if health.level in [3,4]:
+		if not health.rewarded():
+			return "Walk to the chest" if health.level == 3 else "Walk to the crystal"
+		return "Return to "+name_of(health.back())
+	for gate in [left_gate,right_gate]:
+		if gate.visible and camera.position.x*signf(gate.position.x) > .78:
+			if gate == locked_gate():
+				return "You need 2 hearts"
+			var words: String = Places.sign_of(gate.place)
+			return words+" room" if gate.destination in [3,4] else ("Back to "+words if gate.destination == health.back() else words)
+	var next: String = Places.sign_of(health.place(health.onward()))
+	if camera.position.z < spawn.z+3.:
+		return next
+	return "Straight ahead   ·   "+next
+
 func update_hint() -> void:
 	var state := "again"
 	if health.portal_open:
-		state = "Return to Glasshouse"
-		if health.level == 1:
-			state = "Walk through a portal"
-			if camera.position.x > .78:
-				state = "You need 2 hearts" if locked_curse() else "Cursed room"
-			elif camera.position.x < -.78:
-				state = "Treasure room"
-			elif camera.position.z < spawn.z+3.:
-				state = "Moon Court"
-		elif health.level == 2:
-			state = "Left   ·   Shop      Right   ·   Ember Forge"
-		elif health.level == Health.SHOP:
-			state = "Left portal   ·   Moon Court"
-		elif health.level == Health.FORGE:
-			state = "Right portal   ·   Sunken Temple"
-		elif health.level == Health.TEMPLE:
-			state = "Right portal   ·   Boss"
-		elif health.level == Health.ECLIPSE:
-			state = "Walk into the next morning"
-		elif health.level in [3,4] and not health.rewarded():
-			state = "Walk to the chest" if health.level == 3 else "Walk to the crystal"
+		state = way_out()
 	elif health.depleted():
 		state = "flight"
 	elif warning_motion.phase == Motion.Phase.WARNING:
@@ -1128,7 +1150,7 @@ func update_hint() -> void:
 	elif sun.active:
 		state = "return" if first and sun.elapsed>.35 and sun.elapsed<1.53 else "flight"
 	elif back_gate.visible and first:
-		state = "Aim and throw   ·   Left portal returns to "+(Trim.ROOM_NAMES[back_gate.destination] as String)
+		state = "Aim and throw   ·   Left portal returns to "+name_of(back_gate.destination)
 	elif first:
 		state = "start"
 	elif not sun.out_hit and not sun.back_hit:
