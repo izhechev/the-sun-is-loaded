@@ -30,6 +30,9 @@ func _ready() -> void:
 	resume.pressed.connect(set_paused.bind(false))
 	exit = button("Save & Exit",Rect2(76,280,300,48),false)
 	exit.pressed.connect(save_and_exit)
+	exit.pressed.connect(func() -> void: get_parent().foley.play("press"))
+	for item in [resume,exit]:
+		item.mouse_entered.connect(func() -> void: if not item.disabled: get_parent().foley.play("hover"))
 
 func button(words: String, place: Rect2, bright: bool) -> Button:
 	var item := Button.new()
@@ -97,6 +100,7 @@ func _input(event: InputEvent) -> void:
 func set_paused(value: bool) -> void:
 	get_tree().paused = value
 	visible = value
+	get_parent().foley.play("pause" if value else "resume")
 	if value:
 		exit.disabled = get_parent().health.player <= 0
 		exit.text = "Run ended" if exit.disabled else "Save & Exit"

@@ -22,6 +22,7 @@ var bank := 0.
 
 func _init() -> void:
 	nerves = Nerves.new(7)
+	cues = ["kindle"]
 
 func oval(parent: Node3D, at: Vector3, dims: Vector3, color: String, glow := 0.) -> MeshInstance3D:
 	var part := Shapes.ball(parent,at,1.,color)
@@ -180,6 +181,7 @@ func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 		line.aim_at(origin,locked,.56)
 		missile.show()
 		marked.emit()
+		made.emit("kindle")
 	var before := clock
 	clock += dt
 	if clock < WINDUP:
@@ -191,6 +193,7 @@ func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 	if before < WINDUP:
 		kick = 1.
 		fired.emit()
+		made.emit("fireball")
 		line.hide()
 	var start := missile.position
 	missile.scale = Vector3.ONE
@@ -200,4 +203,5 @@ func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 	if hit or clock >= WINDUP+FLIGHT:
 		missile.hide()
 		recovery = 1.36
+		made.emit("scorch" if hit else "fizzle")
 		resolved.emit(hit)

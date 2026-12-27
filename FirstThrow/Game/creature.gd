@@ -3,6 +3,7 @@ extends Node3D
 # Each has its own attacks and timing. `turn` in advance() says whether it may start a new attack now.
 signal marked
 signal fired
+signal made(sound: String)
 signal resolved(hit: bool)
 
 const Shapes = preload("res://shapes.gd")
@@ -22,6 +23,7 @@ var clock := 0.       # time in the current attack
 var hurt := 0.        # time left to feel the last hit
 var fallen := 0.      # 0 to 1 while it falls apart
 var shoves := false   # its last attack was its own body, so it pushes you back
+var cues: Array[String] = []   # the sounds of an attack that is on its way; they stop when it falls
 
 # Step on stage. `living` is false in a room that is already cleared.
 func enter(at: Vector3, living: bool, single := true) -> void:

@@ -1,6 +1,7 @@
 extends Node3D
 const Goods := preload("res://goods.gd")
 const Health := preload("res://health.gd")
+const RELEASE := .47   # when it comes flying out
 var trip := 1
 var kind := 0
 var origin: Vector3
@@ -48,7 +49,7 @@ func setup(level: int, type: int, at: Vector3, to: Vector3, pill_name: String) -
 
 func advance(dt: float, viewer: Vector3, walked: bool) -> bool:
 	age += dt
-	var t := smoothstep(.47,1.04,age)
+	var t := smoothstep(RELEASE,1.04,age)
 	position = origin.lerp(landing,t)
 	item.position.y = sin(t*PI)*.74 + t*(1.17+.045*sin(1.9*age))
 	# A slow, full turn, so every side gets seen.

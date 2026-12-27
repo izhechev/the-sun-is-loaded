@@ -1,0 +1,126 @@
+extends Node
+signal heard(sound: String)
+# Everything you hear besides throws, hits and deaths: what you find, open, buy, use and walk on, and what the monsters throw at you.
+# The files come from the scripts in Audio. Each has its loudness here, so that a chest is an event and a step is hardly there.
+# For each sound: volume in dB, how far its pitch may wander in semitones, how many versions of it there are, and its file if that has another name.
+const SOUNDS := {
+	"coin":[-8.,.15,5], "heart":[-6.7,.2,1], "flare":[-11.8,.2,1], "shield":[-9.4,.2,1], "pill":[-15.,.4,1], "appear":[-25.,.8,1],
+	"chest":[-6.9,0.,1], "crystal":[-7.2,0.,1], "pulse":[-9.4,.2,1],
+	"portal":[-20.,.3,1], "gate":[-19.,.5,1], "prick":[-12.,.4,1], "morning":[-13.5,0.,1],
+	"room_1":[-20.,0.,1], "room_2":[-16.6,0.,1], "room_3":[-18.,0.,1], "room_4":[-17.4,0.,1],
+	"room_5":[-9.,0.,1], "room_6":[-17.8,0.,1], "room_7":[-11.4,0.,1], "room_8":[-12.6,0.,1],
+	"eclipse":[-9.,0.,1], "second":[-13.4,.2,1], "thaw":[-19.,.2,1], "nova":[-4.8,0.,1], "deny":[-13.,.2,1],
+	"trip_good":[-13.3,.2,1], "trip_bad":[-12.7,.2,1], "sober":[-17.7,0.,1], "block":[-1.3,.3,1], "dodge":[-24.,1.,1],
+	"kindle":[-17.3,.4,1], "fireball":[-20.,.6,1], "scorch":[-10.4,.6,1], "fizzle":[-18.,.8,1,"scorch"],
+	"blow":[-20.,.4,1], "bubble":[-16.6,.6,1], "pop":[-6.7,1.,1],
+	"claws":[-11.,.6,1], "smash":[-10.,.4,1], "splash":[-15.5,.6,1],
+	"comet":[-6.4,.6,1], "impact":[-11.,.8,1,"comet"], "bite":[-3.3,.4,1],
+	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4],
+	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
+	"pause":[-20.6,0.,1], "resume":[-21.7,0.,1], "hover":[-19.,.5,1], "press":[-13.3,.3,1]}
+const ALWAYS := ["pause","resume","hover","press"]   # these play while the game stands still
+const FLOORS := {6:"step_wood",7:"step_wet"}         # every other room is paved with stone
+const STRIDE := .72
+const RUN := 1.1                                     # coins you take this close together climb
+const GAP := .05                                     # the same sound twice within this time is one sound
+
+var players := {}
+var latest := {}        # the version that played last, so it is not the next one again
+var rest := {}          # seconds until a sound may play again
+var waiting: Array[Dictionary] = []
+var streak := 0
+var since_coin := 9.
+var next_coin := 0.
+var stride := 0.
+var rng := RandomNumberGenerator.new()   # its own dice, so a sound never changes what happens in the game
+
+func _init() -> void:
+	name = "Foley"
+	rng.randomize()
+	for sound in SOUNDS:
+		var entry: Array = SOUNDS[sound]
+		var file: String = entry[3] if entry.size() > 3 else sound
+		players[sound] = []
+		for i in entry[2]:
+			var player := AudioStreamPlayer.new()
+			player.name = "%s %d" % [sound,i+1]
+			player.stream = load("res://art/foley/%s.wav" % (file if entry[2] == 1 else "%s_%d" % [file,i+1]))
+			player.volume_db = entry[0]
+			player.max_polyphony = 3
+			if sound in ALWAYS:
+				player.process_mode = Node.PROCESS_MODE_ALWAYS
+			players[sound].append(player)
+			add_child(player)
+
+func play(sound: String, pitch := 1., wait := 0., version := -1) -> void:
+	if wait > 0.:
+		waiting.append({"sound":sound,"pitch":pitch,"left":wait,"version":version})
+		return
+	if version < 0:
+		if rest.get(sound,0.) > 0.:
+			return
+		rest[sound] = GAP
+		version = rng.randi_range(0,players[sound].size()-1)
+		if version == latest.get(sound,-1):
+			version = (version+1)%players[sound].size()
+	latest[sound] = version
+	var player: AudioStreamPlayer = players[sound][version]
+	var wander: float = SOUNDS[sound][1]
+	player.pitch_scale = pitch*pow(2.,rng.randf_range(-wander,wander)/12.)
+	player.play()
+	heard.emit(sound)
+
+func playing(sound: String) -> bool:
+	return players[sound].any(func(player: AudioStreamPlayer) -> bool: return player.playing)
+
+# Its reason is gone, so it stops.
+func hush(sounds: Array) -> void:
+	for sound in sounds:
+		for player in players[sound]:
+			player.stop()
+	waiting = waiting.filter(func(cue: Dictionary) -> bool: return not cue.sound in sounds)
+
+func advance(dt: float) -> void:
+	since_coin += dt
+	next_coin = maxf(0.,next_coin-dt)
+	for sound in rest:
+		rest[sound] = maxf(0.,rest[sound]-dt)
+	for cue in waiting.duplicate():
+		cue.left -= dt
+		if cue.left <= 0.:
+			waiting.erase(cue)
+			play(cue.sound,cue.pitch,0.,cue.version)
+
+# The five kinds of things on the floor, by number (health.gd).
+func take(kind: int) -> void:
+	if kind == 0:
+		coin()
+	else:
+		play(["","heart","flare","shield","pill"][kind])
+
+# Several coins at once fall into your hand one after another, each a little higher than the last, and never in step.
+func coin() -> void:
+	streak = streak+1 if since_coin < RUN else 0
+	since_coin = 0.
+	play("coin",1.,next_coin,mini(streak,4))
+	next_coin += rng.randf_range(.078,.130)
+
+func walk(distance: float, room: int) -> void:
+	stride += distance
+	if stride >= STRIDE:
+		stride = fmod(stride,STRIDE)
+		play(FLOORS.get(room,"step_marble"))
+
+# The first step after a stop comes early.
+func stand() -> void:
+	stride = STRIDE*.6
+
+# Through the light, and a moment later the room says who it is. A room you know keeps quiet.
+func arrive(room: int, known: bool, fresh: bool) -> void:
+	stand()
+	if fresh:
+		play("morning")
+		return
+	play("gate")
+	if not known:
+		play("room_%d" % room,1.,.26)

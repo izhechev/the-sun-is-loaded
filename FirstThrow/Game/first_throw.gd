@@ -67,6 +67,8 @@ var blue_time := 2.
 var respawn_age := 2.
 var passage := MORNING
 var title := preload("res://title_card.gd").new()
+var foley := preload("res://foley.gd").new()
+var arrival := ""   # what you are about to hear: a new morning, or the other side of a portal
 var jelly := Jelly.new()
 var sun := Sun.new()
 var wings: Array[Sun] = []
@@ -174,13 +176,16 @@ func _ready() -> void:
 	setup_ui()
 	add_child(preload("res://clarity.gd").new())
 	add_child(preload("res://pause_menu.gd").new(sight))
+	add_child(foley)
 	setup_sound()
 	var alarm := sound(preload("res://art/foley/warning.wav"),-13)
 	var whoosh := sound(preload("res://art/foley/rush.wav"),-12)
 	for creature in [moth,crab,squid,umbra]:
 		creature.marked.connect(alarm.play)
-		creature.fired.connect(whoosh.play)
+		creature.made.connect(foley.play)
 		creature.resolved.connect(on_attack.bind(creature))
+	umbra.fired.connect(whoosh.play)
+	vault.beat.connect(foley.play.bind("pulse"))
 	var roar := sound(preload("res://art/foley/umbra_roar.wav"),-7)
 	umbra.woke.connect(roar.play)
 	umbra.shed.connect(func(_at: Vector3) -> void: roar.play())
@@ -277,6 +282,7 @@ func on_health_changed(player_count: int, jelly_count: int) -> void:
 				last_down = i
 				spoils(foe.center(),i)
 				foe.defeat()
+				foley.hush(foe.cues)
 				breath = maxf(breath,1.)
 				if not health.depleted():
 					jelly_death_sound.pitch_scale = 1.
@@ -354,13 +360,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if shop.visible and event.keycode in [KEY_UP,KEY_DOWN,KEY_E,KEY_ENTER]:
 			if shop.handle(event.keycode,health):
-				bell.play()
+				foley.play("buy")
+				# What you bought lands in your hand right after the bell.
+				foley.play(["heart","shield","flare","pill"][mini(shop.selection,3)],1.,.42)
 				player_hearts.display(health.player)
 				update_tally()
+			else:
+				foley.play("browse" if event.keycode in [KEY_UP,KEY_DOWN] else "deny")
 		elif event.keycode == KEY_R or event.physical_keycode == KEY_R:
 			use_power()
 		elif event.keycode == KEY_Q or event.physical_keycode == KEY_Q:
-			health.use_pill()
+			if health.use_pill():
+				foley.play("trip_good" if health.good else "trip_bad")
+			else:
+				foley.play("deny")
 			update_tally()
 		elif health.player > 0 and (event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE):
 			footwork.request_jump()
@@ -431,11 +444,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func use_power() -> void:
 	if not health.activate():
+		foley.play("deny")
 		return
-	launch_sound.play()
+	foley.play("nova" if health.power == Health.Power.NOVA else "eclipse")
 	if health.power == Health.Power.NOVA:
 		on_boop(false,false,true)
 		on_boop(false,true,true)
+	else:
+		for creature in [moth,crab,squid,umbra]:
+			foley.hush(creature.cues)
 	update_tally()
 
 func on_boop(returning: bool, second := false, nova := false) -> void:
@@ -499,6 +516,7 @@ func on_lunge(connected: bool, second := false) -> void:
 		if health.bonus == Health.SHIELD:
 			health.bonus = 0
 			update_tally()
+			foley.play("block")
 			feedback = "Blocked!"
 			feedback_left = .7
 			nerves_of(second).seethe(.8)
@@ -514,6 +532,9 @@ func on_lunge(connected: bool, second := false) -> void:
 	else:
 		feedback = "Dodged!"
 		nerves_of(second).seethe(.7)
+		# Fire, water and bubbles make their own noise when they miss.
+		if foe == null or foe == umbra:
+			foley.play("dodge")
 	feedback_left = .66
 
 func nerves_of(second := false) -> RefCounted:
@@ -606,6 +627,7 @@ func make_pickup(kind: int, at: Vector3, landing: Vector3) -> void:
 func reward() -> void:
 	if not health.claim():
 		return
+	foley.play("chest" if health.level == 3 else "crystal")
 	var start := Vector3(0,1.42,2.42)
 	for i in 5:
 		var kind := 0
@@ -620,13 +642,23 @@ func reward() -> void:
 func pickups(dt: float, walked: bool) -> void:
 	for i in range(loot.size()-1,-1,-1):
 		var pick := loot[i]
-		if pick.visible and pick.advance(dt,camera.position,walked) and health.take(pick.kind):
+		if not pick.visible:
+			continue
+		var hidden := pick.age < Drop.RELEASE
+		var reached := pick.advance(dt,camera.position,walked)
+		if hidden and pick.age >= Drop.RELEASE:
+			foley.play("appear")
+		if reached and health.take(pick.kind):
+			foley.take(pick.kind)
 			player_hearts.display(health.player)
 			update_tally()
 			loot.remove_at(i)
 			pick.queue_free()
 
 func open_paths() -> void:
+	# In a room that was already cleared they stand open when you walk in.
+	if arrival.is_empty() and respawn_age > .1:
+		foley.play("portal")
 	if health.level == 1:
 		portal.open_at(Vector3(0,0,spawn.z),2,true,"Moon Court")
 		treasure.open_at(Vector3(-1.54,0,spawn.z),3,true,"Treasure")
@@ -660,7 +692,10 @@ func travel(dt: float, walked: bool) -> void:
 		if not gate.visible:
 			continue
 		if gate.advance(dt,camera.position) and walked:
+			var hearts := health.player
 			health.enter_portal(gate.destination)
+			if health.player < hearts:
+				foley.play("prick",1.,.12)
 			return
 
 func locked_curse() -> bool:
@@ -668,6 +703,7 @@ func locked_curse() -> bool:
 
 func start_round(fresh_run: bool) -> void:
 	passage = MORNING if fresh_run else passage_to(health.level)
+	arrival = "morning" if fresh_run else "portal"
 	death_length = 0.
 	death_progress = 0.
 	for pick in loot:
@@ -691,6 +727,7 @@ func start_round(fresh_run: bool) -> void:
 	calm = health.level == 1
 	for creature in [moth,crab,squid,umbra]:
 		creature.leave()
+		foley.hush(creature.cues)
 	umbra.stage = 0
 	for i in 2:
 		var foe := beast(i)
@@ -920,10 +957,16 @@ func girth_of(i: int) -> Vector3:
 	return foe.radii() if foe else (twin if i else jelly).body_radii()
 
 func step(dt: float) -> void:
+	foley.advance(dt)
+	if arrival:
+		foley.arrive(health.level,title.quiet,arrival == "morning")
+		arrival = ""
 	var seconds := ceili(health.freeze)
 	var frozen := health.freeze > 0.
 	health.freeze = maxf(0.,health.freeze-dt)
 	health.blast = maxf(0.,health.blast-dt)
+	if frozen and seconds != ceili(health.freeze):
+		foley.play("second" if health.freeze > 0. else "thaw")
 	var fighting := not calm and (beast(0) != null or beast(1) != null) or motion.phase != Motion.Phase.IDLE or other.phase != Motion.Phase.IDLE
 	if health.tick_bonus(dt,fighting) or seconds != ceili(health.freeze):
 		update_tally()
@@ -936,6 +979,10 @@ func step(dt: float) -> void:
 	var previous := camera.position
 	move_player(dt)
 	var walked := previous.x != camera.position.x or previous.z != camera.position.z
+	if not walked:
+		foley.stand()
+	elif not footwork.airborne and footwork.push_time >= Footwork.BUMP_DURATION:
+		foley.walk(Vector2(camera.position.x-previous.x,camera.position.z-previous.z).length(),health.level)
 	if health.level in [3,4]:
 		if walked and camera.position.z <= 4.12 and absf(camera.position.x)<1.12:
 			reward()
@@ -988,6 +1035,8 @@ func advance(dt: float) -> void:
 				wing.draw_tail()
 	else:
 		sun.position = hand
+	if lens.visible and health.active_effect < 0 and arrival.is_empty() and respawn_age > .1:
+		foley.play("sober")
 	lens.visible = health.active_effect >= 0
 	if lens.visible:
 		var elapsed := health.effect_age

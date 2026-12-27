@@ -22,6 +22,7 @@ var roam := 0.
 
 func _init() -> void:
 	nerves = Nerves.new(12)
+	cues = ["blow"]
 
 func _ready() -> void:
 	add_child(body)
@@ -161,6 +162,7 @@ func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 		bubble.position = origin
 		bubble.show()
 		marked.emit()
+		made.emit("blow")
 	var before := clock
 	clock += dt
 	if clock < WINDUP:
@@ -169,6 +171,7 @@ func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 		return
 	if before < WINDUP:
 		fired.emit()
+		made.emit("bubble")
 		line.hide()
 	var start := bubble.position
 	bubble.scale = Vector3.ONE
@@ -178,6 +181,7 @@ func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 	if hit or clock >= WINDUP+FLIGHT:
 		cancel()
 		delay = PAUSE
+		made.emit("pop")
 		resolved.emit(hit)
 
 func instruction(_viewer: Vector3) -> String:

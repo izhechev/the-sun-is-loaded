@@ -31,7 +31,7 @@ Four rooms hold a fight: the Glasshouse, Moon Court, Ember Forge and the Sunken 
 | **Coral crab** | Raises its claws and sends a wave across the floor | Wait for **Jump!** and press **Space** | Sunken Temple, now and then the lake shore at Moon Court |
 | **Lantern squid** | Marks the spot where you stand and fires a bubble there | Move sideways with **A** or **D** | Sunken Temple, the lake at Moon Court |
 
-Aim at the moth's body, between the wings. In a pair, only one monster attacks at a time.
+Aim at the moth's body, between the wings. In a pair, only one monster attacks at a time. You can hear what is coming: fire crackles, bubbles gurgle and claws clack before they get to you.
 
 ![The same jelly in pink, blue, molten black and sea green](pictures/jellies.jpg)
 
@@ -203,6 +203,20 @@ pip install numba scipy scikit-image fast-simplification xatlas opencv-python-he
 
 The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd).
 
-The sounds of hits, deaths and the boss come from the scripts in [Audio](Audio), which need nothing but Python.
+Almost every sound comes from a script in [Audio](Audio), and the scripts need nothing but Python. Run one to make all of its sounds again, or name the ones you want: `python3 Audio/finds.py coins chest`.
+
+| Script | What it makes |
+| --- | --- |
+| `foley.py` | Jumping, landing and the warning before an attack |
+| `finds.py` | Coins, hearts, items, the chest and the crystal |
+| `gates.py` | Portals, one figure for each room and the morning |
+| `powers.py` | Powers, pills and the shield |
+| `attacks.py` | Fireballs, bubbles, waves, comets and teeth |
+| `steps.py` | Your steps on stone, wood and wet mosaic |
+| `menus.py` | The shop and the pause menu |
+| `hits.py`, `deaths.py` | Hits and deaths |
+| `umbra.py` | The boss's voice |
+
+Coins, latches, clicks and steps start from real recordings: [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) by Kenney, both free of any conditions (CC0). [foley.gd](Game/foley.gd) decides when each sound plays and how loud it is.
 
 The lettering is [Fraunces](https://github.com/undercasetype/Fraunces) and [Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font License. The licenses are in `Game/art/type`.

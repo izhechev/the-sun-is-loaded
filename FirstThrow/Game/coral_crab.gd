@@ -19,6 +19,7 @@ var gait := 0.
 
 func _init() -> void:
 	nerves = Nerves.new(11)
+	cues = ["claws","smash"]
 
 func _ready() -> void:
 	add_child(body)
@@ -139,17 +140,20 @@ func advance(dt: float, viewer: Vector3, height: float, turn: bool) -> void:
 			return
 		striking = true
 		marked.emit()
+		made.emit("claws")
 	var before := clock
 	clock += dt
 	if clock < WINDUP:
 		return
 	if before < WINDUP:
 		fired.emit()
+		made.emit("smash")
 	wave.show()
 	wave.position = Vector3(0,0,1.18+(clock-WINDUP)*SPEED)
 	if wave.position.z >= viewer.z-.16:
 		cancel()
 		delay = PAUSE
+		made.emit("splash")
 		resolved.emit(height < .34)
 
 func wave_eta(viewer: Vector3) -> float:

@@ -402,6 +402,8 @@ func advance(dt: float, viewer: Vector3, height: float, _turn: bool) -> void:
 				clock = 0.
 				fired.emit()
 		Act.BITE:
+			if clock >= BITE_TIME*.86 and clock-dt < BITE_TIME*.86:
+				made.emit("bite")
 			if clock >= BITE_TIME:
 				lane.hide()
 				rest()
@@ -463,6 +465,7 @@ func fly(shot: Dictionary, dt: float, viewer: Vector3) -> void:
 	if hit or shot.clock >= COMET_UP+FLIGHT:
 		shot.clock = -1.
 		node.hide()
+		made.emit("comet" if hit else "impact")
 		land(hit)
 
 func trail(node: Node3D, back: Vector3) -> void:

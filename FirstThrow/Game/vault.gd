@@ -1,4 +1,5 @@
 extends Node3D
+signal beat
 # One rotunda, two moods: the Sun Vault in full light, and the same room eclipsed and overgrown.
 const Decor := preload("res://decor.gd")
 var lid: Node3D
@@ -111,6 +112,8 @@ func animate(dt: float, claimed: bool) -> void:
 	var stone := jewel.find_child("Stone",true,false) as Node3D
 	# A heartbeat: two quick knocks, then a rest.
 	var t := fposmod(age,1.25)
+	if cursed and open == 0. and t >= .11 and t-dt < .11:
+		beat.emit()
 	var knock := exp(-60.*pow(t-.12,2.))+.7*exp(-60.*pow(t-.38,2.))
 	stone.position = Vector3(0,1.70+.05*sin(age*1.6),2.42)
 	stone.rotation.y = .55*sin(age*.62)

@@ -185,9 +185,9 @@ func take(kind: int) -> bool:
 	bonus = kind
 	return true
 
-func use_pill() -> void:
+func use_pill() -> bool:
 	if pocket < 0 or player == 0 or active_effect >= 0:
-		return
+		return false
 	active_effect = pocket
 	pocket = -1
 	mix_seed = randf()
@@ -196,6 +196,7 @@ func use_pill() -> void:
 	clear_met = false
 	combat_time = 0.
 	effect_age = 0.
+	return true
 
 func speed() -> float:
 	if active_effect < 0:
