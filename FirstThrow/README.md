@@ -62,7 +62,7 @@ Two rooms on every floor hold a trap, never more. It can be any room with a figh
 | **Glasshouse** | The creeper | A flytrap rises from the pond, falls down beside you and sweeps across the floor | Wait for **Jump!** and press **Space** |
 | **Thorn Vault** | The thorns | Two rows of thorns shoot out of the floor between you and the crystal | Wait until they sink, then walk through |
 
-A trap takes turns with the monsters, so nothing else attacks while it is awake. Each hit costs one heart. A Shield stops it and Solar Eclipse freezes it. Clear the room and the trap sleeps for good. The thorns never take your last heart. They only push you back.
+A trap takes turns with the monsters, so nothing else attacks while it is awake. Each hit costs one heart. A Shield stops it. Solar Eclipse freezes it, and a frozen eye doesn't see you move. Clear the room and the trap sleeps for good. The thorns never take your last heart. They only push you back.
 
 ## Portals
 

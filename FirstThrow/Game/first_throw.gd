@@ -1035,6 +1035,8 @@ func direct(dt: float, frozen: bool) -> void:
 			var brain := other if i else motion
 			if brain.phase != Motion.Phase.SETTLE or may_strike(i):
 				brain.advance(dt,camera.position,footwork.height)
+	if trap:
+		trap.halt(frozen)
 	if trap and not frozen:
 		trap.advance(dt,camera.position,footwork.height,not calm and breath <= 0. and not striking(0) and not striking(1))
 		if trap.busy():
@@ -1224,7 +1226,7 @@ func update_hint() -> void:
 	elif health.depleted():
 		state = "flight"
 	elif trap and trap.busy() and not trap.struck and trap.words(camera.position):
-		state = "!"+trap.words(camera.position)
+		state = ("" if trap.held else "!")+trap.words(camera.position)
 	elif warning_motion.phase == Motion.Phase.WARNING:
 		state = "warning"
 	elif warning_motion.phase == Motion.Phase.LUNGE:

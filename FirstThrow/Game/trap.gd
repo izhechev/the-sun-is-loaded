@@ -15,6 +15,7 @@ var times := [0.,1.3,1.5,.8]   # how long each phase lasts; it rests until its t
 var wait := FIRST
 var armed := false
 var struck := false     # it has already touched you in this attack
+var held := false       # an eclipse has stopped it
 var look := 0           # the look of its room
 var crowded := false    # two monsters in the room instead of one
 var card := ""          # what the title card says about it
@@ -27,6 +28,7 @@ func arm(face: int, awake := true, pair := false) -> void:
 	crowded = pair
 	armed = awake
 	struck = false
+	held = false
 	wait = FIRST
 	dress()
 	show()
@@ -57,6 +59,12 @@ func go(next: Phase) -> void:
 	phase = next
 	clock = 0.
 	begin(next)
+
+# Time stands still for it, or runs again.
+func halt(frozen: bool) -> void:
+	if held and not frozen:
+		thaw()
+	held = frozen
 
 # `turn` says whether it may start now: nothing else is on its way to you.
 func advance(dt: float, viewer: Vector3, height: float, turn: bool) -> void:
@@ -116,6 +124,9 @@ func words(_viewer: Vector3) -> String:
 
 func wave_eta(_viewer: Vector3) -> float:
 	return -1.
+
+func thaw() -> void:
+	pass
 
 # How much of its light falls on you, from 0 to 1.
 func glare() -> float:

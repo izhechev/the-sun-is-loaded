@@ -362,6 +362,21 @@ func eye() -> void:
 		walk([],open)
 		step(.4)
 		game._unhandled_input(click()),2) == 0,"You may not even throw while it stares")
+	# An eclipse stops the eye too. Whatever you do in those three seconds, it didn't see.
+	check(loss(7,Vector2(0,5.75),func() -> void:
+		walk([],open)
+		step(.5)
+		check(game.trap.glare() > .5,"You don't see that you stand in its light")
+		h.freeze = 1.
+		step(.1)
+		check(game.hint.message.contains("You can move") and not game.hint.warning and game.trap.glare() == 0.,"The hint doesn't say that you may move now")
+		walk(["walk_left"],func() -> bool: return h.freeze <= .02,3.),2) == 0,"The eye saw you although it was frozen")
+	check(loss(7,Vector2(0,5.75),func() -> void:
+		walk([],open)
+		step(.3)
+		h.freeze = .5
+		step(.9)
+		walk(["walk_left"],func() -> bool: return false,.3),2) == 1,"After an eclipse the eye is blind")
 	step(2.)
 	check(game.trap.model.position.is_equal_approx(game.trap.SOCKET) or game.trap.model.position.distance_to(game.trap.SOCKET) < .1,"The eye doesn't go home")
 	check(game.trap.upper.rotation.x == 0. and not game.trap.ray.visible,"The eye doesn't shut")

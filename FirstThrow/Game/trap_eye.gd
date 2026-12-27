@@ -17,6 +17,7 @@ var paints := {}
 var ray: MeshInstance3D
 var light: OmniLight3D
 var mark := Vector3.ZERO  # where you stood when it opened
+var until := GRACE        # up to here it only takes in where you are
 var age := 0.
 var seen := 0.
 
@@ -56,15 +57,20 @@ func begin(next: Phase) -> void:
 		Phase.WARN:
 			made.emit("eye_wake")
 		Phase.STRIKE:
+			until = GRACE
 			made.emit("eye_stare")
 		Phase.HOME:
 			made.emit("eye_shut")
 
 func touches(viewer: Vector3, height: float, _dt: float) -> bool:
-	if clock < GRACE:
+	if clock < until:
 		mark = viewer
 		return false
 	return height > .05 or Vector2(viewer.x-mark.x,viewer.z-mark.z).length() > STILL
+
+# What you did while it was frozen, it didn't see.
+func thaw() -> void:
+	until = clock+GRACE
 
 func pose(dt: float, viewer: Vector3) -> void:
 	age += dt
@@ -104,10 +110,12 @@ func pose(dt: float, viewer: Vector3) -> void:
 	seen = open if phase == Phase.STRIKE else 0.
 
 func glare() -> float:
-	return seen
+	return 0. if held else seen
 
 func crest() -> Vector3:
 	return model.position+Vector3.UP*1.30
 
 func words(_viewer: Vector3) -> String:
+	if held:
+		return "It is frozen   ·   You can move"
 	return "Don't move!" if phase == Phase.STRIKE else "It is waking up   ·   Stand still"
