@@ -1221,7 +1221,8 @@ func update_hint() -> void:
 	var state := "again"
 	if health.portal_open:
 		state = way_out()
-		if trap and trap.words(camera.position):
+		# The thorns have something to say in a room without a fight.
+		if trap and trap.armed and trap.words(camera.position):
 			state = "!"+trap.words(camera.position)
 	elif health.depleted():
 		state = "flight"

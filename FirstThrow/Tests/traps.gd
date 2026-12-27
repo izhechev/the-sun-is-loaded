@@ -526,6 +526,7 @@ func mercy() -> void:
 		step(4.)
 		check(h.player == 3 and not trap.busy() and not trap.armed,"The %s goes on without monsters" % NAMES[room])
 		check(h.portal_open,"The doors stay shut behind the %s" % NAMES[room])
+		quiet(room)
 		step(12.)
 		check(trap.phase == Trap.Phase.REST,"The %s wakes up in an empty room" % NAMES[room])
 		# When you come back it is still there, and still quiet.
@@ -542,12 +543,27 @@ func mercy() -> void:
 		check(h.player == 0,"The %s spares your last heart" % NAMES[room])
 		step(2.5)
 		check(h.player == 3 and h.level == h.order[0] and game.trap == null and not trap.visible,"After the %s no new run begins" % NAMES[room])
+	# The same for the eye, which has nothing to say either once everybody is gone.
+	enter(7,2)
+	wake(Vector2(0,5.75))
+	walk([],func() -> bool: return game.trap.phase == Trap.Phase.STRIKE)
+	step(.4)
+	h.wound(99)
+	h.wound(99,true)
+	step(4.)
+	check(h.portal_open and not game.trap.armed and not game.trap.busy(),"The eye goes on without monsters")
+	quiet(7)
 	# A hit makes them laugh.
 	enter(2,0)
 	wake(Vector2(0,5.75))
 	walk([],func() -> bool: return h.player == 2)
 	check(game.jelly.nerves.laugh > .5,"Nobody laughs")
 	check(game.feedback == "Hit!","The screen doesn't say what happened")
+
+# The room is won: from now on the hint talks about the doors.
+func quiet(room: int) -> void:
+	check(game.hint.visible and not game.hint.warning and game.hint.message == game.way_out(),
+		"The room is won and the hint still says \"%s\" in the room of the %s" % [game.hint.message,NAMES[room]])
 
 # You hear every trap wake up, strike and go home, each time in the same order.
 func voices() -> void:
