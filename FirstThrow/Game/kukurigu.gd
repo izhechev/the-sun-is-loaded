@@ -611,7 +611,7 @@ func instruction(viewer: Vector3) -> String:
 			for dart in darts:
 				if dart.beam.visible and off(chest,dart) < TOUCH:
 					return "!Out of the red beam!"
-			return "Turn around, again and again"
+			return "They aim ahead of you   ·   Turn around"
 		Act.VANE:
 			return "The arrow comes around   ·   Jump over it"
 	return "Aim for Kukurigu" if age > ARRIVAL-.4 else ""
