@@ -139,12 +139,12 @@ def keeper(r):
     r.node('Keeper', (.64, 0, 1.02))
     r.node('Head', (0, 2.04, .08), 'Keeper')
     b = turned_('Cloth', [(.50, .62), (.66, .92), (.64, 1.22), (.44, 1.46), (.20, 1.56)], two('#6a34a4', hood, .7, 1.3), 34).size(1.06, 1, .74)
-    b += ring('Cloth', .27, .115, '#a468e0', 34, 12).size(1.1, 1.1, .95).turn(x=.18).move(0, 1.50, .03)
-    b += bun('Cloth', .72, .66, .16, GREEN, .8, 8).turn(x=-.05).move(0, 1.00, .415)
-    for x in (-.26, .26):
-        b += sausage('Cloth', [(x, 1.26, .42), (x*.98, 1.42, .30), (x*.8, 1.52, .08)], .050, GREEN, 9, 8)+ball('Gilt', .042, .042, .03, GOLD, 12, 7).move(x, 1.24, .475)
-    for k in range(-2, 3):
-        b += ball('Gilt', .026, .075-.008*abs(k), .018, GOLD, 9, 6).move(0, .075, 0).turn(z=-k*.62).move(0, 1.0, .505)
+    # A plain hoodie: the hood lies in a fat roll round his neck and meets in front, with two cords.
+    b += ball('Cloth', .46, .30, .24, hood, 26, 16).move(0, 1.56, -.30)
+    for s in (-1, 1):
+        b += sausage('Cloth', smooth_path([(s*.12, 1.66, -.30), (s*.40, 1.60, -.10), (s*.39, 1.50, .16), (s*.20, 1.36, .39), (s*.02, 1.27, .475)], 16), np.interp(np.linspace(0, 1, 17), [0, .5, 1], [.12, .135, .085]), '#a468e0', 14)
+        b += ring('Gilt', .032, .012, GOLD, 14, 6).turn(x=1.25).move(s*.150, 1.372, .515)
+        b += sausage('Cloth', smooth_path([(s*.150, 1.372, .500), (s*.158, 1.340, .555), (s*.166, 1.270, .580), (s*.166, 1.215, .585)], 10), .021, CREAM, 9, 8)+ball('Cloth', .036, .044, .036, CREAM, 12, 8).move(s*.166, 1.190, .586)
     for s in (-1, 1):
         b += sausage('Cloth', smooth_path([(s*.50, 1.32, .0), (s*.80, 1.16, .16), (s*.74, 1.15, .46), (s*.44, 1.17, .64)], 12), np.linspace(.200, .155, 13), hood, 14)+ring('Cloth', .135, .055, '#a468e0', 22, 9).turn(z=pi/2).turn(y=s*.60).move(s*.43, 1.17, .640)
         palm = ball('Skin', .135, .085, .125, skin, 18, 11).move(s*.285, 1.160, .70)
