@@ -161,15 +161,16 @@ func fights() -> void:
 		shoot(Vector3(0,3.6,.9))
 		var overlap := 0
 		var landed := {}
+		var last := []
 		for i in 60*(18+12*who.size()):
 			h.player = 3
-			var before: Array = game.patience.duplicate()
 			game.advance(DT)
 			var busy := range(who.size()).filter(func(k): return game.beast(k).busy() if game.beast(k) else game.brains[k].charging())
 			overlap += 1 if busy.size() > 1 else 0
-			for k in who.size():
-				if game.patience[k] < before[k]:
+			for k in busy:
+				if k not in last:
 					landed[k] = landed.get(k,0)+1
+			last = busy
 		check(overlap == 0,label+"never two attacks at once")
 		check(landed.size() == who.size() and landed.values().max() <= landed.values().min()*2+1,label+"everybody attacks, and nobody much more than the others")
 		h.player = 3

@@ -159,11 +159,11 @@ func monsters() -> void:
 	start(4,{Items.CACTUS:2})
 	game.on_lunge(true,1)
 	check(h.player == 2 and h.foes == [5,1],"Two cactuses: whoever hits you loses four")
-	start(17,{Items.PRISM:1})
+	start(36,{Items.PRISM:1})
 	game.on_boop(false,0)
 	var hurt: int = h.foes.filter(func(left): return left == 1).size()
 	check(h.foes[0] == 1 and hurt == 2,"A prism passes the hit on to one other")
-	start(17,{Items.PRISM:9})
+	start(36,{Items.PRISM:9})
 	game.on_boop(false,0)
 	check(h.foes == [1,1,1,1],"Nine of them reach everybody")
 	start(4,{Items.CHILI:2})
@@ -192,11 +192,11 @@ func monsters() -> void:
 	var clock: float = game.crab.clock
 	game.advance(5.8)
 	check(game.crab.clock == clock and h.player == 3,"Three ice cubes stop an attack for six seconds")
-	start(20,{Items.NOVA:3,Items.FREEZE:2})
+	start(41,{Items.NOVA:3,Items.FREEZE:2})
 	press(KEY_F)
 	press(KEY_F)
 	check(h.foes.max() == 0 and h.charges(Items.NOVA) == 2,"One supernova is enough for four small ones, and none goes to waste")
-	start(17,{Items.FREEZE:2})
+	start(36,{Items.FREEZE:2})
 	press(KEY_R)
 	peace(.2)
 	press(KEY_R)
@@ -266,7 +266,7 @@ func shop() -> void:
 	await process_frame
 
 func saving() -> void:
-	start(17,{Items.PRISM:7,Items.SHIELD:2,Items.CORE:4,Items.NOVA:2})
+	start(36,{Items.PRISM:7,Items.SHIELD:2,Items.CORE:4,Items.NOVA:2})
 	h.used = {Items.NOVA:1}
 	h.pocket = [5,5,1]
 	h.sold = [1,1,3]

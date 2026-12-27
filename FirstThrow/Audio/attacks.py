@@ -1,6 +1,6 @@
 """What the monsters do to you, one sound per blow. Run with Python 3, no packages needed."""
-from umbra import rubble
-from studio import SHELL, Take, hump, render
+from umbra import bend, rubble
+from studio import BELL, SHELL, WOOD, Take, hump, note, render
 
 
 def kindle():
@@ -110,5 +110,177 @@ def bite():
     cue.keep("bite")
 
 
+def croak(cue, at, duration, level, rate, throat, last=.011):
+    """A throat that opens many times a second. Every time it rings for a moment, so many of them make a voice."""
+    t = 0.
+    while t < duration:
+        size = level*bend([(0., .25), (duration*.18, 1.), (duration*.80, .9), (duration, .15)], t)*cue.rng.uniform(.82, 1.)
+        for hz, gain in throat:
+            cue.ring(at+t, bend(hz, t), size*gain, last, .0012)
+        t += 1./bend(rate, t)*cue.rng.uniform(.95, 1.05)
+
+
+def flap(cue, at, level, low=140., high=1100.):
+    """One beat of a wing made of leather."""
+    cue.wash(at, .22, level*3.2, [(0., low)], [(0., high), (.22, high*.4)], [(0., 0.), (.035, 1.), (.09, .45), (.22, 0.)])
+    cue.tone(at, .14, level*.55, 118., 62., .02, .008, .035, .2)
+
+
+def toad_fill():
+    cue = Take(1.35, 421)
+    # Its throat fills for nine tenths of a second (pond_toad.gd), and the fuller it is the deeper it sounds.
+    croak(cue, 0., .92, .60, [(0., 58.), (.92, 27.)], (([(0., 430.), (.92, 210.)], 1.), ([(0., 820.), (.92, 470.)], .55), ([(0., 1650.), (.92, 1100.)], .20)))
+    cue.sing(0., .95, .30, [(0., 96.), (.95, 58.)], [(0., 0.), (.75, 1.), (.95, 0.)], .3, 6., (1., .5, .25))
+    cue.keep("toad_fill")
+
+
+def toad_leap():
+    cue = Take(.95, 422)
+    # A spring made of fat: the pitch runs up and wobbles, and the air goes with it.
+    cue.sing(0., .55, .80, [(0., 92.), (.10, 150.), (.55, 300.)], [(0., 0.), (.012, 1.), (.20, .55), (.55, 0.)], 1.3, 15., (1., .42, .18, .08))
+    cue.wash(0., .16, 1.8, [(0., 160.)], [(0., 2400.), (.16, 700.)], [(0., 0.), (.006, 1.), (.16, 0.)])
+    cue.sweep(.03, .75, .75, [(0., 420.), (.75, 2000.)], hump(.75, .20), .8)
+    cue.keep("toad_leap")
+
+
+def toad_fall():
+    cue = Take(1.0, 423)
+    # Something heavy comes down from very high up. It takes as long as the red curtain stands still.
+    cue.sing(0., .64, .34, [(0., 1180.), (.64, 430.)], [(0., 0.), (.08, .55), (.55, 1.), (.64, 0.)], .35, 7., (1., .12, .04))
+    cue.sweep(0., .70, 1.0, [(0., 2100.), (.62, 520.)], [(0., 0.), (.15, .3), (.58, 1.), (.70, 0.)], .8)
+    cue.keep("toad_fall")
+
+
+def toad_land():
+    cue = Take(1.6, 424)
+    # Belly first. A blow, a wet slap, and then the fat settles.
+    cue.tone(0., .60, 1.25, 104, 33, .05, .002, .17, .45)
+    cue.wash(0., .30, 2.6, [(0., 110.)], [(0., 3200.), (.05, 1500.), (.30, 500.)], [(0., 0.), (.004, 1.), (.07, .45), (.30, 0.)])
+    for i, at in enumerate((.17, .31, .44)):
+        cue.sing(at, .13, .34/(i+1), [(0., 128.), (.13, 82.)], hump(.13, .03), 0., 5., (1., .5, .2))
+    rubble(cue, .05, .60, 12, .06)
+    cue.keep("toad_land")
+
+
+def toad_hop():
+    cue = Take(.45, 425)
+    # A wet hand on stone, and what it has eaten.
+    cue.wash(0., .12, 2.0, [(0., 180.)], [(0., 2300.), (.12, 700.)], [(0., 0.), (.004, 1.), (.12, 0.)])
+    cue.tone(0., .22, .75, 122, 58, .03, .003, .06, .3)
+    cue.keep("toad_hop")
+
+
+def bat_scream():
+    cue = Take(1.15, 431)
+    # High, hoarse and a little too long: it lasts as long as the lane takes to light up (night_bat.gd).
+    path = [(0., 1500.), (.12, 2500.), (.55, 2250.), (.86, 1450.)]
+    loud = [(0., 0.), (.05, 1.), (.55, .85), (.86, 0.)]
+    cue.sing(0., .88, .34, path, loud, .85, 31., (1., .55, .30, .14))
+    cue.sing(.01, .86, .20, [(t, hz*1.335) for t, hz in path], loud, .85, 27., (1., .4, .2))
+    cue.sweep(0., .88, .75, [(0., 3000.), (.15, 5200.), (.86, 3300.)], loud, 1.2, .55, 33.)
+    cue.keep("bat_scream")
+
+
+def bat_dive():
+    cue = Take(1.0, 432)
+    # Folded wings through the air, right past your ear.
+    cue.sweep(0., .85, 1.6, [(0., 900.), (.38, 2300.), (.50, 1500.), (.85, 420.)], [(0., 0.), (.40, 1.), (.52, .6), (.85, 0.)], .8, .30, 26.)
+    cue.wash(.15, .55, 1.1, [(0., 90.)], [(0., 400.), (.27, 900.), (.55, 260.)], hump(.55, .28))
+    cue.keep("bat_dive")
+
+
+def bat_flap():
+    cue = Take(1.3, 433)
+    # Back home over your head: four heavy beats, each a little further away.
+    for i, at in enumerate((0., .27, .55, .84)):
+        flap(cue, at, .62*.78**i, 140.+18.*i, 1100.-130.*i)
+    cue.keep("bat_flap")
+
+
+def puffer_fill():
+    cue = Take(1.65, 441)
+    # Three gulps of air into a rubber skin (puffer.gd), and the skin squeaks higher every time.
+    for i in range(3):
+        at = .44*i
+        cue.sweep(at, .34, 1.1+.2*i, [(0., 500.+160.*i), (.34, 1300.+300.*i)], hump(.34, .16), .9)
+        cue.sing(at+.05, .26, .30, [(0., 330.+120.*i), (.16, 470.+170.*i), (.26, 420.+160.*i)], hump(.26, .12), .5, 38., (1., .55, .32, .16))
+        cue.tone(at, .20, .55, 86.+14.*i, 132.+22.*i, .08, .02, .08, .1)
+    cue.keep("puffer_fill")
+
+
+def puffer_burst():
+    cue = Take(1.0, 442)
+    # A balloon goes off, and a row of thorns leaves at once.
+    cue.tick(0., 1.8, 900, 8000, .0020)
+    cue.tone(0., .30, .85, 210, 74, .03, .001, .07, .3)
+    for i in range(6):
+        at = .010+.016*i+cue.rng.uniform(0., .006)
+        cue.sweep(at, .34, .62, [(0., 3900.+300.*i), (.34, 1100.)], [(0., 0.), (.010, 1.), (.10, .4), (.34, 0.)], 1.6)
+        cue.strike(at, cue.rng.uniform(900., 1500.), .16, WOOD, .012, .7, .0004, .004)
+    cue.keep("puffer_burst")
+
+
+def puffer_deflate():
+    cue = Take(1.65, 443)
+    # And now the rest of the air comes out through the wrong hole, while it whizzes around.
+    path = [(0., 210.), (.25, 330.), (.50, 230.), (.80, 380.), (1.10, 250.), (1.40, 140.)]
+    loud = [(0., 0.), (.03, 1.), (.90, .8), (1.40, 0.)]
+    cue.sing(0., 1.42, .42, path, loud, 1.1, 21., (1., .8, .62, .46, .32, .2, .12))
+    cue.sweep(0., 1.42, 1.3, [(t, hz*7.) for t, hz in path], loud, .8, .75, 27.)
+    cue.keep("puffer_deflate")
+
+
+def cinder_wind():
+    cue = Take(1.35, 451)
+    # Three embers light up over its head, one after another (cinder.gd).
+    for i in range(3):
+        at = .10+.18*i
+        cue.sweep(at, .42, .75, [(0., 380.+90.*i), (.42, 1250.+160.*i)], hump(.42, .14), .7)
+        cue.tone(at, .20, .34, 120.+22.*i, 78., .03, .006, .06, .2)
+    cue.embers(.08, 1.2, 120, .32, .9, 1.2)
+    cue.wash(0., 1.25, .7, [(0., 80.)], [(0., 300.), (1., 1300.), (1.25, 600.)], [(0., 0.), (.90, 1.), (1.25, 0.)])
+    cue.keep("cinder_wind")
+
+
+def cinder_lob():
+    cue = Take(.85, 452)
+    cue.sweep(0., .60, 1.4, [(0., 420.), (.16, 1700.), (.60, 650.)], hump(.60, .13), .8)
+    cue.tone(0., .18, .50, 170, 92, .03, .006, .05, .3)
+    cue.embers(.02, .70, 70, .55, 1.4)
+    cue.keep("cinder_lob")
+
+
+def cinder_flare():
+    cue = Take(.80, 453)
+    # It has seen where you are going: a jet of fire, short and close.
+    cue.sweep(0., .55, 1.9, [(0., 700.), (.08, 2600.), (.55, 900.)], [(0., 0.), (.03, 1.), (.18, .7), (.55, 0.)], .7, .35, 41.)
+    cue.wash(0., .50, 1.6, [(0., 90.)], [(0., 900.), (.5, 300.)], [(0., 0.), (.03, 1.), (.50, 0.)])
+    cue.embers(.0, .55, 60, .6, 1.3)
+    cue.keep("cinder_flare")
+
+
+def cinder_burst():
+    cue = Take(1.15, 454)
+    cue.tone(0., .34, .95, 150, 52, .035, .002, .10, .4)
+    cue.sweep(0., .90, 1.9, [(0., 3000.), (.08, 1200.), (.90, 260.)], [(0., 0.), (.004, 1.), (.10, .6), (.90, 0.)], .6)
+    for i in range(7):
+        cue.strike(.02+.30*cue.rng.random()**1.4, cue.rng.uniform(700., 1900.), .12, SHELL, .012, .6, .0004, .005)
+    cue.embers(.04, 1.0, 80, .5, 1.6)
+    cue.keep("cinder_burst")
+
+
+def parry():
+    cue = Take(1.4, 455)
+    # Sun against ember: a clear ring, and off it goes, back to where it came from.
+    cue.tick(0., 1.1, 2000, 9000, .0014)
+    cue.strike(0., note("D5"), .62, BELL, .22, .75)
+    cue.strike(.045, note("A5"), .46, BELL, .20, .75)
+    cue.sweep(.02, .55, 1.2, [(0., 900.), (.34, 2800.), (.55, 1500.)], hump(.55, .20), .8)
+    cue.tone(0., .16, .55, 190, 100, .02, .002, .05, .2)
+    cue.keep("parry")
+
+
 if __name__ == "__main__":
-    render((kindle, fireball, scorch, blow, bubble, pop, claws, smash, splash, comet, bite))
+    render((kindle, fireball, scorch, blow, bubble, pop, claws, smash, splash, comet, bite,
+            toad_fill, toad_leap, toad_fall, toad_land, toad_hop, bat_scream, bat_dive, bat_flap,
+            puffer_fill, puffer_burst, puffer_deflate, cinder_wind, cinder_lob, cinder_flare, cinder_burst, parry))

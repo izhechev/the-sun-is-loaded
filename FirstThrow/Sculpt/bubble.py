@@ -14,14 +14,14 @@ def fat(c, points, radii, k=.05, n=28, op=ADD):
     return c.rope(points, radii, k=k, n=n, op=op)
 
 
-def tear(c, at, way, length, r, tip=.36, bend=(0, 0, 0), k=.05, n=20, belly=.30):
+def tear(c, at, way, length, r, tip=.36, bend=(0, 0, 0), k=.05, n=20, belly=.30, op=ADD):
     """A fat drop that ends in a round point: horns, thorns, crowns and claws. `tip` is how thick that point still is."""
     at, way, bend = np.array(at, float), np.array(way, float), np.array(bend, float)
     way = way/np.linalg.norm(way)
     t = np.linspace(0, 1, n)
     p = at+np.outer(t*length, way)+np.outer(t*t*length, bend)
     w = np.where(t < belly, 1-.10*(1-t/belly)**2, tip+(1-tip)*np.cos(np.clip((t-belly)/(1-belly), 0, 1)*pi/2)**.9)
-    return c.rope(p, r*w, k=k)
+    return c.rope(p, r*w, k=k, op=op)
 
 
 def pearls(c, spots, k=.02):
@@ -72,5 +72,5 @@ def mirror(v):
     return v*np.array([-1., 1., 1.])
 
 
-def done(fig, file, more=(), size=4):
-    fig.unwrap(size); fig.bake(('open', 'glow', 'mask'), False); fig.save_skin(); fig.polish(); fig.write(file, more)
+def done(fig, file, more=(), size=4, polish=6):
+    fig.unwrap(size); fig.bake(('open', 'glow', 'mask'), False); fig.save_skin(); fig.polish(polish); fig.write(file, more)

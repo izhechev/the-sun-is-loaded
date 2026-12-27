@@ -1,12 +1,14 @@
 extends RefCounted
 # One saved run: what you carry, how the floor was dealt, who is left in each room and what lies around.
-# Runs from versions 5 and 6, when you could carry one item and rooms had two monsters at most, are brought up to date when they load.
+# Runs from versions 5 and 6, when you could carry one item and rooms had two monsters at most, are brought up to date when they load,
+# and so are those from version 7, which knew fewer fights.
 const Health = preload("res://health.gd")
 const Items = preload("res://items.gd")
 const Seed = preload("res://seed.gd")
 const Drop = preload("res://drop.gd")
 const Shop = preload("res://shop.gd")
-const VERSION := 7
+const VERSION := 8
+const OLD_CROWDS := [11,17]   # in version 7 the fights from here on had three and four monsters
 const MANY := 9999
 const LIMITS := {
 	"level":[1,8], "player":[1,MANY], "coins":[0,MANY], "xp":[0,99999], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12],
@@ -127,6 +129,8 @@ func valid(d: Variant) -> bool:
 
 # Bring an older run up to date. Whatever makes no sense in it is caught by valid() afterward.
 func renew(d: Variant) -> Variant:
+	if d is Dictionary and number(d.get("version"),7,7):
+		return regroup(d)
 	if not d is Dictionary or not number(d.get("version"),5,6):
 		return d
 	var fresh: Dictionary = d.duplicate(true)
@@ -161,6 +165,24 @@ func renew(d: Variant) -> Variant:
 		if d.rooms[i] is Array:
 			fresh.rooms[i] = d.rooms[i].slice(0,rules.cast_in(i+1).size())
 	fresh.loot = d.loot.map(func(drop: Variant) -> Variant: return drop+[0] if drop is Array else drop)
+	return fresh
+
+# The fights with three and four monsters were dealt from another list. Now somebody else is there, but as many and with the same hearts.
+func regroup(d: Dictionary) -> Variant:
+	var fights := Health.numbers(d.get("fights"))
+	if fights.size() != Health.ARENAS.size():
+		return d
+	var fresh: Dictionary = d.duplicate(true)
+	fresh.version = VERSION
+	for i in fights.size():
+		if fights[i] < OLD_CROWDS[0]:
+			continue
+		var many := 3 if fights[i] < OLD_CROWDS[1] else 4
+		for fight in Health.HOMES[Health.ARENAS[i]]:
+			if Health.POOL[fight].size() == many and fight not in fights:
+				fights[i] = fight
+				break
+	fresh.fights = fights
 	return fresh
 
 func read_slot(file: String) -> Variant:

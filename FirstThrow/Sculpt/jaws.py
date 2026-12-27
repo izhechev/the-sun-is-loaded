@@ -6,6 +6,10 @@
 #   crab   a crooked row of thick triangles
 #   squid  uneven pegs and two big tusks that stick out over the upper lip
 #   moth   two long fangs and hardly anything else
+#   toad   a long, crooked fence of small thorns, with two hooks among them
+#   bat    two needles, and a few crumbs beside them
+#   puffer big triangles that fit into each other like a bear trap, and two that stay outside
+#   cinder thorns of all sizes, as if somebody had broken a plate, and two crooked tusks
 import math, random
 from math import sin, cos, pi, tau, exp, sqrt
 from pathlib import Path
@@ -297,6 +301,40 @@ def moth():
     finish(m, a, b, wide=.36, floor=-.38, front=-.24)
 
 
+def toad():
+    fresh()
+    m = Mouth('toad', 31)
+    a = row(m, UP, [(-.93, .13, .13, {'tip': .4}), (-.78, .15, .20, {}), (-.61, .16, .17, {'lean': .10}), (-.42, .21, .44, {'lean': .05, 'free': True, 'tip': .24}), (-.23, .15, .19, {}), (-.07, .15, .24, {}), (.09, .14, .17, {'lean': -.08}), (.25, .16, .22, {}), (.44, .21, .40, {'lean': -.05, 'free': True, 'tip': .24}), (.62, .16, .21, {}), (.79, .15, .16, {}), (.93, .12, .12, {'tip': .4})])
+    b = row(m, LOW, [(-.86, .14, .15, {}), (-.68, .16, .24, {'lean': -.08}), (-.50, .15, .18, {}), (-.31, .16, .26, {}), (-.13, .14, .17, {}), (.03, .16, .24, {'lean': .06}), (.20, .14, .16, {}), (.36, .16, .27, {}), (.55, .15, .18, {}), (.72, .16, .22, {'lean': .08}), (.88, .13, .14, {})])
+    finish(m, a, b, wide=.50, floor=-.40, front=-.30)
+
+
+def bat():
+    fresh()
+    m = Mouth('bat', 12)
+    a = both(m, UP, [(.120, .170, .130, {'tip': .5}), (.360, .235, .700, {'lean': .02, 'hook': .7, 'free': True, 'tip': .16}), (.610, .190, .260, {'tip': .34}), (.840, .165, .160, {'tip': .45})])
+    b = both(m, LOW, [(.090, .150, .120, {'tip': .5}), (.270, .190, .340, {'lean': .06, 'tip': .24}), (.500, .175, .190, {'tip': .4}), (.720, .170, .170, {'tip': .4}), (.910, .120, .110, {'tip': .5})])
+    finish(m, a, b, wide=.36, floor=-.38, front=-.24)
+
+
+def puffer():
+    fresh()
+    m = Mouth('puffer', 17)
+    a = row(m, UP, [(-.80, .28, .24, {'tip': .22}), (-.47, .33, .40, {'tip': .18, 'lean': .05}), (-.13, .33, .36, {'tip': .18}), (.21, .33, .43, {'tip': .18}), (.54, .31, .34, {'tip': .20, 'lean': -.05}), (.83, .25, .22, {'tip': .24})])
+    b = row(m, LOW, [(-.64, .29, .30, {'tip': .20}), (-.33, .36, .50, {'tip': .18, 'free': True, 'hook': .5}), (.03, .30, .30, {'tip': .18}), (.40, .35, .46, {'tip': .18, 'free': True, 'hook': .5}), (.72, .26, .25, {'tip': .22})])
+    finish(m, a, b, wide=.40, floor=-.38, front=-.34)
+
+
+def cinder():
+    fresh()
+    m = Mouth('cinder', 44)
+    a = row(m, UP, [(-.86, .17, .20, {}), (-.66, .23, .42, {'lean': .12, 'tip': .20}), (-.42, .19, .24, {}), (-.20, .24, .50, {'tip': .18, 'lean': .06}), (.04, .19, .22, {'lean': -.10}), (.27, .23, .39, {'tip': .20}), (.50, .19, .27, {}), (.72, .22, .44, {'lean': -.12, 'tip': .20}), (.90, .15, .17, {})])
+    b = row(m, LOW, [(-.76, .20, .26, {'lean': -.12}), (-.51, .27, .58, {'tip': .18, 'lean': -.06, 'free': True, 'hook': .5}), (-.27, .18, .22, {}), (-.07, .22, .33, {'lean': .10, 'tip': .20}), (.16, .19, .24, {}), (.40, .28, .50, {'tip': .18, 'lean': .08, 'free': True, 'hook': .5}), (.65, .18, .23, {}), (.82, .18, .27, {'lean': .12})])
+    finish(m, a, b, wide=.42, floor=-.40, front=-.34)
+
+
 if __name__ == '__main__':
-    for make in (rose, crab, squid, moth):
-        make()
+    import sys
+    for make in (rose, crab, squid, moth, toad, bat, puffer, cinder):
+        if len(sys.argv) < 2 or make.__name__ in sys.argv[1:]:
+            make()

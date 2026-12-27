@@ -21,22 +21,32 @@ const Seed := preload("res://seed.gd")
 const Items := preload("res://items.gd")
 
 # Who you can meet, and every fight there is. Between one and four monsters stand in a room (SEATS in first_throw.gd).
-enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA }
-const POOL := [[JELLY],[MOTH],[CRAB],[SQUID],
-	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID],
-	[JELLY,JELLY,MOTH],[MOTH,MOTH,JELLY],[JELLY,JELLY,SQUID],[JELLY,MOTH,SQUID],[CRAB,CRAB,SQUID],[CRAB,JELLY,SQUID],
-	[JELLY,JELLY,MOTH,MOTH],[JELLY,JELLY,JELLY,MOTH],[JELLY,JELLY,SQUID,MOTH],[CRAB,CRAB,SQUID,SQUID],[CRAB,JELLY,SQUID,SQUID]]
+enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, ROOSTER }
+const POOL := [
+	[JELLY],[MOTH],[CRAB],[SQUID],                                                                  # 0
+	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID],    # 4
+	[TOAD],[BAT],[PUFFER],[CINDER],                                                                 # 11
+	[TOAD,MOTH],[TOAD,JELLY],[BAT,BAT],[BAT,JELLY],[CRAB,PUFFER],[PUFFER,SQUID],[CINDER,CINDER],[CINDER,MOTH],   # 15
+	[JELLY,JELLY,MOTH],[TOAD,TOAD,MOTH],[TOAD,JELLY,MOTH],                                          # 23
+	[BAT,BAT,BAT],[JELLY,JELLY,BAT],[MOTH,SQUID,BAT],                                               # 26
+	[CINDER,CINDER,CINDER],[CINDER,CINDER,MOTH],[CINDER,JELLY,MOTH],                                # 29
+	[CRAB,CRAB,SQUID],[CRAB,PUFFER,SQUID],[CRAB,JELLY,PUFFER],                                      # 32
+	[TOAD,TOAD,MOTH,MOTH],[JELLY,TOAD,MOTH,MOTH],                                                   # 35
+	[BAT,BAT,BAT,BAT],[JELLY,JELLY,BAT,BAT],                                                        # 37
+	[CINDER,CINDER,MOTH,CINDER],[CINDER,JELLY,MOTH,MOTH],                                           # 39
+	[CRAB,CRAB,SQUID,PUFFER],[CRAB,JELLY,PUFFER,PUFFER]]                                            # 41
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
 const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3}   # in how many ways each of them can look
 const RIGGED := 2                    # so many rooms of a floor hold a trap. Never the first one, the chest, the shop or the boss
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
-# the crab and the squid stay by the water, the moth goes to flowers, lanterns and fire. A jelly turns into whatever its room is made of.
+# the toad sits by the pond in the glasshouse, bats hang around the moon, cinders fall out of the furnace, and the crab, the squid and the
+# puffer stay by the water. The moth goes to flowers, lanterns and fire. A jelly turns into whatever its room is made of.
 const HOMES := {
-	1: {0:1,1:1,4:2,6:3,11:2,12:1,17:2,18:1},
-	2: {0:2,1:2,2:1,3:3,4:3,5:1,6:3,7:4,8:1,9:1,10:4,13:3,14:4,19:2,17:1},
-	FORGE: {0:2,1:3,4:2,6:3,11:2,12:3,17:2,18:1},
-	TEMPLE: {0:1,2:5,3:3,5:6,7:2,8:5,15:5,16:3,20:3,21:2}}
+	1: {0:1,1:1,11:3,4:1,6:2,15:3,16:3,23:2,24:3,25:4,35:3,36:3},
+	2: {0:1,1:1,2:1,3:2,12:4,4:2,5:1,6:1,7:2,9:1,10:3,17:4,18:3,26:5,27:3,28:3,37:4,38:3},
+	FORGE: {0:1,1:1,14:4,4:1,6:1,21:4,22:4,29:4,30:4,31:3,39:4,40:3},
+	TEMPLE: {0:1,2:3,3:2,13:4,5:3,7:1,8:3,19:4,20:3,32:3,33:4,34:3,41:4,42:3}}
 # The floor every run had before floors were random. Saved runs from then still use it.
 const CLASSIC := {"order":[1,2,FORGE,TEMPLE],"doors":{3:1,4:1,SHOP:2},"looks":{1:0,2:0,FORGE:0,TEMPLE:0},"fights":[0,4,1,5]}
 const MEMORY := "user://last_floor.json"

@@ -31,8 +31,9 @@ const SIZES := [1.,1.,.84,.76]       # and the more there are, the smaller they 
 const CROWD := 3                     # from here on they carry their hearts over their heads
 const HOARD := Vector3(0.,0.,2.42)   # where the chest and the crystal stand
 const BURN := 1.2                    # how long a chili takes to bite
-const NAMES := ["","Jelly","Moth","Crab","Squid",""]
-const INKS := [Color.WHITE,Color("ffa4ac"),Color("ffb873"),Color("ff9c8e"),Color("c9b0ff"),Color.WHITE]
+const LOOSE := 3                     # so many things of one monster can be hit back
+const NAMES := ["","Jelly","Moth","Crab","Squid","","Toad","Bat","Puffer","Cinder",""]
+const INKS := [Color.WHITE,Color("ffa4ac"),Color("ffb873"),Color("ff9c8e"),Color("c9b0ff"),Color.WHITE,Color("d2a4ff"),Color("ff9ac8"),Color("ffe07a"),Color("ffa27a"),Color.WHITE]
 
 var garden := Garden.new()
 const Drop = preload("res://drop.gd")
@@ -60,6 +61,10 @@ var moth := preload("res://fire_moth.gd").new()
 var crab := preload("res://coral_crab.gd").new()
 var squid := preload("res://lantern_squid.gd").new()
 var umbra := preload("res://umbra.gd").new()
+var toad := preload("res://pond_toad.gd").new()
+var bat := preload("res://night_bat.gd").new()
+var puffer := preload("res://puffer.gd").new()
+var cinder := preload("res://cinder.gd").new()
 var bar := preload("res://boss_bar.gd").new()
 const Trap := preload("res://trap.gd")
 var traps := {1:preload("res://trap_creeper.gd").new(),2:preload("res://trap_blade.gd").new(),4:preload("res://trap_thorns.gd").new(),
@@ -177,7 +182,7 @@ func _ready() -> void:
 	for i in 2:
 		hatch()
 	warning_motion = motion
-	for entry in [[Health.MOTH,moth],[Health.CRAB,crab],[Health.SQUID,squid],[Health.UMBRA,umbra]]:
+	for entry in [[Health.MOTH,moth],[Health.CRAB,crab],[Health.SQUID,squid],[Health.UMBRA,umbra],[Health.TOAD,toad],[Health.BAT,bat],[Health.PUFFER,puffer],[Health.CINDER,cinder]]:
 		adopt(entry[0],entry[1])
 	add_child(lane)
 	add_child(sun)
@@ -255,6 +260,7 @@ func adopt(who: int, creature: Creature) -> void:
 	creature.marked.connect(alarm_sound.play)
 	creature.made.connect(foley.play)
 	creature.resolved.connect(on_attack.bind(creature))
+	creature.backfired.connect(on_backfire.bind(creature))
 
 func everybody() -> Array:
 	var all := []
@@ -545,6 +551,13 @@ func on_boop(returning: bool, i := 0, nova := false) -> void:
 		# Straight into its open mouth.
 		feed()
 		return
+	if i >= cast.size():
+		beast((i-cast.size())/LOOSE).knock((i-cast.size())%LOOSE)
+		foley.play("parry")
+		sight.hit_left = .15
+		feedback = "Hit back!"
+		feedback_left = .7
+		return
 	if health.depleted() or left_in(i) == 0:
 		return
 	flinch(i,returning)
@@ -555,6 +568,17 @@ func on_boop(returning: bool, i := 0, nova := false) -> void:
 	sight.hit_left = .15
 	if not nova:
 		aftermath(i)
+
+# Its own fire has come back to it.
+func on_backfire(creature: Creature) -> void:
+	var i := foes.find(creature)
+	if i < 0 or health.depleted() or left_in(i) == 0:
+		return
+	flinch(i)
+	health.wound(2,i)
+	var impact := bell if left_in(i) == 0 else jelly_hit_sound
+	impact.pitch_scale = .84
+	impact.play()
 
 func flinch(i: int, returning := false) -> void:
 	var foe := beast(i)
@@ -1035,6 +1059,7 @@ func seat_them() -> void:
 			var foe := member(cast[i],copy)
 			foes.append(foe)
 			foe.size = SIZES[many-1]
+			foe.wear(health.looks.get(health.level,0))
 			# Whoever sits behind the others flies above their heads.
 			foe.enter(Vector3(spot.x,1.94 if i < 2 else 2.42,spawn.z+spot.y),living,many == 1)
 			continue
@@ -1250,19 +1275,25 @@ func direct(dt: float, frozen: bool) -> void:
 			# Afterwards the monsters give you a moment, and then it is their turn again.
 			breath = .8
 
-# The boss's open mouth counts as a second target.
+# Behind everybody's seats come the things they have thrown that you can hit back. The boss's open mouth counts as a second target.
 func targets() -> Array:
-	return range(2 if boss() else cast.size())
+	return range(2 if boss() else cast.size()*(1+LOOSE) if Health.CINDER in cast else cast.size())
 
 func center_of(i: int) -> Vector3:
 	if boss() and i == 1:
 		return umbra.mouth()
+	if i >= cast.size():
+		var thrower := beast((i-cast.size())/LOOSE)
+		return thrower.loose_at((i-cast.size())%LOOSE) if thrower else Vector3.ZERO
 	var foe := beast(i)
 	return foe.center() if foe else jellies[i].body_center()
 
 func girth_of(i: int) -> Vector3:
 	if boss() and i == 1:
 		return umbra.GULLET if umbra.gaping() else Vector3.ZERO
+	if i >= cast.size():
+		var thrower := beast((i-cast.size())/LOOSE)
+		return thrower.loose_size((i-cast.size())%LOOSE) if thrower else Vector3.ZERO
 	if left_in(i) == 0:
 		return Vector3.ZERO
 	var foe := beast(i)

@@ -5,6 +5,7 @@ signal marked
 signal fired
 signal made(sound: String)
 signal resolved(hit: bool)
+signal backfired     # what you hit back has reached it
 
 const Shapes = preload("res://shapes.gd")
 const Decor := preload("res://decor.gd")
@@ -39,6 +40,10 @@ func enter(at: Vector3, living: bool, single := true) -> void:
 	fallen = 0. if living else 1.
 	nerves.reset()
 	cancel()
+
+# Its room has three versions, and some monsters burn in the colour of theirs.
+func wear(_look: int) -> void:
+	pass
 
 func leave() -> void:
 	alive = false
@@ -86,6 +91,16 @@ func instruction(_viewer: Vector3) -> String:
 
 func radii() -> Vector3:
 	return Vector3.ONE
+
+# Up to three things it has thrown that you can hit back. A size of zero can't be hit.
+func loose_at(_k: int) -> Vector3:
+	return Vector3.ZERO
+
+func loose_size(_k: int) -> Vector3:
+	return Vector3.ZERO
+
+func knock(_k: int) -> void:
+	pass
 
 func advance(_dt: float, _viewer: Vector3, _height: float, _turn: bool) -> void:
 	pass

@@ -16,16 +16,22 @@ uniform float flicker = 0.;
 uniform float flutter = 0.;   // how far the loose edge waves
 uniform float root = .5;      // still up to here, along x
 uniform float hit = 0.;
+uniform float sway = 0.;      // how far the tips of a flame lean, and in which colour everything that glows burns
+uniform mat3 dye = mat3(1.);
 varying vec3 place;
 
 void vertex() {
 	float loose = max(0.,abs(VERTEX.x)-root);
 	VERTEX.z += flutter*loose*(sin(TIME*2.3+VERTEX.x*3.1+VERTEX.y*3.)+.35*sin(TIME*4.1-VERTEX.x*5.3+VERTEX.y*6.));
+	float high = max(0.,VERTEX.y);
+	VERTEX.x += sway*high*high*(sin(TIME*2.6-VERTEX.y*4.)+.5*sin(TIME*4.3-VERTEX.y*6.+VERTEX.z*5.));
+	VERTEX.z += sway*.6*high*high*sin(TIME*2.1-VERTEX.y*3.5+1.);
 	place = VERTEX;
 }
 void fragment() {
 	vec3 paint = to_light(texture(tone,UV).rgb);
 	vec3 form = texture(shade,UV).rgb;
+	paint = mix(paint,max(vec3(0.),dye*paint),smoothstep(.10,.35,form.g));
 	vec3 n = normalize(NORMAL);
 	n = normalize(n+VIEW*max(0.,.10-dot(n,VIEW)));
 	NORMAL = n;
@@ -34,7 +40,7 @@ void fragment() {
 	float fire = form.g*(1.+flicker*.30*sin(place.x*9.+place.y*7.-TIME*2.4));
 	ALBEDO = paint;
 	EMISSION = paint*inner*(.55+.45*open)*(.7+.9*edge*edge);
-	EMISSION += fire*fire*glow*mix(cool,hot,smoothstep(.30,.95,fire));
+	EMISSION += fire*fire*glow*max(vec3(0.),dye*mix(cool,hot,smoothstep(.30,.95,fire)));
 	EMISSION += mix(rim_tone,film(edge,n),.35)*rim*pow(edge,3.5)*open;
 	EMISSION += mix(paint,vec3(1.),.70)*window_light(n,VIEW)*.70*(.45+.55*open);
 	EMISSION += hit*(paint*.8+vec3(1.,.50,.24)*(.06+1.2*edge*edge*edge));

@@ -22,7 +22,7 @@ from kit import ART, rgb, mix, ease, smooth_path, frames
 
 ADD, CUT, KEEP = 0, 1, 2
 
-# How Godot should load a baked texture: untouched, with smaller copies for the distance.
+# How Godot should load a baked texture: lightly packed, or untouched if it holds the bend of a surface, and with smaller copies for the distance.
 IMPORT = '''[remap]
 
 importer="texture"
@@ -34,7 +34,8 @@ source_file="res://art/hides/%s"
 
 [params]
 
-compress/mode=0
+compress/mode=%d
+compress/lossy_quality=0.92
 compress/normal_map=%d
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -669,7 +670,7 @@ class Figure:
             Image.fromarray(a).save(file, 'WEBP', exact=True, **how)
             note = Path(str(file)+'.import')
             if not note.exists():
-                note.write_text(IMPORT % (file.name, 2 if key == 'relief' else 0))
+                note.write_text(IMPORT % (file.name, 0 if key == 'relief' else 1, 2 if key == 'relief' else 0))
             self.say('%s %d KB' % (file.name, file.stat().st_size//1024))
 
     def polish(self, n=6):
@@ -692,7 +693,7 @@ class Figure:
             Image.fromarray(near(a)).save(file, 'WEBP', quality=93, method=6)
             note = Path(str(file)+'.import')
             if not note.exists():
-                note.write_text(IMPORT % (file.name, 0))
+                note.write_text(IMPORT % (file.name, 1, 0))
             self.say('%s %d KB' % (file.name, file.stat().st_size//1024))
 
     def pivot(self, node):

@@ -296,4 +296,4 @@ func old_save() -> void:
 	check(not slot.resume(game) and slot.save(game),"A file that can't be read doesn't keep you from saving")
 	check(FileAccess.file_exists(slot.path+".broken") and slot.resume(game),"It is put aside, and the new run loads")
 	DirAccess.remove_absolute(slot.path+".broken")
-	check(not slot.valid({"version":7}) and not slot.valid(slot.renew({"version":4})),"Nonsense is no run")
+	check(not slot.valid({"version":8}) and not slot.valid(slot.renew({"version":7})) and not slot.valid(slot.renew({"version":4})),"Nonsense is no run")
