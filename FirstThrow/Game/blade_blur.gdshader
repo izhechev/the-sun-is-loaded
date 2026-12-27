@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // What the eye makes of a blade that spins too fast to see: a disc with three pale arms and a bright rim.
 uniform float whirl = 0.;
 uniform vec3 hot = vec3(2.2,1.25,.42);
@@ -13,4 +14,5 @@ void fragment() {
 	float arms = smoothstep(-.10,.10,sin(a*3.+r*6.));
 	ALBEDO = mix(mix(cool,hot,arms*.55),vec3(1.4,1.2,.75),rim);
 	ALPHA = whirl*disc*mix(.22+.20*arms,.92,rim);
+	ALBEDO = to_screen(ALBEDO);
 }

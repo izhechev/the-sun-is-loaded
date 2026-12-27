@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
+#include "res://space.gdshaderinc"
 // A round floor of fat tiles: a sun with sixteen rays around the treasure, a ring of diamonds, then checks out to the wall.
 #include "res://floor.gdshaderinc"
 uniform float night = 0.;
@@ -42,5 +43,7 @@ void fragment() {
 	}
 	LAY(tone,d,wide,.34,groove)
 	if (night > .5) { EMISSION += vec3(1.,.10,.55)*smoothstep(.055,.0,d)*(.50+.28*sin(TIME*1.7-r*1.9)); }
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 #include "res://soft_light.gdshaderinc"

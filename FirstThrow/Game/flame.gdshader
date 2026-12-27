@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // A fat drop of fire on a card that faces you.
 uniform vec3 hot = vec3(2.6,1.7,.55);
 uniform vec3 cool = vec3(1.7,.28,.03);
@@ -30,4 +31,5 @@ void fragment() {
 	c = mix(c,hot*1.15,smoothstep(.0,.05,heart));
 	ALBEDO = c;
 	ALPHA = smoothstep(.0,.05,edge)*mix(1.,smoothstep(.35,2.0,away),thin);
+	ALBEDO = to_screen(ALBEDO);
 }

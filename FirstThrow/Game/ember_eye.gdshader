@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled;
+#include "res://space.gdshaderinc"
 // A fire behind a crack in the stone. The crack gives it its outline, `open` closes it like a pair of lids.
 // The pupil is a blade that stands upright and follows you.
 uniform float open = 1.;
@@ -34,4 +35,5 @@ void fragment() {
 	fire *= 1.-pupil*.99;
 	fire += vec3(2.6,1.2,.25)*exp(-60.*max(0.,abs(at.x)-blade))*(1.-pupil)*(.30+.65*heat)*step(.001,blade);
 	ALBEDO = fire*body;
+	ALBEDO = to_screen(ALBEDO);
 }

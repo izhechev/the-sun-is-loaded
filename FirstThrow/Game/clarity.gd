@@ -28,7 +28,8 @@ func fit() -> void:
 	var view := get_viewport()
 	var window := get_window().size
 	var full := clampf(sqrt(MOST/maxf(1.,float(window.x)*window.y)),.4,1.)*ease_off
-	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if full < .99 else Viewport.SCALING_3D_MODE_BILINEAR
+	var can_sharpen := RenderingServer.get_current_rendering_method() == "forward_plus"
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if full < .99 and can_sharpen else Viewport.SCALING_3D_MODE_BILINEAR
 	view.scaling_3d_scale = full
 	# Gentle sharpening: the default also sharpens the grain in soft shadows.
 	view.fsr_sharpness = 1.2

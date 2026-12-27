@@ -6,7 +6,9 @@ A first-person roguelike where the morning keeps starting over and the rooms com
 
 ## Play
 
-Install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) and download this repository. Open `FirstThrow/Game/project.godot` in Godot and press **F5**. The first start takes a little longer while Godot prepares the models.
+**[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 75 MB.
+
+To play it from the source, install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) and download this repository. Open `FirstThrow/Game/project.godot` in Godot and press **F5**. The first start takes a little longer while Godot prepares the models.
 
 | Control | What it does |
 | --- | --- |

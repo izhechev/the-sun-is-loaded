@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
+#include "res://space.gdshaderinc"
 // Where the next attack goes: a fat red strip with arrows. They light up one after another until it comes.
 uniform float progress : hint_range(0.,1.) = 0.;
 uniform float distance_to_player = 5.;
@@ -27,4 +28,5 @@ void fragment() {
 	tone = mix(tone,vec3(1.75,1.40,1.12),rim);
 	ALBEDO = tone;
 	ALPHA = (1.-smoothstep(-soft,soft,edge))*mix(.82,.97,max(arrow,rim))*smoothstep(0.,.10,UV.y)*(1.-smoothstep(.80,.97,UV.y));
+	ALBEDO = to_screen(ALBEDO);
 }

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // A window of coloured glass, lit from behind: a round sun, fat rays and hills like leaves.
 varying vec3 world;
 void vertex() { world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
@@ -26,4 +27,5 @@ void fragment() {
 		} else { lead = min(lead,-hill-.026); }
 	}
 	ALBEDO = mix(vec3(.10,.045,.05),tone*(.96+.04*sin(TIME*.7+p.x*3.)),smoothstep(-soft,soft,lead));
+	ALBEDO = to_screen(ALBEDO);
 }

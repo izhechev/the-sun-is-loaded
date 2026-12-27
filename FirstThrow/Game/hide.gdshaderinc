@@ -1,4 +1,5 @@
 // The hide of a sculpted monster. Colour and fine surface were baked in Blender, see Sculpt/clay.py.
+#include "res://space.gdshaderinc"
 uniform sampler2D tone : source_color, repeat_disable, filter_linear_mipmap_anisotropic; // alpha: 1 minus the fire in the cracks
 uniform sampler2D relief : repeat_disable, filter_linear_mipmap_anisotropic; // bend in x and y, light with the mouth open, light with it shut
 uniform float rough = .75;
@@ -48,6 +49,7 @@ void vertex() {
 }
 void fragment() {
 	vec4 paint = texture(tone,UV);
+	paint.rgb = to_light(paint.rgb);
 	vec4 form = texture(relief,UV);
 	vec2 bend = (form.rg*2.-1.)*depth;
 	vec3 n = normalize(TANGENT*bend.x+BINORMAL*bend.y+NORMAL*sqrt(max(.04,1.-dot(bend,bend))));
@@ -84,4 +86,6 @@ void fragment() {
 		float rings = .5+.5*sin(away*17.+TIME*6.);
 		EMISSION += blaze*(vec3(.62,.045,.012)*(.25+.75*rings)*smoothstep(1.75,.25,away)+vec3(2.6,.92,.14)*exp(-away*away*5.5)*(.92+.08*sin(TIME*11.)));
 	}
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
+#include "res://space.gdshaderinc"
 // The skin of a monster: one smooth colour that runs into the next, blown up and shiny. Painted in Blender, see Sculpt/bubble.py.
 #include "res://bubble.gdshaderinc"
 uniform sampler2D tone : source_color, repeat_disable, filter_linear_mipmap_anisotropic;
@@ -23,7 +24,7 @@ void vertex() {
 	place = VERTEX;
 }
 void fragment() {
-	vec3 paint = texture(tone,UV).rgb;
+	vec3 paint = to_light(texture(tone,UV).rgb);
 	vec3 form = texture(shade,UV).rgb;
 	vec3 n = normalize(NORMAL);
 	n = normalize(n+VIEW*max(0.,.10-dot(n,VIEW)));
@@ -41,6 +42,8 @@ void fragment() {
 	SPECULAR = .45;
 	AO = open;
 	AO_LIGHT_AFFECT = .35;
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 void light() {
 	float d = dot(NORMAL,LIGHT);

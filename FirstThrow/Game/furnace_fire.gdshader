@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled;
+#include "res://space.gdshaderinc"
 // The fire in the stove: three rows of fat tongues in front of a red glow.
 uniform mat3 dye = mat3(1.);
 void fragment() {
@@ -19,4 +20,5 @@ void fragment() {
 		c = mix(c,tone,smoothstep(0.,.05,edge)*step(p.y,tip));
 	}
 	ALBEDO = max(dye*c,vec3(0.))*mix(.50,1.,smoothstep(1.,.70,length(p)));
+	ALBEDO = to_screen(ALBEDO);
 }

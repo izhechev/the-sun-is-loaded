@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Play The Sun Is Loaded</title>
+  <meta name="description" content="Play The Sun Is Loaded in your browser. You need a keyboard and a mouse.">
+  <meta name="theme-color" content="#2c2374">
+  <link rel="canonical" href="https://izhechev.github.io/the-sun-is-loaded/play/">
+  <meta property="og:title" content="Play The Sun Is Loaded">
+  <meta property="og:description" content="A first-person roguelike about throwing the sun. Runs in your browser with a keyboard and a mouse.">
+  <meta property="og:image" content="https://izhechev.github.io/the-sun-is-loaded/share.jpg">
+  <link rel="icon" href="../sun.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../sun.png">
+  <link rel="preload" href="../type/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: Fredoka; src: url(../type/fredoka.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+    @font-face { font-family: Figtree; src: url(../type/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { height: 100%; overflow: hidden; background: #2c2374; }
+    canvas { position: fixed; inset: 0; display: block; outline: none; }
+    #door {
+      position: fixed; inset: 0; z-index: 1;
+      display: grid; place-content: center; justify-items: center;
+      padding: 1.5rem; overflow: auto; text-align: center;
+      color: #fffaf0; background: #2c2374;
+      font: 500 1.125rem/1.5 Figtree, "Avenir Next", system-ui, sans-serif;
+      transition: background-color .5s;
+    }
+    #door[hidden] { display: none; }
+    /* The first room shows through as soon as it stands there. */
+    #door[data-state="ready"] { background: #1d174799; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    h1 {
+      margin-top: 1.4rem;
+      font: 660 clamp(2.6rem, 8.4vw, 4.6rem)/1 Fredoka, "Arial Rounded MT Bold", Nunito, system-ui, sans-serif;
+      -webkit-text-stroke: .2em #1d1747; paint-order: stroke fill; text-shadow: 0 .06em 0 #1d1747;
+      text-wrap: balance;
+    }
+    #say { margin-top: .9rem; max-width: 34rem; min-height: 1.5em; color: #d2cdf8; text-wrap: pretty; font-variant-numeric: tabular-nums; }
+    [data-state="ready"] #say { color: #fffaf0; }
+    #doors { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .9rem; margin-top: 1.5rem; }
+    #doors:empty { display: none; }
+    #note { margin-top: 1.6rem; font-size: .9375rem; color: #d2cdf8; }
+    #note:empty { display: none; }
+    .go, .look {
+      padding: .8rem 1.3rem .85rem; border: 0; border-radius: 9rem;
+      font: 750 1.125rem/1.5 Figtree, system-ui, sans-serif; text-decoration: none; cursor: pointer;
+    }
+    .go { color: #2a1c08; background: #ffc233; box-shadow: inset 0 0 0 3px #fff0c4, 0 .3rem 0 #a8700a; }
+    button.go { padding: .95rem 3.2rem 1rem; font-size: 1.4rem; }
+    .go:hover { background: #ffd466; }
+    .look { color: #fffaf0; background: #5143b8; box-shadow: inset 0 0 0 3px #8f80ff, 0 .3rem 0 #1d1747; }
+    .look:hover { background: #6353d6; box-shadow: inset 0 0 0 3px #fffaf0, 0 .3rem 0 #1d1747; }
+    .go:active, .look:active { transform: translateY(.2rem); }
+    :focus-visible { outline: 4px solid #fffaf0; outline-offset: 4px; }
+    /* One ray lights up for every twelfth of the game that has arrived. */
+    #sun { width: clamp(9rem, 30vmin, 15rem); overflow: visible; }
+    #rays { transform-origin: 0 0; }
+    #rays path { fill: #4a3db0; transition: fill .3s; }
+    #rays path.lit { fill: #ffc233; }
+    #disc { fill: #4a3db0; }
+    #warm { fill: #fff3c4; transform-origin: 0 0; transform: scale(var(--full, 0)); transition: transform .3s; }
+    @media (prefers-reduced-motion: no-preference) {
+      [data-state="opening"] #rays, [data-state="ready"] #rays { animation: turn 24s linear infinite; }
+      @keyframes turn { to { transform: rotate(1turn); } }
+    }
+    @media (max-height: 30rem) { #sun { width: 6rem; } h1 { font-size: 2.4rem; margin-top: .6rem; } #doors { margin-top: .9rem; } }
+  </style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="The Sun Is Loaded"></canvas>
+<main id="door" data-state="loading">
+  <svg id="sun" viewBox="-60 -60 120 120" aria-hidden="true"><g id="rays"></g><circle id="disc" r="27"/><circle id="warm" r="27"/></svg>
+  <h1>The sun is loading</h1>
+  <p id="say" role="status"></p>
+  <div id="doors"></div>
+  <p id="note"></p>
+</main>
+<script src="$GODOT_URL"></script>
+<script>
+"use strict";
+const door = document.getElementById("door"), title = door.querySelector("h1"), say = document.getElementById("say");
+const doors = document.getElementById("doors"), note = document.getElementById("note"), canvas = document.getElementById("canvas"), rays = document.getElementById("rays");
+for (let i = 0; i < 12; i++) {
+  const ray = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  ray.setAttribute("d", "M-6.5-33Q0-38 6.5-33L2.4-51Q0-56-2.4-51Z");
+  ray.setAttribute("transform", `rotate(${i * 30})`);
+  rays.append(ray);
+}
+function show(state, words, more, ways = [], small = "") {
+  door.dataset.state = state;
+  door.hidden = false;
+  title.textContent = words;
+  say.textContent = more;
+  note.textContent = small;
+  doors.replaceChildren(...ways.map(([kind, name, go]) => {
+    const way = document.createElement(typeof go === "string" ? "a" : "button");
+    way.className = kind;
+    way.textContent = name;
+    if (typeof go === "string") way.href = go; else way.onclick = go;
+    return way;
+  }));
+}
+function fill(part) {
+  [...rays.children].forEach((ray, i) => ray.classList.toggle("lit", part >= (i + 1) / 12));
+  door.style.setProperty("--full", Math.sqrt(part));
+}
+const away = [["go", "Watch a full run", "../#watch"], ["look", "Back to the website", "../"]];
+
+// The engine is packed for the trip, about a quarter of its size, and unpacked here.
+const fetchPlain = window.fetch.bind(window);
+window.fetch = async (what, how) => {
+  if (!String(what).endsWith("index.wasm")) return fetchPlain(what, how);
+  const packed = await fetchPlain("engine.bin", how);
+  if (!packed.ok) return packed;
+  return new Response(packed.body.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } });
+};
+// Sound may only start after a click.
+let sound;
+const Sound = window.AudioContext;
+if (Sound) window.AudioContext = class extends Sound { constructor(...how) { super(...how); sound = this; } };
+
+function play() {
+  door.hidden = true;
+  canvas.focus();
+  if (sound) sound.resume();
+  window.sunBegun = true;
+  const lock = canvas.requestPointerLock && canvas.requestPointerLock();
+  if (lock && lock.catch) lock.catch(() => {});
+}
+
+// If the browser hands over the mouse before the button hears the click, that counts as the click.
+document.addEventListener("pointerlockchange", () => { if (document.pointerLockElement && door.dataset.state === "ready" && !door.hidden) play(); });
+
+const engine = new Engine($GODOT_CONFIG);
+const lacks = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+if (!matchMedia("(any-pointer: fine)").matches) {
+  show("closed", "This needs a mouse", "The game is played with a keyboard and a mouse. Open this page on a computer.", away);
+} else if (lacks.length || !window.DecompressionStream) {
+  show("closed", "The sun won’t load", "This browser is missing something the game needs. " + (lacks.join(" ") || "Try a newer version."), away);
+} else {
+  fill(0);
+  engine.startGame({
+    canvas,
+    onProgress(have, all) {
+      if (!all) return;
+      const part = have / all;
+      fill(part);
+      if (part < 1) say.textContent = Math.floor(part * 100) + " %";
+      else if (door.dataset.state === "loading") show("opening", "The sun is loading", "Almost there. The first start takes a moment.");
+    },
+    onExit() { show("over", "See you tomorrow", "Your run is saved in this browser.", [["go", "Play on", () => location.reload()], ["look", "Back to the website", "../"]]); },
+  }).then(() => {
+    fill(1);
+    show("ready", "The Sun Is Loaded", "Press Esc to pause.", [["go", "Play", play]], "The game includes visual distortion and drug references.");
+    doors.firstChild.focus();
+  }, (why) => {
+    console.error(why);
+    show("closed", "The sun won’t load", "Something went wrong: " + (why && why.message || why), [["go", "Try again", () => location.reload()], ["look", "Back to the website", "../"]]);
+  });
+}
+</script>
+</body>
+</html>

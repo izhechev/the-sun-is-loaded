@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // The hills outside: flat, clear colours with a light top.
 uniform mat3 dye = mat3(1.);
 uniform float snow = 0.;
@@ -14,4 +15,5 @@ void fragment() {
 	tone = max(dye*tone,vec3(0.));
 	if (snow > 0.) { tone = mix(tone,mix(vec3(.50,.62,.92),vec3(.97,.98,1.05),smoothstep(.15,.75,top))*dusk,snow); }
 	ALBEDO = tone;
+	ALBEDO = to_screen(ALBEDO);
 }

@@ -33,7 +33,7 @@
     <h1>The Sun <br>Is Loaded</h1>
     <div class="card">
       <p>A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun, step sideways and hit a second monster on the return.</p>
-      <p class="doors"><a class="go" href="#play">How to play it</a> <a class="look" href="#watch">Watch a full run</a></p>
+      <p class="doors"><a class="go" href="play/">Play now</a> <a class="look" href="#watch">Watch a full run</a></p>
     </div>
   </div>
   <button class="hold" type="button" hidden>Pause video</button>
@@ -261,21 +261,24 @@
 </section>
 
 <section class="play" id="play" aria-labelledby="play-title">
-  <h2 id="play-title">How to play it</h2>
-  <ol>
-    <li>
-      <h3>Install Godot 4.7.2</h3>
-      <p>It’s the free engine the game runs in, for Mac, Windows and Linux.<br><a class="look" href="https://godotengine.org/download/archive/4.7.2-stable/">Get Godot 4.7.2</a></p>
-    </li>
-    <li>
-      <h3>Download the game</h3>
-      <p>It comes as a zip file. Unpack it anywhere you like.<br><a class="go" href="https://github.com/izhechev/the-sun-is-loaded/archive/refs/heads/main.zip">Download the game</a></p>
-    </li>
-    <li>
-      <h3>Open it and press F5</h3>
-      <p>In Godot, import <code>FirstThrow/Game/project.godot</code>. The first start takes a little longer while Godot prepares the models.</p>
-    </li>
-  </ol>
+  <h2 id="play-title">Play it</h2>
+  <div class="ways">
+    <div>
+      <h3>In your browser</h3>
+      <p>Nothing to install. You need a computer with a keyboard and a mouse, and the first visit loads about 75&nbsp;MB.</p>
+      <p class="doors"><a class="go" href="play/">Play now</a></p>
+    </div>
+    <div id="apps" data-release="first-throw-v0.18.0" hidden>
+      <h3>As an app</h3>
+      <p>The same game with sharper shadows, and it’s there without a connection. The file “Read me” inside says how to open it the first time.</p>
+      <p class="doors"><a class="look" data-file="The-Sun-Is-Loaded-macOS.zip">Mac</a> <a class="look" data-file="The-Sun-Is-Loaded-Windows.zip">Windows</a> <a class="look" data-file="The-Sun-Is-Loaded-Linux.zip">Linux</a></p>
+    </div>
+    <div>
+      <h3>From the source</h3>
+      <p>Import <code>FirstThrow/Game/project.godot</code> into <a href="https://godotengine.org/download/archive/4.7.2-stable/">Godot 4.7.2</a> and press F5.</p>
+      <p class="doors"><a class="look" href="https://github.com/izhechev/the-sun-is-loaded/archive/refs/heads/main.zip">Download the source</a></p>
+    </div>
+  </div>
   <table class="keys">
     <caption>Controls</caption>
     <tbody>
@@ -294,7 +297,7 @@
 
 <footer>
   <p>The game includes visual distortion and drug references.</p>
-  <p><a href="https://github.com/izhechev/the-sun-is-loaded">Code on GitHub</a> <a href="https://github.com/izhechev/the-sun-is-loaded/blob/main/FirstThrow/README.md">Guide to every room and monster</a></p>
+  <p><a href="https://github.com/izhechev/the-sun-is-loaded">Code on GitHub</a> <a href="https://github.com/izhechev/the-sun-is-loaded/blob/main/FirstThrow/README.md">Guide to every room and monster</a> <a href="play/licenses.txt">Licenses</a></p>
 </footer>
 
 <script src="site.js" defer></script>

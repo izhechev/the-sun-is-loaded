@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
+#include "res://space.gdshaderinc"
 // The path through the glasshouse: big soft tiles around a sun with twelve fat rays.
 #include "res://floor.gdshaderinc"
 const vec3 CREAM = vec3(.88,.70,.42);
@@ -34,4 +35,6 @@ void fragment() {
 		} else { d = r-EDGE_AT; d = abs(d); }
 	}
 	LAY(tone,d,.13,.42,GROOVE)
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }

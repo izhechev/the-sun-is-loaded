@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled;
+#include "res://space.gdshaderinc"
 // A cartoon iris on a cap that slides over the eyeball: one clear colour, a dark ring, a fat slit and two bright dots.
 uniform vec3 tone = vec3(1.,.62,.04);
 uniform vec3 fury = vec3(1.,.20,.015);
@@ -32,4 +33,5 @@ void fragment() {
 	ALBEDO = mix(iris,iris*1.2+vec3(.55,.38,.28),flash);
 	ALPHA = 1.-smoothstep(1.-soft*1.5,1.,r);
 	ALPHA_SCISSOR_THRESHOLD = .5;
+	ALBEDO = to_screen(ALBEDO);
 }

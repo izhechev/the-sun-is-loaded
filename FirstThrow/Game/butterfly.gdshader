@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, shadows_disabled;
+#include "res://space.gdshaderinc"
 // Butterflies wander on slow loops. They glide more than they flap.
 uniform vec3 span = vec3(12.,2.4,12.);
 varying vec3 shade;
@@ -38,4 +39,6 @@ void fragment() {
 	ALBEDO = tone;
 	EMISSION = tone*glow;
 	ROUGHNESS = .7;
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }

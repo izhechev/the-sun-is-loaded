@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
+#include "res://space.gdshaderinc"
 // A ring of black fire that runs over the floor. The mesh is a flat strip: UV.x goes around, UV.y across.
 uniform float radius = 1.;
 uniform float life = 1.;
@@ -38,4 +39,5 @@ void fragment() {
 	c = mix(c,vec3(2.1,1.75,1.85),smoothstep(.86,1.06,heat));
 	ALBEDO = c;
 	ALPHA = smoothstep(0.,.16,tall)*mix(.80,1.,lick)*life*(1.-.35*smoothstep(.9,1.15,heat));
+	ALBEDO = to_screen(ALBEDO);
 }

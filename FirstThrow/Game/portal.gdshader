@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, blend_mix, depth_prepass_alpha, shadows_disabled;
+#include "res://space.gdshaderinc"
 // A window into the next room. The picture sits a little way behind the ring, so it shifts as you move,
 // and fat arms of light turn around it.
 uniform sampler2D view : source_color, repeat_disable, filter_linear_mipmap;
@@ -20,7 +21,7 @@ void fragment() {
 	float turn = .42*rim*rim;
 	vec2 q = mat2(vec2(cos(turn),sin(turn)),vec2(-sin(turn),cos(turn)))*p;
 	vec2 shift = clamp(eye.xy/max(.4,abs(eye.z)),vec2(-.7),vec2(.7));
-	vec3 c = texture(view,vec2(.5,.52)+q*vec2(.375,-.395)+shift*vec2(.16,-.10)).rgb*1.12;
+	vec3 c = to_light(texture(view,vec2(.5,.52)+q*vec2(.375,-.395)+shift*vec2(.16,-.10)).rgb)*1.12;
 	// Fat arms of light wind in from the edge.
 	float edge = .80+.075*sin(a*7.-r*9.+t*.9);
 	float soft = fwidth(r)*1.5+.004;
@@ -34,4 +35,5 @@ void fragment() {
 	c = mix(mix(hue,vec3(1.),.35)*1.9,c,born);
 	ALBEDO = c;
 	ALPHA = 1.-smoothstep(.945,.965,r);
+	ALBEDO = to_screen(ALBEDO);
 }

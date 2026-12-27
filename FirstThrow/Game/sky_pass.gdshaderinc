@@ -4,3 +4,4 @@
 #else
 #define DRAWS_SKY (AT_HALF_RES_PASS || AT_CUBEMAP_PASS)
 #endif
+#include "res://space.gdshaderinc"

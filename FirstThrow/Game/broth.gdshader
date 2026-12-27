@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // What fills the glass tanks: a clear green with bubbles on their way up.
 varying vec3 world;
 varying vec3 local;
@@ -23,4 +24,5 @@ void fragment() {
 	}
 	ALBEDO = tone*(.72+.8*rim)+vec3(.75,1.,.45)*light*.9;
 	ALPHA = clamp(.52+.36*rim+.45*light,0.,.95);
+	ALBEDO = to_screen(ALBEDO);
 }

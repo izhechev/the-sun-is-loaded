@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, depth_prepass_alpha, shadows_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // A jellyfish like a glass bubble with light in it. The bell opens and closes, everything below it trails after.
 #include "res://bubble.gdshaderinc"
 uniform vec3 tint = vec3(.10,.75,1.);
@@ -32,4 +33,5 @@ void fragment() {
 	vec3 tone = tint*(.42+.75*rim)+mix(tint,heart,.6)*inside*.45;
 	ALBEDO = tone*paint*power*(.85+.30*beat)+vec3(.95)*window_light(n,VIEW);
 	ALPHA = clamp(.50+.45*rim+.25*inside,0.,1.);
+	ALBEDO = to_screen(ALBEDO);
 }

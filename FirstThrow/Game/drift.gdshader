@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled;
+#include "res://space.gdshaderinc"
 // A cloud of small things that all move on their own: petals, sky lanterns, embers, bubbles.
 // Each copy finds its own path from its number, so the whole cloud is one draw call.
 uniform vec3 span = vec3(16.,7.,16.);   // the box they live in
@@ -59,4 +60,5 @@ void fragment() {
 	} else if (facing) {
 		if (length(UV*2.-1.) > 1.) { discard; }
 	}
+	ALBEDO = to_screen(ALBEDO);
 }

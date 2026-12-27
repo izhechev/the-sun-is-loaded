@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx, shadows_disabled;
+#include "res://space.gdshaderinc"
 // Thick, shiny and glowing a little.
 #include "res://bubble.gdshaderinc"
 uniform float power = 1.;
@@ -17,5 +18,7 @@ void fragment() {
 	ROUGHNESS = .22;
 	SPECULAR = .5;
 	EMISSION = tone*power*(.30+.55*edge*edge)+vec3(.9,1.,.7)*.55*window_light(n,VIEW);
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 #include "res://soft_light.gdshaderinc"

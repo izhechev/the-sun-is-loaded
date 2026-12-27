@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx, fog_disabled;
+#include "res://space.gdshaderinc"
 // A round platform with a fat sun on it, floating on lava.
 #include "res://floor.gdshaderinc"
 #include "res://lava.gdshaderinc"
@@ -53,5 +54,7 @@ void fragment() {
 		// The fire lies on the floor.
 		EMISSION += max(dye*vec3(1.,.22,.03),vec3(0.))*(.16*smoothstep(1.,-5.2,p.y)+.10*smoothstep(4.2,5.3,r))*(.4+ALBEDO);
 	}
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 #include "res://soft_light.gdshaderinc"

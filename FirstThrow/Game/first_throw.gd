@@ -131,6 +131,8 @@ func _ready() -> void:
 		add_child(creature)
 	for device: Trap in traps.values():
 		add_child(device)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		travel_light()
 	focus.dof_blur_far_enabled = true
 	focus.dof_blur_far_distance = 7.5
 	focus.dof_blur_far_transition = 11.
@@ -206,6 +208,14 @@ func _ready() -> void:
 	if get_tree().current_scene == self:
 		checkpoint.resume(self)
 	advance(0.)
+
+# The version for the browser has a simpler renderer and often a weaker computer. There only the soft discs lie under
+# the monsters, and the reflections of the sky stand still.
+func travel_light() -> void:
+	for light: Light3D in find_children("*","Light3D",true,false):
+		light.shadow_enabled = false
+	for sky: Sky in [morning,court.sky,forge.sky,temple.sky,hall.sky,vault.sky,shop.sky]:
+		sky.process_mode = Sky.PROCESS_MODE_QUALITY
 
 func setup_ui() -> void:
 	var ui := CanvasLayer.new()

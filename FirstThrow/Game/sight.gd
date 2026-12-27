@@ -13,6 +13,7 @@ var progress := 0.
 var hit_left := 0.
 var ready_to_throw := true
 var using_pad := false
+var may_hold := not OS.has_feature("web")   # a browser gives the mouse away only after the first click, see pause_menu.gd
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -24,7 +25,7 @@ func _ready() -> void:
 		get_window().focus_exited.connect(leave)
 
 func capture() -> void:
-	if not get_tree().paused and get_window().has_focus():
+	if may_hold and not get_tree().paused and get_window().has_focus():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		center_mouse()
 
@@ -36,7 +37,7 @@ func aim(point: Vector2, pad := false) -> void:
 	mouse_at = point
 	mouse_inside = true
 	using_pad = pad
-	if DisplayServer.get_name() != "headless" and get_window().has_focus():
+	if may_hold and DisplayServer.get_name() != "headless" and get_window().has_focus():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	queue_redraw()
 

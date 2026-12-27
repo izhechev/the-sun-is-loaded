@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
+#include "res://space.gdshaderinc"
 // The jelly's body: a gumdrop with bubbles rising inside. Its texture holds no colours but numbers: r how light the paint is,
 // g how deep, b how pale. The room decides what that means, see KINDS in jelly.gd.
 #include "res://bubble.gdshaderinc"
@@ -98,6 +99,8 @@ void fragment() {
 	SPECULAR = .5;
 	AO = open;
 	AO_LIGHT_AFFECT = .35;
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 void light() {
 	float d = dot(NORMAL,LIGHT);

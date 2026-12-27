@@ -33,4 +33,5 @@ void sky() {
 	} else {
 		COLOR = HALF_RES_COLOR.rgb;
 	}
+	COLOR = to_screen(COLOR);
 }

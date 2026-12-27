@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx, depth_draw_never;
+#include "res://space.gdshaderinc"
 #include "res://bubble.gdshaderinc"
 #include "res://lips.gdshaderinc"
 void vertex() {
@@ -20,4 +21,6 @@ void fragment() {
 	ROUGHNESS = .30;
 	SPECULAR = .42*smoothstep(.02,.20,b);
 	ALPHA = 1.-smoothstep(.62,1.,b);
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }

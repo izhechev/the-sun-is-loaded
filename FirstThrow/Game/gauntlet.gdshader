@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // Your glove, shiny like a balloon. It carries its own light, so it looks the same in every room; the sun in your fingers warms it.
 #include "res://bubble.gdshaderinc"
 uniform int finish = 0;        // glove, gold, cloth, the sun, its rays
@@ -30,4 +31,5 @@ void fragment() {
 		c += mix(ink,vec3(1.),.6)*window_light(n,eye)*(finish == 2 ? .30 : .85);
 	}
 	ALBEDO = c;
+	ALBEDO = to_screen(ALBEDO);
 }

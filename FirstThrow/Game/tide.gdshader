@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx, fog_disabled;
+#include "res://space.gdshaderinc"
 // The floor of the temple: a starfish and a ring of fish in fat tiles, then soft sand. Curly light from the surface runs over all of it.
 #include "res://floor.gdshaderinc"
 uniform vec3 open_sea = vec3(.030,.30,.50);
@@ -72,5 +73,7 @@ void fragment() {
 	ALBEDO *= 1.-away;
 	EMISSION = mix(EMISSION,deep,away);
 	SPECULAR *= 1.-away;
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 #include "res://soft_light.gdshaderinc"

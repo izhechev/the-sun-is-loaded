@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded;
+#include "res://space.gdshaderinc"
 // The crab's wave, water and foam. It rolls: every lobe rises and sinks in its turn. Colour comes from Sculpt/wave.py.
 #include "res://bubble.gdshaderinc"
 void vertex() {
@@ -17,4 +18,5 @@ void fragment() {
 	vec3 water = tone*(.95+.45*smoothstep(-.5,.9,up)+.5*edge*edge);
 	vec3 froth = mix(vec3(.62,.90,1.25),vec3(1.62),smoothstep(-.75,.55,up))*mix(.80,1.,paint.a)+vec3(.8)*window_light(n,VIEW);
 	ALBEDO = mix(water,froth,foam);
+	ALBEDO = to_screen(ALBEDO);
 }

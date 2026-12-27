@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled;
+#include "res://space.gdshaderinc"
 // Calm water in clear colours. The moon and every lantern lie on it as fat glints.
 #include "res://heavens.gdshaderinc"
 const int MOST = 32;
@@ -64,4 +65,5 @@ void fragment() {
 	float road = max(abs(world.x)-2.65,max(5.-world.z,world.z-17.));
 	c *= mix(.45,1.,smoothstep(-.1,.7,min(dais,road)));
 	ALBEDO = c;
+	ALBEDO = to_screen(ALBEDO);
 }

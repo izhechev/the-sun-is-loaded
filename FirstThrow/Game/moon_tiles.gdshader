@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx, cull_disabled;
+#include "res://space.gdshaderinc"
 // The floor of the stage: a crescent, eight fat petals, a ring of tiles and a ring of pearls. Behind you the stones of the causeway.
 // Everything else is left open for the lake.
 #include "res://floor.gdshaderinc"
@@ -72,5 +73,7 @@ void fragment() {
 		ALBEDO = mix(ALBEDO,mix(litter_dark,litter_light,dice(id+21.)),in_);
 		NORMAL = normalize(mix(NORMAL,VIEW_MATRIX[1].xyz,in_));
 	}
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 #include "res://soft_light.gdshaderinc"

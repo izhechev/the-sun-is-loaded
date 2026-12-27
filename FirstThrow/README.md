@@ -205,7 +205,7 @@ Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets 
 
 **Esc** pauses the game. Press it again or click **Resume** to continue.
 
-**Save & Exit** brings you back to the entrance of the same room on your next launch. The day, its floor with its fights and traps, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving.
+**Save & Exit** brings you back to the entrance of the same room on your next launch. The day, its floor with its fights and traps, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving. In the browser the run stays in the browser you played in, and letting go of the mouse pauses the game.
 
 ## Run the tests
 
@@ -217,6 +217,16 @@ for suite in Tests/*.gd; do
   godot --headless --path Game --script "$PWD/$suite" || exit 1
 done
 ```
+
+## Build the apps and the browser version
+
+[build.sh](Release/build.sh) makes the zips for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
+
+```sh
+Release/build.sh
+```
+
+Browsers can't run the renderer that the apps use. The simpler one there wants its colors in another form and mixes light differently. [space.gdshaderinc](Game/space.gdshaderinc) makes up for that in every material, and `travel_light()` in [first_throw.gd](Game/first_throw.gd) turns the cast shadows off. [page.html](Game/browser/page.html) is the page around the game.
 
 ## Models, sounds and lettering
 

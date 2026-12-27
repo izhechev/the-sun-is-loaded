@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
+#include "res://space.gdshaderinc"
 // A clean white eyeball. It turns black from the edge in when its owner is furious.
 #include "res://bubble.gdshaderinc"
 uniform float hollow = 0.;
@@ -19,4 +20,6 @@ void fragment() {
 	EMISSION = tone*.22*(1.-dark)+vec3(.55)*window_light(normalize(NORMAL),VIEW)*(1.-.6*dark);
 	ROUGHNESS = .20;
 	SPECULAR = .5;
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }

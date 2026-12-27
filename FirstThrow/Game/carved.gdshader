@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+#include "res://space.gdshaderinc"
 // The metal on the boss: worn gold with a grain. Everything else in the rooms wears ornament.gdshader.
 uniform float metal = 0.;
 uniform float rough = .6;
@@ -95,4 +96,6 @@ void fragment() {
 		ROUGHNESS = mix(ROUGHNESS,.92,lies);
 		EMISSION = mix(EMISSION,vec3(.07,.10,.15),lies);
 	}
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }

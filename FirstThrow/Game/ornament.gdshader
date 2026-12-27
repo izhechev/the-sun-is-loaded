@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
+#include "res://space.gdshaderinc"
 // Every modelled surface in the rooms: smooth and clean like a toy, one clear colour with soft shade on it.
 // Colour is stored as a square root, alpha is baked shade (Sculpt/kit.py).
 #include "res://bubble.gdshaderinc"
@@ -76,5 +77,7 @@ void fragment() {
 	EMISSION += tone*open*velvet*edge*edge*edge;
 	EMISSION += tone*glow*(1.-cap)*(1.+beat*sin(TIME*2.4+world.x*2.+world.y*3.));
 	EMISSION += mix(tone,vec3(1.),.45)*(gleam*(1.-cap)*window_light(n,VIEW)*(.4+.6*open)*(1.-night));
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 #include "res://soft_light.gdshaderinc"

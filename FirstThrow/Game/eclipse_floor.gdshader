@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx, cull_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // Fat dark tiles with the course of an eclipse in silver. The light around the boss's head lies on them.
 #include "res://floor.gdshaderinc"
 uniform float dawn = 1.;
@@ -57,5 +58,7 @@ void fragment() {
 	vec3 morning = vec3(1.7,.95,.38)*(.55*smoothstep(.16,.02,length(m.xy-vec2(0.,.06)))+.20);
 	EMISSION += mix(night,morning,dawn)*seen*.55;
 	ALBEDO *= mix(1.,.55,smoothstep(5.2,5.6,r));
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 #include "res://soft_light.gdshaderinc"

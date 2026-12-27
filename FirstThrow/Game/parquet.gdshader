@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
+#include "res://space.gdshaderinc"
 // Fat floorboards with a round rug on them.
 #include "res://floor.gdshaderinc"
 const vec3 OAK = vec3(.78,.30,.085);
@@ -46,5 +47,7 @@ void fragment() {
 		tone = mix(OAK,HONEY,.15+.75*dice(id));
 	}
 	LAY(tone,d,wide,.42,groove)
+	ALBEDO = to_screen(ALBEDO);
+	EMISSION = to_screen(EMISSION);
 }
 #include "res://soft_light.gdshaderinc"

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // Bright water with a few fat glints on it. In winter it is ice under round heaps of snow.
 uniform float ice = 0.;
 uniform mat3 dye = mat3(1.);
@@ -29,4 +30,5 @@ void fragment() {
 		tone = mix(tone,frozen,ice);
 	}
 	ALBEDO = max(dye*tone,vec3(0.));
+	ALBEDO = to_screen(ALBEDO);
 }

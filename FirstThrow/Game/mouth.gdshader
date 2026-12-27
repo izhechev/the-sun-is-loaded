@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled;
+#include "res://space.gdshaderinc"
 // Teeth, gums, tongue and throat. The mesh is wrapped onto the face, the lower half drops with the jaw,
 // and only what you could really see between the lips is drawn.
 #include "res://bubble.gdshaderinc"
@@ -59,7 +60,7 @@ void fragment() {
 	float crown = fang || tusk ? .0030*smoothstep(.36,.52,1.-UV.y) : 0.;
 	float layer = min(t,1.)+max(0.,1.-t)*.012-(over*.170*size+crown)/reach;
 	vec4 clip = PROJECTION_MATRIX*(to_view*vec4(eye+ray*layer,1.));
-	DEPTH = clip.z/clip.w;
+	DEPTH = nearness(clip);
 
 	vec3 n = normalize(NORMAL);
 	vec3 l = normalize(vec3(-.40,.60,.69));
@@ -95,4 +96,5 @@ void fragment() {
 	}
 	col += vec3(1.,.98,.95)*gloss*shade*(.70*window_light(n,VIEW)+.16*pow(max(0.,dot(n,normalize(l+VIEW))),14.));
 	ALBEDO = mix(col,vec3(1.5,1.05,.80)*(.35+.65*shade),flash*.55);
+	ALBEDO = to_screen(ALBEDO);
 }

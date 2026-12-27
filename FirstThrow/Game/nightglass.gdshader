@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
+#include "res://space.gdshaderinc"
 // Panes looking out over a sleeping toy town.
 varying vec3 world;
 float dice(vec2 p) {
@@ -34,4 +35,5 @@ void fragment() {
 		tone = mix(tone,vec3(1.45,.95,.32),smoothstep(0.,soft,pane)*step(.45,dice(vec2(house+step(0.,x)*31.,k+9.)))*step(0.,in_));
 	}
 	ALBEDO = tone;
+	ALBEDO = to_screen(ALBEDO);
 }

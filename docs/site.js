@@ -285,3 +285,16 @@ document.addEventListener('click', async event => {
     { clipPath: [`ellipse(${ring.width*.38}px ${ring.height*.38}px at ${x}px ${y}px)`, `ellipse(${far}px ${far*1.18}px at ${x}px ${y}px)`] },
     { duration: 700, easing: 'cubic-bezier(.6, 0, .3, 1)', pseudoElement: '::view-transition-new(root)' });
 });
+
+// ---- The apps: they show up here as soon as their release is out on GitHub ----
+const apps = document.getElementById('apps');
+fetch(`https://api.github.com/repos/izhechev/the-sun-is-loaded/releases/tags/${apps.dataset.release}`)
+  .then(answer => answer.ok ? answer.json() : { assets: [] })
+  .then(release => {
+    for (const link of apps.querySelectorAll('[data-file]')) {
+      const file = release.assets.find(asset => asset.name === link.dataset.file);
+      if (file) link.href = file.browser_download_url; else link.remove();
+    }
+    apps.hidden = !apps.querySelector('[data-file]');
+  })
+  .catch(() => {});

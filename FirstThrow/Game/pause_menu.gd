@@ -11,6 +11,10 @@ var exit := Button.new()
 var letters := LineEdit.new()
 var advice := ABOUT
 var card := Control.new()
+# Only in a browser: whether the page is still waiting for your first click, whether the game holds the mouse, and when it lost it.
+var waiting := false
+var holding := false
+var let_go := -1000
 
 func _init(reticle: Control) -> void:
 	sight = reticle
@@ -20,6 +24,9 @@ func _init(reticle: Control) -> void:
 	hide()
 
 func _ready() -> void:
+	waiting = OS.has_feature("web")
+	set_process(waiting)
+	get_tree().paused = waiting
 	var veil := ColorRect.new()
 	var soft := ShaderMaterial.new()
 	soft.shader = preload("res://frost.gdshader")
@@ -141,8 +148,24 @@ func save_and_exit() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
-		if event.pressed and not event.echo and not WindowExit.closing:
+		if event.pressed and not event.echo and not WindowExit.closing and not waiting and Time.get_ticks_msec()-let_go > 400:
 			set_paused(not get_tree().paused)
+
+# In a browser the page starts the game with its own button, because sound and mouse need a click first.
+# And Esc belongs to the browser: it frees the mouse and the game may never hear the key. So losing the mouse is what pauses.
+func _process(_dt: float) -> void:
+	if waiting:
+		if JavaScriptBridge.eval("window.sunBegun ? 1 : 0") == 1:
+			waiting = false
+			get_tree().paused = false
+			sight.may_hold = true
+			sight.capture()
+		return
+	var held := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if holding and not held and not get_tree().paused:
+		let_go = Time.get_ticks_msec()
+		set_paused(true)
+	holding = held
 
 func set_paused(value: bool) -> void:
 	get_tree().paused = value
