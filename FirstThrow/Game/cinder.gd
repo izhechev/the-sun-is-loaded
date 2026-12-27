@@ -278,7 +278,9 @@ func fly(k: int, dt: float, height: float) -> void:
 
 # A handful of sparks where it ended.
 func burst(k: int, sound: String) -> void:
+	# In front of your eyes, not in them.
 	puff_at = embers[k].position
+	puff_at.z = minf(puff_at.z,prey.z-1.3)
 	puff_age = 0.
 	made.emit(sound)
 	vanish(k)
