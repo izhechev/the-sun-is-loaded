@@ -1,0 +1,165 @@
+# Builds the game for Mac, Windows and Linux, starts each file on its own system and then publishes all three as a release.
+# It never runs by itself. Press the button: Actions > Release > Run workflow.
+name: Release
+run-name: ${{ inputs.publish && 'Publish the game' || 'Test build' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish it (without the tick it is only built and tested)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    env:
+      GODOT_VERSION: 4.7.2
+      DMG_TOOLS: fa1f1561cad074f5bd75811d3914a4d6191679e1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            /FirstThrow/Game/
+            /FirstThrow/Release/
+            /docs/index.html
+          sparse-checkout-cone-mode: false
+
+      - name: Find the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' FirstThrow/Game/project.godot)
+          tag=first-throw-v$version
+          if ! grep -q "data-release=\"$tag\"" docs/index.html; then
+            echo "::error::The website waits for another version. Write $tag into data-release in docs/index.html."
+            exit 1
+          fi
+          files=$(gh release view "$tag" --json assets --jq '[.assets[].name | select(startswith("The-Sun-Is-Loaded."))] | length' 2> /dev/null || true)
+          if [ "$PUBLISH" = true ] && [ "${files:-0}" -ge 3 ]; then
+            echo "::error::Version $version is already out. Raise config/version in project.godot first."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Get Godot
+        run: |
+          mkdir "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          for file in linux.x86_64.zip export_templates.tpz; do
+            curl -fsSL --retry 5 -O "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable/Godot_v$GODOT_VERSION-stable_$file"
+          done
+          sha512sum -c <<END
+          9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  Godot_v4.7.2-stable_linux.x86_64.zip
+          ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079  Godot_v4.7.2-stable_export_templates.tpz
+          END
+          unzip -q "Godot_v$GODOT_VERSION-stable_linux.x86_64.zip"
+          mv "Godot_v$GODOT_VERSION-stable_linux.x86_64" godot
+          templates="$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable"
+          mkdir -p "$templates"
+          unzip -qj "Godot_v$GODOT_VERSION-stable_export_templates.tpz" -d "$templates" \
+            templates/{version.txt,icudt_godot.dat,macos.zip,windows_release_x86_64.exe,linux_release.x86_64}
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Get the tools for the Mac disk image
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yqq hfsprogs cmake libssl-dev zlib1g-dev libbz2-dev liblzma-dev liblzfse-dev > /dev/null
+          git init -q "$RUNNER_TEMP/dmg"
+          cd "$RUNNER_TEMP/dmg"
+          git fetch -q --depth 1 https://github.com/mozilla/libdmg-hfsplus "$DMG_TOOLS"
+          git checkout -q FETCH_HEAD
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build --parallel > /dev/null 2>&1
+          echo "$PWD/build/dmg" >> "$GITHUB_PATH"
+          echo "$PWD/build/hfs" >> "$GITHUB_PATH"
+
+      - name: Build the game
+        run: |
+          FirstThrow/Release/build.sh mac windows linux
+          ! grep -E "^(SCRIPT )?ERROR" FirstThrow/Release/out/*.log
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: files
+          path: FirstThrow/Release/out/The-Sun-Is-Loaded.*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  try:
+    name: Start it on ${{ matrix.system }}
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - { system: Mac, runner: macos-latest, file: The-Sun-Is-Loaded.dmg }
+          - { system: Windows, runner: windows-latest, file: The-Sun-Is-Loaded.exe }
+          - { system: Linux, runner: ubuntu-latest, file: The-Sun-Is-Loaded.x86_64 }
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: files
+
+      - name: Start the game and let it run for a moment, without a picture
+        shell: bash
+        run: |
+          game=./${{ matrix.file }}
+          if [ "$RUNNER_OS" = macOS ]; then
+            hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/disk" "$game"
+            cp -R "$RUNNER_TEMP/disk/The Sun Is Loaded.app" .
+            codesign --verify --deep --strict "The Sun Is Loaded.app"
+            game=$(ls -d "The Sun Is Loaded.app/Contents/MacOS/"*)
+          fi
+          chmod +x "$game"
+          "$game" --headless --quit-after 600 --log-file "$PWD/log.txt" > /dev/null 2>&1
+          cat log.txt
+          grep -q "^Godot Engine v" log.txt
+          ! grep -E "SCRIPT ERROR|Can't|Cannot|Failed" log.txt
+
+  publish:
+    name: Publish it
+    needs: [build, try]
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: FirstThrow/Release
+      - uses: actions/download-artifact@v8
+        with:
+          name: files
+          path: files
+
+      # A release that is already there gets the files. Otherwise a new one is made, with the text from notes.md.
+      - name: Put the files on the releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" files/* --clobber
+          else
+            gh release create "$TAG" files/* --target "$GITHUB_SHA" --title "The Sun Is Loaded $VERSION" --notes-file FirstThrow/Release/notes.md
+          fi
+          echo "Version $VERSION is out: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"

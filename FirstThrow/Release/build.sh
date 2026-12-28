@@ -61,4 +61,5 @@ for one in ${*:-mac windows linux browser}; do
       echo "I know mac, windows, linux and browser, but not $one"; exit 1 ;;
   esac
 done
-ls -lh "$out" "$site"
+ls -lh "$out"
+if [ -d "$site" ]; then ls -lh "$site"; fi
