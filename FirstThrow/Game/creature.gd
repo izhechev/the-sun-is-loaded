@@ -96,6 +96,17 @@ func radii() -> Vector3:
 func loose() -> int:
 	return 0
 
+# Whether loose thing number `k` is a part of its body, like another head. And which of them you have just hit; 0 is where it has its middle.
+func part(_k: int) -> bool:
+	return false
+
+func hit_on(_seat: int) -> void:
+	pass
+
+# What pulls at you, in meters per second to the side and back.
+func tug() -> Vector2:
+	return Vector2.ZERO
+
 func loose_at(_k: int) -> Vector3:
 	return Vector3.ZERO
 

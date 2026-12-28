@@ -3,6 +3,8 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled, 
 // Sparks and dust streaming into an open mouth. Every copy finds its own way in from its number.
 uniform float pull = 0.;
 uniform float spread = 3.4;
+uniform vec3 thin = vec3(1.4,.16,.10);
+uniform vec3 core = vec3(2.4,1.5,.62);
 varying float glow;
 float dice(float n) { return fract(sin(n*91.345)*47453.5453); }
 void vertex() {
@@ -23,6 +25,6 @@ void vertex() {
 }
 void fragment() {
 	float d = 1.-abs(UV.x-.5)*2.;
-	ALBEDO = mix(vec3(1.4,.16,.10),vec3(2.4,1.5,.62),d)*d*glow*smoothstep(0.,.3,UV.y)*smoothstep(1.,.6,UV.y);
+	ALBEDO = mix(thin,core,d)*d*glow*smoothstep(0.,.3,UV.y)*smoothstep(1.,.6,UV.y);
 	ALPHA = 1.;
 }

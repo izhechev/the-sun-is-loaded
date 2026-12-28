@@ -18,7 +18,7 @@ var back_hit := false      # and on its way back
 var out_hits := {}         # whom, by seat. Everybody can be hit once on each way
 var back_hits := {}
 var touching := {}         # who it is inside of right now
-var once := false          # against the boss it hits only once on each way, its head or its open mouth
+var once := []             # it hits only one of these seats on each way: the boss's head, his open mouth, and his other heads
 var girth := 1.            # how big it is
 var pace := 1.             # how fast time runs for it
 var elapsed := 0.0
@@ -144,7 +144,7 @@ func left() -> float:
 
 func test_contact(start: Vector3, finish: Vector3, body_start: Vector3, body_end: Vector3, radii: Vector3, returning: bool, seat := 0) -> void:
 	var hits := back_hits if returning else out_hits
-	if hits.has(seat) or once and seat < 2 and (hits.has(0) or hits.has(1)):
+	if hits.has(seat) or seat in once and once.any(func(one: int) -> bool: return hits.has(one)):
 		return
 	# Sweep in relative space to catch fast crossings of a moving, ellipsoidal body.
 	var a := (start-body_start)/radii

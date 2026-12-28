@@ -18,6 +18,7 @@ uniform float root = .5;      // still up to here, along x
 uniform float hit = 0.;
 uniform float sway = 0.;      // how far the tips of a flame lean, and in which colour everything that glows burns
 uniform mat3 dye = mat3(1.);
+uniform mat3 kin = mat3(1.);  // turns every clear colour, but leaves white, black and grey: brothers and sisters of one mould
 uniform float gild = -99.;    // up to this height, seen from the floor, it has turned to gold
 varying float tall;
 varying vec3 place;
@@ -34,6 +35,8 @@ void vertex() {
 void fragment() {
 	vec3 paint = to_light(texture(tone,UV).rgb);
 	vec3 form = texture(shade,UV).rgb;
+	float most = max(paint.r,max(paint.g,paint.b));
+	paint = mix(paint,max(vec3(0.),kin*paint),smoothstep(.25,.75,(most-min(paint.r,min(paint.g,paint.b)))/max(most,.001)));
 	paint = mix(paint,max(vec3(0.),dye*paint),smoothstep(.10,.35,form.g));
 	float gold = 1.-smoothstep(gild-.05,gild+.05,tall);
 	paint = mix(paint,vec3(1.,.52,.055)*(.45+.75*dot(paint,vec3(.30,.55,.15))),gold);

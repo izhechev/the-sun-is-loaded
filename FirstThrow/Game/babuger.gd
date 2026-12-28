@@ -15,6 +15,7 @@ const Lane := preload("res://charge_lane.gd")
 const TITLE := "Babuger"
 const CRY := "Ding dong!"        # when his bell is hit
 const WAVE := "Ring"
+const PARRY := "Melted!"         # when you hit one of his snowballs
 const SIZE := .80
 const GROUND := 1.73*SIZE        # his middle, when he stands
 const HOME := Vector3(0.,GROUND,-1.95)

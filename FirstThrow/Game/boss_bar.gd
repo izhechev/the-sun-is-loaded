@@ -74,7 +74,7 @@ func _draw() -> void:
 		draw_style_box(Trim.box(tint,8),Rect2(inner.position+Vector2(1.,1.),Vector2(maxf(12.,long-2.),inner.size.y*.56)))
 	bar.call(trail,Color("fff0d0"),Color("f0c890"))
 	bar.call(shown,Color("ff5a5e").lerp(Color("ff8a4a"),fury),Color("b3121f").lerp(Color("d23a10"),fury))
-	# Each mark is what he loses there: a sun, two feathers or a horn.
+	# Each mark is what is lost there: a sun, two feathers, a horn, or a head for a stream of water.
 	for i in 2:
 		var x := inner.position.x+inner.size.x*(i+1)/3.
 		draw_line(Vector2(x,inner.position.y),Vector2(x,inner.end.y),Color(.05,.03,.08,.85),2.4)
@@ -87,6 +87,8 @@ func _draw() -> void:
 					Trim.feather(self,Vector2(x,inner.end.y+9.),way*.42,17.,Trim.GOLD if alive else Color("6a6470"))
 			"Babuger":
 				Trim.horn(self,Vector2(x,inner.end.y+9.),-1. if i == 1 else 1.,15.,Color("a98cff") if alive else Color("5a5464"),Trim.GOLD if alive else Color("6a6470"))
+			"Lamya":
+				Trim.drop(self,Vector2(x,inner.end.y+5.),7.5,Color("6a6470") if alive else Color("6fe0ff"))
 	for side in [0,1]:
 		var at := Vector2(track.position.x-2. if side == 0 else track.end.x+2.,track.get_center().y)
 		match title:
@@ -96,3 +98,5 @@ func _draw() -> void:
 				Trim.comb(self,at,14.)
 			"Babuger":
 				Trim.bell(self,at,14.)
+			"Lamya":
+				Trim.dragon(self,at,14.)

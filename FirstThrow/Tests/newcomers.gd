@@ -175,7 +175,7 @@ func together() -> void:
 	for entry in [[1,11,"toad"],[2,12,"bat"],[7,13,"puffer"],[5,14,"cinder"]]:
 		start(entry[0],entry[1])
 		var it = game.foes[0]
-		check(it == game.get(entry[2]) and it.visible and h.foes == [5],"The %s is not at home" % entry[2])
+		check(it == game.member(game.SCRIPTS.keys()[game.SCRIPTS.values().map(func(file): return file.contains(entry[2])).find(true)]) and it.visible and h.foes == [5],"The %s is not at home" % entry[2])
 		var struck := false
 		var marked := false
 		for i in 900:

@@ -37,8 +37,8 @@ const NAMES := {Health.JELLY:"Jelly",Health.MOTH:"Moth",Health.CRAB:"Crab",Healt
 const INKS := {Health.MOTH:Color("ffb873"),Health.CRAB:Color("ff9c8e"),Health.SQUID:Color("c9b0ff"),Health.TOAD:Color("d2a4ff"),Health.BAT:Color("ff9ac8"),Health.PUFFER:Color("ffe07a"),Health.CINDER:Color("ffa27a")}
 # A monster is made when a room first needs it, and a boss with his whole place on the morning of his day. This way the game starts quickly.
 const SCRIPTS := {Health.MOTH:"fire_moth",Health.CRAB:"coral_crab",Health.SQUID:"lantern_squid",Health.UMBRA:"umbra",Health.TOAD:"pond_toad",Health.BAT:"night_bat",
-	Health.PUFFER:"puffer",Health.CINDER:"cinder",Health.KUKURIGU:"kukurigu",Health.BABUGER:"babuger"}
-const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Health.BABUGER:"midwinter_square"}
+	Health.PUFFER:"puffer",Health.CINDER:"cinder",Health.KUKURIGU:"kukurigu",Health.BABUGER:"babuger",Health.LAMYA:"lamya"}
+const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Health.BABUGER:"midwinter_square",Health.LAMYA:"thirsty_well"}
 
 var garden := Garden.new()
 const Drop = preload("res://drop.gd")
@@ -416,7 +416,7 @@ func setup_sound() -> void:
 	player_hit_sound = sound(preload("res://art/foley/player_hit.wav"),-9)
 	jelly_death_sound = sound(preload("res://art/foley/jelly_death.wav"),-7)
 	player_death_sound = sound(preload("res://art/foley/player_death.wav"),-10)
-	for entry in [[Health.UMBRA,preload("res://art/foley/umbra_fall.wav"),-6],[Health.KUKURIGU,preload("res://art/foley/kuku_fall.wav"),-6],[Health.BABUGER,preload("res://art/foley/bab_fall.wav"),-6]]:
+	for entry in [[Health.UMBRA,preload("res://art/foley/umbra_fall.wav"),-6],[Health.KUKURIGU,preload("res://art/foley/kuku_fall.wav"),-6],[Health.BABUGER,preload("res://art/foley/bab_fall.wav"),-6],[Health.LAMYA,preload("res://art/foley/lam_fall.wav"),-6]]:
 		boss_death_sounds[entry[0]] = sound(entry[1],entry[2])
 	footwork.jumped.connect(sound(preload("res://art/foley/jump.wav"),-16).play)
 	footwork.landed.connect(sound(preload("res://art/foley/land.wav"),-20).play)
@@ -542,7 +542,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	for flying in [sun]+wings:
 		flying.girth = 1.+.30*health.count(Items.FAT)
 		flying.pace = 1.+.18*health.count(Items.COFFEE)
-		flying.once = boss()
+		flying.once = [] if not boss() else [0,1]+range(2,2+chief().loose()).filter(func(i: int) -> bool: return chief().part(i-2))
 	sun.launch(hand,aim,yaw)
 	for i in many:
 		# They fan out to both sides, and closer together when there are many.
@@ -579,12 +579,15 @@ func on_boop(returning: bool, i := 0, nova := false) -> void:
 		# Straight into its open mouth.
 		feed()
 		return
-	if boss() and i > 1:
+	if boss() and i > 1 and not chief().part(i-2):
 		chief().knock(i-2)
 		sight.hit_left = .15
-		feedback = "Melted!"
+		feedback = chief().PARRY
 		feedback_left = .7
 		return
+	if boss() and not nova and not health.depleted():
+		chief().hit_on(maxi(0,i-1))
+		i = 0
 	if i >= cast.size():
 		beast((i-cast.size())/LOOSE).knock((i-cast.size())%LOOSE)
 		foley.play("parry")
@@ -794,6 +797,8 @@ func move_player(dt: float) -> void:
 		else:
 			direction.y = 0.
 	var travel := direction.rotated(-yaw)*WALK_SPEED*health.speed()*dt + footwork.advance(dt)
+	if boss() and health.player > 0 and health.freeze <= 0.:
+		travel += chief().tug()*dt
 	var next := camera.position
 	var branching := health.portal_open and health.level in Health.ARENAS
 	next.x = clampf(next.x+travel.x,-2.14 if branching else spawn.x-SIDE_LIMIT,2.14 if branching else spawn.x+SIDE_LIMIT)

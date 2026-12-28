@@ -142,4 +142,12 @@ func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(-6.4,2),Vector2(0,-10),Vector2(6.4,2),Vector2(7.4,11),Vector2(3.8,8.6),Vector2(0,12),Vector2(-3.8,8.6),Vector2(-7.4,11)]),tint)
 			for side in [-1.,1.]:
 				draw_colored_polygon(PackedVector2Array([Vector2(side*1.,2.6),Vector2(side*4.8,.2),Vector2(side*4.2,3.8)]),hole)
+		10:
+			# Lamya: three necks that grow out of one place.
+			for k in 3:
+				var tip := Vector2((k-1)*8.4,-9. if k == 1 else -4.6)
+				draw_polyline(PackedVector2Array([Vector2(0,11),Vector2((k-1)*2.6,4.),Vector2((k-1)*6.4,0. if k != 1 else -2.),tip]),tint,3.8,true)
+				draw_circle(tip,4.3,tint,true,-1.,true)
+				draw_circle(tip+Vector2(-1.3,-.4),1.05,hole,true,-1.,true)
+				draw_circle(tip+Vector2(1.3,-.4),1.05,hole,true,-1.,true)
 	draw_set_transform(Vector2.ZERO)

@@ -147,6 +147,23 @@ static func horn(on: CanvasItem, at: Vector2, side: float, r: float, tint: Color
 		var a := lerpf(PI*.5,-PI*.42,t)
 		on.draw_circle(at+Vector2(side*(cos(a)*r*.62-r*.10),sin(a)*r*.62-r*.45),r*lerpf(.30,.10,t),tint.lerp(tip,smoothstep(.45,.75,t)),true,-1.,true)
 
+# A drop of water that hangs from `at`.
+static func drop(on: CanvasItem, at: Vector2, r: float, tint: Color) -> void:
+	on.draw_circle(at+Vector2(0,r*.25),r*.72,tint,true,-1.,true)
+	on.draw_colored_polygon(PackedVector2Array([at+Vector2(-r*.62,0.),at+Vector2(0,-r*1.15),at+Vector2(r*.62,0.)]),tint)
+
+# The head of a dragon from the front: two eyes, two nostrils, two ears.
+static func dragon(on: CanvasItem, at: Vector2, r: float) -> void:
+	on.draw_circle(at,r,NIGHT,true,-1.,true)
+	on.draw_circle(at,r-2.4,Color("123a78"),true,-1.,true)
+	for side in [-1.,1.]:
+		on.draw_colored_polygon(PackedVector2Array([at+Vector2(side*r*.30,-r*.16),at+Vector2(side*r*.80,-r*.52),at+Vector2(side*r*.52,r*.14)]),Color("ff6a4a"))
+	on.draw_circle(at+Vector2(0,-r*.10),r*.42,Color("17c7a2"),true,-1.,true)
+	on.draw_circle(at+Vector2(0,r*.26),r*.34,Color("17c7a2"),true,-1.,true)
+	for side in [-1.,1.]:
+		on.draw_circle(at+Vector2(side*r*.20,-r*.20),r*.13,GOLD,true,-1.,true)
+		on.draw_circle(at+Vector2(side*r*.14,r*.26),r*.06,NIGHT,true,-1.,true)
+
 # A fat bell with a red ribbon.
 static func bell(on: CanvasItem, at: Vector2, r: float) -> void:
 	on.draw_circle(at,r,NIGHT,true,-1.,true)
