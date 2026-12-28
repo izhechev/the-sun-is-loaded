@@ -65,6 +65,52 @@
       @keyframes turn { to { transform: rotate(1turn); } }
     }
     @media (max-height: 30rem) { #sun { width: 6rem; } h1 { font-size: 2.4rem; margin-top: .6rem; } #doors { margin-top: .9rem; } }
+
+    /* A phone can't play. It shows the throw from the website and sends the link to a computer. */
+    #door[data-state="phone"] {
+      --puff: 2rem;
+      grid: minmax(11rem, 1fr) repeat(4, max-content) / minmax(0, 1fr);
+      place-content: stretch;
+      padding: 0 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    }
+    [data-state="phone"] #sun { display: none; }
+    #film { position: relative; justify-self: stretch; margin: 0 -1.25rem; }
+    #film img, #film video {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; clip-path: inset(0 0 2px);
+      /* The picture ends in a row of round puffs, as on the website. */
+      -webkit-mask: radial-gradient(circle var(--puff) at 50% 100%, #0000 calc(100% - 1px), #000) 50% 100% / calc(var(--puff)*1.8) calc(var(--puff) + 4px) repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--puff) - 3px) no-repeat;
+      mask: radial-gradient(circle var(--puff) at 50% 100%, #0000 calc(100% - 1px), #000) 50% 100% / calc(var(--puff)*1.8) calc(var(--puff) + 4px) repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--puff) - 3px) no-repeat;
+    }
+    #film video { opacity: 0; }
+    #film video.on { opacity: 1; }
+    #film button {
+      position: absolute; top: max(.75rem, env(safe-area-inset-top)); right: .75rem;
+      min-height: 2.75rem; padding: .4rem 1.1rem; border: 0; border-radius: 9rem;
+      color: #fffaf0; background: #2e256ef2; box-shadow: inset 0 0 0 3px #8f80ff;
+      font: 650 .9375rem/1.2 Figtree, system-ui, sans-serif; cursor: pointer;
+    }
+    [data-state="phone"] h1 { position: relative; margin-top: -2.9rem; font-size: clamp(2.7rem, 13vw, 4.6rem); }
+    [data-state="phone"] #doors { gap: .8rem; margin-top: 1.1rem; }
+    [data-state="phone"] button.go { padding: .85rem 1.6rem .9rem; font-size: 1.25rem; }
+    [data-state="phone"] #note { margin-top: 1.1rem; }
+    #note span { white-space: nowrap; }
+    #note b { color: #fffaf0; font-weight: 650; -webkit-user-select: all; user-select: all; }
+    #note a { display: inline-block; padding: .6rem; color: inherit; text-decoration-color: #ffc233; text-decoration-thickness: .14em; text-underline-offset: .2em; }
+    /* Held sideways, the picture stands beside the words. */
+    @media (min-aspect-ratio: 1/1) {
+      #door[data-state="phone"] { grid: 1fr repeat(4, max-content) 1fr / minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 1.25rem; padding: 0 max(1.25rem, env(safe-area-inset-right)) 0 0; }
+      #film { grid-area: 1 / 1 / -1 / 2; margin: 0; }
+      #film img, #film video {
+        clip-path: inset(0 2px 0 0);
+        -webkit-mask: radial-gradient(circle var(--puff) at 100% 50%, #0000 calc(100% - 1px), #000) 100% 50% / calc(var(--puff) + 4px) calc(var(--puff)*1.8) repeat-y, linear-gradient(#000 0 0) 0 0 / calc(100% - var(--puff) - 3px) 100% no-repeat;
+        mask: radial-gradient(circle var(--puff) at 100% 50%, #0000 calc(100% - 1px), #000) 100% 50% / calc(var(--puff) + 4px) calc(var(--puff)*1.8) repeat-y, linear-gradient(#000 0 0) 0 0 / calc(100% - var(--puff) - 3px) 100% no-repeat;
+      }
+      #film button { right: auto; left: max(.75rem, env(safe-area-inset-left)); }
+      [data-state="phone"] h1 { grid-area: 2 / 2; margin-top: .6rem; font-size: clamp(2rem, 5.4vw, 4.2rem); }
+      [data-state="phone"] #say { grid-area: 3 / 2; }
+      [data-state="phone"] #doors { grid-area: 4 / 2; }
+      [data-state="phone"] #note { grid-area: 5 / 2; margin-top: .7rem; }
+    }
   </style>
 </head>
 <body>
@@ -176,10 +222,66 @@ function play() {
 // If the browser hands over the mouse before the button hears the click, that counts as the click.
 document.addEventListener("pointerlockchange", () => { if (document.pointerLockElement && door.dataset.state === "ready" && !door.hidden) play(); });
 
+// A phone gets the throw from the website and a way to take the link along.
+function phone() {
+  const link = document.querySelector("link[rel=canonical]").href, home = new URL("..", link);
+  async function copy() {
+    try { await navigator.clipboard.writeText(link); return true; } catch {}
+    // Browsers inside other apps may only know the old way.
+    const slip = document.createElement("textarea");
+    slip.value = link;
+    slip.style.cssText = "position: fixed; top: 0; opacity: 0; font-size: 16px";
+    document.body.append(slip);
+    slip.select();
+    slip.setSelectionRange(0, link.length);
+    let done = false;
+    try { done = document.execCommand("copy"); } catch {}
+    slip.remove();
+    return done;
+  }
+  async function send() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "The Sun Is Loaded", text: "Play this on your computer:", url: link });
+        say.textContent = "Now open the link on your computer.";
+        return;
+      } catch (why) {
+        if (why.name === "AbortError") return;
+      }
+    }
+    say.textContent = await copy() ? "Copied. Paste the link into a message to yourself." : "Type the address below on your computer.";
+  }
+  show("phone", "The Sun Is Loaded", "You need a keyboard and a mouse. Send yourself the link and play it on a computer.", [["go", navigator.share ? "Send it to my computer" : "Copy the link", send], ["look", "Watch a full run", "../#watch"]]);
+  const address = document.createElement("b"), name = document.createElement("span"), back = document.createElement("a");
+  name.textContent = home.pathname.slice(1, -1);
+  address.append(home.host + "/", document.createElement("wbr"), name);
+  back.href = "../";
+  back.textContent = "Back to the website";
+  note.append("Or type ", address, document.createElement("br"), back);
+
+  const film = document.createElement("div"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  film.id = "film";
+  film.innerHTML = '<img src="../hero-tall.webp" alt="A round pink jelly with fangs and heavy brows floats in a glasshouse while the sun glows in your glove"><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><button type="button"></button>';
+  const [, clip, hold] = film.children;
+  let held = calm || Boolean(navigator.connection && navigator.connection.saveData);
+  function roll() {
+    hold.textContent = held ? "Play video" : "Pause video";
+    if (held) return clip.pause();
+    if (!clip.src) clip.src = "../hero-tall.mp4";
+    clip.play().catch(() => {});
+  }
+  clip.muted = true;
+  clip.onplaying = () => clip.classList.add("on");
+  hold.onclick = () => { held = !held; roll(); };
+  door.prepend(film);
+  roll();
+}
+
 const engine = new Engine(plan);
 const lacks = Engine.getMissingFeatures({ threads: false });
-if (!matchMedia("(any-pointer: fine)").matches) {
-  show("closed", "This needs a mouse", "The game is played with a keyboard and a mouse. Open this page on a computer.", away);
+// A pen counts as a mouse here, and many phones have one, so phones are known by their name too.
+if (!matchMedia("(any-pointer: fine)").matches || /iPhone|iPod|Android.+Mobile/.test(navigator.userAgent)) {
+  phone();
 } else if (lacks.length || !window.DecompressionStream) {
   show("closed", "The sun won’t load", "This browser is missing something the game needs. " + (lacks.join(" ") || "Try a newer version."), away);
 } else {
