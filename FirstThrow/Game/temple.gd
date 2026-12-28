@@ -2,6 +2,7 @@ extends Node3D
 # A drowned sanctuary. The set is modelled in Sculpt/temple.py; the water, the floor and the fish are shaders.
 # It has three looks: sunlit water, the black abyss and a forest of kelp (Sculpt/temple_looks.py).
 const Decor := preload("res://decor.gd")
+const SHINE := 1.3
 const TURNS := [Basis.IDENTITY,Basis(Vector3(.055,.045,.13),Vector3(.035,.060,.17),Vector3(.015,.060,.20)),Basis(Vector3(.62,.46,.12),Vector3(.22,.34,.08),Vector3(-.04,.06,.10))]
 const LOOKS := [{},{
 	"Skin": {"dye":Basis(Vector3(.85,.08,.60),Vector3(.05,.80,.55),Vector3(.10,.55,1.)),"glow":.62},
@@ -33,6 +34,7 @@ const LOOKS := [{},{
 var sky := Sky.new()
 var blue := ShaderMaterial.new()
 var things := {}
+var shining: Array[ShaderMaterial] = []     # what gives light here, and goes out with it
 var lamps := Lamps.new()
 var beams: Array[ShaderMaterial] = []
 var shoals: Array[ShaderMaterial] = []
@@ -60,8 +62,9 @@ func _ready() -> void:
 	blue.shader = preload("res://depths.gdshader")
 	sky.sky_material = blue
 	var finishes := {}
-	Decor.place(self,preload("res://art/sunken_temple.glb"),finishes,{"Glow":{"power":1.3},"Skin":{"glow":.08},"Leaf":{"sway":2.2}})
+	Decor.place(self,preload("res://art/sunken_temple.glb"),finishes,{"Glow":{"power":SHINE},"Skin":{"glow":.08},"Leaf":{"sway":2.2}})
 	things.merge(finishes)
+	shining.append(finishes["Glow"])
 	for spot in [[Vector3(0,2.8,-5.),"ffe2ae",3.0,6.5],[Vector3(-4.4,1.4,.6),"58ffd0",2.2,4.],[Vector3(4.4,1.4,.6),"58ffd0",2.2,4.],[Vector3(-6.2,2.0,3.6),"ff8a6a",2.6,5.],[Vector3(6.4,2.0,5.4),"ffb45c",2.8,5.5],[Vector3(0,3.6,11.8),"ffe2ae",2.6,6.5]]:
 		lamps.lights.append(Decor.lamp(self,spot[0],spot[1],spot[2],spot[3]))
 		lamps.own.append([Color(spot[1]),spot[2]])
@@ -110,6 +113,15 @@ func wear(look: int) -> void:
 		for part in only[i]:
 			part.visible = i == look
 
+# When the light is out, the floor is black but for two round pools of light.
+func shade(dark: float, lantern: Vector3, torch: Vector3) -> void:
+	var floor_: ShaderMaterial = things["Floor"]
+	floor_.set_shader_parameter("dark",dark)
+	floor_.set_shader_parameter("lantern",lantern)
+	floor_.set_shader_parameter("torch",torch)
+	for paint: ShaderMaterial in shining:
+		paint.set_shader_parameter("power",SHINE*(1.-.94*dark))
+
 func abyss() -> void:
 	only[1].append(Decor.place(self,preload("res://art/leviathan.glb"),{},{"Bone":{"dye":Basis(Vector3(.10,.10,.24),Vector3(.05,.10,.22),Vector3(.02,.08,.24)),"velvet":.9}}))
 	var blooms := [[Vector3(-2.5,4.6,-3.6),1.25,0],[Vector3(2.9,5.5,-4.4),1.7,1],[Vector3(-6.0,3.4,-2.6),1.0,1],[Vector3(6.1,3.2,-2.0),1.15,0],[Vector3(.4,6.7,-8.5),2.1,0],[Vector3(-7.4,5.2,1.6),1.5,0],[Vector3(7.6,4.8,2.4),1.4,1],[Vector3(-3.6,6.4,3.8),1.0,1],[Vector3(3.4,6.6,5.6),1.1,0],[Vector3(-9.2,6.0,-7.),2.3,1],[Vector3(9.6,6.6,-7.6),2.4,0],[Vector3(-4.6,5.4,11.6),1.6,0],[Vector3(4.8,5.0,12.2),1.5,1],[Vector3(-3.4,2.4,-7.8),.7,0],[Vector3(3.7,2.7,-8.2),.8,1]]
@@ -120,8 +132,10 @@ func abyss() -> void:
 				spots.append(Decor.spot(bloom[0],bloom[0].x,bloom[1]))
 				only[1].append(Decor.lamp(self,bloom[0],["38d8ff","ff4cd0"][kind],1.6*bloom[1],2.6+1.6*bloom[1]))
 		only[1].append(Decor.scatter(self,preload("res://art/medusa.glb"),spots,{"Medusa":{"tint":[Vector3(.08,.72,1.),Vector3(1.,.16,.72)][kind]}}))
-	eye = Decor.place(self,preload("res://art/abyss_eye.glb"),{},{"Glow":{"power":1.3},"Gloss":{"dye":Basis(Vector3(.62,.02,.05),Vector3(.02,.60,.03),Vector3(.0,.0,.62))},"Skin":{"dye":Basis(Vector3(.60,.0,.0),Vector3(.0,.60,.0),Vector3(.0,.0,.60))}})
+	var burning := {}
+	eye = Decor.place(self,preload("res://art/abyss_eye.glb"),burning,{"Glow":{"power":SHINE},"Gloss":{"dye":Basis(Vector3(.62,.02,.05),Vector3(.02,.60,.03),Vector3(.0,.0,.62))},"Skin":{"dye":Basis(Vector3(.60,.0,.0),Vector3(.0,.60,.0),Vector3(.0,.0,.60))}})
 	eye.position = Vector3(0,2.75,-6.2)
+	shining.append(burning["Glow"])
 	only[1].append(eye)
 	only[1].append(Decor.lamp(self,Vector3(0,2.75,-4.7),"ff8a2a",2.4,4.6))
 	# A little light from where you stand, or you would only see their eyes.

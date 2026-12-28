@@ -16,7 +16,6 @@ const Lane := preload("res://charge_lane.gd")
 const TITLE := "Lamya"
 const CRY := "Swallowed!"
 const WAVE := "Tail"
-const PARRY := "Hit back!"       # when you hit her green fire
 const SIZE := .74
 const PIT := Vector3(0.,0.,-2.5)
 const BASE := [Vector3(0.,-1.5,-2.75),Vector3(-.85,-1.5,-2.35),Vector3(.85,-1.5,-2.35)]

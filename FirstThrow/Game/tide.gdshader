@@ -5,6 +5,9 @@ render_mode specular_schlick_ggx, fog_disabled;
 #include "res://floor.gdshaderinc"
 uniform vec3 open_sea = vec3(.030,.30,.50);
 uniform float daylight = 1.;
+uniform float dark = 0.;
+uniform vec3 lantern = vec3(0.,-9.,0.);
+uniform vec3 torch = vec3(0.,-9.,0.);
 const vec3 AQUA = vec3(.060,.70,.62);
 const vec3 TEAL = vec3(.012,.33,.43);
 const vec3 DEEP = vec3(.020,.125,.44);
@@ -73,6 +76,14 @@ void fragment() {
 	ALBEDO *= 1.-away;
 	EMISSION = mix(EMISSION,deep,away);
 	SPECULAR *= 1.-away;
+	if (dark > 0.) {
+		vec3 a = world-lantern;
+		vec3 b = world-torch;
+		vec3 seen = vec3(1.,.66,.30)*1.5*exp(-.85*dot(a,a))+vec3(1.,.55,.16)*.9*exp(-1.1*dot(b,b))+vec3(.006,.010,.030);
+		ALBEDO *= mix(vec3(1.),seen,dark);
+		EMISSION *= mix(vec3(1.),seen,dark);
+		SPECULAR *= 1.-dark;
+	}
 	ALBEDO = to_screen(ALBEDO);
 	EMISSION = to_screen(EMISSION);
 }

@@ -116,6 +116,9 @@ func vanish(k: int) -> void:
 	states[k] = Ember.GONE
 	embers[k].hide()
 
+func loose() -> int:
+	return embers.size()
+
 func flying(k: int) -> bool:
 	return states[k] in [Ember.HUNT,Ember.LUNGE]
 

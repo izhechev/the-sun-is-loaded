@@ -33,11 +33,15 @@ const CROWD := 3                     # from here on they carry their hearts over
 const HOARD := Vector3(0.,0.,2.42)   # where the chest and the crystal stand
 const BURN := 1.2                    # how long a chili takes to bite
 const LOOSE := 3                     # so many things of one monster can be hit back
-const NAMES := {Health.JELLY:"Jelly",Health.MOTH:"Moth",Health.CRAB:"Crab",Health.SQUID:"Squid",Health.TOAD:"Toad",Health.BAT:"Bat",Health.PUFFER:"Puffer",Health.CINDER:"Cinder"}
-const INKS := {Health.MOTH:Color("ffb873"),Health.CRAB:Color("ff9c8e"),Health.SQUID:Color("c9b0ff"),Health.TOAD:Color("d2a4ff"),Health.BAT:Color("ff9ac8"),Health.PUFFER:Color("ffe07a"),Health.CINDER:Color("ffa27a")}
+const HAZY := .06                    # so much of the haze there is in the sky
+const NAMES := {Health.JELLY:"Jelly",Health.MOTH:"Moth",Health.CRAB:"Crab",Health.SQUID:"Squid",Health.TOAD:"Toad",Health.BAT:"Bat",Health.PUFFER:"Puffer",Health.CINDER:"Cinder",
+	Health.SNAIL:"Snail",Health.HARE:"Hare",Health.KETTLE:"Kettle",Health.ANGLER:"Angler"}
+const INKS := {Health.MOTH:Color("ffb873"),Health.CRAB:Color("ff9c8e"),Health.SQUID:Color("c9b0ff"),Health.TOAD:Color("d2a4ff"),Health.BAT:Color("ff9ac8"),Health.PUFFER:Color("ffe07a"),Health.CINDER:Color("ffa27a"),
+	Health.SNAIL:Color("b4f07a"),Health.HARE:Color("ece4ff"),Health.KETTLE:Color("a4b0ff"),Health.ANGLER:Color("7ae8ff")}
 # A monster is made when a room first needs it, and a boss with his whole place on the morning of his day. This way the game starts quickly.
 const SCRIPTS := {Health.MOTH:"fire_moth",Health.CRAB:"coral_crab",Health.SQUID:"lantern_squid",Health.UMBRA:"umbra",Health.TOAD:"pond_toad",Health.BAT:"night_bat",
-	Health.PUFFER:"puffer",Health.CINDER:"cinder",Health.KUKURIGU:"kukurigu",Health.BABUGER:"babuger",Health.LAMYA:"lamya"}
+	Health.PUFFER:"puffer",Health.CINDER:"cinder",Health.KUKURIGU:"kukurigu",Health.BABUGER:"babuger",Health.LAMYA:"lamya",
+	Health.SNAIL:"shell_snail",Health.HARE:"moon_hare",Health.KETTLE:"kettle",Health.ANGLER:"angler"}
 const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Health.BABUGER:"midwinter_square",Health.LAMYA:"thirsty_well"}
 
 var garden := Garden.new()
@@ -100,6 +104,7 @@ var pips := preload("res://pips.gd").new()
 var warning_motion := Motion.new()
 var respawn_age := 2.
 var passage := MORNING
+var darkness := 0.
 var title := preload("res://title_card.gd").new()
 var foley := preload("res://foley.gd").new()
 var arrival := ""   # what you are about to hear: a new morning, or the other side of a portal
@@ -582,17 +587,18 @@ func on_boop(returning: bool, i := 0, nova := false) -> void:
 	if boss() and i > 1 and not chief().part(i-2):
 		chief().knock(i-2)
 		sight.hit_left = .15
-		feedback = chief().PARRY
+		feedback = chief().parry()
 		feedback_left = .7
 		return
 	if boss() and not nova and not health.depleted():
 		chief().hit_on(maxi(0,i-1))
 		i = 0
 	if i >= cast.size():
-		beast((i-cast.size())/LOOSE).knock((i-cast.size())%LOOSE)
+		var thrower := beast((i-cast.size())/LOOSE)
+		thrower.knock((i-cast.size())%LOOSE)
 		foley.play("parry")
 		sight.hit_left = .15
-		feedback = "Hit back!"
+		feedback = thrower.parry()
 		feedback_left = .7
 		return
 	if health.depleted() or left_in(i) == 0:
@@ -1177,12 +1183,36 @@ func set_air() -> void:
 	air.ambient_light_energy = mood.light
 	air.fog_light_color = Color(mood.haze)
 	air.fog_density = mood.fog
+	air.fog_sky_affect = HAZY
+	darkness = 0.
+	temple.shade(0.,Vector3.ZERO,Vector3.ZERO)
 	air.tonemap_exposure = mood.exposure
 	air.adjustment_enabled = true
 	air.adjustment_contrast = mood.contrast
 	air.adjustment_saturation = mood.colour
 	if boss():
 		lair(cast[0]).follow(chief(),air)
+
+# An anglerfish puts out the light. What shines by itself you still see.
+func darken() -> void:
+	var dark := 0.
+	for foe: Creature in foes:
+		if foe:
+			dark = maxf(dark,foe.gloom())
+	if is_zero_approx(dark) and is_zero_approx(darkness):
+		return
+	darkness = dark
+	var air := camera.environment
+	var mood: Dictionary = Places.ALL[health.place()].air
+	air.fog_light_color = Color(mood.haze).lerp(Color.BLACK,dark)
+	air.fog_density = lerpf(mood.fog,.60,dark*dark)
+	air.fog_sky_affect = lerpf(HAZY,1.,dark)
+	# Two things still light the floor: its lantern, and your sun.
+	var lantern := Vector3(0,-9,0)
+	for foe: Creature in foes:
+		if foe and foe.gloom() > 0.:
+			lantern = foe.loose_at(0)
+	temple.shade(dark,lantern,sun.position)
 
 func show_respawn() -> void:
 	var t := minf(1.,respawn_age/.72)
@@ -1325,7 +1355,7 @@ func direct(dt: float, frozen: bool) -> void:
 # Behind everybody's seats come the things they have thrown that you can hit back. A boss has a second target, like its open mouth,
 # and after it comes whatever he sends your way.
 func targets() -> Array:
-	return range(2+chief().loose() if boss() else cast.size()*(1+LOOSE) if Health.CINDER in cast else cast.size())
+	return range(2+chief().loose() if boss() else cast.size()*(1+LOOSE) if foes.any(func(foe: Creature) -> bool: return foe != null and foe.loose() > 0) else cast.size())
 
 func center_of(i: int) -> Vector3:
 	if boss() and i > 0:
@@ -1341,7 +1371,8 @@ func girth_of(i: int) -> Vector3:
 		return chief().loose_size(i-2) if i > 1 else (chief().GULLET if chief().gaping() else Vector3.ZERO)
 	if i >= cast.size():
 		var thrower := beast((i-cast.size())/LOOSE)
-		return thrower.loose_size((i-cast.size())%LOOSE) if thrower else Vector3.ZERO
+		var k := (i-cast.size())%LOOSE
+		return thrower.loose_size(k) if thrower and k < thrower.loose() else Vector3.ZERO
 	if left_in(i) == 0:
 		return Vector3.ZERO
 	var foe := beast(i)
@@ -1455,6 +1486,7 @@ func advance(dt: float) -> void:
 	vignette.set_shader_parameter("stare",trap.glare() if trap and trap.visible else 0.)
 	sight.visible = not health.depleted()
 	focus.dof_blur_far_distance = camera.position.z+(6.5 if boss() else 1.25)
+	darken()
 	if boss():
 		# Where a boss lives the light follows him.
 		lair(cast[0]).follow(chief(),camera.environment)

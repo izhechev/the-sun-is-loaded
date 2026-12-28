@@ -15,7 +15,6 @@ const Lane := preload("res://charge_lane.gd")
 const TITLE := "Babuger"
 const CRY := "Ding dong!"        # when his bell is hit
 const WAVE := "Ring"
-const PARRY := "Melted!"         # when you hit one of his snowballs
 const SIZE := .80
 const GROUND := 1.73*SIZE        # his middle, when he stands
 const HOME := Vector3(0.,GROUND,-1.95)
@@ -339,6 +338,9 @@ func knock(k: int) -> void:
 	ball.lane.hide()
 	scatter(ball.node.position,1.)
 	made.emit("bab_melt")
+
+func parry() -> String:
+	return "Melted!"
 
 func rolling() -> bool:
 	return balls.any(func(ball: Dictionary) -> bool: return ball.state > 0 and not ball.spent)

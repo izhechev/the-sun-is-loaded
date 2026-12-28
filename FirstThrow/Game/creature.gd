@@ -116,6 +116,14 @@ func loose_size(_k: int) -> Vector3:
 func knock(_k: int) -> void:
 	pass
 
+# The word for it when you do.
+func parry() -> String:
+	return "Hit back!"
+
+# How dark it has made the room, from 0 to 1.
+func gloom() -> float:
+	return 0.
+
 func advance(_dt: float, _viewer: Vector3, _height: float, _turn: bool) -> void:
 	pass
 

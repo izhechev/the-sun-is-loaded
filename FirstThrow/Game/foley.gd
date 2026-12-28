@@ -19,6 +19,8 @@ const SOUNDS := {
 	"bat_scream":[-17.2,.4,1], "bat_dive":[-12.8,.5,1], "bat_flap":[-11.1,.6,1],
 	"puffer_fill":[-12.2,.4,1], "puffer_burst":[-8.7,.4,1], "puffer_deflate":[-13.6,.6,1],
 	"cinder_wind":[-14.5,.4,1], "cinder_lob":[-15.4,.6,1], "cinder_flare":[-12.6,.5,1], "cinder_burst":[-5.8,.7,1], "parry":[-8.1,.3,1],
+	"snail_wind":[-11.7,.4,1], "snail_roll":[-7.7,.4,1], "snail_flip":[-4.4,.4,1], "snail_hop":[-14.6,.8,1], "snail_land":[-7.1,.6,1], "hare_hop":[-16.7,1.2,1], "hare_wind":[-15.1,.4,1], "hare_fly":[-10.4,.3,1], "hare_catch":[-3.4,.5,1],
+	"kettle_whistle":[-13.4,.3,1], "kettle_steam":[-13.6,.4,1], "kettle_lid":[-7.4,.5,1], "angler_dim":[-10.4,.2,1], "angler_blink":[-7.9,.1,1], "angler_lunge":[-11.3,.4,1], "angler_snap":[0.4,.4,1], "angler_ow":[-9.1,.3,1],
 	"kuku_creak":[-17.8,0.,1], "kuku_wake":[-8.7,0.,1], "kuku_cluck":[-11.3,.4,1], "kuku_leap":[-11.8,.4,1], "kuku_peck":[-0.6,.4,1],
 	"kuku_stuck":[-11.3,.3,1], "kuku_free":[-8.2,.4,1], "kuku_breath":[-11.4,0.,1], "kuku_ku":[-7.6,.3,1], "kuku_ri":[-7.8,.2,1], "kuku_gu":[-9.2,0.,1],
 	"kuku_pop":[-2.5,0.,1], "kuku_pluck":[-15.3,.3,1], "kuku_dart":[-10.8,.8,1], "kuku_vane":[-13.8,0.,1], "kuku_swing":[-11.7,.3,1], "kuku_roar":[-8.,0.,1],
