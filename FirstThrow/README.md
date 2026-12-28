@@ -324,7 +324,7 @@ done
 Release/build.sh
 ```
 
-To publish a version, raise `config/version` in [project.godot](Game/project.godot), write the same number into `data-release` in [the website](../docs/index.html) and describe what's new in [notes.md](Release/notes.md). Then open [Release](https://github.com/izhechev/the-sun-is-loaded/actions/workflows/release.yml) on GitHub and press **Run workflow**. GitHub builds the three files, starts each one on its own system and puts them on the [releases page](https://github.com/izhechev/the-sun-is-loaded/releases).
+To publish a version, raise `config/version` in [project.godot](Game/project.godot), write the same number into `data-release` in [the website](../docs/index.html) and describe what's new in [notes.md](Release/notes.md). Then open [Release](https://github.com/izhechev/the-sun-is-loaded/actions/workflows/release.yml) on GitHub and press **Run workflow**. GitHub builds the three files, starts them on real machines and puts them on the [releases page](https://github.com/izhechev/the-sun-is-loaded/releases).
 
 Browsers can't run the renderer that the apps use. The simpler one there wants its colors in another form and mixes light differently. [space.gdshaderinc](Game/space.gdshaderinc) makes up for that in every material, and `travel_light()` in [first_throw.gd](Game/first_throw.gd) turns the cast shadows off. [page.html](Game/browser/page.html) is the page around the game.
 

@@ -101,42 +101,61 @@ jobs:
           compression-level: 0
           retention-days: 3
 
+  # Each file is started on its own system and runs for a moment, without a picture.
   try:
     name: Start it on ${{ matrix.system }}
     needs: build
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 10
     strategy:
       matrix:
         include:
-          - { system: Mac, runner: macos-latest, file: The-Sun-Is-Loaded.dmg }
           - { system: Windows, runner: windows-latest, file: The-Sun-Is-Loaded.exe }
           - { system: Linux, runner: ubuntu-latest, file: The-Sun-Is-Loaded.x86_64 }
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: files
-
-      - name: Start the game and let it run for a moment, without a picture
+      - name: Start the game
         shell: bash
         run: |
-          game=./${{ matrix.file }}
-          if [ "$RUNNER_OS" = macOS ]; then
-            hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/disk" "$game"
-            cp -R "$RUNNER_TEMP/disk/The Sun Is Loaded.app" .
-            codesign --verify --deep --strict "The Sun Is Loaded.app"
-            game=$(ls -d "The Sun Is Loaded.app/Contents/MacOS/"*)
-          fi
-          chmod +x "$game"
-          "$game" --headless --quit-after 600 --log-file "$PWD/log.txt" > /dev/null 2>&1
+          chmod +x ${{ matrix.file }}
+          ./${{ matrix.file }} --headless --quit-after 600 --log-file "$PWD/log.txt" > /dev/null 2>&1
           cat log.txt
           grep -q "^Godot Engine v" log.txt
           ! grep -E "SCRIPT ERROR|Can't|Cannot|Failed" log.txt
 
+  # GitHub has few Macs. If none is free, the game is published without this test. If the test itself fails, it isn't.
+  mac:
+    name: Start it on Mac
+    needs: build
+    runs-on: macos-26-intel
+    timeout-minutes: 10
+    continue-on-error: true
+    outputs:
+      broken: ${{ steps.verdict.outputs.broken }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: files
+      - name: Open the disk image and start the game
+        run: |
+          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/disk" The-Sun-Is-Loaded.dmg
+          cp -R "$RUNNER_TEMP/disk/The Sun Is Loaded.app" .
+          codesign --verify --deep --strict "The Sun Is Loaded.app"
+          game=$(ls -d "The Sun Is Loaded.app/Contents/MacOS/"*)
+          "$game" --headless --quit-after 600 --log-file "$PWD/log.txt" > /dev/null 2>&1
+          cat log.txt
+          grep -q "^Godot Engine v" log.txt
+          ! grep -E "SCRIPT ERROR|Can't|Cannot|Failed" log.txt
+      - id: verdict
+        if: failure()
+        run: echo "broken=yes" >> "$GITHUB_OUTPUT"
+
   publish:
     name: Publish it
-    needs: [build, try]
-    if: inputs.publish
+    needs: [build, try, mac]
+    if: ${{ !cancelled() && inputs.publish && needs.build.result == 'success' && needs.try.result == 'success' && needs.mac.outputs.broken != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
