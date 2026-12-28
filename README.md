@@ -8,6 +8,8 @@ A first-person roguelike where the morning keeps starting over and the rooms com
 
 **[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 120 MB.
 
+**[Download it](https://github.com/izhechev/the-sun-is-loaded/releases/latest)** as an app for Mac, Windows or Linux. It is a single file and also works without a connection. The first time you open it, your computer stops it, and the download page says how to go on.
+
 To play it from the source, install [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) and download this repository. Open `FirstThrow/Game/project.godot` in Godot and press **F5**. The first start takes a little longer while Godot prepares the models.
 
 | Control | What it does |
