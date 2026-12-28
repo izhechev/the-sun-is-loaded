@@ -16,8 +16,8 @@ Your hearts carry over from room to room, and cleared rooms stay empty until the
  Sun Vault                       Green Room
      │                               │
 Ember Forge ─── Glasshouse ─── Sunken Temple ─── Moon Court ─── The boss
-                    │
-               Thorn Vault
+                    │                                ┊
+               Thorn Vault                     Popcorn Palace
 ```
 
 This is one floor out of thousands. Every run has a seed of eight letters and numbers, and the seed deals:
@@ -25,14 +25,15 @@ This is one floor out of thousands. Every run has a seed of eight letters and nu
 - the order of the four rooms with a fight: the Glasshouse, Moon Court, Ember Forge and the Sunken Temple
 - which of three looks each of them has
 - which of them the chest, the cursed room and the shop hang on
+- which of them hides the secret room
 - who waits inside
 - which two rooms hold a trap
-- which treasures lie in the chest, in the shop and with the boss
-- which of the two bosses waits at the end
+- which treasures lie in the chest, in the shop, in the secret room and with the boss
+- which of the four bosses waits at the end
 
 No room stands where it stood on the last floor you saw or looks the same, and the first monster is another one too, even if you close the game in between. On the first day you meet one monster in the first room, two and three in the next two rooms, in either order, and three or four in front of the boss. The shop never hangs on the first room, because you need coins first.
 
-The map in the lower left shows the way to the boss. A full circle is a room you have cleared, a ring is one you haven't, and a question mark is a room you know nothing about yet. Side rooms appear once you've found their door.
+The map in the lower left shows the way to the boss. A full circle is a room you have cleared, a ring is one you haven't, and a question mark is a room you know nothing about yet. Side rooms appear once you've found their door, and the secret room once you've blown it open.
 
 Press **Esc** to see your seed. Type another one to play that floor, or click **New run** and let the game pick. The [website](https://izhechev.github.io/the-sun-is-loaded/#rooms) draws the map of any seed.
 
@@ -65,24 +66,47 @@ Two rooms on every floor hold a trap, never more. It can be any room with a figh
 
 A trap takes turns with the monsters, so nothing else attacks while it is awake. Each hit costs one heart. A Shield stops it. Solar Eclipse freezes it, and a frozen eye doesn't see you move. Clear the room and the trap sleeps for good. The thorns never take your last heart. They only push you back.
 
+## Popcorn and the secret room
+
+![A kernel of corn lies in front of a purple rock with a crack that glows](pictures/rock.jpg)
+
+In every room with a fight, a rock lies behind you. One of the four is hollow, and light flickers in its crack. Popcorn opens it:
+
+1. Win the fight and turn around.
+2. Look at the floor in front of the rock and press **E** to throw a kernel of corn there.
+3. Hit the kernel with your sun. Half a second later it pops.
+
+The other three rocks have three coins in them.
+
+Popcorn also works in a fight. Every monster close to it loses three hearts, and so does a boss. It never hurts you. A kernel that you don't hit goes back into your pocket when you leave the room.
+
+You start with one kernel. Two of the four rooms leave another when you win. There is also one in the chest and one with the boss, the shop sells them, and there are three in the secret room.
+
+### Popcorn Palace
+
+![A giant bag of popcorn on the red carpet of an old cinema, where a silent film is running](pictures/popcorn-palace.jpg)
+
+A cinema that nobody has found for a long time, and the film still runs. Walk up to the popcorn and a treasure rises out of it. Three kernels, two coins and a heart fall down beside it, and you get 20 XP. The portal on the left leads back.
+
 ## Portals
 
 ![Three open portals in the Glasshouse: treasure, Moon Court and cursed](pictures/portals.jpg)
 
-Win a fight and the portals open. Straight ahead leads on, left leads back, and on the right is whatever hangs on the room. The first room has nothing behind it, so its left side can hold a second door. During a fight the way back on the left is already open.
+Win a fight and the portals open. Straight ahead leads on, left leads back, and on the right is whatever hangs on the room. The first room has no room before it, so its left side can hold a second door. During a fight the way back on the left is already open.
 
 | Sign | Leads to | What's inside |
 | --- | --- | --- |
 | Treasure | [Sun Vault](#sun-vault) | A free chest |
 | Cursed | [Thorn Vault](#thorn-vault) | Five coins and 20 XP, for one heart |
 | Shop | [The Green Room](#the-green-room) | Hearts, shields and stranger things, for coins |
-| Boss | [Eclipse Hall](#eclipse-hall) or [Daybreak Roof](#daybreak-roof) | Umbra or Kukurigu |
+| Secret | [Popcorn Palace](#popcorn-palace) | A treasure, for one kernel of corn |
+| Boss | [Eclipse Hall](#eclipse-hall), [Daybreak Roof](#daybreak-roof), [Midwinter Square](#midwinter-square) or [The Thirsty Well](#the-thirsty-well) | Umbra, Kukurigu, Babuger or Lamya |
 
 Release **W** after crossing, then press it again to move.
 
 ## The monsters
 
-![Eight monsters: a jelly, a fire moth, a crab and a squid above, a toad, a bat, a puffer fish and a cinder below](pictures/monsters.jpg)
+![Twelve monsters in three rows: a jelly, a fire moth, a crab and a squid, then a toad, a bat, a puffer fish and a cinder, then a snail, a hare with a hammer, a kettle and an anglerfish](pictures/monsters.jpg)
 
 | Monster | Attack | How to dodge | Where it lives |
 | --- | --- | --- | --- |
@@ -94,8 +118,12 @@ Release **W** after crossing, then press it again to move.
 | **Night bat** | Screams and dives along a red lane, at the place you are walking to | Turn around | Moon Court |
 | **Puffer** | Swells up and shoots its spikes in four of six rows | Stand where there is no red beam | Sunken Temple |
 | **Cinder** | Throws embers that follow you, then flare up and shoot | Hit an ember with your sun, or turn around when it flares up | Ember Forge |
+| **Rolling snail** | Rolls along a red lane, turns around behind you and comes back | Step out of the lane, both times | Glasshouse |
+| **Moon hare** | Throws its hammer down your lane. It comes back in the lane beside it. | Step to the empty side and stay there | Moon Court |
+| **Kettle** | Whistles, then blows a jet of steam that follows you | Walk away from it and don't stop | Ember Forge |
+| **Anglerfish** | Puts out the light until only its lantern is left, then snaps at you | Step aside when the lantern blinks, or hit the lantern | Sunken Temple |
 
-Aim at the moth's body, between the wings. An ember that you hit flies back and costs its cinder two hearts. However many there are, only one monster attacks at a time, and whoever has waited longest is next. You can hear what is coming: fire crackles, bubbles gurgle, bats scream and claws clack before they get to you.
+Aim at the moth's body, between the wings. An ember that you hit flies back and costs its cinder two hearts, and so does the hammer of the hare. A snail falls over when you hit it while it rolls. Hit the lantern, and it is light again and the anglerfish sees stars. However many there are, only one monster attacks at a time, and whoever has waited longest is next. You can hear what is coming: fire crackles, bubbles gurgle, bats scream, kettles whistle and claws clack before they get to you.
 
 ![The same jelly in pink, blue, molten black and sea green](pictures/jellies.jpg)
 
@@ -105,17 +133,17 @@ The jelly takes on the look of its room. It is pink in the Glasshouse, molten in
 
 ![A scowling pink jelly floats in a glasshouse while the sun glows in your glove](pictures/glasshouse.jpg)
 
-The pond toad lives here, with jellies and fire moths among the flowers.
+The pond toad and the rolling snail live here, with jellies and fire moths among the flowers.
 
 ## Sun Vault
 
 ![A heart with wings floats over an open chest, with its name on a sign](pictures/sun-vault.jpg)
 
-Walk up to the chest. A treasure rises out of it and floats there, with its name and what it does. Walk into it to take it. Three coins, a heart, and a shield or a pill fall down beside the chest. It fills up again every morning.
+Walk up to the chest. A treasure rises out of it and floats there, with its name and what it does. Walk into it to take it. Three coins, a heart, a kernel of corn, and a shield or a pill fall down beside the chest. It fills up again every morning.
 
 ## Items
 
-![Eighteen items, each with its name and what it does](pictures/items.jpg)
+![Twenty-eight items, each with its name and what it does](pictures/items.jpg)
 
 There is no limit. You can carry as many items as you find, and every copy counts: two Triple Suns throw five suns, three Shields block three hits. What you carry is on the left, under your coins, and **Esc** lists it with an explanation. It lasts until you die.
 
@@ -139,6 +167,16 @@ There is no limit. You can carry as many items as you find, and every copy count
 | **Sneakers** | You walk 12% faster |
 | **Magnet** | Loot comes to you, from further away with every one |
 | **Lucky Clover** | One more coin from every monster |
+| **Baby Sun** | Flies beside you and hits somebody every four seconds |
+| **Butter** | Popcorn reaches 20% further and costs two more hearts |
+| **Corn Cob** | Every fight you win leaves a kernel of corn |
+| **Treasure Map** | The map shows every room, even the secret one, and rocks have three more coins in them |
+| **Piggy Bank** | One more damage for every 20 coins you carry |
+| **Phoenix Egg** | When you lose your last heart, you get up again with all of them, and the egg is gone |
+| **Umbrella** | Blocks the first hit in every room |
+| **Snow Globe** | Time stops for two seconds when you get hit |
+| **Honey** | Whatever you hit is slow for two seconds |
+| **Firework** | Every fifth hit explodes and costs everybody two hearts |
 
 ## Thorn Vault
 
@@ -150,7 +188,7 @@ Bring at least two hearts, because entering costs one. Walk up to the crystal fo
 
 ![Four blue bats with pink wings over a lake under a full moon](pictures/moon-court.jpg)
 
-Bats hang around the moon, up to four of them. Everybody except the toad, the puffer and the cinder can turn up here too, by the lake and under the lanterns.
+Bats hang around the moon, up to four of them, and the moon hare pounds its rice here. Jellies, fire moths, crabs and squids turn up too, by the lake and under the lanterns.
 
 ## The Green Room
 
@@ -163,6 +201,7 @@ Browse with **↑ / ↓**, buy with **E** and take a pill with **Q**. The portal
 | Mystery pill | 1 |
 | Heart | 2 |
 | LSD, Shrooms, Ketamine, Cocaine, Pink cocaine or Weed | 2 each |
+| Corn kernel | 2 |
 | Shield | 3 |
 | Three treasures of the day | 3 to 9 |
 
@@ -172,17 +211,17 @@ Buy as much as you can pay for. Each time you buy something, it costs one coin m
 
 ![Three cinders with burning hair in front of a furnace](pictures/ember-forge.jpg)
 
-Cinders fall out of the furnace, up to three at a time. Fire moths and molten jellies live here too.
+Cinders fall out of the furnace, up to three at a time, and kettles boil over beside it. Fire moths and molten jellies live here too.
 
 ## Sunken Temple
 
 ![A red crab, a purple squid and a yellow puffer fish in a sunken temple](pictures/sunken-temple.jpg)
 
-Home of the coral crab, the lantern squid and the puffer.
+Home of the coral crab, the lantern squid, the puffer and the anglerfish.
 
 ## The bosses
 
-Two bosses take turns, day by day, and the first letter of the seed decides who begins. Both have 30 hearts, shown as a bar at the top. Nobody leaves before the fight is over, so visit the shop first.
+Four bosses take turns, day by day, and the first letter of the seed decides who begins. Each has 30 hearts, shown as a bar at the top. Nobody leaves before the fight is over, so visit the shop first.
 
 At two thirds and at one third of its health a boss loses a part of itself and gets faster. It drops a heart then, or a coin if you're at full health. No attack takes more than two hearts.
 
@@ -211,9 +250,35 @@ Kukurigu has turned in the wind on this roof for a hundred years. Now he has wok
 | **Feathers** | Three to five feathers hang in the air and take aim one after another | Leave the red beam and turn around each time |
 | **Arrow** | The arrow he sits on grows and swings over the roof, later up to three times | Wait for **Jump!** and press **Space** |
 
+### Midwinter Square
+
+![A shaggy giant with curled horns and a belt of bells between two fires in a snowy village](pictures/midwinter-square.jpg)
+
+Kukers dance in shaggy costumes and bells to scare the winter away. Babuger, the biggest of them, scares the spring instead. With every heart he loses the snow melts a little, and at two thirds and at one third he loses a horn.
+
+| Attack | What you see | What to do |
+| --- | --- | --- |
+| **Dance** | He hops closer, always in the same rhythm, and a ring of snow runs out from every landing | Jump over each ring |
+| **Bell** | He swings his great bell and gets ready to bring it down | Ring it with the sun for three damage and it knocks him silly. Otherwise jump over the ring when it lands. |
+| **Horns** | He lowers his head along a red lane, runs past you, turns around and comes again | Step out of the lane, both times |
+| **Snowballs** | He rolls snowballs as big as you | Step aside, or melt them with the sun |
+
+### The Thirsty Well
+
+![A dragon with three heads on long glowing necks at the bottom of a well](pictures/thirsty-well.jpg)
+
+Lamya sits at the bottom of a well and drinks it dry, so nobody else gets any water. Hit any of her three heads. At two thirds and at one third the head you hit last bursts, and one of the stone frogs gives water again.
+
+| Attack | What you see | What to do |
+| --- | --- | --- |
+| **Bite** | Red lanes light up one after another, and her heads bite in the same order | Remember the order. The lane that was bitten first is safe first. |
+| **Drink** | A head breathes in and pulls you closer | Throw the sun into its mouth for three damage, or walk away from it |
+| **Fire** | Green fire follows you | Hit it back with the sun, or step aside at the last moment |
+| **Tail** | Her tail comes out of the pit and sweeps over the floor, there and back | Wait for **Jump!** and press **Space** |
+
 ### The next morning
 
-Beating a boss earns 50 XP, four coins, two hearts and a treasure. Then a portal opens to the next morning and the first room of a new floor, where no room stands where it stood the day before and the other boss waits at the end. Both vaults pay again and your powers are ready to use again. You keep your hearts, coins, XP, items and pills. Later days are harder: the first room already has two or three monsters, the last one has four, everybody has one heart more each day, and the boss ten.
+Beating a boss earns 50 XP, four coins, a heart, a kernel of corn and a treasure. Then a portal opens to the next morning and the first room of a new floor, where no room stands where it stood the day before and the next boss waits at the end. Both vaults pay again and your powers are ready to use again. You keep your hearts, coins, XP, items and pills. Later days are harder: the first room already has two or three monsters, the last one has four, everybody has one heart more each day, and the boss ten.
 
 ## Pills
 
@@ -253,7 +318,7 @@ done
 
 ## Build the apps and the browser version
 
-[build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
+[build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it, in pieces that are small enough for GitHub. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
 
 ```sh
 Release/build.sh
@@ -275,8 +340,9 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 
 | Script | What it makes |
 | --- | --- |
-| `jelly.py`, `moth.py`, `crab.py`, `squid.py`, `toad.py`, `bat.py`, `puffer.py`, `cinder.py` | The eight monsters |
-| `jaws.py` | Their mouths |
+| `jelly.py`, `moth.py`, `crab.py`, `squid.py`, `toad.py`, `bat.py`, `puffer.py`, `cinder.py` | Eight monsters |
+| `jaws.py` | The mouths of those eight |
+| `snail.py`, `hare.py`, `kettle.py`, `angler.py` | The other four, with their mouths |
 | `wave.py` | The crab's wave |
 | `glasshouse.py` | The Glasshouse, its pond, the garden behind it and the butterflies |
 | `court.py` | Moon Court, its lake and its paper lanterns |
@@ -285,11 +351,14 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 | `glass_looks.py`, `court_looks.py`, `forge_looks.py`, `temple_looks.py` | What the second and third look of each room add |
 | `vaults.py` | Sun Vault and Thorn Vault |
 | `greenroom.py` | The Green Room and its shopkeeper |
-| `eclipse.py`, `roof.py` | Eclipse Hall and Daybreak Roof |
+| `rock.py`, `cinema.py` | The rocks, the corn and Popcorn Palace |
+| `eclipse.py`, `roof.py`, `square.py`, `well.py` | Eclipse Hall, Daybreak Roof, Midwinter Square and The Thirsty Well |
 | `traps.py` | The five traps |
 | `treasures.py`, `items.py` | The portal frame, its emblems and everything you can pick up |
 | `glove.py` | Your glove |
 | `rooster.py` | Kukurigu and the feathers he shoots |
+| `kuker.py`, `snowball.py` | Babuger and his snowballs |
+| `lamya.py` | Lamya, her heads, her claws and her tail |
 | `umbra.py` | Umbra, its hands and its crown |
 
 Umbra is the one thing that isn't a toy. [clay.py](Sculpt/clay.py) shapes it on a grid, carves folds, veins and craters into a very fine surface, then bakes that detail into the textures of a much lighter model. That takes several minutes. Add `--draft` for a quick, coarser result.
@@ -305,11 +374,14 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `gates.py` | Portals, one figure for each room and the morning |
 | `powers.py` | Powers, pills and the shield |
 | `attacks.py` | Fireballs, bubbles, waves, curtains, spikes, embers and teeth |
+| `critters.py` | The snail, the hare, the kettle and the anglerfish |
+| `popcorn.py` | Corn, rocks and the secret room |
+| `gifts.py` | Items that do something on their own, such as the Umbrella and the Firework |
 | `traps.py` | The five traps, from waking up to lying down |
-| `steps.py` | Your steps on stone, wood and wet mosaic |
+| `steps.py` | Your steps on stone, wood, wet mosaic, snow and carpet |
 | `menus.py` | The shop and the pause menu |
 | `hits.py`, `deaths.py` | Hits and deaths |
-| `umbra.py`, `kukurigu.py` | The voices of the two bosses |
+| `umbra.py`, `kukurigu.py`, `babuger.py`, `lamya.py` | The voices of the four bosses |
 
 Coins, latches, clicks and steps start from real recordings: [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) by Kenney, both free of any conditions (CC0). [foley.gd](Game/foley.gd) decides when each sound plays and how loud it is.
 

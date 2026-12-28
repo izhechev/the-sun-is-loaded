@@ -36,12 +36,12 @@ const SOUNDS := {
 	"fire_hiss":[-20.7,.4,1], "fire_burst":[-7.2,.5,1], "eye_wake":[-14.9,.4,1], "eye_stare":[-12.2,0.,1], "eye_shut":[-14.1,.3,1],
 	"creeper_rise":[-14.6,.4,1], "creeper_slam":[-4.9,.4,1], "creeper_sweep":[-16.5,.4,1], "creeper_sink":[-16.8,.4,1],
 	"thorns_stir":[-14.9,.5,1], "thorns_up":[-13.,.7,1], "thorns_down":[-21.2,.5,1],
-	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4], "step_soft":[-13.,.7,4],
+	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4], "step_soft":[-13.,.7,4], "step_snow":[-20.9,.7,4],
 	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
 	"pause":[-20.6,0.,1], "resume":[-21.7,0.,1], "hover":[-19.,.5,1], "press":[-13.3,.3,1]}
 const Items := preload("res://items.gd")
 const ALWAYS := ["pause","resume","hover","press","deny"]   # these play while the game stands still
-const FLOORS := {6:"step_wood",7:"step_wet",9:"step_soft"}         # every other room is paved with stone
+const FLOORS := {6:"step_wood",7:"step_wet",9:"step_soft",28:"step_snow"}   # every other room is paved with stone
 const STRIDE := .72
 const RUN := 1.1                                     # coins you take this close together climb
 const GAP := .05                                     # the same sound twice within this time is one sound

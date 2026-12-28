@@ -122,6 +122,7 @@ p { text-wrap: pretty; }
   --down: 1.3rem;
   --label: 2.1rem;
   --rope: 7px;
+  --beads: 12px 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--down) var(--across);
@@ -178,6 +179,8 @@ p { text-wrap: pretty; }
 [data-side="-1"] .portal::before { top: calc(51.2% - var(--rope)/2); left: 50%; width: calc(100% + var(--across)); height: var(--rope); }
 [data-side="1"] .portal::before { top: calc(51.2% - var(--rope)/2); right: 50%; width: calc(100% + var(--across)); height: var(--rope); }
 .map [data-room="8"] .portal::before { content: none; }
+/* Nobody has laid a way to the secret room, so it is only dotted. */
+.map [data-room="9"] .portal::before { background: radial-gradient(circle closest-side, var(--cream) 88%, #0000) 0 0 / var(--beads); }
 /* The same sign that hangs over a portal in the game */
 .name {
   position: relative;
@@ -199,7 +202,7 @@ p { text-wrap: pretty; }
 .map [data-room="8"] .frame { inset: -7.5%; width: 115%; height: 115%; max-width: none; }
 /* With more room the way leads to the right, as it does in the game. */
 @media (min-width: 40rem) {
-  .map { --across: clamp(1rem, 3.4vw, 2.6rem); --rope: 9px; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-inline: max(1.75rem, var(--edge)); }
+  .map { --across: clamp(1rem, 3.4vw, 2.6rem); --rope: 9px; --beads: 100% 15px; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-inline: max(1.75rem, var(--edge)); }
   .intro { padding-inline: 0; }
   .map li { grid-area: calc(var(--side) + 3) / var(--step); }
   [data-side="0"] .portal::before { top: calc(51.2% - var(--rope)/2); left: 50%; width: calc(100% + var(--across)); height: var(--rope); }

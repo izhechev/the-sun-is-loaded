@@ -204,7 +204,8 @@ const PLACES = {
   2: ['Moon Court', '5ab8ff'], 12: ['Blood Moon', 'ff3222'], 22: ['Blossom Court', 'ff9cc4'],
   5: ['Ember Forge', 'ff7424'], 15: ['Ghost Forge', '3c9cff'], 25: ['Poison Forge', '8cf01c'],
   7: ['Sunken Temple', '36e4e0'], 17: ['Black Abyss', '5a5cff'], 27: ['Kelp Forest', 'e0b428'],
-  8: ['Eclipse Hall', 'ff2038'], 18: ['Daybreak Roof', 'ff7a3c'] };
+  8: ['Eclipse Hall', 'ff2038'], 18: ['Daybreak Roof', 'ff7a3c'], 28: ['Midwinter Square', '6ea2ff'], 38: ['The Thirsty Well', '2ed8b0'] };
+const HALLS = { 8: 'eclipse-hall', 18: 'daybreak-roof', 28: 'midwinter-square', 38: 'thirsty-well' };
 const form = document.querySelector('.seed');
 const field = form.querySelector('input');
 const list = document.querySelector('.map ul');
@@ -218,14 +219,17 @@ const tidy = words => {
 const pretty = text => text.slice(0, 4)+' '+text.slice(4);
 
 // Put every room in its place: the four fights and the boss in a row, the chest and the shop on one side, the cursed room on the other.
+// The secret room gets the side that its neighbour has left.
 function arrange(floor) {
   for (const seat of seats) {
     const { item, room, box, view } = seat;
-    const hangs = floor.doors[room];
+    const hangs = room === 9 ? floor.hidden : floor.doors[room];
     const step = room === 8 ? 5 : floor.order.indexOf(hangs || room)+1;
-    seat.turn = step*3+(hangs ? (room === 4 ? 2 : 1) : 0);
+    const taken = room === 9 && [3, 6].some(other => floor.doors[other] === hangs);
+    const side = !hangs ? 0 : room === 4 || taken ? 1 : -1;
+    seat.turn = step*3+(side && (side > 0 ? 2 : 1));
     item.style.setProperty('--step', step);
-    item.dataset.side = hangs ? (room === 4 ? 1 : -1) : 0;
+    item.dataset.side = side;
     const name = item.querySelector('.name');
     if (floor.looks[room] !== undefined) {
       const place = room+10*floor.looks[room];
@@ -233,7 +237,7 @@ function arrange(floor) {
       box.dataset.hue = PLACES[place][1];
       item.style.setProperty('--hue', '#'+PLACES[place][1]);
       view.src = `portals/view-${place}.webp`;
-      if (room === 8) item.querySelector('a').hash = place === 18 ? 'daybreak-roof' : 'eclipse-hall';
+      if (room === 8) item.querySelector('a').hash = HALLS[place];
     }
     name.querySelector('.mark')?.remove();
     if (floor.traps.includes(room)) {

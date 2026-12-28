@@ -1,4 +1,4 @@
-"""Your feet on marble, wood and wet stone, four steps of each. Run with Python 3, no packages needed."""
+"""Your feet on marble, wood, wet stone, carpet and snow, four steps of each. Run with Python 3, no packages needed."""
 from studio import WOOD, Take, render
 
 
@@ -36,6 +36,17 @@ def soft():
         cue.keep("step_soft_%d" % (i+1), near=0., drive=.7)
 
 
+def snow():
+    for i in range(4):
+        cue = Take(.45, 110+i)
+        vary = cue.rng.uniform
+        # You sink in, and thousands of crystals break under the weight.
+        cue.tone(0., .11, .30, 98*vary(.95, 1.05), 54, .018, .006, .026, .2)
+        cue.wash(0., .17, .62, [(0., 420.), (.17, 800.)], [(0., 1900.), (.17, 3000.)], [(0., 0.), (.022, 1.), (.075, .5), (.105, .75), (.17, 0.)])
+        cue.embers(.006, .16, 60, .10, 1.1, .5)
+        cue.keep("step_snow_%d" % (i+1), near=0., drive=.7)
+
+
 def wet():
     for i in range(4):
         cue = Take(.50, 70+i)
@@ -46,4 +57,4 @@ def wet():
 
 
 if __name__ == "__main__":
-    render((marble, wood, soft, wet))
+    render((marble, wood, soft, snow, wet))

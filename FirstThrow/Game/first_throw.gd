@@ -669,6 +669,13 @@ func split_rock() -> void:
 			make_pickup(Items.COIN,rock.center(),Vector3((i%3-1)*.72+.2*sin(i*2.4),0.,9.35-.34*floorf(i/3.)))
 	update_tally()
 
+# What you walk on, as the number of a room: snow on Midwinter Square until the grass shows, water in the well as soon as the frogs give some.
+func underfoot() -> int:
+	match health.place():
+		28: return 28 if chief().daylight() < .68 else Health.SECRET
+		38: return Health.TEMPLE if chief().daylight() > .3 else health.level
+	return health.level
+
 func open_hole() -> void:
 	hole.open_at(rock.HOME-Vector3(0,0,.72),Health.SECRET,Health.SECRET,true,Places.sign_of(Health.SECRET),true)
 
@@ -1635,7 +1642,7 @@ func step(dt: float) -> void:
 	if not walked:
 		foley.stand()
 	elif not footwork.airborne and footwork.push_time >= Footwork.BUMP_DURATION:
-		foley.walk(Vector2(camera.position.x-previous.x,camera.position.z-previous.z).length(),health.level)
+		foley.walk(Vector2(camera.position.x-previous.x,camera.position.z-previous.z).length(),underfoot())
 	if health.level in [3,4]:
 		if walked and camera.position.z <= 4.12 and absf(camera.position.x)<1.12:
 			reward()

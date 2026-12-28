@@ -70,6 +70,7 @@ func _initialize() -> void:
 	pills()
 	shop()
 	attacks()
+	floors()
 	await menu()
 	game.queue_free()
 	await create_timer(.4,true).timeout
@@ -373,6 +374,32 @@ func shop() -> void:
 	only(["heart"],"And it is yours")
 	walk(["walk_back"],1.2)
 	check(count("step_wood") >= 2 and log.size() == count("step_wood"),"Steps on wood")
+	log.clear()
+
+# What the four bosses live on: stone, snow that melts, and a well that fills up again.
+func floors() -> void:
+	for look in 4:
+		h.looks[8] = look
+		h.player = 3
+		h._arrive(8,false)
+		var chief: Node3D = game.chief()
+		chief.pause = 99.
+		wait(3.5)
+		log.clear()
+		walk(["walk_left"],.9)
+		walk(["walk_right"],.9)
+		var dry: String = ["step_marble","step_marble","step_snow","step_marble"][look]
+		check(count(dry) >= 2 and count(dry) == log.filter(func(cue: String) -> bool: return cue.begins_with("step")).size(),"Steps in place %d: %s" % [h.place(),log])
+		if look < 2:
+			continue
+		h.wound(99 if look == 2 else 24)
+		wait(5.)
+		log.clear()
+		walk(["walk_left"],.9)
+		walk(["walk_right"],.9)
+		var later: String = "step_soft" if look == 2 else "step_wet"
+		check(count(later) >= 2 and count(dry) == 0,"%s once the boss has had enough: %s" % [later,log])
+	h.looks[8] = 0
 	log.clear()
 
 func menu() -> void:
