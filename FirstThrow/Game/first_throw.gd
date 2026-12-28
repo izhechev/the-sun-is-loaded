@@ -33,8 +33,12 @@ const CROWD := 3                     # from here on they carry their hearts over
 const HOARD := Vector3(0.,0.,2.42)   # where the chest and the crystal stand
 const BURN := 1.2                    # how long a chili takes to bite
 const LOOSE := 3                     # so many things of one monster can be hit back
-const NAMES := ["","Jelly","Moth","Crab","Squid","","Toad","Bat","Puffer","Cinder",""]
-const INKS := [Color.WHITE,Color("ffa4ac"),Color("ffb873"),Color("ff9c8e"),Color("c9b0ff"),Color.WHITE,Color("d2a4ff"),Color("ff9ac8"),Color("ffe07a"),Color("ffa27a"),Color.WHITE]
+const NAMES := {Health.JELLY:"Jelly",Health.MOTH:"Moth",Health.CRAB:"Crab",Health.SQUID:"Squid",Health.TOAD:"Toad",Health.BAT:"Bat",Health.PUFFER:"Puffer",Health.CINDER:"Cinder"}
+const INKS := {Health.MOTH:Color("ffb873"),Health.CRAB:Color("ff9c8e"),Health.SQUID:Color("c9b0ff"),Health.TOAD:Color("d2a4ff"),Health.BAT:Color("ff9ac8"),Health.PUFFER:Color("ffe07a"),Health.CINDER:Color("ffa27a")}
+# A monster is made when a room first needs it, and a boss with his whole place on the morning of his day. This way the game starts quickly.
+const SCRIPTS := {Health.MOTH:"fire_moth",Health.CRAB:"coral_crab",Health.SQUID:"lantern_squid",Health.UMBRA:"umbra",Health.TOAD:"pond_toad",Health.BAT:"night_bat",
+	Health.PUFFER:"puffer",Health.CINDER:"cinder",Health.KUKURIGU:"kukurigu",Health.BABUGER:"babuger"}
+const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Health.BABUGER:"midwinter_square"}
 
 var garden := Garden.new()
 const Drop = preload("res://drop.gd")
@@ -57,17 +61,7 @@ const Creature := preload("res://creature.gd")
 var court := preload("res://moon_court.gd").new()
 var forge := preload("res://forge.gd").new()
 var temple := preload("res://temple.gd").new()
-var hall := preload("res://eclipse_hall.gd").new()
-var roof := preload("res://daybreak_roof.gd").new()
-var moth := preload("res://fire_moth.gd").new()
-var crab := preload("res://coral_crab.gd").new()
-var squid := preload("res://lantern_squid.gd").new()
-var umbra := preload("res://umbra.gd").new()
-var kukurigu := preload("res://kukurigu.gd").new()
-var toad := preload("res://pond_toad.gd").new()
-var bat := preload("res://night_bat.gd").new()
-var puffer := preload("res://puffer.gd").new()
-var cinder := preload("res://cinder.gd").new()
+var lairs := {}      # where the bosses live, by boss
 var bar := preload("res://boss_bar.gd").new()
 const Trap := preload("res://trap.gd")
 var traps := {1:preload("res://trap_creeper.gd").new(),2:preload("res://trap_blade.gd").new(),4:preload("res://trap_thorns.gd").new(),
@@ -75,7 +69,7 @@ var traps := {1:preload("res://trap_creeper.gd").new(),2:preload("res://trap_bla
 var trap: Trap = null   # the one in this room, if there is one
 var cast: Array = []             # who is in this room, by seat
 var foes: Array = []             # and the monster itself, or null where a jelly sits: jelly_motion.gd moves those
-var packs := {}                  # every monster made so far, by kind. The second crab is made when a room first needs it
+var packs := {}                  # every monster made so far, by kind
 var patience: Array[float] = [0.,0.,0.,0.]   # how long everybody has waited since their last attack
 var chill: Array[float] = [0.,0.,0.,0.]      # seconds left in the ice
 var iced := {}                   # who has been frozen in this fight
@@ -137,8 +131,7 @@ var jelly_hit_sound: AudioStreamPlayer
 var player_hit_sound: AudioStreamPlayer
 var jelly_death_sound: AudioStreamPlayer
 var player_death_sound: AudioStreamPlayer
-var umbra_death_sound: AudioStreamPlayer
-var kukurigu_death_sound: AudioStreamPlayer
+var boss_death_sounds := {}
 var hop_sound: AudioStreamPlayer
 var warn_sound: AudioStreamPlayer
 var rush_sound: AudioStreamPlayer
@@ -163,7 +156,7 @@ func _ready() -> void:
 	add_child(back_gate)
 	add_child(shop)
 	shop.hide()
-	for place in [court,forge,temple,hall,roof]:
+	for place in [court,forge,temple]:
 		add_child(place)
 	for device: Trap in traps.values():
 		add_child(device)
@@ -186,8 +179,6 @@ func _ready() -> void:
 	for i in 2:
 		hatch()
 	warning_motion = motion
-	for entry in [[Health.MOTH,moth],[Health.CRAB,crab],[Health.SQUID,squid],[Health.UMBRA,umbra],[Health.TOAD,toad],[Health.BAT,bat],[Health.PUFFER,puffer],[Health.CINDER,cinder],[Health.KUKURIGU,kukurigu]]:
-		adopt(entry[0],entry[1])
 	add_child(lane)
 	add_child(sun)
 	sun.booped.connect(on_boop)
@@ -199,22 +190,10 @@ func _ready() -> void:
 	add_child(preload("res://clarity.gd").new())
 	add_child(preload("res://pause_menu.gd").new(sight))
 	add_child(foley)
-	var whoosh := sound(preload("res://art/foley/rush.wav"),-12)
 	for device: Trap in traps.values():
 		device.made.connect(foley.play)
 		device.resolved.connect(on_trap)
-	umbra.fired.connect(whoosh.play)
-	kukurigu.roof = roof
-	kukurigu.shed.connect(on_shed)
-	kukurigu.broke.connect(func() -> void: foley.hush(kukurigu.cues))
 	vault.beat.connect(foley.play.bind("pulse"))
-	var roar := sound(preload("res://art/foley/umbra_roar.wav"),-7)
-	umbra.woke.connect(roar.play)
-	umbra.shed.connect(func(_at: Vector3) -> void: roar.play())
-	umbra.shed.connect(on_shed)
-	umbra.slammed.connect(sound(preload("res://art/foley/umbra_slam.wav"),-8).play)
-	umbra.breathed.connect(sound(preload("res://art/foley/umbra_breath.wav"),-12).play)
-	umbra.choked.connect(sound(preload("res://art/foley/umbra_choke.wav"),-7).play)
 	if DisplayServer.is_touchscreen_available():
 		input_word = "Tap"
 	elif not Input.get_connected_joypads().is_empty():
@@ -254,20 +233,45 @@ func hatch() -> void:
 	brains.append(brain)
 
 # The monster number `copy` of its kind.
-func member(who: int, copy: int) -> Creature:
-	while packs[who].size() <= copy:
-		adopt(who,packs[who][0].get_script().new(packs[who].size()))
-	return packs[who][copy]
-
-func adopt(who: int, creature: Creature) -> void:
+func member(who: int, copy := 0) -> Creature:
 	if not packs.has(who):
 		packs[who] = []
+	while packs[who].size() <= copy:
+		var made: GDScript = load("res://%s.gd" % SCRIPTS[who])
+		adopt(who,made.new() if who in Health.BOSSES else made.new(packs[who].size()))
+	return packs[who][copy]
+
+# The place where a boss waits for you.
+func lair(who: int) -> Node3D:
+	if not lairs.has(who):
+		lairs[who] = load("res://%s.gd" % LAIRS[who]).new()
+		add_child(lairs[who])
+		if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			dim_lights(lairs[who])
+			lairs[who].sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	return lairs[who]
+
+func adopt(who: int, creature: Creature) -> void:
 	packs[who].append(creature)
 	add_child(creature)
 	creature.marked.connect(alarm_sound.play)
 	creature.made.connect(foley.play)
 	creature.resolved.connect(on_attack.bind(creature))
 	creature.backfired.connect(on_backfire.bind(creature))
+	if who not in Health.BOSSES:
+		return
+	creature.shed.connect(on_shed)
+	if creature.has_signal("broke"):
+		creature.broke.connect(func() -> void: foley.hush(creature.cues))
+	creature.settle_in(lair(who))
+	if who == Health.UMBRA:
+		var roar := sound(preload("res://art/foley/umbra_roar.wav"),-7)
+		creature.fired.connect(sound(preload("res://art/foley/rush.wav"),-12).play)
+		creature.woke.connect(roar.play)
+		creature.shed.connect(func(_at: Vector3) -> void: roar.play())
+		creature.slammed.connect(sound(preload("res://art/foley/umbra_slam.wav"),-8).play)
+		creature.breathed.connect(sound(preload("res://art/foley/umbra_breath.wav"),-12).play)
+		creature.choked.connect(sound(preload("res://art/foley/umbra_choke.wav"),-7).play)
 
 func everybody() -> Array:
 	var all := []
@@ -278,10 +282,13 @@ func everybody() -> Array:
 # The version for the browser has a simpler renderer and often a weaker computer. There only the soft discs lie under
 # the monsters, and the reflections of the sky stand still.
 func travel_light() -> void:
-	for light: Light3D in find_children("*","Light3D",true,false):
-		light.shadow_enabled = false
-	for sky: Sky in [morning,court.sky,forge.sky,temple.sky,hall.sky,roof.sky,vault.sky,shop.sky]:
+	dim_lights(self)
+	for sky: Sky in [morning,court.sky,forge.sky,temple.sky,vault.sky,shop.sky]:
 		sky.process_mode = Sky.PROCESS_MODE_QUALITY
+
+func dim_lights(place: Node) -> void:
+	for light: Light3D in place.find_children("*","Light3D",true,false):
+		light.shadow_enabled = false
 
 func setup_ui() -> void:
 	var ui := CanvasLayer.new()
@@ -341,7 +348,7 @@ func standing() -> int:
 func boss() -> bool:
 	return cast.size() == 1 and cast[0] in Health.BOSSES
 
-# Umbra or Kukurigu, whoever waits here today.
+# The boss of today.
 func chief() -> Creature:
 	return foes[0] if boss() else null
 
@@ -383,7 +390,7 @@ func on_health_changed() -> void:
 		var cue := jelly_death_sound if health.player > 0 else player_death_sound
 		cue.pitch_scale = Health.EMPTY_SECONDS / death_length
 		if health.player > 0 and boss():
-			cue = umbra_death_sound if chief() == umbra else kukurigu_death_sound
+			cue = boss_death_sounds[cast[0]]
 		cue.play()
 		feedback_left = 0.
 		lane.hide()
@@ -409,8 +416,8 @@ func setup_sound() -> void:
 	player_hit_sound = sound(preload("res://art/foley/player_hit.wav"),-9)
 	jelly_death_sound = sound(preload("res://art/foley/jelly_death.wav"),-7)
 	player_death_sound = sound(preload("res://art/foley/player_death.wav"),-10)
-	umbra_death_sound = sound(preload("res://art/foley/umbra_fall.wav"),-6)
-	kukurigu_death_sound = sound(preload("res://art/foley/kuku_fall.wav"),-6)
+	for entry in [[Health.UMBRA,preload("res://art/foley/umbra_fall.wav"),-6],[Health.KUKURIGU,preload("res://art/foley/kuku_fall.wav"),-6],[Health.BABUGER,preload("res://art/foley/bab_fall.wav"),-6]]:
+		boss_death_sounds[entry[0]] = sound(entry[1],entry[2])
 	footwork.jumped.connect(sound(preload("res://art/foley/jump.wav"),-16).play)
 	footwork.landed.connect(sound(preload("res://art/foley/land.wav"),-20).play)
 	hop_sound = sound(preload("res://art/foley/bounce.wav"),-19)
@@ -504,17 +511,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Sample the clicked ray once. The jelly can leave that line on either pass.
 	var ray := camera.project_ray_normal(pointer)
 	var origin := camera.project_ray_origin(pointer)
-	# The sun crosses its target's distance halfway out. The target is whoever stands closest to where you point.
+	# The sun crosses its target's distance halfway out. The target is whatever can be hit closest to where you point.
 	var target := center_of(0) if cast else spawn
 	var closest := INF
-	for i in cast.size():
+	for i in targets():
+		if girth_of(i) == Vector3.ZERO or camera.is_position_behind(center_of(i)):
+			continue
 		var gap := pointer.distance_to(camera.unproject_position(center_of(i)))
-		if left_in(i) > 0 and gap < closest:
+		if gap < closest:
 			closest = gap
-			target = center_of(i)
-	# Use the plane it stands in, and a finite reach when looking across or away from it.
-	var depth := maxf(origin.z-target.z,1.82)
-	var reach := depth/maxf(-ray.z,.65)
+			# An open mouth is on the way to the head behind it.
+			target = center_of(0 if boss() and i == 1 else i)
+	# Use the plane it stands in, seen from where you look, and a finite reach when looking across or away from it.
+	var forward := Vector3(-sin(yaw),0.,-cos(yaw))
+	var depth := maxf((target-origin).dot(forward),1.82)
+	var reach := depth/maxf(ray.dot(forward),.65)
 	var aim := origin+ray*reach
 	aim.y = maxf(.255,aim.y)
 	feedback_left = .0
@@ -567,6 +578,12 @@ func on_boop(returning: bool, i := 0, nova := false) -> void:
 	if boss() and i == 1:
 		# Straight into its open mouth.
 		feed()
+		return
+	if boss() and i > 1:
+		chief().knock(i-2)
+		sight.hit_left = .15
+		feedback = "Melted!"
+		feedback_left = .7
 		return
 	if i >= cast.size():
 		beast((i-cast.size())/LOOSE).knock((i-cast.size())%LOOSE)
@@ -643,10 +660,10 @@ func feed() -> void:
 	bell.pitch_scale = .8
 	bell.play()
 	sight.hit_left = .15
-	feedback = "Swallowed!" if chief() == umbra else "Burst!"
+	feedback = chief().CRY
 	feedback_left = .9
 
-# One of the suns in its crown has come loose, or two of his tail feathers.
+# A sun out of its crown, two feathers of his tail or one of his horns has come loose.
 func on_shed(at: Vector3) -> void:
 	make_pickup(Items.HEART if health.player < health.most() else Items.COIN,at,Vector3(-.9 if chief().stage == 1 else .9,0.,5.0))
 
@@ -966,6 +983,8 @@ func locked_gate() -> Node3D:
 	return null
 
 func start_round(fresh_run: bool) -> void:
+	if fresh_run:
+		member(health.cast_in(Health.ECLIPSE)[0])
 	passage = MORNING if fresh_run else passage_to(health.place())
 	arrival = "morning" if fresh_run else "portal"
 	death_length = 0.
@@ -988,7 +1007,7 @@ func start_round(fresh_run: bool) -> void:
 		var most := Health.full(cast[0],1,health.day)
 		chief().most = most
 		chief().feel(health.jelly)
-		bar.setup(health.jelly,most,"Umbra" if chief() == umbra else "Kukurigu")
+		bar.setup(health.jelly,most,chief().TITLE)
 	bar.visible = boss() and health.jelly > 0
 	for device: Trap in traps.values():
 		device.leave()
@@ -1008,8 +1027,8 @@ func start_round(fresh_run: bool) -> void:
 	court.visible = health.level == 2
 	forge.visible = health.level == Health.FORGE
 	temple.visible = health.level == Health.TEMPLE
-	hall.visible = boss() and chief() == umbra
-	roof.visible = boss() and chief() == kukurigu
+	for who in lairs:
+		lairs[who].visible = boss() and cast[0] == who
 	if trap:
 		trap.arm(health.looks.get(health.level,0),health.trapped(),cast.size() > 1)
 	court.things["Tiles"].set_shader_parameter("bed",1. if trap and court.visible else 0.)
@@ -1063,8 +1082,9 @@ func seat_them() -> void:
 	for creature in everybody():
 		creature.leave()
 		foley.hush(creature.cues)
-	umbra.stage = 0
-	kukurigu.stage = 0
+	for who in Health.BOSSES:
+		if packs.has(who):
+			packs[who][0].stage = 0
 	foes.clear()
 	while jellies.size() < many:
 		hatch()
@@ -1124,7 +1144,7 @@ func greeting() -> String:
 # Two jellies go by their colours. Everybody else goes by what they are.
 func name_tag(meter: HeartMeter, i: int) -> void:
 	var who: int = cast[i]
-	var words: String = NAMES[who]
+	var words: String = NAMES.get(who,"")
 	var tint := ink_of(i)
 	if who == Health.JELLY and cast.count(who) > 1:
 		words = jellies[i].kind
@@ -1136,7 +1156,7 @@ func name_tag(meter: HeartMeter, i: int) -> void:
 	meter.caption.modulate = tint
 
 func ink_of(i: int) -> Color:
-	return Color(Jelly.KINDS[jellies[i].kind].name) if cast[i] == Health.JELLY else INKS[cast[i]]
+	return Color(Jelly.KINDS[jellies[i].kind].name) if cast[i] == Health.JELLY else INKS.get(cast[i],Color.WHITE)
 
 # Each room has its own ambient colour, haze and grade, so no two trips share a mood.
 func set_air() -> void:
@@ -1147,7 +1167,7 @@ func set_air() -> void:
 	elif health.level == Health.SHOP:
 		air.sky = shop.sky
 	else:
-		air.sky = {1:morning,2:court.sky,Health.FORGE:forge.sky,Health.TEMPLE:temple.sky,Health.ECLIPSE:hall.sky if chief() == umbra else roof.sky}[health.level]
+		air.sky = lair(cast[0]).sky if boss() else {1:morning,2:court.sky,Health.FORGE:forge.sky,Health.TEMPLE:temple.sky}[health.level]
 	air.ambient_light_color = Color(mood.ambient)
 	air.ambient_light_energy = mood.light
 	air.fog_light_color = Color(mood.haze)
@@ -1157,17 +1177,7 @@ func set_air() -> void:
 	air.adjustment_contrast = mood.contrast
 	air.adjustment_saturation = mood.colour
 	if boss():
-		dim_hall()
-
-# Where the boss lives the light follows him. In Eclipse Hall: day, total eclipse, and a new morning. On the roof it gets lighter heart by heart.
-func dim_hall() -> void:
-	if chief() == kukurigu:
-		roof.set_dawn(kukurigu.daylight())
-		roof.breathe(camera.environment)
-		return
-	hall.set_dawn(umbra.daylight())
-	hall.breathe(camera.environment)
-	hall.mirror(umbra.center(),umbra.glare(),umbra.blood)
+		lair(cast[0]).follow(chief(),air)
 
 func show_respawn() -> void:
 	var t := minf(1.,respawn_age/.72)
@@ -1307,13 +1317,14 @@ func direct(dt: float, frozen: bool) -> void:
 			# Afterwards the monsters give you a moment, and then it is their turn again.
 			breath = .8
 
-# Behind everybody's seats come the things they have thrown that you can hit back. The boss's open mouth counts as a second target.
+# Behind everybody's seats come the things they have thrown that you can hit back. A boss has a second target, like its open mouth,
+# and after it comes whatever he sends your way.
 func targets() -> Array:
-	return range(2 if boss() else cast.size()*(1+LOOSE) if Health.CINDER in cast else cast.size())
+	return range(2+chief().loose() if boss() else cast.size()*(1+LOOSE) if Health.CINDER in cast else cast.size())
 
 func center_of(i: int) -> Vector3:
-	if boss() and i == 1:
-		return chief().mouth()
+	if boss() and i > 0:
+		return chief().mouth() if i == 1 else chief().loose_at(i-2)
 	if i >= cast.size():
 		var thrower := beast((i-cast.size())/LOOSE)
 		return thrower.loose_at((i-cast.size())%LOOSE) if thrower else Vector3.ZERO
@@ -1321,8 +1332,8 @@ func center_of(i: int) -> Vector3:
 	return foe.center() if foe else jellies[i].body_center()
 
 func girth_of(i: int) -> Vector3:
-	if boss() and i == 1:
-		return chief().GULLET if chief().gaping() else Vector3.ZERO
+	if boss() and i > 0:
+		return chief().loose_size(i-2) if i > 1 else (chief().GULLET if chief().gaping() else Vector3.ZERO)
 	if i >= cast.size():
 		var thrower := beast((i-cast.size())/LOOSE)
 		return thrower.loose_size((i-cast.size())%LOOSE) if thrower else Vector3.ZERO
@@ -1387,7 +1398,8 @@ func step(dt: float) -> void:
 	for i in cast.size():
 		spark.hold(i,center_of(i),girth_of(i),chill[i],burn[i] > 0. and left_in(i) > 0)
 	if boss():
-		umbra.inside = chief() == umbra and sun.active and ((sun.position-umbra.center())/umbra.SKULL).length() < 1.
+		if cast[0] == Health.UMBRA:
+			chief().inside = sun.active and ((sun.position-chief().center())/chief().SKULL).length() < 1.
 		bar.advance(dt,smoothstep(2.1,3.1,chief().age),chief().nerves.rage)
 	health.advance(dt, sun.active)
 	if back_gate.visible:
@@ -1439,7 +1451,8 @@ func advance(dt: float) -> void:
 	sight.visible = not health.depleted()
 	focus.dof_blur_far_distance = camera.position.z+(6.5 if boss() else 1.25)
 	if boss():
-		dim_hall()
+		# Where a boss lives the light follows him.
+		lair(cast[0]).follow(chief(),camera.environment)
 	if lane.visible:
 		lane.timing(warning_motion.progress() if warning_motion.phase==Motion.Phase.WARNING else 1.)
 	var alarm := warning_motion.progress() if warning_motion.phase == Motion.Phase.WARNING else -1.
@@ -1466,7 +1479,7 @@ func advance(dt: float) -> void:
 		head.x = 0. if camera.to_local(marker).x < 0. else head.x*2.
 	else:
 		head = camera.unproject_position(marker)
-	sight.wave_countdown(wave if not health.depleted() else -1.,"Creeper" if trap and trap.busy() else ("Arrow" if chief() == kukurigu else "Wave"))
+	sight.wave_countdown(wave if not health.depleted() else -1.,"Creeper" if trap and trap.busy() else (chief().WAVE if boss() else "Wave"))
 	var bait: bool = boss() and chief().gaping() and not health.depleted()
 	sight.bait(bait,camera.unproject_position(chief().mouth()) if bait else Vector2.ZERO,chief().breath_drawn() if bait else 0.)
 	sight.show_power(health.freeze)

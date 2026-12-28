@@ -1,6 +1,7 @@
 # The boss: the way in, its three attacks, what its health does to it, saving, winning and losing.
 extends SceneTree
 
+const Health := preload("res://health.gd")
 const DT := 1./60.
 var game
 var h
@@ -37,7 +38,7 @@ func start() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	h = game.health
-	u = game.umbra
+	u = game.member(Health.UMBRA)
 
 # Straight into the hall, with the boss in place and quiet.
 func hall(left := 30) -> void:
@@ -82,7 +83,7 @@ func way_in() -> void:
 	check(game.portal.visible and game.portal.destination == 8 and game.portal.horns.visible and not game.left_gate.horns.visible,"A horned portal to the boss")
 	game.advance(.8)
 	walk(["walk_forward"],2.3)
-	check(h.level == 8 and game.hall.visible and u.alive and h.jelly == h.BOSS_MAX,"Walk into Eclipse Hall")
+	check(h.level == 8 and game.lair(Health.UMBRA).visible and u.alive and h.jelly == h.BOSS_MAX,"Walk into Eclipse Hall")
 	check(game.bar.visible and not game.jelly_hearts.visible and not game.twin_hearts.visible and game.chart.current == 8,"A health bar instead of hearts")
 	h.enter_portal(7)
 	h.enter_portal(1)
@@ -99,7 +100,7 @@ func arrival() -> void:
 	game.advance(1.2)
 	check(h.jelly == 30,"No hits while it slides in front of the sun")
 	game.advance(1.4)
-	check(u.daylight() == 0. and game.hall.dawn == 0.,"Total eclipse")
+	check(u.daylight() == 0. and game.lair(Health.UMBRA).dawn == 0.,"Total eclipse")
 	check(u.skull.position.distance_to(u.HOME) < .8 and u.radii() != Vector3.ZERO,"In place")
 
 func slam() -> void:
@@ -261,11 +262,11 @@ func winning() -> void:
 	h.hit_foe()
 	h.hit_foe()
 	check(h.depleted() and h.xp == 110 and game.loot.size() == 7,"Fifty XP and a hoard")
-	check(not game.umbra_death_sound.playing or is_equal_approx(game.death_length,3.6),"A longer fall than the others")
+	check(not game.boss_death_sounds[Health.UMBRA].playing or is_equal_approx(game.death_length,3.6),"A longer fall than the others")
 	game.advance(1.)
 	check(u.visible and not game.portal.visible,"It takes its time")
 	game.advance(3.)
-	check(h.portal_open and not u.visible and game.portal.visible and game.portal.destination == 1 and game.hall.dawn > .95,"Daylight, and a way on")
+	check(h.portal_open and not u.visible and game.portal.visible and game.portal.destination == 1 and game.lair(Health.UMBRA).dawn > .95,"Daylight, and a way on")
 	check(h.map_flags() & 128 != 0,"The map marks it")
 	Input.action_press("walk_forward")
 	game.advance(2.6)
@@ -284,7 +285,7 @@ func losing() -> void:
 	game.advance(.6)
 	check(u.visible and u.nerves.laugh > 0.,"It laughs when you fall")
 	game.advance(1.4)
-	check(h.level == 1 and h.day == 1 and h.coins == 0 and h.player == 3 and not u.visible and not game.hall.visible and not game.bar.visible,"Back to the first morning")
+	check(h.level == 1 and h.day == 1 and h.coins == 0 and h.player == 3 and not u.visible and not game.lair(Health.UMBRA).visible and not game.bar.visible,"Back to the first morning")
 
 func old_save() -> void:
 	start()

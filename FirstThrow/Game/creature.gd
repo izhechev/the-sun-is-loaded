@@ -92,7 +92,10 @@ func instruction(_viewer: Vector3) -> String:
 func radii() -> Vector3:
 	return Vector3.ONE
 
-# Up to three things it has thrown that you can hit back. A size of zero can't be hit.
+# Up to three things it has thrown that you can hit back. A boss says himself how many. A size of zero can't be hit.
+func loose() -> int:
+	return 0
+
 func loose_at(_k: int) -> Vector3:
 	return Vector3.ZERO
 

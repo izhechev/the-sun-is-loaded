@@ -9,7 +9,7 @@ const LOUD := 44
 # These have pictures of keys, or words that depend on what you play with. Any other text is shown as it is.
 const SPECIAL := ["start","again","miss","portal","repeat","warning","return"]
 # What came of a throw or an attack: one word in the air instead of a panel at the bottom.
-const CALLS := {"Hit!":Trim.PALE,"Dodged!":Trim.GOOD,"Bumped!":Trim.BAD,"Blocked!":Color("8fd8ff"),"Hit back!":Trim.GOOD,"Swallowed!":Color("ffcf5e"),"Burst!":Color("ffcf5e")}
+const CALLS := {"Hit!":Trim.PALE,"Dodged!":Trim.GOOD,"Bumped!":Trim.BAD,"Blocked!":Color("8fd8ff"),"Hit back!":Trim.GOOD,"Swallowed!":Color("ffcf5e"),"Burst!":Color("ffcf5e"),"Ding dong!":Color("ffcf5e"),"Melted!":Color("9fe8ff")}
 var message := ""
 var shortcut := ""
 var movement := false

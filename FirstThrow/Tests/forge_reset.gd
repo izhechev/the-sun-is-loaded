@@ -1,6 +1,7 @@
 # Exercise actual walking, portal thresholds, per-trip drops and run resets.
 extends SceneTree
 
+const Health := preload("res://health.gd")
 var game
 var failed := 0
 var passed := 0
@@ -42,11 +43,11 @@ func _initialize():
 	check(h.jelly == 3 and h.charges(h.Items.NOVA) == 0,"Nova removes two moth hearts")
 	walk(["walk_left"],1.)
 	walk(["walk_forward"],1.85)
-	check(h.level == 2 and not game.moth.visible,"Walk back during a live fight")
+	check(h.level == 2 and not game.member(Health.MOTH).visible,"Walk back during a live fight")
 	h.enter_portal(5)
 	game.advance(11.5)
 	check(h.level == 1 and h.player == 3 and h.xp == 0,"Three fireballs reset the run")
-	check(not game.forge.visible and not game.moth.visible and game.jelly.visible,"Glasshouse restored")
+	check(not game.forge.visible and not game.member(Health.MOTH).visible and game.jelly.visible,"Glasshouse restored")
 	check(h.map_flags()==0 and h.bag.is_empty() and game.loot.is_empty(),"Clear run progress")
 	game.queue_free()
 	await create_timer(.48).timeout

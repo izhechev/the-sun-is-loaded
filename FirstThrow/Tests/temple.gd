@@ -1,6 +1,7 @@
 # Exercise actual walking, portal thresholds, per-trip drops and run resets.
 extends SceneTree
 
+const Health := preload("res://health.gd")
 var game
 var failed := 0
 var passed := 0
@@ -77,15 +78,15 @@ func _initialize():
 		game.advance(.8)
 		walk(["walk_forward"],1.43)
 		check(h.level == room,"Walk to room "+str(room))
-	check(game.temple.visible and game.crab.alive and game.squid.alive and not game.jelly.visible and not game.twin.visible,"Only temple enemies")
+	check(game.temple.visible and game.member(Health.CRAB).alive and game.member(Health.SQUID).alive and not game.jelly.visible and not game.twin.visible,"Only temple enemies")
 	check(game.chart.current==7 and h.jelly==5 and h.twin==5,"Two sets of hearts")
 	game.advance(3.43)
-	check(game.crab.wave.visible and game.sight.wave_time > 0.,"Wave warning")
+	check(game.member(Health.CRAB).wave.visible and game.sight.wave_time > 0.,"Wave warning")
 	game.footwork.request_jump()
 	game.advance(.7)
 	check(h.player==3 and game.feedback=="Dodged!","Jump the wave")
 	game.advance(1.3)
-	check(game.squid.bubble.visible,"Bubble telegraph")
+	check(game.member(Health.SQUID).bubble.visible,"Bubble telegraph")
 	walk(["walk_right"],.46)
 	game.advance(1.45)
 	check(h.player==3,"Dodge bubble")
@@ -96,16 +97,16 @@ func _initialize():
 	h.player = 3
 	h.bag = {h.Items.FREEZE:1}
 	game.use_power(h.Items.FREEZE)
-	var age: float = game.crab.age
+	var age: float = game.member(Health.CRAB).age
 	game.advance(.4)
-	check(game.crab.age==age,"Freeze")
-	shoot(game.crab.center())
+	check(game.member(Health.CRAB).age==age,"Freeze")
+	shoot(game.member(Health.CRAB).center())
 	game.advance(2.)
 	check(h.jelly < 5,"Sun hits crab")
 	if h.jelly > 0:
 		for i in 5:
 			h.hit_foe()
-	check(h.xp==50 and not game.crab.alive,"One crab reward")
+	check(h.xp==50 and not game.member(Health.CRAB).alive,"One crab reward")
 	game.advance(.4)
 	check(slot.save(game),"Mid-fight save")
 	game.free()
@@ -113,9 +114,9 @@ func _initialize():
 	root.add_child(game)
 	game.set_physics_process(false)
 	h = game.health
-	check(slot.resume(game) and h.level==7 and not game.crab.alive and game.squid.alive,"Only squid resumes")
+	check(slot.resume(game) and h.level==7 and not game.member(Health.CRAB).alive and game.member(Health.SQUID).alive,"Only squid resumes")
 	game.advance(1.)
-	shoot(game.squid.center())
+	shoot(game.member(Health.SQUID).center())
 	game.advance(.6)
 	check(h.twin < 5,"Sun hits squid")
 	for i in 5:
@@ -127,7 +128,7 @@ func _initialize():
 	check(h.level==5 and h.portal_open,"Return to Ember Forge")
 	h.enter_portal(7)
 	game.advance(1.)
-	check(h.portal_open and h.xp==60 and not game.crab.visible and not game.squid.visible,"Revisit without farming")
+	check(h.portal_open and h.xp==60 and not game.member(Health.CRAB).visible and not game.member(Health.SQUID).visible,"Revisit without farming")
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Temple — %d passed, %d failed" % [passed, failed])

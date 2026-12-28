@@ -40,7 +40,7 @@ func _initialize() -> void:
 
 func turns() -> void:
 	Health.rigged = {}
-	var count := 0
+	var count := Health.BOSSES.map(func(_who: int) -> int: return 0)
 	var same := true
 	var swaps := true
 	for i in 400:
@@ -50,10 +50,10 @@ func turns() -> void:
 		var first: Dictionary = Health.lay_out(text,1)
 		var again: Dictionary = Health.lay_out(text,1)
 		var next: Dictionary = Health.lay_out(text,2,first)
-		count += int(first.looks[Health.ECLIPSE])
+		count[first.looks[Health.ECLIPSE]] += 1
 		same = same and first.looks == again.looks
-		swaps = swaps and next.looks[Health.ECLIPSE] == 1-first.looks[Health.ECLIPSE]
-	check(count > 140 and count < 260,"Both bosses come about equally often on the first day: %d of 400" % count)
+		swaps = swaps and next.looks[Health.ECLIPSE] == (first.looks[Health.ECLIPSE]+1)%Health.BOSSES.size()
+	check(count.min()*Health.BOSSES.size() > 280 and count.max()*Health.BOSSES.size() < 520,"All bosses come about equally often on the first day: %s of 400" % [count])
 	check(same,"The same seed brings the same boss")
 	check(swaps,"The next morning it is the other one's turn")
 
@@ -178,7 +178,7 @@ func start() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	h = game.health
-	k = game.kukurigu
+	k = game.member(Health.KUKURIGU)
 
 func walk(keys: Array, seconds: float) -> void:
 	for key in keys:
@@ -221,7 +221,7 @@ func way_in() -> void:
 	check(game.portal.visible and game.portal.destination == 8 and game.portal.horns.visible,"A horned portal to the boss")
 	h.enter_portal(8)
 	game.advance(.1)
-	check(h.level == 8 and h.jelly == h.BOSS_MAX and k.alive and game.roof.visible and not game.hall.visible and not game.umbra.visible,"It leads to the roof")
+	check(h.level == 8 and h.jelly == h.BOSS_MAX and k.alive and game.lair(Health.KUKURIGU).visible and not game.lair(Health.UMBRA).visible and not game.member(Health.UMBRA).visible,"It leads to the roof")
 	check(game.bar.visible and not game.jelly_hearts.visible and game.chief() == k,"With his own health bar")
 	check(preload("res://places.gd").ALL[h.place()].name == "Daybreak Roof","The place has a name of its own")
 	h.enter_portal(7)
@@ -276,7 +276,7 @@ func stages() -> void:
 	check(game.loot.size() == 1 and game.loot[0].kind == Items.HEART,"A heart falls down if you need one")
 	game.advance(2.4)
 	var early: float = k.daylight()
-	check(early > .18 and early < .32 and game.roof.dawn == early,"It gets lighter: %.2f" % early)
+	check(early > .18 and early < .32 and game.lair(Health.KUKURIGU).dawn == early,"It gets lighter: %.2f" % early)
 	h.player = 3
 	for i in 10:
 		h.hit_foe()
@@ -297,7 +297,7 @@ func stages() -> void:
 			k.pause = 99.
 		game.advance(DT)
 	check(h.player == 3 and least < .05,"And there is time to jump over it every time")
-	check(k.act == k.Act.REST and absf(game.roof.vane.rotation.y) < .01 and absf(game.roof.shaft.scale.x-1.55) < .01,"Then it is a small arrow again")
+	check(k.act == k.Act.REST and absf(game.lair(Health.KUKURIGU).vane.rotation.y) < .01 and absf(game.lair(Health.KUKURIGU).shaft.scale.x-1.55) < .01,"Then it is a small arrow again")
 
 func extras() -> void:
 	top()
@@ -351,10 +351,10 @@ func saving() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	h = game.health
-	k = game.kukurigu
+	k = game.member(Health.KUKURIGU)
 	check(slot.path != "" and game.checkpoint.path != slot.path,"A new game")
 	game.checkpoint.path = slot.path
-	check(game.checkpoint.resume(game) and h.level == 8 and h.jelly == 17 and h.day == 3 and game.chief() == k and game.roof.visible,"Resume on the same roof with the same health")
+	check(game.checkpoint.resume(game) and h.level == 8 and h.jelly == 17 and h.day == 3 and game.chief() == k and game.lair(Health.KUKURIGU).visible,"Resume on the same roof with the same health")
 	check(k.alive and k.stage == 1 and not k.plumes[0][0].visible and k.plumes[0][1].visible and k.daylight() > .2,"And as much of the morning")
 	DirAccess.remove_absolute(slot.path)
 
@@ -366,16 +366,16 @@ func winning() -> void:
 	Health.rigged = {}
 	h.hit_foe()
 	check(h.depleted() and h.xp == 50 and game.loot.size() == 7,"Fifty XP and a hoard")
-	check(game.kukurigu_death_sound.playing or DisplayServer.get_name() == "headless","One last crow")
+	check(game.boss_death_sounds[Health.KUKURIGU].playing or DisplayServer.get_name() == "headless","One last crow")
 	game.advance(1.)
 	check(k.visible and not game.portal.visible,"He takes his time")
 	game.advance(3.)
-	check(h.portal_open and game.portal.visible and game.portal.destination == h.tomorrow().order[0] and game.roof.dawn > .95,"Morning, and a way on")
+	check(h.portal_open and game.portal.visible and game.portal.destination == h.tomorrow().order[0] and game.lair(Health.KUKURIGU).dawn > .95,"Morning, and a way on")
 	check(k.hides["Skin"].get_shader_parameter("gild") > 4. and not k.face.eyes[0].pivot.visible,"He is made of gold again, and a statue has no eyes")
 	Input.action_press("walk_forward")
 	game.advance(2.6)
 	Input.action_release("walk_forward")
-	check(h.level == h.order[0] and h.day == 2 and h.looks.get(Health.ECLIPSE,-1) == 0,"The next morning, and the other boss waits at its end")
+	check(h.level == h.order[0] and h.day == 2 and h.looks.get(Health.ECLIPSE,-1) == 2,"The next morning, and the next boss waits at its end")
 
 func losing() -> void:
 	top(12)
@@ -385,4 +385,4 @@ func losing() -> void:
 	game.advance(.6)
 	check(k.visible and k.nerves.laugh > 0.,"He laughs when you fall")
 	game.advance(1.6)
-	check(h.level == 1 and h.day == 1 and h.player == 3 and not k.visible and not game.roof.visible and not game.bar.visible,"Back to the first morning")
+	check(h.level == 1 and h.day == 1 and h.player == 3 and not k.visible and not game.lair(Health.KUKURIGU).visible and not game.bar.visible,"Back to the first morning")

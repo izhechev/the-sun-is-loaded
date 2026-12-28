@@ -22,8 +22,8 @@ func _initialize() -> void:
 		h.traps = []
 		h._arrive(level,false)
 		# Rooms are empty in their pictures. Only a boss looks back at you.
-		game.umbra.pause = 99.
-		game.kukurigu.pause = 99.
+		if game.boss():
+			game.chief().pause = 99.
 		for i in 250 if level == 8 else 72:
 			game.advance(1./60.)
 		if level != 8:

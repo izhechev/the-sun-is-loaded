@@ -140,6 +140,21 @@ static func comb(on: CanvasItem, at: Vector2, r: float) -> void:
 	for k in 3:
 		feather(on,at+Vector2((k-1)*r*.30,r*.42),(k-1)*.42,r*(1.18 if k == 1 else .95),Color("e8203a"))
 
+# A horn that curls up and out. `side` is -1 or 1.
+static func horn(on: CanvasItem, at: Vector2, side: float, r: float, tint: Color, tip: Color) -> void:
+	for i in 9:
+		var t := i/8.
+		var a := lerpf(PI*.5,-PI*.42,t)
+		on.draw_circle(at+Vector2(side*(cos(a)*r*.62-r*.10),sin(a)*r*.62-r*.45),r*lerpf(.30,.10,t),tint.lerp(tip,smoothstep(.45,.75,t)),true,-1.,true)
+
+# A fat bell with a red ribbon.
+static func bell(on: CanvasItem, at: Vector2, r: float) -> void:
+	on.draw_circle(at,r,NIGHT,true,-1.,true)
+	on.draw_circle(at,r-2.4,Color("7fb4ff"),true,-1.,true)
+	on.draw_circle(at+Vector2(0,r*.50),r*.17,Color("a8481a"),true,-1.,true)
+	on.draw_colored_polygon(PackedVector2Array([Vector2(-.58,.44),Vector2(-.44,.10),Vector2(-.36,-.34),Vector2(-.16,-.58),Vector2(.16,-.58),Vector2(.36,-.34),Vector2(.44,.10),Vector2(.58,.44)].map(func(p: Vector2) -> Vector2: return at+p*r) as Array),GOLD)
+	on.draw_line(at+Vector2(-r*.42,-r*.02),at+Vector2(r*.42,-r*.02),Color("e8203a"),r*.16,true)
+
 static func nova(on: CanvasItem, at: Vector2, r: float) -> void:
 	on.draw_colored_polygon(ring_points(at,8,r,r*.36),Color("ff7a2a"))
 	on.draw_colored_polygon(ring_points(at,8,r*.74,r*.30,-PI*.5+PI/8.),Color("ffc64a"))

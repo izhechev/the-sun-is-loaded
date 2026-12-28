@@ -11,6 +11,9 @@ signal choked
 signal shed(at: Vector3)
 
 enum Act { REST, SLAM, COMETS, GULP, BITE, CHOKE, ROAR }
+const TITLE := "Umbra"
+const CRY := "Swallowed!"
+const WAVE := "Wave"
 const HOME := Vector3(0,2.46,-1.85)
 const SKULL := Vector3(1.60,1.66,1.40)
 const ARRIVAL := 2.7
@@ -217,6 +220,9 @@ func enter(at: Vector3, living: bool, single := true) -> void:
 		suns[i].visible = i >= stage
 	if living:
 		pose(0.)
+
+func settle_in(_place: Node3D) -> void:
+	pass
 
 # How much health it has left. Called whenever that changes, and when a saved fight is resumed.
 func feel(left: int) -> void:

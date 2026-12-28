@@ -80,6 +80,10 @@ func blend(t: float) -> Basis:
 	var day := Basis(Vector3(1.05,.30,.20),Vector3(.10,.90,.12),Vector3(.10,.05,.95))
 	return Basis(night.x.lerp(day.x,t),night.y.lerp(day.y,t),night.z.lerp(day.z,t))
 
+func follow(boss: Node3D, environment: Environment) -> void:
+	set_dawn(boss.daylight())
+	breathe(environment)
+
 func breathe(environment: Environment) -> void:
 	environment.ambient_light_color = NIGHT.ambient.lerp(DAY.ambient,dawn)
 	environment.ambient_light_energy = lerpf(NIGHT.light,DAY.light,dawn)

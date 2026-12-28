@@ -143,7 +143,8 @@ func left() -> float:
 	return (DURATION-elapsed)/pace if active else 0.
 
 func test_contact(start: Vector3, finish: Vector3, body_start: Vector3, body_end: Vector3, radii: Vector3, returning: bool, seat := 0) -> void:
-	if (back_hits if returning else out_hits).has(seat) or once and (back_hit if returning else out_hit):
+	var hits := back_hits if returning else out_hits
+	if hits.has(seat) or once and seat < 2 and (hits.has(0) or hits.has(1)):
 		return
 	# Sweep in relative space to catch fast crossings of a moving, ellipsoidal body.
 	var a := (start-body_start)/radii

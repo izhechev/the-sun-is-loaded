@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Health := preload("res://health.gd")
 var passed := 0
 var failed := 0
 
@@ -37,7 +38,7 @@ func _initialize() -> void:
 	game.advance(3.1)
 	h.bag = {h.Items.NOVA:1}
 	h.pocket = [0]
-	var ball: Vector3 = game.moth.missile.position
+	var ball: Vector3 = game.member(Health.MOTH).missile.position
 	var eye: Vector3 = game.camera.position
 	key(KEY_ESCAPE)
 	check(paused and game.get_node("PauseMenu").visible,"Pause the game")
@@ -49,13 +50,13 @@ func _initialize() -> void:
 	await create_timer(.36,true).timeout
 	Input.action_release("walk_right")
 	check(paused and current_scene == game,"Holding Esc never quits or resumes")
-	check(game.moth.missile.visible and ball == game.moth.missile.position,"Fireball stays put")
+	check(game.member(Health.MOTH).missile.visible and ball == game.member(Health.MOTH).missile.position,"Fireball stays put")
 	check(game.camera.position == eye and not game.footwork.airborne,"No movement")
 	check(h.charges(h.Items.NOVA) == 1 and h.pocket == [0],"No powers consumed")
 	key(KEY_ESCAPE)
 	check(not paused and not game.get_node("PauseMenu").visible,"Esc resumes")
 	await create_timer(.14).timeout
-	check(ball != game.moth.missile.position,"Fireball resumes")
+	check(ball != game.member(Health.MOTH).missile.position,"Fireball resumes")
 	key(KEY_ESCAPE)
 	await process_frame
 	click(game.get_node("PauseMenu").card.get_node("Resume").get_global_rect().get_center())

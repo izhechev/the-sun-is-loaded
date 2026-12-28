@@ -21,7 +21,7 @@ const Seed := preload("res://seed.gd")
 const Items := preload("res://items.gd")
 
 # Who you can meet, and every fight there is. Between one and four monsters stand in a room (SEATS in first_throw.gd).
-enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, KUKURIGU }
+enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, KUKURIGU, BABUGER }
 const POOL := [
 	[JELLY],[MOTH],[CRAB],[SQUID],                                                                  # 0
 	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID],    # 4
@@ -37,8 +37,8 @@ const POOL := [
 	[CRAB,CRAB,SQUID,PUFFER],[CRAB,JELLY,PUFFER,PUFFER]]                                            # 41
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
-const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:2}   # in how many ways each of them can look, and how many places the boss can wait in
-const BOSSES := [UMBRA,KUKURIGU]     # who waits there. They take turns, day by day
+const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:3}   # in how many ways each of them can look, and how many places the boss can wait in
+const BOSSES := [UMBRA,KUKURIGU,BABUGER]     # who waits there. They take turns, day by day
 const RIGGED := 2                    # so many rooms of a floor hold a trap. Never the first one, the chest, the shop or the boss
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
 # the toad sits by the pond in the glasshouse, bats hang around the moon, cinders fall out of the furnace, and the crab, the squid and the
@@ -208,7 +208,7 @@ static func lay_out(text: String, morning: int, before := {}) -> Dictionary:
 	var plan := {}
 	for i in 900:
 		plan = one_floor(dice,morning)
-		plan.looks[ECLIPSE] = 1-before.looks.get(ECLIPSE,0) if before else boss_of(text,morning)
+		plan.looks[ECLIPSE] = (before.looks.get(ECLIPSE,0)+1)%BOSSES.size() if before else boss_of(text,morning)
 		if unlike(plan,before):
 			break
 	return plan

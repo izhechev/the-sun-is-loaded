@@ -65,6 +65,11 @@ func set_dawn(amount: float) -> void:
 	beam.light_energy = lerpf(7.,2.,dawn)
 
 # The colours of the air, somewhere between the two moods.
+func follow(boss: Node3D, environment: Environment) -> void:
+	set_dawn(boss.daylight())
+	breathe(environment)
+	mirror(boss.center(),boss.glare(),boss.blood)
+
 func breathe(environment: Environment) -> void:
 	environment.ambient_light_color = NIGHT.ambient.lerp(DAY.ambient,dawn)
 	environment.ambient_light_energy = lerpf(NIGHT.light,DAY.light,dawn)

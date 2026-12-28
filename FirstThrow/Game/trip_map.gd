@@ -73,7 +73,7 @@ func _draw() -> void:
 		draw_circle(at,R,hue,true,-1.,true)
 		if not done(room):
 			draw_circle(at,R-3.4,INK,true,-1.,true)
-		icon(room-1 if health.place(room) != 18 else 8,at,INK if done(room) else hue,hue if done(room) else INK)
+		icon(room-1+(health.looks.get(room,0) if room == Health.ECLIPSE else 0),at,INK if done(room) else hue,hue if done(room) else INK)
 	var words: String = Places.ALL[health.place()].name
 	if day > 1:
 		words += "  ·  Day %d" % day
@@ -134,4 +134,12 @@ func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
 				draw_circle(Vector2(-6.6+4.4*k,-6.4-(1.6 if k == 1 else 0.)),2.9,tint,true,-1.,true)
 			draw_circle(Vector2(1.4,9.8),2.4,tint,true,-1.,true)
 			draw_circle(Vector2(.2,1.2),1.9,hole,true,-1.,true)
+		9:
+			# Babuger: a shaggy head with two horns that curl back.
+			for side in [-1.,1.]:
+				draw_arc(Vector2(side*6.6,-3.),5.4,-PI*.5-side*2.5,-PI*.5+side*1.1,14,tint,3.6,true)
+				draw_circle(Vector2(side*6.6,-3.)+Vector2.from_angle(-PI*.5+side*1.1)*5.4,1.8,tint,true,-1.,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(-6.4,2),Vector2(0,-10),Vector2(6.4,2),Vector2(7.4,11),Vector2(3.8,8.6),Vector2(0,12),Vector2(-3.8,8.6),Vector2(-7.4,11)]),tint)
+			for side in [-1.,1.]:
+				draw_colored_polygon(PackedVector2Array([Vector2(side*1.,2.6),Vector2(side*4.8,.2),Vector2(side*4.2,3.8)]),hole)
 	draw_set_transform(Vector2.ZERO)

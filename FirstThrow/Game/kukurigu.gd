@@ -12,6 +12,9 @@ signal shed(at: Vector3)
 enum Act { REST, PECK, STUCK, CROW, WAVES, PLUMES, VANE, CHOKE, ROAR }
 const Beam := preload("res://aim_beam.gd")
 const Roof := preload("res://daybreak_roof.gd")
+const TITLE := "Kukurigu"
+const CRY := "Burst!"
+const WAVE := "Arrow"
 const SIZE := .80
 const POLE := Vector3(0.,.86,-1.95)                  # the arrow turns around this
 const PERCH := Vector3(0.,.93+1.52*SIZE,-1.95)       # and this is his middle when he sits on it
@@ -167,6 +170,9 @@ func enter(at: Vector3, living: bool, single := true) -> void:
 	trim_tail()
 	if living:
 		pose(0.)
+
+func settle_in(place: Node3D) -> void:
+	roof = place
 
 func trim_tail() -> void:
 	for i in 2:

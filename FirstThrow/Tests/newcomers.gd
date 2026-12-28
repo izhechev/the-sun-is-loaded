@@ -198,7 +198,7 @@ func together() -> void:
 		check(not it.alive and not it.visible and not it.busy() and h.empty(h.foes),"The %s does not fall" % entry[2])
 	# What it throws can be hit, and comes back to it.
 	start(5,14)
-	var it = game.cinder
+	var it = game.member(Health.CINDER)
 	for i in 900:
 		game.advance(DT)
 		if it.states[0] == Cinder.Ember.HUNT and it.ages[0] > .5:
@@ -240,7 +240,7 @@ func together() -> void:
 	start(1,11)
 	for i in 900:
 		game.advance(DT)
-		if game.toad.act == Toad.Act.FALL:
+		if game.member(Health.TOAD).act == Toad.Act.FALL:
 			break
 	check(game.girth_of(0) == Vector3.ZERO,"You can hit the toad above the roof")
 	# Ice holds all four of them, wherever they are.

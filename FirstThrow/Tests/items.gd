@@ -187,13 +187,13 @@ func monsters() -> void:
 	game.breath = 0.
 	for i in 600:
 		game.advance(DT)
-		if game.crab.striking and game.crab.clock > .5:
+		if game.member(Health.CRAB).striking and game.member(Health.CRAB).clock > .5:
 			break
 	game.on_boop(false,0)
 	h.player = 3
-	var clock: float = game.crab.clock
+	var clock: float = game.member(Health.CRAB).clock
 	game.advance(5.8)
-	check(game.crab.clock == clock and h.player == 3,"Three ice cubes stop an attack for six seconds")
+	check(game.member(Health.CRAB).clock == clock and h.player == 3,"Three ice cubes stop an attack for six seconds")
 	start(41,{Items.NOVA:3,Items.FREEZE:2})
 	press(KEY_F)
 	press(KEY_F)
