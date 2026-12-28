@@ -39,8 +39,8 @@ func _ready() -> void:
 			for card_at in [Vector3(-.09,.03,-.05),Vector3(.10,.03,.12)]:
 				var fire := Decor.flame(self,Vector3(LANES[i],0.,z)+card_at,Vector2(.9,1.),HOT,COOL)
 				fire.set_meta("z",z)
-				fire.set_meta("tall",1.75+.45*sin(k*2.3+i+card_at.x*9.))
-				fire.material_override.set_shader_parameter("thin",1.)
+				fire.set_meta("tall",1.55+.25*sin(k*2.3+i+card_at.x*9.))   # you can't jump over it
+				fire.material_override.set_shader_parameter("wild",1.)
 				fires[i].append(fire)
 				paints.append(fire.material_override)
 		var light := Decor.lamp(self,Vector3(LANES[i],1.0,4.4),"ff7a24",0.,5.5)

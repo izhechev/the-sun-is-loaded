@@ -5,8 +5,13 @@ const EMPTY := preload("res://art/heart_empty.svg")
 const INSET := 26
 const Trim := preload("res://trim.gd")
 
-const ROW := 10
+const ROW := 10      # so many monster hearts side by side
+const YOURS := 6     # yours stay clear of the boss's health bar
+const MANY := 18     # and beyond this, one heart and a number say it better
 var hearts: Array[TextureRect] = []
+var most := 0
+var row_size := ROW
+var count := Label.new()
 var owner_name: String
 var caption: Label
 var slots: GridContainer
@@ -40,10 +45,15 @@ func setup(title: String, maximum: int, on_right: bool) -> void:
 	slots.add_theme_constant_override("h_separation", 3)
 	slots.add_theme_constant_override("v_separation", 3)
 	row.add_child(slots)
+	count.add_theme_font_override("font",Trim.BOLD)
+	count.add_theme_font_size_override("font_size", 21)
+	count.add_theme_color_override("font_color", Trim.CREAM)
+	row.add_child(count)
 	mirrored = on_right
+	row_size = ROW if on_right else YOURS
 	refit(title,maximum)
 	if on_right:
-		row.move_child(label, 1)
+		row.move_child(label, 2)
 		grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var corner := Control.PRESET_TOP_RIGHT if on_right else Control.PRESET_TOP_LEFT
 	set_anchors_and_offsets_preset(corner, Control.PRESET_MODE_MINSIZE, INSET)
@@ -52,12 +62,14 @@ func setup(title: String, maximum: int, on_right: bool) -> void:
 func refit(title: String, maximum: int) -> void:
 	owner_name = title
 	caption.text = title
+	most = maximum
+	count.visible = maximum > MANY
 	for heart in hearts:
 		slots.remove_child(heart)
 		heart.queue_free()
 	hearts.clear()
-	slots.columns = clampi(maximum,1,ROW)
-	for i in maximum:
+	slots.columns = clampi(maximum,1,row_size)
+	for i in 1 if count.visible else maximum:
 		var heart := TextureRect.new()
 		heart.custom_minimum_size = Vector2(30, 30)
 		heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -76,7 +88,7 @@ func refit(title: String, maximum: int) -> void:
 
 # How far the hearts reach down when there is more than one row of them.
 func deep() -> float:
-	return 33.*ceilf(hearts.size()/float(ROW))-33.
+	return 33.*ceilf(hearts.size()/float(row_size))-33.
 
 func refill(t: float) -> void:
 	for i in hearts.size():
@@ -87,6 +99,7 @@ func refill(t: float) -> void:
 		heart.modulate = Color.WHITE.lerp(Color(1.7,1.9,1.5),wave)
 
 func display(current: int) -> void:
-	accessibility_name = "%s, %d of %d hearts" % [owner_name, current, hearts.size()]
+	accessibility_name = "%s, %d of %d hearts" % [owner_name, current, most]
+	count.text = "%d / %d" % [current, most]
 	for i in hearts.size():
 		hearts[i].texture = FULL if i < current else EMPTY

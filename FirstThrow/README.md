@@ -4,7 +4,7 @@ Every monster, room and power, then how to test and change the game. To start pl
 
 ## Throw and dodge
 
-Aim with the center crosshair and **left-click** to throw. The sun flies through every monster in its way, on the way out and again on the way back, so line them up. Move with **WASD** relative to your view. Nobody in the first room attacks before your first throw.
+Aim with the center crosshair and **left-click** to throw. The sun flies through every monster in its way, on the way out and again on the way back, so line them up. Move with **WASD** relative to your view. Keys count by where they sit, so everything also works on a keyboard that writes Cyrillic, and a French one shows its own letters. Nobody in the first room attacks before your first throw.
 
 You have three hearts. One monster or two have five each. In a room with three or four they are smaller, have three or two, and carry them over their heads. A kill earns 10 XP and drops a coin and a heart, but only two hearts per room. Walk over them to pick them up. A spare heart stays on the floor when you're full.
 
@@ -236,7 +236,7 @@ Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets 
 
 ## Save and exit
 
-**Esc** pauses the game. Press it again or click **Resume** to continue.
+**Esc** pauses the game, and so does switching to another window. Press it again or click **Resume** to continue.
 
 **Save & Exit** brings you back to the entrance of the same room on your next launch. The day, its floor with its fights and traps, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving. In the browser the run stays in the browser you played in, and letting go of the mouse pauses the game.
 

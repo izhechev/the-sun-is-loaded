@@ -7,8 +7,9 @@ const Seed := preload("res://seed.gd")
 const Goods := preload("res://goods.gd")
 const Items := preload("res://items.gd")
 const Satchel := preload("res://satchel.gd")
+const Keys := preload("res://keys.gd")
 const ABOUT := "The same seed always builds the same rooms"
-const CONTROLS := [[["W","A","S","D"],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[["R","F"],"Use a power"],[["Q"],"Take a pill"],[["Esc"],"Pause"]]
+const CONTROLS := [[[KEY_W,KEY_A,KEY_S,KEY_D],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[[KEY_R,KEY_F],"Use a power"],[[KEY_Q],"Take a pill"],[["Esc"],"Pause"]]
 var sight: Control
 var exit := Button.new()
 var letters := LineEdit.new()
@@ -30,6 +31,8 @@ func _init(reticle: Control) -> void:
 func _ready() -> void:
 	waiting = OS.has_feature("web")
 	set_process(waiting)
+	if not waiting:
+		get_window().focus_exited.connect(look_away)
 	get_tree().paused = waiting
 	var veil := ColorRect.new()
 	var soft := ShaderMaterial.new()
@@ -128,7 +131,7 @@ func draw_card() -> void:
 		var x := 36.+(i%2)*214.
 		var y := 461.+floorf(i/2.)*44.
 		for cap in CONTROLS[i][0]:
-			x += Trim.key(card,Vector2(x,y),cap,25.)+4.
+			x += Trim.key(card,Vector2(x,y),cap if cap is String else Keys.cap(cap),25.)+4.
 		Trim.say(card,Trim.TEXT,Vector2(x+6.,y+18.),CONTROLS[i][1],16,Trim.MIST)
 
 const LINE := 47.
@@ -203,6 +206,11 @@ func _process(_dt: float) -> void:
 		let_go = Time.get_ticks_msec()
 		set_paused(true)
 	holding = held
+
+# Another window is in front. The monsters wait until you are back.
+func look_away() -> void:
+	if not get_tree().paused and not WindowExit.closing:
+		set_paused(true)
 
 func set_paused(value: bool) -> void:
 	get_tree().paused = value

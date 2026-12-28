@@ -12,6 +12,8 @@ var landing: Vector3
 var age := 0.
 var item := Node3D.new()
 var label: Label3D
+# A dark copy right behind the letters. They have no depth of their own, so the camera would blur them together with whatever is far behind them.
+var backing: Label3D
 var pool := MeshInstance3D.new()
 
 func setup(level: int, type: int, at: Vector3, to: Vector3, pill: int, showing := false) -> void:
@@ -40,6 +42,14 @@ func setup(level: int, type: int, at: Vector3, to: Vector3, pill: int, showing :
 		text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		add_child(text)
 		label = text
+		if RenderingServer.get_current_rendering_method() != "gl_compatibility":
+			backing = text.duplicate()
+			backing.modulate = text.outline_modulate
+			backing.outline_size = 13
+			backing.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+			backing.render_priority = 0
+			backing.outline_render_priority = -1
+			add_child(backing)
 	var disc := PlaneMesh.new()
 	disc.size = Vector2(.78,.78)
 	pool.mesh = disc
@@ -88,14 +98,22 @@ func show_off(viewer: Vector3, walked: bool) -> bool:
 	return walked and ready_to_take() and Vector2(viewer.x-landing.x,viewer.z-landing.z).length() < 1.14
 
 # At the bottom edge of the screen the hint needs the room, and the thing itself is out of sight by then.
-# And as long as a treasure shows itself, nothing else has a name.
-func quiet_name(camera: Camera3D, hushed := false) -> void:
+# A name doesn't stick out from behind the card either, and as long as a treasure shows itself, nothing else has a name.
+func quiet_name(camera: Camera3D, hushed := false, card := Rect2()) -> void:
 	if not label:
 		return
+	if backing:
+		backing.hide()
 	if hushed:
 		label.modulate.a = 0.
 		label.outline_modulate.a = 0.
 		return
-	var room := camera.get_viewport().get_visible_rect().size.y-80.-camera.unproject_position(label.global_position).y
+	var spot := camera.unproject_position(label.global_position)
+	var room := camera.get_viewport().get_visible_rect().size.y-80.-spot.y
+	if card.has_area() and absf(spot.x-card.get_center().x) < card.size.x*.5+80.:
+		room = minf(room,card.position.y-spot.y)
 	label.modulate.a = smoothstep(14.,60.,room)
 	label.outline_modulate.a = label.modulate.a
+	if backing and label.modulate.a > .97:
+		backing.global_position = label.global_position+camera.global_position.direction_to(label.global_position)*.012
+		backing.show()

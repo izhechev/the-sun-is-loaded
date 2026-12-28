@@ -34,9 +34,14 @@ class Card extends Control:
 		modulate.a = much
 		queue_redraw()
 
-	func _draw() -> void:
+	# The part of the screen it covers.
+	func area() -> Rect2:
 		var wide := maxf(Trim.wide(Trim.TITLE,title,40)+(Trim.wide(Trim.BOLD,extra,24)+30. if extra else 0.),Trim.wide(Trim.BOLD,line,21))+64.
-		var at := Vector2(roundf((size.x-wide)*.5),roundf(size.y*.672)+10.*(1.-shown))
+		return Rect2(roundf((size.x-wide)*.5),roundf(size.y*.672),wide,98.) if visible else Rect2()
+
+	func _draw() -> void:
+		var wide := area().size.x
+		var at := area().position+Vector2(0.,10.*(1.-shown))
 		Trim.panel(self,Rect2(at,Vector2(wide,98)),26,hue.lerp(Trim.EDGE,.25))
 		var words := Trim.wide(Trim.TITLE,title,40)
 		var x := at.x+wide*.5-(words+(Trim.wide(Trim.BOLD,extra,24)+30. if extra else 0.))*.5

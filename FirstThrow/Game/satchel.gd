@@ -5,13 +5,16 @@ const Trim := preload("res://trim.gd")
 const Goods := preload("res://goods.gd")
 const Items := preload("res://items.gd")
 const Health := preload("res://health.gd")
+const Keys := preload("res://keys.gd")
 const ROW := 51.
 const CHIP := 44.
-const ACROSS := 6
+const ACROSS := 6     # small pictures side by side, or more of them when they would run into the map
 const KEYED := [Items.FREEZE,Items.NOVA]
 var rows: Array[Dictionary] = []
 var chips: Array[Dictionary] = []
 var spent := ""
+var across := ACROSS
+var depth := 1000.     # how far down it may reach
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -23,9 +26,9 @@ func refresh(h: Health) -> void:
 		if h.freeze > 0.:
 			row(Items.FREEZE,"Solar Eclipse","Frozen for %d s" % ceili(h.freeze),"",Color("9fe8ff"),h.freeze/3.)
 		else:
-			power(h,Items.FREEZE,"Freeze for 3 s","R")
+			power(h,Items.FREEZE,"Freeze for 3 s",KEY_R)
 	if h.count(Items.NOVA):
-		power(h,Items.NOVA,"2 damage to all","F" if h.count(Items.FREEZE) else "R")
+		power(h,Items.NOVA,"2 damage to all",KEY_F if h.count(Items.FREEZE) else KEY_R)
 	if h.active_effect >= 0:
 		var seconds := ceili(h.trip_seconds)
 		var time := "%d:%02d" % [floori(seconds/60.),seconds%60] if seconds else "Overtime"
@@ -37,7 +40,7 @@ func refresh(h: Health) -> void:
 		var held := h.active_effect >= 0
 		var next: int = h.pocket[0]
 		var same := h.pocket.count(next)
-		row(-1-next,Health.NAMES[next]+("   ×%d" % same if same > 1 else ""),"In your pocket" if held else Health.FEEL[next],"" if held else "Q")
+		row(-1-next,Health.NAMES[next]+("   ×%d" % same if same > 1 else ""),"In your pocket" if held else Health.FEEL[next],"" if held else Keys.cap(KEY_Q))
 	for item in h.bag:
 		if item not in KEYED:
 			chips.append({"icon":item,"many":h.count(item)})
@@ -52,20 +55,23 @@ func refresh(h: Health) -> void:
 	for c in chips:
 		said.append("%s, %d" % [Items.ALL[c.icon].name if c.icon > 0 else Health.NAMES[-1-c.icon],c.many])
 	accessibility_name = ". ".join(said)
-	var state := str(rows)+str(chips)
+	across = ACROSS
+	while across < chips.size() and rows.size()*ROW+ceilf(chips.size()/float(across))*CHIP > depth:
+		across += 1
+	var state := str(rows)+str(chips)+str(across)
 	if state != spent:
 		spent = state
 		var width := 0.
 		for r in rows:
 			width = maxf(width,62.+maxf(Trim.wide(Trim.BOLD,r.name,17),Trim.wide(Trim.TEXT,r.note,15))+(16. if r.key.is_empty() else 50.))
-		size = Vector2(maxf(width,mini(chips.size(),ACROSS)*CHIP-4.),rows.size()*ROW+ceilf(chips.size()/float(ACROSS))*CHIP)
+		size = Vector2(maxf(width,mini(chips.size(),across)*CHIP-4.),rows.size()*ROW+ceilf(chips.size()/float(across))*CHIP)
 		queue_redraw()
 
-func power(h: Health, item: int, note: String, key: String) -> void:
+func power(h: Health, item: int, note: String, key: Key) -> void:
 	var left := h.charges(item)
 	if h.count(item) > 1:
 		note += "   ×%d" % left
-	row(item,Items.ALL[item].name,note if left > 0 else "Back tomorrow",key if left > 0 else "",Trim.MIST,-1.,left <= 0)
+	row(item,Items.ALL[item].name,note if left > 0 else "Back tomorrow",Keys.cap(key) if left > 0 else "",Trim.MIST,-1.,left <= 0)
 
 # `icon` is an item, 0 for a goal, or below zero for a pill.
 func row(icon: int, name: String, note: String, key := "", tint := Trim.MIST, fill := -1., used := false) -> void:
@@ -93,7 +99,7 @@ func _draw() -> void:
 			Trim.key(self,Vector2(width-38.,y+9.),r.key,25.)
 	for i in chips.size():
 		var c := chips[i]
-		var at := Vector2((i%ACROSS)*CHIP,rows.size()*ROW+floorf(i/float(ACROSS))*CHIP)
+		var at := Vector2((i%across)*CHIP,rows.size()*ROW+floorf(i/float(across))*CHIP)
 		Trim.panel(self,Rect2(at,Vector2.ONE*(CHIP-5.)),13)
 		draw_icon(c.icon,at+Vector2.ONE*(CHIP-5.)*.5,32.)
 		if c.many > 1:

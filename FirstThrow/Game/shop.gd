@@ -4,6 +4,7 @@ const Health = preload("res://health.gd")
 const Trim := preload("res://trim.gd")
 const Goods := preload("res://goods.gd")
 const Items := preload("res://items.gd")
+const Keys := preload("res://keys.gd")
 # From top to bottom: a heart, a shield, three treasures that change every day, a mystery pill and one of each kind of pill.
 const PRICE_HEART := 2
 const PRICE_MYSTERY := 1
@@ -154,11 +155,11 @@ func draw_menu() -> void:
 		x += Trim.key(menu,Vector2(x,HIGH-47.),cap,25.)+4.
 	Trim.say(menu,Trim.TEXT,Vector2(x+5.,HIGH-29.),"Pick",16,Trim.CREAM)
 	x += Trim.wide(Trim.TEXT,"Pick",16)+20.
-	x += Trim.key(menu,Vector2(x,HIGH-47.),"E",25.)+4.
+	x += Trim.key(menu,Vector2(x,HIGH-47.),Keys.cap(KEY_E),25.)+4.
 	Trim.say(menu,Trim.TEXT,Vector2(x+5.,HIGH-29.),"Buy",16,Trim.CREAM)
 	if selection >= FIRST_PILL:
 		x += Trim.wide(Trim.TEXT,"Buy",16)+20.
-		x += Trim.key(menu,Vector2(x,HIGH-47.),"Q",25.)+4.
+		x += Trim.key(menu,Vector2(x,HIGH-47.),Keys.cap(KEY_Q),25.)+4.
 		Trim.say(menu,Trim.TEXT,Vector2(x+5.,HIGH-29.),"Take",16,Trim.CREAM)
 
 func place() -> void:

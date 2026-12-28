@@ -9,9 +9,11 @@ const Drop = preload("res://drop.gd")
 const Shop = preload("res://shop.gd")
 const VERSION := 8
 const OLD_CROWDS := [11,17]   # in version 7 the fights from here on had three and four monsters
-const MANY := 9999
+const MANY := 1000000000   # nothing in a run has a limit, so this only keeps nonsense out
+const LOOSE := 20000      # so many things can lie around. With enough clovers every monster leaves a heap of coins
+const LONGEST := 4194304
 const LIMITS := {
-	"level":[1,8], "player":[1,MANY], "coins":[0,MANY], "xp":[0,99999], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12],
+	"level":[1,8], "player":[1,MANY], "coins":[0,MANY], "xp":[0,MANY], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12],
 	"substance":[0,5], "active_effect":[-1,5], "day":[1,MANY], "bitten":[0,MANY]
 }
 var path := "user://first_throw_run.json"
@@ -107,7 +109,7 @@ func valid(d: Variant) -> bool:
 	if d.player > Health.PLAYER_MAX+bag.get(Items.CORE,0) or d.used.any(func(pair: Array) -> bool: return pair[1] > bag.get(int(pair[0]),0)):
 		return false
 	var plan := floor_of(d)
-	if plan.is_empty() or not d.get("rooms") is Array or d.rooms.size() != Health.ECLIPSE or not d.get("loot") is Array or d.loot.size() > 600:
+	if plan.is_empty() or not d.get("rooms") is Array or d.rooms.size() != Health.ECLIPSE or not d.get("loot") is Array or d.loot.size() > LOOSE:
 		return false
 	var rules := Health.new()
 	rules.fights = plan.fights
@@ -194,7 +196,7 @@ func read_slot(file: String) -> Variant:
 	if not FileAccess.file_exists(file):
 		return null
 	var stream := FileAccess.open(file,FileAccess.READ)
-	if not stream or stream.get_length() > 262144:
+	if not stream or stream.get_length() > LONGEST:
 		return null
 	var json := JSON.new()
 	if json.parse(stream.get_as_text()) != OK:

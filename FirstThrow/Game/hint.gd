@@ -1,12 +1,15 @@
 extends Control
 
 const Trim := preload("res://trim.gd")
+const Keys := preload("res://keys.gd")
 const COPY_SIZE := 20
 const MARGIN := 22.
 const HEIGHT := 50.
 const LOUD := 44
 # These have pictures of keys, or words that depend on what you play with. Any other text is shown as it is.
-const SPECIAL := ["start","again","miss","portal","repeat","warning","return","Hit!","Bumped!","Dodged!","Blocked!","Swallowed!"]
+const SPECIAL := ["start","again","miss","portal","repeat","warning","return"]
+# What came of a throw or an attack: one word in the air instead of a panel at the bottom.
+const CALLS := {"Hit!":Trim.PALE,"Dodged!":Trim.GOOD,"Bumped!":Trim.BAD,"Blocked!":Color("8fd8ff"),"Hit back!":Trim.GOOD,"Swallowed!":Color("ffcf5e"),"Burst!":Color("ffcf5e")}
 var message := ""
 var shortcut := ""
 var movement := false
@@ -28,7 +31,7 @@ func present(state: String, input: String) -> void:
 	var alert := state.begins_with("!")
 	state = state.trim_prefix("!")
 	warning = state == "warning"
-	at_top = state in ["Hit!","Bumped!","Dodged!","Blocked!","Swallowed!"]
+	at_top = CALLS.has(state)
 	mouse = input == "Click" and state in ["start","again","miss"]
 	movement = state == "start" and mouse
 	shortcut = ""
@@ -37,7 +40,7 @@ func present(state: String, input: String) -> void:
 		warning = alert
 	elif state == "portal" or state == "repeat":
 		message = "Walk to Moon Court" if state == "portal" else "Return to Glasshouse"
-		shortcut = "W" if input == "Click" else ""
+		shortcut = Keys.cap(KEY_W) if input == "Click" else ""
 	elif warning:
 		shortcut = "B" if input == "Press A" else "Space"
 		message = "Jump or sidestep"
@@ -79,7 +82,7 @@ func place() -> void:
 
 func keys(x: float, top: float) -> float:
 	var used := 0.
-	for letter in ["W","A","S","D"]:
+	for letter in [KEY_W,KEY_A,KEY_S,KEY_D].map(Keys.cap):
 		if x >= 0.:
 			Trim.key(self,Vector2(x+used,top),letter)
 		used += Trim.key_width(letter)+4.
@@ -143,8 +146,7 @@ func _draw() -> void:
 	if message.is_empty():
 		return
 	if at_top:
-		var tint: Color = {"Hit!":Trim.PALE,"Dodged!":Trim.GOOD,"Bumped!":Trim.BAD,"Blocked!":Color("8fd8ff"),"Swallowed!":Color("ffcf5e")}[message]
-		Trim.glow(self,Trim.TITLE,Vector2(20,50),message,LOUD,tint)
+		Trim.glow(self,Trim.TITLE,Vector2(20,50),message,LOUD,CALLS[message])
 		return
 	if warning:
 		Trim.panel(self,Rect2(Vector2.ZERO,size),16,Color("ffc84f"),Color("6d1a20f2"))

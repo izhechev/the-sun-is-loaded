@@ -36,6 +36,7 @@ const FLOORS := {6:"step_wood",7:"step_wet"}         # every other room is paved
 const STRIDE := .72
 const RUN := 1.1                                     # coins you take this close together climb
 const GAP := .05                                     # the same sound twice within this time is one sound
+const HEAP := 1.6                                    # and a heap of coins rings no longer than this
 
 var players := {}
 var latest := {}        # the version that played last, so it is not the next one again
@@ -115,6 +116,8 @@ func take(kind: int, wait := 0.) -> void:
 func coin() -> void:
 	streak = streak+1 if since_coin < RUN else 0
 	since_coin = 0.
+	if next_coin > HEAP:
+		return
 	play("coin",1.,next_coin,mini(streak,4))
 	next_coin += rng.randf_range(.078,.130)
 

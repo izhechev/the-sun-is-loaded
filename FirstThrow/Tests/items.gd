@@ -72,7 +72,7 @@ func _initialize() -> void:
 	Health.rigged = {}
 	await create_timer(.48).timeout
 	print("Items — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 48 else 1)
+	quit(0 if failed == 0 and passed == 49 else 1)
 
 func sun() -> void:
 	start(4,{Items.FLARE:3})
@@ -124,8 +124,10 @@ func you() -> void:
 	game.display_health()
 	check(h.most() == 5 and h.player == 4 and game.player_hearts.hearts.size() == 5,"Two big hearts: room for five, and two of them full")
 	check(h.collect(true) and h.player == 5 and not h.collect(true),"You can fill them, and no more")
+	start(4,{Items.CORE:13})
+	check(h.player == 16 and game.player_hearts.slots.columns == 6 and game.tally.position.y > 140.,"Sixteen hearts stand in three rows")
 	start(4,{Items.CORE:19})
-	check(h.player == 22 and game.player_hearts.slots.columns == 10 and game.tally.position.y > 140.,"Twenty-two hearts stand in three rows")
+	check(h.player == 22 and game.player_hearts.count.text == "22 / 22" and game.tally.position.y < 90.,"Twenty-two are one heart and a number")
 	start(4,{Items.SHOES:5})
 	check(is_equal_approx(h.speed(),1.6),"Five pairs of sneakers")
 	start(4,{Items.SPRING:2})

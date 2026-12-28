@@ -13,6 +13,7 @@ const Lane = preload("res://charge_lane.gd")
 const Health = preload("res://health.gd")
 const Items = preload("res://items.gd")
 const HeartMeter = preload("res://heart_meter.gd")
+const Keys := preload("res://keys.gd")
 
 const WALK_SPEED := 2.0
 const SIDE_LIMIT := 1.55
@@ -298,6 +299,7 @@ func setup_ui() -> void:
 	edge.material = vignette
 	ui.add_child(edge)
 	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(pips)
 	ui.add_child(player_hearts)
 	ui.add_child(jelly_hearts)
 	player_hearts.setup("You", Health.PLAYER_MAX, false)
@@ -306,7 +308,6 @@ func setup_ui() -> void:
 	twin_hearts.setup("Blue", Health.HEARTS[1],true)
 	twin_hearts.position.y += 56.
 	twin_hearts.hide()
-	ui.add_child(pips)
 	ui.add_child(bar)
 	for gate in [portal,left_gate,right_gate,back_gate]:
 		ui.add_child(gate.caption)
@@ -324,6 +325,7 @@ func setup_ui() -> void:
 	ui.add_child(trophy.card)
 	ui.add_child(shop.menu)
 	ui.add_child(title)
+	get_viewport().size_changed.connect(update_tally)
 
 # The monster in a seat. A jelly is not one of them: jelly_motion.gd moves it.
 func beast(i: int) -> Creature:
@@ -390,7 +392,7 @@ func remaining_death_time() -> float:
 	return health.time_until_refill(sun.left())
 
 func display_health() -> void:
-	if player_hearts.hearts.size() != health.most():
+	if player_hearts.most != health.most():
 		player_hearts.refit("You",health.most())
 		tally.position.y = 82.+player_hearts.deep()
 		bonus_label.position.y = 128.+player_hearts.deep()
@@ -446,8 +448,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	if event is InputEventKey:
-		if shop.visible and event.keycode in [KEY_UP,KEY_DOWN,KEY_E,KEY_ENTER]:
-			if shop.handle(event.keycode,health):
+		if Keys.learn(event):
+			update_tally()
+			last_message = ""
+		var key := Keys.of(event)
+		if shop.visible and key in [KEY_UP,KEY_DOWN,KEY_E,KEY_ENTER]:
+			if shop.handle(key,health):
 				foley.play("buy")
 				# What you bought lands in your hand right after the bell.
 				foley.take(shop.bought,.42)
@@ -456,18 +462,18 @@ func _unhandled_input(event: InputEvent) -> void:
 				display_health()
 				update_tally()
 			else:
-				foley.play("browse" if event.keycode in [KEY_UP,KEY_DOWN] else "deny")
-		elif event.keycode == KEY_R or event.physical_keycode == KEY_R:
+				foley.play("browse" if key in [KEY_UP,KEY_DOWN] else "deny")
+		elif key == KEY_R:
 			use_power(Items.FREEZE if health.count(Items.FREEZE) else Items.NOVA)
-		elif event.keycode == KEY_F or event.physical_keycode == KEY_F:
+		elif key == KEY_F:
 			use_power(Items.NOVA)
-		elif event.keycode == KEY_Q or event.physical_keycode == KEY_Q:
+		elif key == KEY_Q:
 			if health.use_pill():
 				foley.play("trip_good" if health.good else "trip_bad")
 			else:
 				foley.play("deny")
 			update_tally()
-		elif health.player > 0 and (event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE):
+		elif health.player > 0 and key == KEY_SPACE:
 			footwork.request_jump()
 		return
 	if health.player == 0:
@@ -806,9 +812,15 @@ func fit_window() -> void:
 		glove.settle()
 	update_view()
 
+# The corner of the screen with your hearts, your coins and everything you carry.
+func belongings() -> Rect2:
+	var corner := player_hearts.get_rect().merge(tally.get_rect())
+	return corner.merge(bonus_label.get_rect()) if bonus_label.visible else corner
+
 func update_tally() -> void:
 	tally.refresh(health.coins,health.xp)
 	chart.refresh(health)
+	bonus_label.depth = chart.position.y-bonus_label.position.y-8.
 	bonus_label.refresh(health)
 	shop.count()
 	sun.set_powered(health.count(Items.FLARE) > 0)
@@ -882,7 +894,7 @@ func pickups(dt: float, walked: bool) -> void:
 		if health.count(Items.MAGNET) and not pick.on_show and (pick.kind != Items.HEART or health.player < health.most()):
 			pull = 1.3+1.1*health.count(Items.MAGNET)
 		var reached := pick.advance(dt,camera.position,walked,pull)
-		pick.quiet_name(camera,treasure() != null)
+		pick.quiet_name(camera,treasure() != null,trophy.card.area())
 		if hidden and pick.age >= Drop.RELEASE:
 			foley.play("reveal" if pick.on_show else "appear")
 		if reached and health.take(pick.kind):
@@ -900,6 +912,8 @@ func open_paths() -> void:
 	# In a room that was already cleared they stand open when you walk in.
 	if arrival.is_empty() and respawn_age > .1:
 		foley.play("portal")
+	jelly_hearts.hide()
+	twin_hearts.hide()
 	if health.level in [3,4]:
 		portal.open_at(Vector3(0,0,-1.68),health.back(),health.place(health.back()),false,name_of(health.back()))
 	elif health.level == Health.SHOP:
@@ -1022,6 +1036,7 @@ func start_round(fresh_run: bool) -> void:
 	twin_hearts.visible = cast.size() == 2
 	for i in mini(2,cast.size()):
 		name_tag(jelly_hearts if i == 0 else twin_hearts,i)
+	twin_hearts.position.y = jelly_hearts.position.y+56.+jelly_hearts.deep()
 	display_health()
 	for i in cast.size():
 		if cast[i] == Health.JELLY:
@@ -1114,7 +1129,7 @@ func name_tag(meter: HeartMeter, i: int) -> void:
 	if who == Health.JELLY and cast.count(who) > 1:
 		words = jellies[i].kind
 	var most := Health.full(who,cast.size(),health.day)
-	if meter.hearts.size() != most:
+	if meter.most != most:
 		meter.refit(words,most)
 	meter.caption.text = words
 	meter.owner_name = words
@@ -1411,7 +1426,7 @@ func advance(dt: float) -> void:
 		effect.set_shader_parameter("blend",health.mix_seed)
 	show_respawn()
 	for gate in [portal,left_gate,right_gate]:
-		gate.place_caption(camera,bonus_label.get_rect() if bonus_label.visible else Rect2())
+		gate.place_caption(camera,belongings())
 		if title.covers(gate.caption.get_rect()):
 			gate.caption.hide()
 	for i in cast.size():
@@ -1463,13 +1478,16 @@ func advance(dt: float) -> void:
 # In a crowd everybody carries their hearts over their head, but not while the warning sign is there.
 func count_heads(alarmed: int) -> void:
 	var tags := []
+	var view := get_viewport().get_visible_rect().grow(16.)
 	if cast.size() >= CROWD and respawn_age > .5:
 		for i in cast.size():
 			if left_in(i) == 0 or i == alarmed:
 				continue
 			var top := beast(i).crest() if beast(i) else jellies[i].target.to_global(Vector3(0,1.02,0)) as Vector3
-			if not camera.is_position_behind(top):
-				tags.append({"at":camera.unproject_position(top),"left":left_in(i),"most":Health.full(cast[i],cast.size(),health.day),"ink":ink_of(i)})
+			var spot := camera.unproject_position(top)
+			# Whoever is out of sight has no hearts at the edge of the screen either.
+			if not camera.is_position_behind(top) and view.has_point(spot):
+				tags.append({"at":spot,"left":left_in(i),"most":Health.full(cast[i],cast.size(),health.day),"ink":ink_of(i)})
 	pips.show_all(tags)
 
 # In front of a door the hint says where it goes. From further away it names the one that leads on.

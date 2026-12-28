@@ -19,6 +19,10 @@ void vertex() {
 	float t = TIME+id*7.;
 	vec3 at = path(id,t);
 	vec3 way = normalize(path(id,t+.12)-at+vec3(.0001));
+	// They fly around you, not into your face.
+	vec2 you = CAMERA_POSITION_WORLD.xz-MODEL_MATRIX[3].xz;
+	vec2 gap = at.xz-you+vec2(.0001);
+	at.xz += normalize(gap)*3.4*exp(-length(gap)/3.4);
 	vec3 side = normalize(cross(vec3(0.,1.,0.),way));
 	vec3 up = cross(way,side);
 	// Three soft beats, then a glide.
