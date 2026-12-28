@@ -137,13 +137,14 @@ portals();
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // Every fight has a number. HOMES says which ones a room can get, and how often: [number, chance].
 const HOMES = {
-  1: [[0, 1], [1, 1], [11, 3], [4, 1], [6, 2], [15, 3], [16, 3], [23, 2], [24, 3], [25, 4], [35, 3], [36, 3]],
-  2: [[0, 1], [1, 1], [2, 1], [3, 2], [12, 4], [4, 2], [5, 1], [6, 1], [7, 2], [9, 1], [10, 3], [17, 4], [18, 3], [26, 5], [27, 3], [28, 3], [37, 4], [38, 3]],
-  5: [[0, 1], [1, 1], [14, 4], [4, 1], [6, 1], [21, 4], [22, 4], [29, 4], [30, 4], [31, 3], [39, 4], [40, 3]],
-  7: [[0, 1], [2, 3], [3, 2], [13, 4], [5, 3], [7, 1], [8, 3], [19, 4], [20, 3], [32, 3], [33, 4], [34, 3], [41, 4], [42, 3]] };
+  1: [[0, 1], [1, 1], [11, 3], [4, 1], [6, 2], [15, 3], [16, 3], [23, 2], [24, 3], [25, 4], [35, 3], [36, 3], [43, 4], [47, 3], [48, 4], [55, 4], [56, 3], [63, 4]],
+  2: [[0, 1], [1, 1], [2, 1], [3, 2], [12, 4], [4, 2], [5, 1], [6, 1], [7, 2], [9, 1], [10, 3], [17, 4], [18, 3], [26, 5], [27, 3], [28, 3], [37, 4], [38, 3], [44, 4], [49, 4], [50, 3], [57, 4], [58, 3], [64, 4]],
+  5: [[0, 1], [1, 1], [14, 4], [4, 1], [6, 1], [21, 4], [22, 4], [29, 4], [30, 4], [31, 3], [39, 4], [40, 3], [45, 4], [51, 4], [52, 3], [59, 4], [60, 3], [65, 4]],
+  7: [[0, 1], [2, 3], [3, 2], [13, 4], [5, 3], [7, 1], [8, 3], [19, 4], [20, 3], [32, 3], [33, 4], [34, 3], [41, 4], [42, 3], [46, 4], [53, 4], [54, 3], [61, 4], [62, 3], [66, 4]] };
 // How many monsters stand in fight number n.
-const crowd = n => n < 4 ? 1 : n < 11 ? 2 : n < 15 ? 1 : n < 23 ? 2 : n < 35 ? 3 : 4;
-const TREASURES = 17;
+const CROWDS = '1111222222211112222222233333333333344444444111122222222333333334444';
+const crowd = n => Number(CROWDS[n]);
+const TREASURES = 27, BOSSES = 4;
 
 function dice(text, day = 1) {
   const cut = n => BigInt.asUintN(64, n);
@@ -189,10 +190,13 @@ function deal(text) {
   for (const room of [1, 5, 7, 2])
     fights[room] = pick(HOMES[room].flatMap(([fight, often]) =>
       crowd(fight) === many[order.indexOf(room)] && !Object.values(fights).includes(fight) ? Array(often).fill(fight) : []));
-  const prize = 3+upTo(1), pill = upTo(5), gifts = shuffle([...Array(TREASURES).keys()]).slice(0, 5);
-  // Two bosses take turns, and the first letter says who begins.
-  looks[8] = (LETTERS.indexOf(text[0])+1)%2;
-  return { order, doors, looks, fights, prize, pill, gifts, traps: shuffle([...later, 4]).slice(0, 2) };
+  const prize = 3+upTo(1), pill = upTo(5), gifts = shuffle([...Array(TREASURES).keys()]).slice(0, 6);
+  // The bosses take turns, and the first letter says who begins.
+  looks[8] = (LETTERS.indexOf(text[0])+1)%BOSSES;
+  const traps = shuffle([...later, 4]).slice(0, 2);
+  // The secret room is behind one of the four, where the map has room for it.
+  const hidden = pick(order.filter(room => Object.values(doors).filter(host => host === room).length < 2));
+  return { order, doors, looks, fights, prize, pill, gifts, traps, hidden, corn: shuffle(order).slice(0, 2) };
 }
 
 const PLACES = {

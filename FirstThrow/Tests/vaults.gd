@@ -43,6 +43,7 @@ func exercise() -> bool:
 	h.gifts[0] = h.Items.LENS
 	h.hit_player()
 	h.hit_player()
+	h.bag = {}
 	for i in 5:
 		h.hit_foe()
 	game.advance(2.)
