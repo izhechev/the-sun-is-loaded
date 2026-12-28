@@ -4,6 +4,7 @@ extends Control
 const Trim := preload("res://trim.gd")
 const Places := preload("res://places.gd")
 const Health := preload("res://health.gd")
+const Items := preload("res://items.gd")
 const SIZE := Vector2(214,146)
 const ROW := 62.
 const REACH := 37.
@@ -25,7 +26,7 @@ func place() -> void:
 	position = Vector2(26.,get_viewport().get_visible_rect().size.y-SIZE.y-26.)
 
 func refresh(h: Health) -> void:
-	var state := [h.level,h.map_flags(),h.day,h.order,h.doors,h.looks,h.hidden,h.broken]
+	var state := [h.level,h.map_flags(),h.day,h.order,h.doors,h.looks,h.hidden,h.broken,h.count(Items.MAP) > 0]
 	if state == shown:
 		return
 	shown = state.duplicate(true)
@@ -42,7 +43,9 @@ func done(room: int) -> bool:
 # You know the room you are in, everything you have cleared, and what their doors lead to.
 func met(room: int) -> bool:
 	if room == Health.SECRET:
-		return health.found()
+		return health.found() or health.hidden > 0 and health.count(Items.MAP) > 0
+	if health.count(Items.MAP):
+		return true
 	return room in [current,Health.ECLIPSE,health.order[0]] or done(room) or done(health.back(room))
 
 func spot(room: int) -> Vector2:
@@ -68,7 +71,7 @@ func _draw() -> void:
 			link(spot(side),spot(health.back(side)),true)
 			rooms.append(side)
 	if met(Health.SECRET):
-		link(spot(Health.SECRET),spot(health.hidden),true)
+		link(spot(Health.SECRET),spot(health.hidden),health.found())
 		rooms.append(Health.SECRET)
 	for room in rooms:
 		var at := spot(room)

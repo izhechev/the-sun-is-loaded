@@ -14,7 +14,7 @@ const LOOSE := 20000      # so many things can lie around. With enough clovers e
 const LONGEST := 4194304
 const LIMITS := {
 	"level":[1,Health.SECRET], "player":[1,MANY], "coins":[0,MANY], "xp":[0,MANY], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12+256],
-	"substance":[0,5], "active_effect":[-1,5], "day":[1,MANY], "bitten":[0,MANY]
+	"substance":[0,5], "active_effect":[-1,5], "day":[1,MANY], "bitten":[0,MANY], "stopped":[0,MANY], "fuse":[0,4]
 }
 var path := "user://first_throw_run.json"
 
@@ -111,7 +111,7 @@ func valid(d: Variant) -> bool:
 			return false
 	if not d.get("good") is bool or not d.get("clear_met") is bool:
 		return false
-	if not number(d.get("freeze"),0,3,false) or not number(d.get("mix_seed"),0,1,false) or not number(d.get("combat_time"),0,Health.MIN_COMBAT,false):
+	if not number(d.get("freeze"),0,MANY,false) or not number(d.get("mix_seed"),0,1,false) or not number(d.get("combat_time"),0,Health.MIN_COMBAT,false):
 		return false
 	if not number(d.get("trip_seconds"),0,Health.DURATION,false) or (d.trip_seconds > 0 and d.active_effect < 0):
 		return false
@@ -195,6 +195,8 @@ func hollow_out(d: Variant) -> Variant:
 	var dice := Seed.dice(words,1)
 	fresh.hidden = Seed.pick(dice,Health.ARENAS)
 	fresh.broken = []
+	fresh.stopped = 0
+	fresh.fuse = 0
 	fresh.corn = Seed.shuffle(dice,Health.ARENAS).slice(0,Health.CORN)
 	if d.get("rooms") is Array and d.rooms.size() < Health.SECRET:
 		fresh.rooms.append([])
@@ -285,6 +287,7 @@ func resume(game) -> bool:
 	h.mix_seed = d.mix_seed
 	h._arrive(h.level,false)
 	h.freeze = d.freeze
+	h.stopped = int(d.stopped)
 	h.combat_time = d.combat_time
 	h.clear_met = d.clear_met
 	h.effect_age = Health.DURATION-h.trip_seconds

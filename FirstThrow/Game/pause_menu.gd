@@ -10,7 +10,7 @@ const Satchel := preload("res://satchel.gd")
 const Keys := preload("res://keys.gd")
 const Licenses := preload("res://licenses.gd")
 const ABOUT := "The same seed always builds the same rooms"
-const CONTROLS := [[[KEY_W,KEY_A,KEY_S,KEY_D],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[[KEY_R,KEY_F],"Use a power"],[[KEY_Q],"Take a pill"],[["Esc"],"Pause"]]
+const CONTROLS := [[[KEY_W,KEY_A,KEY_S,KEY_D],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[[KEY_E],"Throw a kernel"],[[KEY_R,KEY_F],"Use a power"],[[KEY_Q],"Take a pill"],[["Esc"],"Pause"]]
 var sight: Control
 var exit := Button.new()
 var letters := LineEdit.new()
@@ -148,7 +148,7 @@ func draw_card() -> void:
 	card.draw_string(Trim.TEXT,Vector2(0,424),advice,HORIZONTAL_ALIGNMENT_CENTER,wide,15,Trim.MIST if advice == ABOUT else Trim.BAD)
 	for i in CONTROLS.size():
 		var x := 36.+(i%2)*214.
-		var y := 461.+floorf(i/2.)*44.
+		var y := 453.+floorf(i/2.)*35.
 		for cap in CONTROLS[i][0]:
 			x += Trim.key(card,Vector2(x,y),cap if cap is String else Keys.cap(cap),25.)+4.
 		Trim.say(card,Trim.TEXT,Vector2(x+6.,y+18.),CONTROLS[i][1],16,Trim.MIST)
@@ -201,9 +201,14 @@ func read_licenses(value: bool) -> void:
 	small_print.scroll_to_line(0)
 	small_print.grab_focus()
 
-const LINE := 47.
 const WIDE := 330.
-const DOWN := 11       # so many in a column
+
+# So many of them in a column, and how high each of them is. When you carry nearly everything, they move closer together.
+func down() -> int:
+	return 11 if carried().size() <= 22 else 15
+
+func line() -> float:
+	return 47. if down() == 11 else 40.
 
 func carried() -> Array:
 	return get_parent().health.bag.keys()
@@ -211,7 +216,7 @@ func carried() -> Array:
 func measure_bag() -> void:
 	var many := carried().size()
 	bag.visible = many > 0
-	bag.custom_minimum_size = Vector2(WIDE*ceilf(many/float(DOWN))+14.,74.+LINE*mini(many,DOWN))
+	bag.custom_minimum_size = Vector2(WIDE*ceilf(many/float(down()))+14.,74.+line()*mini(many,down()))
 	bag.queue_redraw()
 
 func draw_bag() -> void:
@@ -221,12 +226,13 @@ func draw_bag() -> void:
 	var all := carried()
 	for i in all.size():
 		var item: int = all[i]
-		var at := Vector2(18.+WIDE*floorf(i/float(DOWN)),62.+LINE*(i%DOWN))
-		bag.draw_texture_rect(Goods.picture(item),Rect2(at,Vector2.ONE*40.),false)
+		var at := Vector2(18.+WIDE*floorf(i/float(down())),62.+line()*(i%down()))
+		var side := line()-7.
+		bag.draw_texture_rect(Goods.picture(item),Rect2(at,Vector2.ONE*side),false)
 		if h.count(item) > 1:
-			Satchel.badge(bag,at+Vector2(42.,42.),h.count(item))
-		Trim.say(bag,Trim.BOLD,at+Vector2(52.,18.),Items.ALL[item].name,17,Items.ALL[item].hue.lerp(Color.WHITE,.55))
-		Trim.say(bag,Trim.TEXT,at+Vector2(52.,36.),Items.ALL[item].does,14,Trim.MIST)
+			Satchel.badge(bag,at+Vector2.ONE*(side+2.),h.count(item))
+		Trim.say(bag,Trim.BOLD,at+Vector2(52.,side*.45),Items.ALL[item].name,17,Items.ALL[item].hue.lerp(Color.WHITE,.55))
+		Trim.say(bag,Trim.TEXT,at+Vector2(52.,side*.90),Items.ALL[item].does,14,Trim.MIST)
 
 func tell(words: String) -> void:
 	advice = words

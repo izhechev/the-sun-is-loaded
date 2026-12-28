@@ -10,7 +10,7 @@ const LOUD := 44
 const SPECIAL := ["start","again","miss","portal","repeat","warning","return"]
 # What came of a throw or an attack: one word in the air instead of a panel at the bottom.
 const CALLS := {"Hit!":Trim.PALE,"Dodged!":Trim.GOOD,"Bumped!":Trim.BAD,"Blocked!":Color("8fd8ff"),"Hit back!":Trim.GOOD,"Swallowed!":Color("ffcf5e"),"Burst!":Color("ffcf5e"),"Ding dong!":Color("ffcf5e"),"Melted!":Color("9fe8ff"),"Lights on!":Color("ffcf5e"),
-	"Solid rock":Trim.PALE,"It sounds hollow":Color("ffe9b0"),"A secret room!":Color("ffcf5e")}
+	"Back again!":Color("ffb04a"),"Solid rock":Trim.PALE,"It sounds hollow":Color("ffe9b0"),"A secret room!":Color("ffcf5e")}
 var message := ""
 var shortcut := ""
 var movement := false

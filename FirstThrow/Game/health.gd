@@ -2,6 +2,7 @@ extends RefCounted
 
 signal changed
 signal entered(fresh_run: bool)
+signal risen                        # out of the egg
 
 const DURATION := 120.
 const MIN_COMBAT := 5.
@@ -89,6 +90,8 @@ var used := {}         # how often you have used each power today
 var freeze := 0.
 var blast := 0.
 var bitten := 0        # what your fangs have collected since they last healed you
+var stopped := 0       # how many hits your umbrellas have stopped in this room
+var fuse := 0          # how many hits since the last firework
 
 func count(item: int) -> int:
 	return bag.get(item,0)
@@ -113,7 +116,28 @@ func most() -> int:
 
 # What a touch of the sun costs, on its way out and on its way back.
 func damage(returning: bool) -> int:
-	return 1+count(Items.FLARE if returning else Items.LENS)
+	return 1+count(Items.FLARE if returning else Items.LENS)+count(Items.PIGGY)*floori(coins/20.)
+
+# What a popcorn does to everybody around it, and how far that is.
+func bang() -> int:
+	return BANG+2*count(Items.BUTTER)
+
+func bang_reach() -> float:
+	return 2.1+.4*count(Items.BUTTER)
+
+# An umbrella stops one hit in every room.
+func shelter() -> bool:
+	if stopped >= count(Items.UMBRELLA):
+		return false
+	stopped += 1
+	return true
+
+# Every fifth hit sets off your fireworks. This is what they do to everybody.
+func light_fuse() -> int:
+	if count(Items.FIREWORK) == 0:
+		return 0
+	fuse = (fuse+1)%5
+	return 2*count(Items.FIREWORK) if fuse == 0 else 0
 
 # You can use a power once a day for each one you own.
 func charges(power: int) -> int:
@@ -133,7 +157,7 @@ const NAMES := ["LSD","Shrooms","Ketamine","Cocaine","Pink cocaine","Weed"]
 const FEEL := ["Color shift","Moving patterns","Double vision","Racing pulse","Unstable mix","Green haze"]
 const GIFTS := 6
 const CORN := 2                      # so many rooms of a floor have a kernel in them
-const BANG := 3                      # what a popcorn does to everybody around it
+const BANG := 3                      # what a popcorn does
 var gifts: Array = []                # the treasures of this day: one in the chest, three in the shop, one from the boss and one in the secret room
 var sold: Array = []                 # what you have bought today, once for each time
 var substance := 0                   # which pill lies on this floor
@@ -389,6 +413,9 @@ func hit_player() -> void:
 	if depleted():
 		return
 	player -= 1
+	if player == 0 and lose(Items.EGG):
+		player = most()
+		risen.emit()
 	_after_hit()
 
 # The cursed room never takes your last heart, not at its door and not with its thorns.
@@ -501,6 +528,7 @@ func start_over(wish := "") -> void:
 	active_effect = -1
 	bag = {Items.KERNEL:1}
 	bitten = 0
+	fuse = 0
 	trip_seconds = 0.
 	coins = 0
 	xp = 0
@@ -560,6 +588,7 @@ func enter_portal(destination := 0) -> void:
 func _arrive(destination: int, fresh_run: bool) -> void:
 	freeze = 0.
 	blast = 0.
+	stopped = 0
 	combat_time = 0.
 	level = destination
 	foes = _rooms[level-1].duplicate()

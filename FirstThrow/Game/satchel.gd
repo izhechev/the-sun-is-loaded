@@ -48,11 +48,11 @@ func refresh(h: Health) -> void:
 		row(-1-next,Health.NAMES[next]+("   ×%d" % same if same > 1 else ""),"In your pocket" if held else Health.FEEL[next],"" if held else Keys.cap(KEY_Q))
 	for item in h.bag:
 		if item not in KEYED:
-			chips.append({"icon":item,"many":h.count(item)})
+			chips.append({"icon":item,"many":h.count(item),"used":item == Items.UMBRELLA and h.stopped >= h.count(item)})
 	# Pills wait behind the next one.
 	for pill in Health.NAMES.size():
 		if h.pocket.has(pill) and pill != h.pocket[0]:
-			chips.append({"icon":-1-pill,"many":h.pocket.count(pill)})
+			chips.append({"icon":-1-pill,"many":h.pocket.count(pill),"used":false})
 	visible = not rows.is_empty() or not chips.is_empty()
 	var said := PackedStringArray()
 	for r in rows:
@@ -118,6 +118,9 @@ func _draw() -> void:
 		var at := Vector2((i%across)*CHIP,lines()+floorf(i/float(across))*CHIP)
 		Trim.panel(self,Rect2(at,Vector2.ONE*(CHIP-5.)),13)
 		draw_icon(c.icon,at+Vector2.ONE*(CHIP-5.)*.5,32.)
+		if c.used:
+			# Folded up until the next room.
+			draw_style_box(Trim.box(Color(Trim.NIGHT,.62),13),Rect2(at,Vector2.ONE*(CHIP-5.)))
 		if c.many > 1:
 			badge(self,at+Vector2(CHIP-5.,CHIP-5.),c.many)
 

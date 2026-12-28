@@ -1,7 +1,8 @@
 extends RefCounted
 # Everything you can pick up, by number. Items have no limit: two of a kind do twice as much as one, and ten do ten times as much.
 # This is only the list. health.gd counts damage and hearts with it, and first_throw.gd does everything else.
-enum { COIN, HEART, FLARE, SHIELD, PILL, FREEZE, NOVA, TRIPLE, FAT, COFFEE, LENS, CORE, MAGNET, CLOVER, SPRING, SHOES, ICE, FANG, CACTUS, PRISM, CHILI, KERNEL }
+enum { COIN, HEART, FLARE, SHIELD, PILL, FREEZE, NOVA, TRIPLE, FAT, COFFEE, LENS, CORE, MAGNET, CLOVER, SPRING, SHOES, ICE, FANG, CACTUS, PRISM, CHILI, KERNEL,
+	BABY, BUTTER, COB, MAP, PIGGY, EGG, UMBRELLA, GLOBE, HONEY, FIREWORK }
 # What it is called, what it does, what the shop asks for it, and the colour of its light. The models are in Sculpt/items.py, under the same names.
 const ALL := {
 	FLARE: {"name":"Twinflare","does":"+1 damage on the way back","price":6,"hue":Color("ffa030")},
@@ -23,11 +24,22 @@ const ALL := {
 	PRISM: {"name":"Prism","does":"Every hit jumps to one more monster","price":6,"hue":Color("d8a0ff")},
 	CHILI: {"name":"Chili","does":"Whatever you hit burns for 1 more","price":6,"hue":Color("ff5030")},
 	KERNEL: {"name":"Corn Kernel","does":"Throw it, then hit it with your sun","price":2,"hue":Color("ffd24a")},
+	BABY: {"name":"Baby Sun","does":"Hits somebody every 4 seconds","price":8,"hue":Color("ffc83a")},
+	BUTTER: {"name":"Butter","does":"Popcorn hits wider and for 2 more","price":5,"hue":Color("ffe27a")},
+	COB: {"name":"Corn Cob","does":"Every fight you win leaves a kernel","price":6,"hue":Color("ffd24a")},
+	MAP: {"name":"Treasure Map","does":"Shows every room. More coins in rocks","price":4,"hue":Color("f0c080")},
+	PIGGY: {"name":"Piggy Bank","does":"+1 damage for every 20 coins you carry","price":7,"hue":Color("ff9ac0")},
+	EGG: {"name":"Phoenix Egg","does":"You fall, and get up again. Once","price":9,"hue":Color("ff8a3a")},
+	UMBRELLA: {"name":"Umbrella","does":"Blocks the first hit in every room","price":8,"hue":Color("6ac8ff")},
+	GLOBE: {"name":"Snow Globe","does":"Time stops for 2 seconds when you get hit","price":6,"hue":Color("bfe6ff")},
+	HONEY: {"name":"Honey","does":"Whatever you hit is slow for 2 seconds","price":6,"hue":Color("ffb030")},
+	FIREWORK: {"name":"Firework","does":"Every fifth hit explodes for 2","price":7,"hue":Color("ff7ad8")},
 }
 # What the chest, the shop, the boss and the secret room can hold. A shield is gone after one hit and a kernel after one bang, so they are no treasures.
-const TREASURES := [FLARE,FREEZE,NOVA,TRIPLE,FAT,COFFEE,LENS,CORE,MAGNET,CLOVER,SPRING,SHOES,ICE,FANG,CACTUS,PRISM,CHILI]
+const TREASURES := [FLARE,FREEZE,NOVA,TRIPLE,FAT,COFFEE,LENS,CORE,MAGNET,CLOVER,SPRING,SHOES,ICE,FANG,CACTUS,PRISM,CHILI,
+	BABY,BUTTER,COB,MAP,PIGGY,EGG,UMBRELLA,GLOBE,HONEY,FIREWORK]
 
-const LAST := KERNEL
+const LAST := FIREWORK
 
 static func is_item(kind: int) -> bool:
 	return ALL.has(kind)

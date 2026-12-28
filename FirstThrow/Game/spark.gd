@@ -13,6 +13,7 @@ var needles: Array[MeshInstance3D] = []
 var thorn_age := 9.
 var thorn_at := Vector3.ZERO
 var melting: Array[float] = []
+var syrups: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	var light := MeshInstance3D.new()
@@ -55,18 +56,28 @@ func furnish() -> void:
 		Decor.flame(fire,Vector3(.86*cos(a),[-.55,.35,-.25,.75][i],.86*sin(a)),Vector2(.50,.78)*(1.-.14*(i%2)))
 	fire.hide()
 	flames.append(fire)
+	var jar: Node3D = preload("res://art/syrup.glb").instantiate()
+	var syrup: MeshInstance3D = jar.find_children("*","MeshInstance3D",true,false)[0]
+	syrup.get_parent().remove_child(syrup)
+	syrup.owner = null
+	jar.free()
+	add_child(syrup)
+	syrup.material_override = Decor.finish("Gloss",{"glow":.30,"velvet":.5,"gleam":.7})
+	syrup.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	syrup.hide()
+	syrups.append(syrup)
 
 func clear() -> void:
 	leaps.clear()
 	ribbon.clear_surfaces()
 	thorn_age = 9.
-	for item in blocks+flames+needles:
+	for item in blocks+flames+needles+syrups:
 		item.hide()
 	for i in melting.size():
 		melting[i] = 9.
 
 # Every frame: where the monster is, and whether it is frozen or on fire.
-func hold(i: int, at: Vector3, girth: Vector3, ice: float, burning: bool) -> void:
+func hold(i: int, at: Vector3, girth: Vector3, ice: float, burning: bool, sticky := 0.) -> void:
 	while blocks.size() <= i:
 		furnish()
 	var block := blocks[i]
@@ -80,6 +91,10 @@ func hold(i: int, at: Vector3, girth: Vector3, ice: float, burning: bool) -> voi
 	flames[i].visible = burning and ice <= 0.
 	flames[i].position = at
 	flames[i].scale = Vector3(girth.x,girth.y,girth.z).max(Vector3.ONE*.1)
+	# Honey runs down from its head, and at the end it drips off.
+	syrups[i].visible = sticky > 0. and girth != Vector3.ZERO
+	syrups[i].position = at+Vector3.UP*girth.y*(.34-.35*smoothstep(.4,0.,sticky))
+	syrups[i].scale = (Vector3(girth.x*1.42,girth.y*1.15,girth.z*1.42)*smoothstep(0.,.35,sticky)).max(Vector3.ONE*.01)
 
 func freeze(i: int, at: Vector3) -> void:
 	while blocks.size() <= i:

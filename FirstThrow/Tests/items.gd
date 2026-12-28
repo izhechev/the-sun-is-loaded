@@ -239,7 +239,7 @@ func bag() -> void:
 	check(Items.ALL.keys().all(func(item): return game.trophy.Goods.picture(item) != null),"Every item has its picture")
 	var menu = game.get_node("PauseMenu")
 	menu.measure_bag()
-	check(menu.carried().size() == Items.ALL.size() and menu.bag.custom_minimum_size.x+452.+22. < 1280.,"And the pause menu lists it")
+	check(menu.carried().size() == Items.ALL.size() and menu.bag.custom_minimum_size.x+452.+22. < 1280. and menu.bag.custom_minimum_size.y < 700.,"And the pause menu lists it")
 
 func shop() -> void:
 	start(4,{})
