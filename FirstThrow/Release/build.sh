@@ -51,9 +51,11 @@ for one in ${*:-mac windows linux browser}; do
       rm -rf "$site"
       mkdir -p "$site"
       "$godot" --headless --path $game --export-release Browser "$site/index.html" > "$out/browser.log" 2>&1
-      # The engine travels packed, and page.html unpacks it again. The other file is Godot's own picture, which nothing shows.
+      # The engine travels packed and the game in pieces of 40 MiB, because GitHub takes no file above 100.
+      # page.html puts both together again. The other file is Godot's own picture, which nothing shows.
       gzip -9 -n -c "$site/index.wasm" > "$site/engine.bin"
-      rm -f "$site/index.wasm" "$site/index.png"
+      split -b 40m "$site/index.pck" "$site/game-"
+      rm -f "$site/index.wasm" "$site/index.pck" "$site/index.png"
       "$godot" --headless --path $game --script "$PWD/licenses.gd" -- "$site/licenses.txt" > /dev/null ;;
     *)
       echo "I know mac, windows, linux and browser, but not $one"; exit 1 ;;

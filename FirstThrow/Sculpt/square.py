@@ -2,8 +2,6 @@
 # A bonfire behind him, houses with a stone foot and a wooden upper floor that sticks out, fir trees, a frozen fountain, and a ring
 # of little kukers who dance along. The snowdrops, the grass and the blossoms are here from the start. The game lets them grow.
 from toy import *
-from roof import house as _  # noqa: F401  (the town houses share their windows)
-import kuker
 
 MID, R = (0, 0, 4.8), 5.6
 SNOW, SHADE, ICE, WOOD, DARK, STONE, PLASTER = '#f2f4ff', '#a9b4f0', '#8fd4ff', '#a8582c', '#5a2a4a', '#7a78b8', '#ffe2c4'

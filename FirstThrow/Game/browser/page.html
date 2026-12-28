@@ -106,14 +106,58 @@ function fill(part) {
   door.style.setProperty("--full", Math.sqrt(part));
 }
 const away = [["go", "Watch a full run", "../#watch"], ["look", "Back to the website", "../"]];
+function fail(why) {
+  console.error(why);
+  show("closed", "The sun won’t load", "Something went wrong: " + (why && why.message || why), [["go", "Try again", () => location.reload()], ["look", "Back to the website", "../"]]);
+}
 
+const plan = $GODOT_CONFIG;
 // The engine is packed for the trip, about a quarter of its size, and unpacked here.
+// The game travels in pieces of 40 MiB (game-aa, game-ab and so on), because GitHub takes no file above 100, and is put together here.
+const PIECE = 40 * 1024 * 1024, weight = plan.fileSizes["index.pck"];
+const pieces = Array.from({ length: Math.ceil(weight / PIECE) }, (_, i) => `game-a${String.fromCharCode(97 + i)}?${weight}`);
 const fetchPlain = window.fetch.bind(window);
+// Brings files one after another. When the line drops, it goes on where it stopped.
+async function* bring(names) {
+  for (const name of names) {
+    for (let have = 0, tries = 0, whole = false; !whole;) {
+      try {
+        const got = await fetchPlain(name, have ? { headers: { Range: `bytes=${have}-` } } : {});
+        if (have && got.status === 416) break;
+        if (!got.ok) throw new Error(`${name.split("?")[0]} (${got.status})`);
+        let known = got.status === 206 ? 0 : have;
+        for (const reader = got.body.getReader(); ;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const fresh = value.subarray(Math.min(known, value.length));
+          known -= value.length - fresh.length;
+          if (!fresh.length) continue;
+          have += fresh.length;
+          tries = 0;
+          yield fresh;
+        }
+        whole = true;
+      } catch (why) {
+        if (++tries > 4) { fail(why); throw why; }
+        await new Promise((go) => setTimeout(go, tries * 1000));
+      }
+    }
+  }
+}
+function stream(names) {
+  const bits = bring(names);
+  return new ReadableStream({
+    async pull(line) {
+      const { done, value } = await bits.next();
+      if (done) line.close(); else line.enqueue(value);
+    },
+  });
+}
 window.fetch = async (what, how) => {
-  if (!String(what).endsWith("index.wasm")) return fetchPlain(what, how);
-  const packed = await fetchPlain("engine.bin", how);
-  if (!packed.ok) return packed;
-  return new Response(packed.body.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } });
+  const name = String(what);
+  if (name.endsWith("index.pck")) return new Response(stream(pieces));
+  if (name.endsWith("index.wasm")) return new Response(stream(["engine.bin"]).pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } });
+  return fetchPlain(what, how);
 };
 // Sound may only start after a click.
 let sound;
@@ -132,7 +176,7 @@ function play() {
 // If the browser hands over the mouse before the button hears the click, that counts as the click.
 document.addEventListener("pointerlockchange", () => { if (document.pointerLockElement && door.dataset.state === "ready" && !door.hidden) play(); });
 
-const engine = new Engine($GODOT_CONFIG);
+const engine = new Engine(plan);
 const lacks = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
 if (!matchMedia("(any-pointer: fine)").matches) {
   show("closed", "This needs a mouse", "The game is played with a keyboard and a mouse. Open this page on a computer.", away);
@@ -143,7 +187,7 @@ if (!matchMedia("(any-pointer: fine)").matches) {
   engine.startGame({
     canvas,
     onProgress(have, all) {
-      if (!all) return;
+      if (!all || door.dataset.state === "closed") return;
       const part = have / all;
       fill(part);
       if (part < 1) say.textContent = Math.floor(part * 100) + " %";
@@ -154,10 +198,7 @@ if (!matchMedia("(any-pointer: fine)").matches) {
     fill(1);
     show("ready", "The Sun Is Loaded", "Press Esc to pause.", [["go", "Play", play]], "The game includes visual distortion and drug references.");
     doors.firstChild.focus();
-  }, (why) => {
-    console.error(why);
-    show("closed", "The sun won’t load", "Something went wrong: " + (why && why.message || why), [["go", "Try again", () => location.reload()], ["look", "Back to the website", "../"]]);
-  });
+  }, fail);
 }
 </script>
 </body>
