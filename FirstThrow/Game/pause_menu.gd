@@ -199,12 +199,18 @@ func _process(_dt: float) -> void:
 			waiting = false
 			get_tree().paused = false
 			sight.may_hold = true
+			# The page has already asked for the mouse.
+			sight.asked = Time.get_ticks_msec()
 			sight.capture()
 		return
 	var held := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	sight.had = sight.had or held
 	if holding and not held and not get_tree().paused:
 		let_go = Time.get_ticks_msec()
 		set_paused(true)
+	elif held and get_tree().paused:
+		# The browser took its time to hand it over. By now the menu needs it.
+		sight.leave()
 	holding = held
 
 # Another window is in front. The monsters wait until you are back.
@@ -226,6 +232,8 @@ func set_paused(value: bool) -> void:
 		measure_bag()
 		sight.leave()
 	else:
+		sight.had = false
+		sight.asked = -9999
 		sight.capture()
 
 func _exit_tree() -> void:

@@ -15,6 +15,10 @@ var ready_to_throw := true
 var using_pad := false
 var held_since := -100
 var may_hold := not OS.has_feature("web")   # a browser gives the mouse away only after the first click, see pause_menu.gd
+# Only in a browser: whether we have had the mouse, and when we last asked for it. Once it is gone, the game is about to pause and must not
+# grab it back. And a second request before the first is answered makes the browser let go for a moment, which looks as if you had left.
+var had := false
+var asked := -9999
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -31,9 +35,14 @@ func capture() -> void:
 		center_mouse()
 
 func hold() -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		held_since = Engine.get_process_frames()
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or had:
+		return
+	if OS.has_feature("web"):
+		if Time.get_ticks_msec()-asked < 1000:
+			return
+		asked = Time.get_ticks_msec()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	held_since = Engine.get_process_frames()
 
 # Some systems report the jump to the middle of the window as if you had moved the mouse that far.
 func settling() -> bool:
