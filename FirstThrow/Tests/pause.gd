@@ -58,19 +58,53 @@ func _initialize() -> void:
 	check(ball != game.moth.missile.position,"Fireball resumes")
 	key(KEY_ESCAPE)
 	await process_frame
-	var resume: Button = game.get_node("PauseMenu").card.get_node("Resume")
-	for down in [true,false]:
-		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		click.position = resume.get_global_rect().get_center()
-		click.pressed = down
-		root.push_input(click,true)
+	click(game.get_node("PauseMenu").card.get_node("Resume").get_global_rect().get_center())
 	check(not paused and not game.sun.active,"Resume button never throws")
+	await licenses(game)
 	seeds(game)
 	unload_current_scene()
 	await create_timer(.4,true).timeout
 	print("Pause — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 15 else 1)
+	quit(0 if failed == 0 and passed == 24 else 1)
+
+func click(at: Vector2, with := MOUSE_BUTTON_LEFT) -> void:
+	for down in [true,false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = with
+		event.position = at
+		event.pressed = down
+		root.push_input(event,true)
+
+# An app is one file, so whose work is in it has to stand in the game.
+func licenses(game) -> void:
+	var menu = game.get_node("PauseMenu")
+	menu.set_paused(true)
+	await process_frame
+	var link: Control = menu.card.get_node("Licenses")
+	check(Rect2(Vector2.ZERO,menu.card.size).encloses(link.get_rect()) and link.position.y > 574.,"The licenses have a line of their own under the keys")
+	click(link.get_global_rect().get_center())
+	await process_frame
+	check(paused and menu.papers.is_visible_in_tree() and not menu.card.is_visible_in_tree(),"A click opens them")
+	var words: String = menu.small_print.get_parsed_text()
+	var missing := ["Juan Linietsky","The FreeType Project","Fredoka Project Authors","Figtree Project Authors","SIL OPEN FONT LICENSE","Mozilla Public License","Zlib"].filter(func(name: String) -> bool: return not words.contains(name))
+	check(missing.is_empty(),"They name the engine, its libraries and the typefaces, but not "+str(missing))
+	check(menu.Licenses.plain().contains("The FreeType Project") and menu.Licenses.plain().contains("Figtree Project Authors"),"The website gets the same")
+	var slider: VScrollBar = menu.small_print.get_v_scroll_bar()
+	click(menu.small_print.get_global_rect().get_center(),MOUSE_BUTTON_WHEEL_DOWN)
+	var wheel := slider.value
+	key(KEY_PAGEDOWN)
+	check(wheel > 0. and slider.value > wheel+100.,"The wheel and Page Down move them")
+	check(slider.max_value > 20000. and Rect2(Vector2.ZERO,menu.papers.size).encloses(menu.small_print.get_rect()),"All of it is there, inside its frame")
+	key(KEY_ESCAPE)
+	check(paused and menu.card.is_visible_in_tree() and not menu.papers.visible,"Esc leads back to the card")
+	menu.read_licenses(true)
+	click(menu.papers.get_node("Back").get_global_rect().get_center())
+	check(paused and menu.card.is_visible_in_tree() and not game.sun.active,"So does the button")
+	menu.read_licenses(true)
+	menu.set_paused(false)
+	menu.set_paused(true)
+	check(menu.card.is_visible_in_tree() and not menu.papers.visible,"The next pause starts with the card")
+	menu.set_paused(false)
 
 # The seed on the card, a run you ask for, and a run you spell out.
 func seeds(game) -> void:

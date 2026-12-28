@@ -4,7 +4,9 @@
 #   Release/build.sh browser          only one of them: mac, windows, linux or browser
 #   GODOT=/path/to/godot Release/build.sh
 # Godot needs its export templates for this (Editor > Manage Export Templates).
-# The apps land in Release/out as zips. The browser version goes to docs/play, where the website finds it.
+# Each app lands in Release/out as one file. The browser version goes to docs/play, where the website finds it.
+# On Linux, the Mac file also needs mkfs.hfsplus (the package hfsprogs) and the tools hfsplus and dmg,
+# which Firefox is packed with: https://github.com/mozilla/libdmg-hfsplus
 set -e
 cd "$(dirname "$0")"
 godot="${GODOT:-godot}"
@@ -15,24 +17,36 @@ name="The Sun Is Loaded"
 file="$out/The-Sun-Is-Loaded"
 mkdir -p "$out"
 "$godot" --headless --path $game --import > /dev/null 2>&1
-"$godot" --headless --path $game --script "$PWD/licenses.gd" -- "$out/Licenses.txt" > /dev/null
 
 for one in ${*:-mac windows linux browser}; do
   echo "Building for $one"
   case $one in
     mac)
-      "$godot" --headless --path $game --export-release macOS "$file-macOS.zip" > "$out/mac.log" 2>&1
-      zip -qj "$file-macOS.zip" "Read me.txt" "$out/Licenses.txt" ;;
+      "$godot" --headless --path $game --export-release macOS "$out/app.zip" > "$out/mac.log" 2>&1
+      # What the window shows: the game, a way into Applications and the picture behind them.
+      disk="$out/disk"
+      rm -rf "$disk" "$out/disk.hfs" "$file.dmg"
+      mkdir -p "$disk/.background"
+      unzip -q "$out/app.zip" -d "$disk"
+      mv "$disk"/*.app "$disk/$name.app"
+      ln -s /Applications "$disk/Applications"
+      cp mac/background.tiff "$disk/.background/"
+      cp mac/DS_Store "$disk/.DS_Store"
+      cp "$disk/$name.app/Contents/Resources/icon.icns" "$disk/.VolumeIcon.icns"
+      if command -v hdiutil > /dev/null; then
+        hdiutil create -quiet -volname "$name" -srcfolder "$disk" -fs HFS+ -format UDZO "$file.dmg"
+      else
+        truncate -s "$(($(du -sm "$disk" | cut -f1)+12))M" "$out/disk.hfs"
+        mkfs.hfsplus -v "$name" "$out/disk.hfs" > /dev/null
+        hfsplus "$out/disk.hfs" addall "$disk" --symlinks clone_link > /dev/null
+        hfsplus "$out/disk.hfs" attr / C > /dev/null
+        dmg --compression zlib --level 9 build "$out/disk.hfs" "$file.dmg" > /dev/null
+      fi
+      rm -rf "$disk" "$out/disk.hfs" "$out/app.zip" ;;
     windows)
-      rm -f "$file-Windows.zip"
-      "$godot" --headless --path $game --export-release Windows "$out/$name.exe" > "$out/windows.log" 2>&1
-      zip -qj9m "$file-Windows.zip" "$out/$name.exe"
-      zip -qj "$file-Windows.zip" "Read me.txt" "$out/Licenses.txt" ;;
+      "$godot" --headless --path $game --export-release Windows "$file.exe" > "$out/windows.log" 2>&1 ;;
     linux)
-      rm -f "$file-Linux.zip"
-      "$godot" --headless --path $game --export-release Linux "$out/$name.x86_64" > "$out/linux.log" 2>&1
-      zip -qj9m "$file-Linux.zip" "$out/$name.x86_64"
-      zip -qj "$file-Linux.zip" "Read me.txt" "$out/Licenses.txt" ;;
+      "$godot" --headless --path $game --export-release Linux "$file.x86_64" > "$out/linux.log" 2>&1 ;;
     browser)
       rm -rf "$site"
       mkdir -p "$site"
@@ -40,9 +54,9 @@ for one in ${*:-mac windows linux browser}; do
       # The engine travels packed, and page.html unpacks it again. The other file is Godot's own picture, which nothing shows.
       gzip -9 -n -c "$site/index.wasm" > "$site/engine.bin"
       rm -f "$site/index.wasm" "$site/index.png"
-      cp "$out/Licenses.txt" "$site/licenses.txt" ;;
+      "$godot" --headless --path $game --script "$PWD/licenses.gd" -- "$site/licenses.txt" > /dev/null ;;
     *)
       echo "I know mac, windows, linux and browser, but not $one"; exit 1 ;;
   esac
 done
-ls -lh "$out"/*.zip "$site" 2>/dev/null
+ls -lh "$out" "$site"

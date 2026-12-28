@@ -8,18 +8,23 @@ const Goods := preload("res://goods.gd")
 const Items := preload("res://items.gd")
 const Satchel := preload("res://satchel.gd")
 const Keys := preload("res://keys.gd")
+const Licenses := preload("res://licenses.gd")
 const ABOUT := "The same seed always builds the same rooms"
 const CONTROLS := [[[KEY_W,KEY_A,KEY_S,KEY_D],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[[KEY_R,KEY_F],"Use a power"],[[KEY_Q],"Take a pill"],[["Esc"],"Pause"]]
 var sight: Control
 var exit := Button.new()
 var letters := LineEdit.new()
 var advice := ABOUT
+var both := HBoxContainer.new()
 var card := Control.new()
 var bag := Control.new()   # everything you carry, next to the card
+var papers := Control.new()   # the licenses, in place of both
+var small_print := RichTextLabel.new()
 # Only in a browser: whether the page is still waiting for your first click, whether the game holds the mouse, and when it lost it.
 var waiting := false
 var holding := false
 var let_go := -1000
+var here := func() -> bool: return get_window().has_focus()
 
 func _init(reticle: Control) -> void:
 	sight = reticle
@@ -43,10 +48,9 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	veil.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var both := HBoxContainer.new()
 	both.add_theme_constant_override("separation",22)
 	center.add_child(both)
-	card.custom_minimum_size = Vector2(452,604)
+	card.custom_minimum_size = Vector2(452,634)
 	both.add_child(card)
 	card.draw.connect(draw_card)
 	both.add_child(bag)
@@ -81,10 +85,25 @@ func _ready() -> void:
 	letters.size = Vector2(156,46)
 	letters.text_submitted.connect(begin)
 	letters.text_changed.connect(func(_words: String) -> void: tell(ABOUT))
-	for item in [resume,exit,again]:
+	var credit := LinkButton.new()
+	credit.name = "Licenses"
+	credit.text = "Licenses"
+	credit.focus_mode = Control.FOCUS_NONE
+	credit.add_theme_font_override("font",Trim.TEXT)
+	credit.add_theme_font_size_override("font_size",15)
+	credit.add_theme_color_override("font_color",Trim.MIST)
+	for tone in ["font_hover_color","font_pressed_color","font_hover_pressed_color"]:
+		credit.add_theme_color_override(tone,Trim.CREAM)
+	card.add_child(credit)
+	credit.size = credit.get_combined_minimum_size()
+	credit.position = Vector2((card.custom_minimum_size.x-credit.size.x)*.5,593)
+	credit.pressed.connect(read_licenses.bind(true))
+	credit.pressed.connect(func() -> void: get_parent().foley.play("press"))
+	set_licenses(center)
+	for item in [resume,exit,again,credit,papers.get_node("Back")]:
 		item.mouse_entered.connect(func() -> void: if not item.disabled: get_parent().foley.play("hover"))
 
-func button(words: String, place: Rect2, bright: bool) -> Button:
+func button(words: String, place: Rect2, bright: bool, on := card) -> Button:
 	var item := Button.new()
 	item.text = words
 	item.focus_mode = Control.FOCUS_NONE
@@ -102,7 +121,7 @@ func button(words: String, place: Rect2, bright: bool) -> Button:
 	for tone in ["font_color","font_hover_color","font_pressed_color"]:
 		item.add_theme_color_override(tone,Color("2a1c08") if bright else Trim.CREAM)
 	item.add_theme_color_override("font_disabled_color",Trim.MIST)
-	card.add_child(item)
+	on.add_child(item)
 	item.position = place.position
 	item.size = place.size
 	return item
@@ -133,6 +152,54 @@ func draw_card() -> void:
 		for cap in CONTROLS[i][0]:
 			x += Trim.key(card,Vector2(x,y),cap if cap is String else Keys.cap(cap),25.)+4.
 		Trim.say(card,Trim.TEXT,Vector2(x+6.,y+18.),CONTROLS[i][1],16,Trim.MIST)
+
+func set_licenses(center: Control) -> void:
+	papers.name = "Papers"
+	papers.custom_minimum_size = Vector2(820,650)
+	center.add_child(papers)
+	papers.hide()
+	papers.draw.connect(func() -> void:
+		Trim.panel(papers,Rect2(Vector2.ZERO,papers.size),30,Trim.EDGE,Color("2a2168f7"))
+		papers.draw_style_box(Trim.box(Color("1d1747"),18,Color(Trim.EDGE,.60),3),Rect2(36,120,748,446))
+		papers.draw_string(Trim.TITLE,Vector2(0,66),"Licenses",HORIZONTAL_ALIGNMENT_CENTER,papers.size.x,42,Trim.CREAM)
+		papers.draw_string(Trim.TEXT,Vector2(0,98),Licenses.MADE_OF,HORIZONTAL_ALIGNMENT_CENTER,papers.size.x,16,Trim.MIST))
+	papers.add_child(small_print)
+	small_print.position = Vector2(60,136)
+	small_print.size = Vector2(710,414)
+	small_print.focus_mode = Control.FOCUS_ALL
+	small_print.accessibility_name = "Licenses"
+	small_print.add_theme_font_override("normal_font",Trim.TEXT)
+	small_print.add_theme_font_size_override("normal_font_size",15)
+	small_print.add_theme_color_override("default_color",Trim.MIST)
+	small_print.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
+	small_print.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	var slider := small_print.get_v_scroll_bar()
+	var tones := {"scroll":Color(Trim.EDGE,.18),"scroll_focus":Color(Trim.EDGE,.18),"grabber":Trim.EDGE,"grabber_highlight":Trim.CREAM,"grabber_pressed":Trim.GOLD}
+	for part in tones:
+		var style := Trim.box(tones[part],6)
+		style.set_content_margin_all(6)
+		slider.add_theme_stylebox_override(part,style)
+	var back := button("Back",Rect2(310,584,200,46),false,papers)
+	back.name = "Back"
+	back.pressed.connect(read_licenses.bind(false))
+	back.pressed.connect(func() -> void: get_parent().foley.play("press"))
+
+# It is long, so nobody lays it out before somebody wants to read it.
+func read_licenses(value: bool) -> void:
+	both.visible = not value
+	papers.visible = value
+	if not value:
+		return
+	if small_print.get_total_character_count() == 0:
+		for chapter in Licenses.chapters():
+			small_print.push_font(Trim.NAME,24)
+			small_print.push_color(Trim.CREAM)
+			small_print.add_text(chapter[0]+"\n")
+			small_print.pop()
+			small_print.pop()
+			small_print.add_text("\n"+chapter[1].strip_edges()+"\n\n\n")
+	small_print.scroll_to_line(0)
+	small_print.grab_focus()
 
 const LINE := 47.
 const WIDE := 330.
@@ -189,7 +256,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		if event.pressed and not event.echo and not WindowExit.closing and not waiting and Time.get_ticks_msec()-let_go > 400:
-			set_paused(not get_tree().paused)
+			if papers.visible:
+				read_licenses(false)
+			else:
+				set_paused(not get_tree().paused)
 
 # In a browser the page starts the game with its own button, because sound and mouse need a click first.
 # And Esc belongs to the browser: it frees the mouse and the game may never hear the key. So losing the mouse is what pauses.
@@ -214,14 +284,19 @@ func _process(_dt: float) -> void:
 	holding = held
 
 # Another window is in front. The monsters wait until you are back.
+# Some systems take the keyboard away and hand it back at once, for example while the game starts. Then you haven't left.
 func look_away() -> void:
-	if not get_tree().paused and not WindowExit.closing:
+	get_tree().create_timer(.2,true,false,true).timeout.connect(wait_for_you)
+
+func wait_for_you() -> void:
+	if not here.call() and not get_tree().paused and not WindowExit.closing:
 		set_paused(true)
 
 func set_paused(value: bool) -> void:
 	get_tree().paused = value
 	visible = value
 	get_parent().foley.play("pause" if value else "resume")
+	read_licenses(false)
 	if value:
 		exit.disabled = get_parent().health.player <= 0
 		exit.text = "Run ended" if exit.disabled else "Save & Exit"

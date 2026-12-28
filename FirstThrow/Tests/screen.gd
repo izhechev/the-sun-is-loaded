@@ -175,9 +175,17 @@ func words() -> void:
 func away() -> void:
 	start(1,1)
 	var menu = game.get_node("PauseMenu")
+	menu.here = func() -> bool: return true
 	root.focus_exited.emit()
+	root.focus_entered.emit()
+	await create_timer(.3,true,false,true).timeout
+	check(not paused and not menu.visible,"Gone and back in the same moment is not leaving")
+	menu.here = func() -> bool: return false
+	root.focus_exited.emit()
+	await create_timer(.3,true,false,true).timeout
 	check(paused and menu.visible,"Another window in front: the monsters wait")
 	root.focus_exited.emit()
+	await create_timer(.3,true,false,true).timeout
 	check(paused,"However often")
 	root.focus_entered.emit()
 	check(paused and menu.visible,"You decide when it goes on")
@@ -218,7 +226,7 @@ func _initialize() -> void:
 	await hearts()
 	await luggage()
 	words()
-	away()
+	await away()
 	riches()
 	print("Screen tests: %d passed, %d failed" % [passed,failed])
 	paused = false

@@ -253,7 +253,7 @@ done
 
 ## Build the apps and the browser version
 
-[build.sh](Release/build.sh) makes the zips for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
+[build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
 
 ```sh
 Release/build.sh

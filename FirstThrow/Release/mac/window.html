@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- The picture behind the two icons when somebody opens the Mac file. window.py photographs it.
+     Finder writes the names under the icons in black, so both cards are light.
+     Open this page with #icons to see where the icons go. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>The Mac file's window</title>
+<style>
+  @font-face { font-family: Fredoka; src: url(../../../docs/type/fredoka.woff2); font-weight: 300 700; }
+  @font-face { font-family: Figtree; src: url(../../../docs/type/figtree.woff2); font-weight: 300 900; }
+  * { margin: 0; box-sizing: border-box; }
+  /* The window shows about 640 x 410 of this. The rest is there in case a Mac draws it a little bigger. */
+  body { position: relative; width: 660px; height: 440px; overflow: hidden; color: #2a2168; background: #6fd9c4 url(../../../docs/hero-wide.webp) -57px 0 / 738px auto no-repeat; }
+  div, p { position: absolute; }
+  div { top: 52px; width: 196px; height: 218px; border: 3px solid #8f80ff; border-radius: 28px; background: #fffaf0f2; box-shadow: 0 4px 0 #1d174766; text-align: center; font: 600 17px/20px Fredoka; padding-top: 16px; }
+  #play { left: 26px; }
+  #keep { left: 418px; }
+  p { left: 26px; top: 304px; width: 436px; padding: 11px 20px 12px; border: 3px solid #8f80ff; border-radius: 24px; background: #2e256ef7; box-shadow: 0 4px 0 #1d17478c; color: #fffaf0; font: 600 13.5px/19px Figtree; }
+  span { display: none; position: absolute; top: 47px; left: 31px; width: 128px; }
+  span b { display: block; font: 13px/18px system-ui; color: #000; white-space: nowrap; margin: 4px -30px; }
+  span img { width: 128px; height: 128px; display: block; }
+  span i { display: block; width: 116px; height: 96px; margin: 16px 6px; border-radius: 12px; background: #59b7ee; }
+  :target span { display: block; }
+</style>
+<body>
+  <main id="icons">
+    <div id="play">Double-click to play<span><img src="../../Game/art/film-sun-icon.png" alt=""><b>The Sun Is Loaded</b></span></div>
+    <div id="keep">Drag it here to keep it<span><i></i><b>Applications</b></span></div>
+    <p>The first time, your Mac stops it, because the game isn’t registered with Apple. Open System Settings &gt; Privacy &amp; Security and click Open&nbsp;Anyway.</p>
+  </main>
+</body>
+</html>
