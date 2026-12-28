@@ -1028,7 +1028,7 @@ func reward() -> void:
 		make_pickup(health.gifts[5],HOARD+Vector3.UP*.62,HOARD,true)
 		var small := [Items.KERNEL,Items.KERNEL,Items.KERNEL,Items.COIN,Items.COIN,Items.HEART]
 		for i in small.size():
-			make_pickup(small[i],start,[Vector3(-1.42,0.,3.10),Vector3(1.42,0.,3.10),Vector3(-1.62,0.,3.95),Vector3(1.62,0.,3.95),Vector3(-1.30,0.,4.75),Vector3(1.30,0.,4.75)][i])
+			make_pickup(small[i],start,[Vector3(-1.38,0.,2.62),Vector3(1.34,0.,2.62),Vector3(1.02,0.,3.05),Vector3(-1.02,0.,2.05),Vector3(1.56,0.,3.20),Vector3(-1.58,0.,3.30)][i])
 	else:
 		for i in 5:
 			make_pickup(Items.COIN,start,Vector3((i-2)*.49,0.,1.60+.12*absf(i-2)))
@@ -1634,7 +1634,7 @@ func advance(dt: float) -> void:
 	show_respawn()
 	for gate in [portal,left_gate,right_gate,hole]:
 		gate.place_caption(camera,belongings())
-		if title.covers(gate.caption.get_rect()):
+		if title.covers(gate.caption.get_rect()) or hint.visible and hint.at_top and hint.get_rect().grow(8.).intersects(gate.caption.get_rect()):
 			gate.caption.hide()
 	for i in cast.size():
 		if cast[i] == Health.JELLY:
@@ -1711,7 +1711,7 @@ func way_out() -> String:
 		if treasure():
 			return "Walk on to take it" if treasure().ready_to_take() else ""
 		return "Left portal   ·   "+name_of(health.back())
-	if camera.position.z > 8.2 and absf(wrapf(yaw-PI,-PI,PI)) < 1.1 and rock.visible:
+	if rock.visible and absf(wrapf(yaw-PI,-PI,PI)) < .75:
 		return behind_you()
 	if health.level in [3,4]:
 		if not health.rewarded():
