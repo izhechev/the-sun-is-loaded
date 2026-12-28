@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
-// Light around a lantern: bright near it, then nothing, with one soft step on the way.
+// Light around a lantern: bright near it, and it fades away without an edge.
 uniform vec3 tint = vec3(1.,.62,.20);
 uniform float power = 1.;
 void vertex() {
@@ -9,6 +9,6 @@ void vertex() {
 void fragment() {
 	float r = length(UV-.5)*2.;
 	float far = max(0.,1.-r);
-	ALBEDO = tint*power*(.85*far*far*far+.16*far+.10*smoothstep(.60,.52,r));
+	ALBEDO = tint*power*(.62*pow(far,2.6)+.50*pow(far,7.));
 	ALPHA = 1.;
 }
