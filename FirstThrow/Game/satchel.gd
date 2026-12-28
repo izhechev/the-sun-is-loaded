@@ -9,11 +9,13 @@ const Keys := preload("res://keys.gd")
 const ROW := 51.
 const CHIP := 44.
 const ACROSS := 6     # small pictures side by side, or more of them when they would run into the map
-const KEYED := [Items.FREEZE,Items.NOVA]
+const MOST := 11      # but never more than so many
+const KEYED := [Items.FREEZE,Items.NOVA,Items.KERNEL]
 var rows: Array[Dictionary] = []
 var chips: Array[Dictionary] = []
 var spent := ""
 var across := ACROSS
+var columns := 1      # of lines with a key. When there are too many of them, they stand side by side
 var depth := 1000.     # how far down it may reach
 
 func _ready() -> void:
@@ -29,6 +31,9 @@ func refresh(h: Health) -> void:
 			power(h,Items.FREEZE,"Freeze for 3 s",KEY_R)
 	if h.count(Items.NOVA):
 		power(h,Items.NOVA,"2 damage to all",KEY_F if h.count(Items.FREEZE) else KEY_R)
+	if h.count(Items.KERNEL):
+		var many := h.count(Items.KERNEL)
+		row(Items.KERNEL,"Corn Kernel"+("   ×%d" % many if many > 1 else ""),"Throw it, then hit it",Keys.cap(KEY_E))
 	if h.active_effect >= 0:
 		var seconds := ceili(h.trip_seconds)
 		var time := "%d:%02d" % [floori(seconds/60.),seconds%60] if seconds else "Overtime"
@@ -55,17 +60,28 @@ func refresh(h: Health) -> void:
 	for c in chips:
 		said.append("%s, %d" % [Items.ALL[c.icon].name if c.icon > 0 else Health.NAMES[-1-c.icon],c.many])
 	accessibility_name = ". ".join(said)
-	across = ACROSS
-	while across < chips.size() and rows.size()*ROW+ceilf(chips.size()/float(across))*CHIP > depth:
-		across += 1
-	var state := str(rows)+str(chips)+str(across)
+	for few in [1,2]:
+		columns = few
+		across = ACROSS
+		while across < mini(chips.size(),MOST) and lines()+ceilf(chips.size()/float(across))*CHIP > depth:
+			across += 1
+		if rows.size() < 2 or lines()+ceilf(chips.size()/float(across))*CHIP <= depth:
+			break
+	var state := str(rows)+str(chips)+str(across)+str(columns)
 	if state != spent:
 		spent = state
-		var width := 0.
-		for r in rows:
-			width = maxf(width,62.+maxf(Trim.wide(Trim.BOLD,r.name,17),Trim.wide(Trim.TEXT,r.note,15))+(16. if r.key.is_empty() else 50.))
-		size = Vector2(maxf(width,mini(chips.size(),across)*CHIP-4.),rows.size()*ROW+ceilf(chips.size()/float(across))*CHIP)
+		size = Vector2(maxf(columns*(breadth()+6.)-6.,mini(chips.size(),across)*CHIP-4.),lines()+ceilf(chips.size()/float(across))*CHIP)
 		queue_redraw()
+
+# How high the lines with a key are all together, and how wide one of them is.
+func lines() -> float:
+	return ceilf(rows.size()/float(columns))*ROW
+
+func breadth() -> float:
+	var width := 0.
+	for r in rows:
+		width = maxf(width,62.+maxf(Trim.wide(Trim.BOLD,r.name,17),Trim.wide(Trim.TEXT,r.note,15))+(16. if r.key.is_empty() else 50.))
+	return width
 
 func power(h: Health, item: int, note: String, key: Key) -> void:
 	var left := h.charges(item)
@@ -78,12 +94,11 @@ func row(icon: int, name: String, note: String, key := "", tint := Trim.MIST, fi
 	rows.append({"icon":icon,"name":name,"note":note,"key":key,"tint":tint,"fill":fill,"used":used})
 
 func _draw() -> void:
-	var width := 0.
-	for r in rows:
-		width = maxf(width,62.+maxf(Trim.wide(Trim.BOLD,r.name,17),Trim.wide(Trim.TEXT,r.note,15))+(16. if r.key.is_empty() else 50.))
+	var width := breadth()
 	for i in rows.size():
 		var r := rows[i]
-		var y := i*ROW
+		var y := 0.
+		draw_set_transform(Vector2((i%columns)*(width+6.),floorf(i/float(columns))*ROW))
 		var fade := .55 if r.used else 1.
 		Trim.panel(self,Rect2(0,y,width,ROW-7.),14)
 		var at := Vector2(26,y+22.)
@@ -97,9 +112,10 @@ func _draw() -> void:
 		Trim.say(self,Trim.TEXT,Vector2(52,y+36.5),r.note,15,Color(r.tint,fade))
 		if not r.key.is_empty():
 			Trim.key(self,Vector2(width-38.,y+9.),r.key,25.)
+	draw_set_transform(Vector2.ZERO)
 	for i in chips.size():
 		var c := chips[i]
-		var at := Vector2((i%across)*CHIP,rows.size()*ROW+floorf(i/float(across))*CHIP)
+		var at := Vector2((i%across)*CHIP,lines()+floorf(i/float(across))*CHIP)
 		Trim.panel(self,Rect2(at,Vector2.ONE*(CHIP-5.)),13)
 		draw_icon(c.icon,at+Vector2.ONE*(CHIP-5.)*.5,32.)
 		if c.many > 1:

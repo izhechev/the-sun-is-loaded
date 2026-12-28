@@ -25,7 +25,7 @@ func place() -> void:
 	position = Vector2(26.,get_viewport().get_visible_rect().size.y-SIZE.y-26.)
 
 func refresh(h: Health) -> void:
-	var state := [h.level,h.map_flags(),h.day,h.order,h.doors,h.looks]
+	var state := [h.level,h.map_flags(),h.day,h.order,h.doors,h.looks,h.hidden,h.broken]
 	if state == shown:
 		return
 	shown = state.duplicate(true)
@@ -41,9 +41,15 @@ func done(room: int) -> bool:
 
 # You know the room you are in, everything you have cleared, and what their doors lead to.
 func met(room: int) -> bool:
+	if room == Health.SECRET:
+		return health.found()
 	return room in [current,Health.ECLIPSE,health.order[0]] or done(room) or done(health.back(room))
 
 func spot(room: int) -> Vector2:
+	if room == Health.SECRET:
+		# On the side of its room where no other door is.
+		var above: bool = [3,Health.SHOP].any(func(side: int) -> bool: return health.doors.get(side,0) == health.hidden)
+		return spot(health.hidden)+Vector2(0,REACH if above else -REACH)
 	if room in Health.SIDES:
 		return spot(health.back(room))+Vector2(0,REACH if room == 4 else -REACH)
 	var at: int = health.order.size() if room == Health.ECLIPSE else health.order.find(room)
@@ -61,6 +67,9 @@ func _draw() -> void:
 		if met(side):
 			link(spot(side),spot(health.back(side)),true)
 			rooms.append(side)
+	if met(Health.SECRET):
+		link(spot(Health.SECRET),spot(health.hidden),true)
+		rooms.append(Health.SECRET)
 	for room in rooms:
 		var at := spot(room)
 		var hue: Color = (Places.ALL[health.place(room)].glow as Color).lerp(Color.WHITE,.15)
@@ -73,7 +82,7 @@ func _draw() -> void:
 		draw_circle(at,R,hue,true,-1.,true)
 		if not done(room):
 			draw_circle(at,R-3.4,INK,true,-1.,true)
-		icon(room-1+(health.looks.get(room,0) if room == Health.ECLIPSE else 0),at,INK if done(room) else hue,hue if done(room) else INK)
+		icon(11 if room == Health.SECRET else room-1+(health.looks.get(room,0) if room == Health.ECLIPSE else 0),at,INK if done(room) else hue,hue if done(room) else INK)
 	var words: String = Places.ALL[health.place()].name
 	if day > 1:
 		words += "  ·  Day %d" % day
@@ -150,4 +159,11 @@ func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
 				draw_circle(tip,4.3,tint,true,-1.,true)
 				draw_circle(tip+Vector2(-1.3,-.4),1.05,hole,true,-1.,true)
 				draw_circle(tip+Vector2(1.3,-.4),1.05,hole,true,-1.,true)
+		11:
+			# The secret room: a bag of popcorn.
+			for k in 5:
+				draw_circle(Vector2(-6.4+3.2*k,-3.4-(3.6 if k%2 else 1.2)),3.9,tint,true,-1.,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(-8.4,-2.6),Vector2(8.4,-2.6),Vector2(5.8,11.6),Vector2(-5.8,11.6)]),tint)
+			for k in 2:
+				draw_line(Vector2(-3.+6.*k,.4),Vector2(-2.1+4.2*k,11.),hole,2.2,true)
 	draw_set_transform(Vector2.ZERO)

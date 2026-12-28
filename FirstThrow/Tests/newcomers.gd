@@ -203,7 +203,7 @@ func together() -> void:
 		game.advance(DT)
 		if it.states[0] == Cinder.Ember.HUNT and it.ages[0] > .5:
 			break
-	check(game.targets().size() == 4 and game.girth_of(1) != Vector3.ZERO and game.center_of(1) == it.embers[0].position,"The ember is no target")
+	check(game.seats() == 4 and game.girth_of(1) != Vector3.ZERO and game.center_of(1) == it.embers[0].position,"The ember is no target")
 	game.on_boop(false,1)
 	check(it.states[0] == Cinder.Ember.BACK and h.foes == [5],"The ember does not turn around")
 	for i in 30:
@@ -270,7 +270,7 @@ func saved() -> void:
 	old.loot = []
 	var fresh: Dictionary = slot.renew(old)
 	check(slot.valid(fresh) and fresh.fights[0] == 4 and fresh.fights[1] in [26,27,28] and fresh.fights[2] in [39,40] and fresh.fights[3] in [32,33,34],"A run from version 7 no longer loads: %s" % [fresh.fights])
-	check(fresh.rooms == old.rooms,"Its hearts have changed")
+	check(fresh.rooms == old.rooms+[[]],"Its hearts have changed")
 	old.fights = [4,12,17]
 	check(not slot.valid(slot.renew(old)),"Half a floor loads")
 	game.free()

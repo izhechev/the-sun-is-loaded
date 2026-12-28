@@ -20,7 +20,8 @@ const SOUNDS := {
 	"puffer_fill":[-12.2,.4,1], "puffer_burst":[-8.7,.4,1], "puffer_deflate":[-13.6,.6,1],
 	"cinder_wind":[-14.5,.4,1], "cinder_lob":[-15.4,.6,1], "cinder_flare":[-12.6,.5,1], "cinder_burst":[-5.8,.7,1], "parry":[-8.1,.3,1],
 	"snail_wind":[-11.7,.4,1], "snail_roll":[-7.7,.4,1], "snail_flip":[-4.4,.4,1], "snail_hop":[-14.6,.8,1], "snail_land":[-7.1,.6,1], "hare_hop":[-16.7,1.2,1], "hare_wind":[-15.1,.4,1], "hare_fly":[-10.4,.3,1], "hare_catch":[-3.4,.5,1],
-	"kettle_whistle":[-13.4,.3,1], "kettle_steam":[-13.6,.4,1], "kettle_lid":[-7.4,.5,1], "angler_dim":[-10.4,.2,1], "angler_blink":[-7.9,.1,1], "angler_lunge":[-11.3,.4,1], "angler_snap":[0.4,.4,1], "angler_ow":[-9.1,.3,1],
+	"kettle_whistle":[-13.4,.3,1], "kettle_steam":[-13.6,.4,1], "kettle_lid":[-7.4,.5,1], "angler_dim":[-10.4,.2,1], "angler_blink":[-7.9,.1,1], "angler_lunge":[-11.3,.4,1], "angler_snap":[-.2,.4,1], "angler_ow":[-9.1,.3,1],
+	"kernel":[-8.0,.3,1], "kernel_throw":[-19.3,.6,1], "kernel_land":[-8.0,.6,1], "kernel_heat":[-15.5,.3,1], "corn_pop":[-.5,.4,1], "rock_solid":[-2.1,.5,1], "rock_hollow":[-8.1,.2,1], "rock_break":[-3.9,.3,1], "secret":[-8.9,0.,1], "popcorn":[-2.2,0.,1], "room_9":[-12.0,0.,1],
 	"kuku_creak":[-17.8,0.,1], "kuku_wake":[-8.7,0.,1], "kuku_cluck":[-11.3,.4,1], "kuku_leap":[-11.8,.4,1], "kuku_peck":[-0.6,.4,1],
 	"kuku_stuck":[-11.3,.3,1], "kuku_free":[-8.2,.4,1], "kuku_breath":[-11.4,0.,1], "kuku_ku":[-7.6,.3,1], "kuku_ri":[-7.8,.2,1], "kuku_gu":[-9.2,0.,1],
 	"kuku_pop":[-2.5,0.,1], "kuku_pluck":[-15.3,.3,1], "kuku_dart":[-10.8,.8,1], "kuku_vane":[-13.8,0.,1], "kuku_swing":[-11.7,.3,1], "kuku_roar":[-8.,0.,1],
@@ -34,12 +35,12 @@ const SOUNDS := {
 	"fire_hiss":[-20.7,.4,1], "fire_burst":[-7.2,.5,1], "eye_wake":[-14.9,.4,1], "eye_stare":[-12.2,0.,1], "eye_shut":[-14.1,.3,1],
 	"creeper_rise":[-14.6,.4,1], "creeper_slam":[-4.9,.4,1], "creeper_sweep":[-16.5,.4,1], "creeper_sink":[-16.8,.4,1],
 	"thorns_stir":[-14.9,.5,1], "thorns_up":[-13.,.7,1], "thorns_down":[-21.2,.5,1],
-	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4],
+	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4], "step_soft":[-13.,.7,4],
 	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
 	"pause":[-20.6,0.,1], "resume":[-21.7,0.,1], "hover":[-19.,.5,1], "press":[-13.3,.3,1]}
 const Items := preload("res://items.gd")
 const ALWAYS := ["pause","resume","hover","press","deny"]   # these play while the game stands still
-const FLOORS := {6:"step_wood",7:"step_wet"}         # every other room is paved with stone
+const FLOORS := {6:"step_wood",7:"step_wet",9:"step_soft"}         # every other room is paved with stone
 const STRIDE := .72
 const RUN := 1.1                                     # coins you take this close together climb
 const GAP := .05                                     # the same sound twice within this time is one sound
@@ -117,7 +118,7 @@ func take(kind: int, wait := 0.) -> void:
 	if kind == Items.COIN:
 		coin()
 	else:
-		play({Items.HEART:"heart",Items.FLARE:"flare",Items.SHIELD:"shield",Items.PILL:"pill"}.get(kind,"treasure"),1.,wait)
+		play({Items.HEART:"heart",Items.FLARE:"flare",Items.SHIELD:"shield",Items.PILL:"pill",Items.KERNEL:"kernel"}.get(kind,"treasure"),1.,wait)
 
 # Several coins at once fall into your hand one after another, each a little higher than the last, and never in step.
 func coin() -> void:

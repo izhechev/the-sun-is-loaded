@@ -136,7 +136,7 @@ func luggage() -> void:
 		game.update_tally()
 		await settle()
 		var bag: Rect2 = game.bonus_label.get_global_rect()
-		check(game.bonus_label.rows.size() == 5 and bag.end.y < game.chart.position.y,"Everything there is and %d hearts: the bag ends above the map" % (3+big))
+		check(game.bonus_label.rows.size() == 6 and bag.end.y < game.chart.position.y,"Everything there is and %d hearts: the bag ends above the map" % (3+big))
 		check(bag.end.x < 560.,"And leaves room for the fight")
 	start(1,0,1,{Items.MAGNET:1})
 	check(game.bonus_label.across == game.bonus_label.ACROSS,"A small bag is as narrow as ever")

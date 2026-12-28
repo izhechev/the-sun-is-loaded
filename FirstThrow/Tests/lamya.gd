@@ -211,7 +211,7 @@ func arrival() -> void:
 	check(l.radii() == Vector3.ZERO and l.heads[0].at.y < 0.,"She is still in the pit")
 	game.advance(2.7)
 	check([0,1,2].all(func(i): return l.bulk(i) != Vector3.ZERO and l.heads[i].at.y > 1.5) and l.daylight() == 0.,"Three heads look at you, and there is no water")
-	check(game.targets().size() == 4+l.POOL and l.skull(1).x < -1.4 and l.skull(2).x > 1.4,"Each of them can be hit")
+	check(game.seats() == 4+l.POOL and l.skull(1).x < -1.4 and l.skull(2).x > 1.4,"Each of them can be hit")
 
 func throat() -> void:
 	bottom()
@@ -269,6 +269,10 @@ func heads() -> void:
 	h.wound(10,0)
 	check(l.stage == 2 and l.living().size() == 1,"One left at one third")
 	game.advance(3.)
+	# Whatever she has begun by now, she waits with it.
+	l.cancel()
+	l.pause = 99.
+	game.advance(.6)
 	var last: int = l.living()[0]
 	var left: int = h.jelly
 	shoot(l.skull(last))
@@ -321,7 +325,7 @@ func winning() -> void:
 	Health.rigged = {}
 	h.hit_foe()
 	check(h.depleted() and not l.alive and h.xp == 50 and game.death_length > 3.,"Her last heart")
-	check(game.loot.size() == 7 and game.loot.any(func(pick): return pick.kind == h.gifts[-1]),"A hoard and a treasure")
+	check(game.loot.size() == 7 and game.loot.any(func(pick): return pick.kind == h.gifts[4]),"A hoard and a treasure")
 	game.advance(1.8)
 	check(l.living().is_empty(),"The last head bursts")
 	game.advance(3.)

@@ -13,6 +13,7 @@ var destination := 2    # the room behind it
 var place := 2          # and how that room looks today
 var width := 1.03
 var amplitude := 1.
+var behind := false     # it stands behind you and looks the other way
 var caption := preload("res://signpost.gd").new()
 
 func _ready() -> void:
@@ -36,7 +37,9 @@ func _ready() -> void:
 	stars = preload("res://shapes.gd").make_glints(self,12)
 	hide()
 
-func open_at(home: Vector3, to: int, look: int, small := false, text := "") -> void:
+func open_at(home: Vector3, to: int, look: int, small := false, text := "", back := false) -> void:
+	behind = back
+	rotation.y = PI if back else 0.
 	destination = to
 	place = look
 	width = .76 if small else 1.03
@@ -49,7 +52,7 @@ func open_at(home: Vector3, to: int, look: int, small := false, text := "") -> v
 	paint.set_shader_parameter("hue",Vector3(ink.r,ink.g,ink.b))
 	gems["Glow"].set_shader_parameter("tint",Vector3(ink.r,ink.g,ink.b))
 	glow.light_color = hue
-	for i in range(1,9):
+	for i in range(1,10):
 		frame.find_child("Emblem%d" % i,true,false).visible = i == to
 	# You can tell the boss's door from across the room.
 	horns.visible = to == 8
@@ -67,12 +70,16 @@ func advance(dt: float, viewer: Vector3) -> bool:
 		point.position = Vector3(radius*cos(a),1.17*radius*sin(a),.12)
 		point.scale = Vector3.ONE*(.030+.026*sin(age*1.8+i*1.76))
 		point.rotation.z = a
-	return absf(viewer.x-position.x) < width and viewer.z-position.z <= .55
+	return absf(viewer.x-position.x) < width and gap(viewer) <= .55
+
+# How far you are in front of it.
+func gap(viewer: Vector3) -> float:
+	return position.z-viewer.z if behind else viewer.z-position.z
 
 # `taken` is the part of the screen your items already use.
 func place_caption(camera: Camera3D, taken := Rect2()) -> void:
 	var crown := position+Vector3.UP*2.42*amplitude
-	caption.visible = visible and not camera.is_position_behind(crown) and age>.27 and not caption.text.is_empty() and camera.position.z-position.z>1.82
+	caption.visible = visible and not camera.is_position_behind(crown) and age>.27 and not caption.text.is_empty() and gap(camera.position)>1.82
 	if not caption.visible:
 		return
 	var pixel := camera.unproject_position(crown)

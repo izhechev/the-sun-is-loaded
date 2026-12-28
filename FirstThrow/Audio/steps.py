@@ -26,6 +26,16 @@ def wood():
         cue.keep("step_wood_%d" % (i+1), near=0., drive=.7)
 
 
+def soft():
+    for i in range(4):
+        cue = Take(.45, 90+i)
+        # On a thick carpet only the weight is left.
+        cue.play("rollover2", 0., .7, .006, .06, -10+cue.rng.uniform(-1.2, 1.2), 1500)
+        cue.tone(0., .10, .42, 104*cue.rng.uniform(.95, 1.05), 56, .016, .005, .022, .2)
+        cue.air(.03, .07, .30, 400, 1800, .030)
+        cue.keep("step_soft_%d" % (i+1), near=0., drive=.7)
+
+
 def wet():
     for i in range(4):
         cue = Take(.50, 70+i)
@@ -36,4 +46,4 @@ def wet():
 
 
 if __name__ == "__main__":
-    render((marble, wood, wet))
+    render((marble, wood, soft, wet))

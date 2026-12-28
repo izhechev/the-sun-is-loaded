@@ -9,6 +9,7 @@ const FORGE := 5
 const SHOP := 6
 const TEMPLE := 7
 const ECLIPSE := 8
+const SECRET := 9
 const PLAYER_MAX := 3
 const HEARTS := [5,5,3,2]   # how many each monster has when there are one, two, three or four of them
 const BOSS_MAX := 30
@@ -64,6 +65,9 @@ var doors := {}                      # which fight room the chest, the cursed ro
 var looks := {}                      # how each fight room looks today
 var fights: Array = []               # who waits in them, in the order of ARENAS
 var traps: Array = []                # the rooms that hold a trap
+var hidden := 0                      # the fight room whose rock is hollow. The secret room is behind it
+var broken: Array = []               # the rooms whose rock you have blown up
+var corn: Array = []                 # the rooms where the last monster leaves a corn kernel
 var day := 1
 var _tomorrow := {}
 
@@ -127,8 +131,10 @@ func activate(power: int) -> bool:
 
 const NAMES := ["LSD","Shrooms","Ketamine","Cocaine","Pink cocaine","Weed"]
 const FEEL := ["Color shift","Moving patterns","Double vision","Racing pulse","Unstable mix","Green haze"]
-const GIFTS := 5
-var gifts: Array = []                # the treasures of this day: one in the chest, three in the shop and one from the boss
+const GIFTS := 6
+const CORN := 2                      # so many rooms of a floor have a kernel in them
+const BANG := 3                      # what a popcorn does to everybody around it
+var gifts: Array = []                # the treasures of this day: one in the chest, three in the shop, one from the boss and one in the secret room
 var sold: Array = []                 # what you have bought today, once for each time
 var substance := 0                   # which pill lies on this floor
 var pocket: Array = []               # the pills you carry. You take the first one
@@ -150,6 +156,7 @@ var _rooms: Array = []               # the hearts of everybody in every room
 
 func _init() -> void:
 	new_seed()
+	bag = {Items.KERNEL:1}
 	level = order[0]
 	foes = _rooms[level-1].duplicate()
 
@@ -176,6 +183,8 @@ func place(room := level) -> int:
 func back(room := level) -> int:
 	if room in SIDES:
 		return doors[room]
+	if room == SECRET:
+		return hidden
 	var at := order.find(room)
 	return order[at-1] if at > 0 else 0
 
@@ -192,7 +201,17 @@ func side_doors(room := level) -> Array:
 
 # Every door out of a room. The first one is the way back, or on if there is no way back.
 func ways(room := level) -> Array:
-	return ([back(room),onward(room)]+side_doors(room)).filter(func(to: int) -> bool: return to > 0)
+	return ([back(room),onward(room)]+side_doors(room)+([SECRET] if room == hidden and found() else [])).filter(func(to: int) -> bool: return to > 0)
+
+# Have you blown up the right rock?
+func found() -> bool:
+	return hidden in broken
+
+func blow_rock() -> bool:
+	if level not in ARENAS or level in broken:
+		return false
+	broken.append(level)
+	return true
 
 # A new run. It throws seeds away until one builds a floor that shares nothing with the last you saw:
 # no room in the same place or in the same look, and another first monster. A seed you typed in is taken as it is.
@@ -241,7 +260,9 @@ static func one_floor(dice: RandomNumberGenerator, morning := 1) -> Dictionary:
 		hand[room] = draw(dice,room,many[path.find(room)],hand.values())
 	return {"order":path,"doors":hooks,"looks":faces,"fights":ARENAS.map(func(room: int) -> int: return hand[room]),
 		"prize":dice.randi_range(Items.SHIELD,Items.PILL),"pill":dice.randi_range(0,NAMES.size()-1),
-		"gifts":Seed.shuffle(dice,Items.TREASURES).slice(0,GIFTS),"traps":Seed.shuffle(dice,path.slice(1)+[4]).slice(0,RIGGED)}
+		"gifts":Seed.shuffle(dice,Items.TREASURES).slice(0,GIFTS),"traps":Seed.shuffle(dice,path.slice(1)+[4]).slice(0,RIGGED),
+		# The secret hides in a room that has room for it on the map.
+		"hidden":Seed.pick(dice,path.filter(func(room: int) -> bool: return hooks.values().count(room) < 2)),"corn":Seed.shuffle(dice,path).slice(0,CORN)}
 
 # How many monsters wait in each of the four rooms. On the first day you meet one, then two and three in either order,
 # and three or four in front of the boss. Later days begin with two or three.
@@ -277,6 +298,9 @@ func settle(plan: Dictionary) -> void:
 	looks = plan.looks
 	fights = plan.fights
 	traps = plan.get("traps",[])
+	hidden = plan.get("hidden",0)
+	corn = plan.get("corn",[])
+	broken = []
 	prize = plan.get("prize",randi_range(Items.SHIELD,Items.PILL))
 	substance = plan.get("pill",randi_range(0,NAMES.size()-1))
 	gifts = plan.get("gifts",[])
@@ -334,7 +358,7 @@ static func numbers(list: Variant) -> Array:
 # Put everybody back on their feet.
 func fill() -> void:
 	_rooms.clear()
-	for room in range(1,ECLIPSE+1):
+	for room in range(1,SECRET+1):
 		var cast := cast_in(room)
 		_rooms.append(cast.map(func(who: int) -> int: return full(who,cast.size(),day)))
 
@@ -475,7 +499,7 @@ func start_over(wish := "") -> void:
 	effect_age = 0.
 	pocket = []
 	active_effect = -1
-	bag = {}
+	bag = {Items.KERNEL:1}
 	bitten = 0
 	trip_seconds = 0.
 	coins = 0
@@ -507,10 +531,10 @@ func rewarded() -> bool:
 	return (claimed & (1<<(level-1))) != 0
 
 func claim() -> bool:
-	if level not in [3,4] or rewarded():
+	if level not in [3,4,SECRET] or rewarded():
 		return false
 	claimed |= 1<<(level-1)
-	if level == 4:
+	if level != 3:
 		xp += 20
 	return true
 

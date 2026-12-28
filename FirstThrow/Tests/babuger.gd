@@ -239,7 +239,7 @@ func snowballs() -> void:
 	attack(b.Act.SNOW)
 	game.advance(1.55)
 	var ball: Dictionary = b.balls[0]
-	check(ball.state == 2 and game.targets().size() == 2+b.POOL and game.girth_of(2) != Vector3.ZERO,"A snowball rolls, and it is something to aim at")
+	check(ball.state == 2 and game.seats() == 2+b.POOL and game.girth_of(2) != Vector3.ZERO,"A snowball rolls, and it is something to aim at")
 	shoot(ball.node.position)
 	for i in 40:
 		game.advance(DT)
@@ -340,7 +340,7 @@ func winning() -> void:
 	Health.rigged = {}
 	h.hit_foe()
 	check(h.depleted() and not b.alive and h.xp == 50 and game.death_length > 3.,"His last heart")
-	check(game.loot.size() == 7 and game.loot.any(func(pick): return pick.kind == h.gifts[-1]),"A hoard and a treasure")
+	check(game.loot.size() == 7 and game.loot.any(func(pick): return pick.kind == h.gifts[4]),"A hoard and a treasure")
 	game.advance(1.6)
 	check(not b.face.eyes[0].pivot.visible and b.head.position.y < .3,"The costume falls in on itself, and nobody is in it")
 	game.advance(1.6)

@@ -73,7 +73,7 @@ func _initialize():
 	game.set_physics_process(false)
 	h = game.health
 	check(slot.resume(game) and h.level==2 and h.portal_open and h.xp==40 and h.coins==1,"Upgrade old run")
-	check(h.bag == {h.Items.TRIPLE:1,h.Items.FLARE:1} and h.pocket == [4] and h.active_effect==1,"Keep power, gear, pill and timer")
+	check(h.bag == {h.Items.TRIPLE:1,h.Items.FLARE:1,h.Items.KERNEL:1} and h.pocket == [4] and h.active_effect==1,"Keep power, gear, pill and timer")
 	for room in [5,7]:
 		game.advance(.8)
 		walk(["walk_forward"],1.43)

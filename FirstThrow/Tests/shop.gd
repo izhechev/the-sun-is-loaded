@@ -41,6 +41,7 @@ func _initialize():
 	walk(["walk_forward"],2.25)
 	check(h.level == 6 and game.shop.visible and game.shop.menu.visible,"Walk into shop")
 	h.coins = 12
+	h.bag = {}
 	press(KEY_E)
 	check(h.coins == 12,"Full hearts cost nothing")
 	h.player = 2

@@ -226,7 +226,7 @@ func together() -> void:
 	# The hammer flies back into its owner's face. That costs him two hearts.
 	start(2,44)
 	var hare = game.member(Health.HARE)
-	check(game.targets().size() == 4 and game.girth_of(1) == Vector3.ZERO,"You can hit a hammer that he still holds")
+	check(game.seats() == 4 and game.girth_of(1) == Vector3.ZERO,"You can hit a hammer that he still holds")
 	check(until(func() -> bool: return hare.act == Hare.Act.FLY and hare.clock > .16),"He never throws")
 	check(game.girth_of(1) != Vector3.ZERO and game.girth_of(2) == Vector3.ZERO and game.center_of(1) == hare.hammer.position,"The hammer is no target")
 	game.on_boop(false,1)

@@ -234,7 +234,7 @@ func bag() -> void:
 	game.display_health()
 	game.update_tally()
 	var label = game.bonus_label
-	check(label.rows.size() == 3 and label.chips.size() == Items.ALL.size()-2+1,"Everything is on show: powers and the next pill as lines, the rest as pictures")
+	check(label.rows.size() == 4 and label.chips.size() == Items.ALL.size()-3+1,"Everything is on show: powers and the next pill as lines, the rest as pictures")
 	check(label.get_rect().end.y < game.chart.position.y and label.size.x < 280.,"All of it fits over the map")
 	check(Items.ALL.keys().all(func(item): return game.trophy.Goods.picture(item) != null),"Every item has its picture")
 	var menu = game.get_node("PauseMenu")
@@ -249,15 +249,16 @@ func shop() -> void:
 	var wares := []
 	for i in game.shop.ROWS:
 		wares.append(game.shop.name_of(i))
-	check(wares.slice(2,5) == h.gifts.slice(1,4).map(func(item): return Items.ALL[item].name) and wares.size() == 12,"Three treasures of the day are for sale")
+	check(wares.slice(3,6) == h.gifts.slice(1,4).map(func(item): return Items.ALL[item].name) and wares.size() == 13 and wares[2] == "Corn Kernel","Three treasures of the day are for sale")
 	press(KEY_DOWN)
 	for i in 3:
 		press(KEY_E)
 	check(h.count(Items.SHIELD) == 3 and h.coins == 60-3-4-5,"Three shields, each a little dearer")
-	press(KEY_DOWN)
-	var price: int = game.shop.price_of(2)
+	for i in 2:
+		press(KEY_DOWN)
+	var price: int = game.shop.price_of(3)
 	press(KEY_E)
-	check(h.count(h.gifts[1]) == 1 and game.shop.price_of(2) == price+3 and game.trophy.thing != null and game.trophy.card.visible == false,"A treasure lands in your hand")
+	check(h.count(h.gifts[1]) == 1 and game.shop.price_of(3) == price+3 and game.trophy.thing != null and game.trophy.card.visible == false,"A treasure lands in your hand")
 	game.advance(.6)
 	check(game.trophy.card.visible and game.trophy.card.title == Items.ALL[h.gifts[1]].name,"With a card that says what it is")
 	for i in 4:

@@ -1,7 +1,7 @@
 extends RefCounted
 # Everything you can pick up, by number. Items have no limit: two of a kind do twice as much as one, and ten do ten times as much.
 # This is only the list. health.gd counts damage and hearts with it, and first_throw.gd does everything else.
-enum { COIN, HEART, FLARE, SHIELD, PILL, FREEZE, NOVA, TRIPLE, FAT, COFFEE, LENS, CORE, MAGNET, CLOVER, SPRING, SHOES, ICE, FANG, CACTUS, PRISM, CHILI }
+enum { COIN, HEART, FLARE, SHIELD, PILL, FREEZE, NOVA, TRIPLE, FAT, COFFEE, LENS, CORE, MAGNET, CLOVER, SPRING, SHOES, ICE, FANG, CACTUS, PRISM, CHILI, KERNEL }
 # What it is called, what it does, what the shop asks for it, and the colour of its light. The models are in Sculpt/items.py, under the same names.
 const ALL := {
 	FLARE: {"name":"Twinflare","does":"+1 damage on the way back","price":6,"hue":Color("ffa030")},
@@ -22,9 +22,12 @@ const ALL := {
 	CACTUS: {"name":"Cactus","does":"Whoever hits you loses 2 hearts","price":4,"hue":Color("7ae070")},
 	PRISM: {"name":"Prism","does":"Every hit jumps to one more monster","price":6,"hue":Color("d8a0ff")},
 	CHILI: {"name":"Chili","does":"Whatever you hit burns for 1 more","price":6,"hue":Color("ff5030")},
+	KERNEL: {"name":"Corn Kernel","does":"Throw it, then hit it with your sun","price":2,"hue":Color("ffd24a")},
 }
-# What the chest, the shop and the boss can hold. A shield is gone after one hit, so it is no treasure.
+# What the chest, the shop, the boss and the secret room can hold. A shield is gone after one hit and a kernel after one bang, so they are no treasures.
 const TREASURES := [FLARE,FREEZE,NOVA,TRIPLE,FAT,COFFEE,LENS,CORE,MAGNET,CLOVER,SPRING,SHOES,ICE,FANG,CACTUS,PRISM,CHILI]
+
+const LAST := KERNEL
 
 static func is_item(kind: int) -> bool:
 	return ALL.has(kind)

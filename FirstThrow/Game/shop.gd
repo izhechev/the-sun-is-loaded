@@ -5,14 +5,15 @@ const Trim := preload("res://trim.gd")
 const Goods := preload("res://goods.gd")
 const Items := preload("res://items.gd")
 const Keys := preload("res://keys.gd")
-# From top to bottom: a heart, a shield, three treasures that change every day, a mystery pill and one of each kind of pill.
+# From top to bottom: a heart, a shield, a corn kernel, three treasures that change every day, a mystery pill and one of each kind of pill.
 const PRICE_HEART := 2
 const PRICE_MYSTERY := 1
 const PRICE_PILL := 2
 const TREASURES := 3
-const FIRST_PILL := 2+TREASURES
+const BASICS := [Items.HEART,Items.SHIELD,Items.KERNEL]
+const FIRST_PILL := 3+TREASURES
 const ROWS := FIRST_PILL+1+6
-const HIGH := 604.
+const HIGH := 640.
 const TRAY := Vector3(-.28,1.47,1.70)
 var menu := Control.new()
 var selection := 0
@@ -42,9 +43,9 @@ func enter(open: bool, h: Health) -> void:
 
 # What a row sells, by number (items.gd).
 func kind_of(i: int) -> int:
-	if i < 2:
-		return [Items.HEART,Items.SHIELD][i]
-	return health.gifts[i-1] if i < FIRST_PILL else Items.PILL
+	if i < BASICS.size():
+		return BASICS[i]
+	return health.gifts[i-BASICS.size()+1] if i < FIRST_PILL else Items.PILL
 
 func name_of(i: int) -> String:
 	if i == 0:
@@ -67,7 +68,7 @@ func price_of(i: int) -> int:
 		price = Items.ALL[kind_of(i)].price
 	elif i >= FIRST_PILL:
 		price = PRICE_MYSTERY if i == FIRST_PILL else PRICE_PILL
-	return price+health.sold.count(i)*(1 if i < 2 or i >= FIRST_PILL else 3)
+	return price+health.sold.count(i)*(1 if i < BASICS.size() or i >= FIRST_PILL else 3)
 
 func handle(key: Key, h: Health) -> bool:
 	if not visible or h.level != Health.SHOP:

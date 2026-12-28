@@ -48,7 +48,7 @@ func _initialize():
 	game.advance(11.5)
 	check(h.level == 1 and h.player == 3 and h.xp == 0,"Three fireballs reset the run")
 	check(not game.forge.visible and not game.member(Health.MOTH).visible and game.jelly.visible,"Glasshouse restored")
-	check(h.map_flags()==0 and h.bag.is_empty() and game.loot.is_empty(),"Clear run progress")
+	check(h.map_flags()==0 and h.bag == {h.Items.KERNEL:1} and game.loot.is_empty(),"Clear run progress")
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Forge reset — %d passed, %d failed" % [passed, failed])

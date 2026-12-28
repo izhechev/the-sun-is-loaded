@@ -1,4 +1,4 @@
-# The portal frame with its eight emblems, the horns of the boss's door, and everything you can pick up.
+# The portal frame with its nine emblems, the horns of the boss's door, and everything you can pick up.
 from toy import *
 from temple import shell
 from vaults import heart
@@ -63,6 +63,11 @@ def frame():
         b += ball('Glow', .042, .022, .018, RED, 14, 7).turn(z=k*.48).move(k*.045, .018, .012)
     b += sausage('Gilt', [(-.055, -.030, .01), (-.028, -.052, .01), (0, -.032, .01), (.028, -.052, .01), (.055, -.030, .01)], .012, GOLD, 7)
     em[8] = b
+    # 9 Secret: a bag of popcorn.
+    b = turned_('Gilt', [(0, -.150), (.070, -.148), (.088, -.06), (.108, .025), (0, .030)], GOLD, 20, 16).size(1, 1, .55)
+    for i, (x, y, k) in enumerate(((-.082, .052, .046), (-.030, .088, .052), (.032, .070, .048), (.084, .048, .044), (.010, .128, .040), (.0, .040, .050))):
+        b += ball('Gloss', k, k, k*.8, '#fff6e0', 12, 8).move(x, y, .008*(i % 2))
+    em[9] = b
     for k, shape in em.items():
         r.node('Emblem%d' % k, (0, top, .205)); r.put(shape, 'Emblem%d' % k)
     r.write('portal.glb', bake=True, reach=.25, samples=32)
@@ -140,4 +145,8 @@ def pickups():
 
 
 if __name__ == '__main__':
-    frame(); horns(); pickups()
+    import sys
+    wanted = sys.argv[1:]
+    for part in (frame, horns, pickups):
+        if not wanted or part.__name__ in wanted:
+            part()

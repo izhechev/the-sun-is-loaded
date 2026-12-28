@@ -58,6 +58,11 @@ var right_gate := preload("res://portal.gd").new()
 var bonus_label := preload("res://satchel.gd").new()
 var tally := preload("res://purse.gd").new()
 var back_gate := preload("res://portal.gd").new()
+var hole := preload("res://portal.gd").new()      # the way into the secret room, behind you
+var rock := preload("res://boulder.gd").new()
+const Kernel := preload("res://kernel.gd")
+var grains: Array[Kernel] = []                    # the corn you have thrown
+var cinema := preload("res://cinema.gd").new()
 var portal := preload("res://portal.gd").new()
 var shop := preload("res://shop.gd").new()
 var checkpoint := preload("res://checkpoint.gd").new()
@@ -159,6 +164,9 @@ func _ready() -> void:
 	add_child(vault)
 	add_child(portal)
 	add_child(back_gate)
+	add_child(hole)
+	add_child(rock)
+	add_child(cinema)
 	add_child(shop)
 	shop.hide()
 	for place in [court,forge,temple]:
@@ -288,7 +296,7 @@ func everybody() -> Array:
 # the monsters, and the reflections of the sky stand still.
 func travel_light() -> void:
 	dim_lights(self)
-	for sky: Sky in [morning,court.sky,forge.sky,temple.sky,vault.sky,shop.sky]:
+	for sky: Sky in [morning,court.sky,forge.sky,temple.sky,vault.sky,shop.sky,cinema.sky]:
 		sky.process_mode = Sky.PROCESS_MODE_QUALITY
 
 func dim_lights(place: Node) -> void:
@@ -321,7 +329,7 @@ func setup_ui() -> void:
 	twin_hearts.position.y += 56.
 	twin_hearts.hide()
 	ui.add_child(bar)
-	for gate in [portal,left_gate,right_gate,back_gate]:
+	for gate in [portal,left_gate,right_gate,back_gate,hole]:
 		ui.add_child(gate.caption)
 	ui.add_child(chart)
 	ui.add_child(bonus_label)
@@ -475,6 +483,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				update_tally()
 			else:
 				foley.play("browse" if key in [KEY_UP,KEY_DOWN] else "deny")
+		elif key == KEY_E:
+			throw_corn()
 		elif key == KEY_R:
 			use_power(Items.FREEZE if health.count(Items.FREEZE) else Items.NOVA)
 		elif key == KEY_F:
@@ -495,7 +505,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == JOY_BUTTON_B:
 			footwork.request_jump()
 			return
-	if sun.active or health.depleted():
+		if event.button_index == JOY_BUTTON_X:
+			throw_corn()
+			return
+	if sun.active or health.depleted() and not at_leisure():
 		return
 	var pointer: Vector2
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -579,7 +592,103 @@ func use_power(power: int) -> void:
 			foley.hush(creature.cues)
 	update_tally()
 
+# In a room that you have cleared you can still throw at the rock and at your corn.
+func at_leisure() -> bool:
+	return health.portal_open and health.player > 0 and health.level in Health.ARENAS
+
+# --- Popcorn ---
+
+# A kernel flies to where you look and lies there. It needs your sun to pop.
+func throw_corn() -> void:
+	if health.player == 0 or health.level not in Health.ARENAS+[Health.ECLIPSE] or health.depleted() and not at_leisure() or not health.lose(Items.KERNEL):
+		foley.play("deny")
+		return
+	var grain := Kernel.new()
+	add_child(grain)
+	grains.append(grain)
+	grain.made.connect(foley.play)
+	grain.popped.connect(bang)
+	grain.setup(hand,where_it_lands(),2.1)
+	update_tally()
+
+# Where you look, but not further than you can throw, and never outside of the room or inside of the rock.
+func where_it_lands() -> Vector3:
+	var ray := camera.project_ray_normal(sight.mouse_at if pad_id >= 0 else get_viewport().get_visible_rect().get_center())
+	var way := Vector2(ray.x,ray.z).normalized()
+	var far := clampf(-camera.position.y*Vector2(ray.x,ray.z).length()/minf(ray.y,-.001),1.6,6.4)
+	var spot := Vector2(camera.position.x,camera.position.z)+way*far
+	return Vector3(clampf(spot.x,-2.9,2.9),0.,clampf(spot.y,-.3,rock.HOME.z-1.35))
+
+# It pops, and everybody close to it feels it.
+func bang(at: Vector3) -> void:
+	sight.hit_left = .15
+	for i in cast.size():
+		if health.depleted():
+			break
+		var girth := girth_of(i)
+		if left_in(i) == 0 or girth == Vector3.ZERO:
+			continue
+		var to := center_of(i)-(at+Vector3.UP*.5)
+		if to.length()-maxf(girth.x,girth.z) > 2.1:
+			continue
+		if boss():
+			chief().hit_on(0)
+		flinch(i)
+		health.wound(health.BANG,i)
+		var impact := bell if left_in(i) == 0 else jelly_hit_sound
+		impact.pitch_scale = .80
+		impact.play()
+	if rock.visible and rock.radii() != Vector3.ZERO and rock.center().distance_to(at) < 3.0:
+		split_rock()
+
+# Every rock has something in it. One of them has a whole room.
+func split_rock() -> void:
+	if not health.blow_rock():
+		return
+	rock.blow()
+	foley.play("rock_break")
+	if health.found() and health.level == health.hidden:
+		foley.play("secret",1.,.5)
+		feedback = "A secret room!"
+		feedback_left = 1.6
+		open_hole()
+	else:
+		for i in 3:
+			make_pickup(Items.COIN,rock.center(),Vector3((i-1)*.72,0.,9.35))
+	update_tally()
+
+func open_hole() -> void:
+	hole.open_at(rock.HOME-Vector3(0,0,.72),Health.SECRET,Health.SECRET,true,Places.sign_of(Health.SECRET),true)
+
+# What your sun can hit besides the monsters: first the rock, then the corn.
+func strike_thing(k: int) -> void:
+	sight.hit_left = .15
+	if k > 0:
+		grains[k-1].heat()
+		return
+	rock.knock()
+	foley.play("rock_hollow" if rock.hollow else "rock_solid")
+	feedback = "It sounds hollow" if rock.hollow else "Solid rock"
+	feedback_left = 1.2
+
+func tend_corn(dt: float) -> void:
+	for grain in grains.duplicate():
+		if grain.advance(dt) and not sun.active:
+			grains.erase(grain)
+			grain.queue_free()
+
+# What lies around unpopped goes back into your pocket.
+func gather_corn() -> void:
+	for grain in grains:
+		if grain.waiting():
+			health.own(Items.KERNEL)
+		grain.queue_free()
+	grains.clear()
+
 func on_boop(returning: bool, i := 0, nova := false) -> void:
+	if i >= seats():
+		strike_thing(i-seats())
+		return
 	if boss() and i == 1:
 		# Straight into its open mouth.
 		feed()
@@ -806,7 +915,7 @@ func move_player(dt: float) -> void:
 	if boss() and health.player > 0 and health.freeze <= 0.:
 		travel += chief().tug()*dt
 	var next := camera.position
-	var branching := health.portal_open and health.level in Health.ARENAS
+	var branching := at_leisure()
 	next.x = clampf(next.x+travel.x,-2.14 if branching else spawn.x-SIDE_LIMIT,2.14 if branching else spawn.x+SIDE_LIMIT)
 	var near := NEAR_DISTANCE
 	if health.portal_open:
@@ -817,9 +926,16 @@ func move_player(dt: float) -> void:
 		var shut := locked_gate()
 		if shut and next.x*signf(shut.position.x) > .78:
 			near = 2.
+		if health.level == Health.SECRET and next.x > -.92:
+			# The big bag of popcorn stands in your way.
+			near = 2.45
 	elif back_gate.visible and not sun.active:
 		near -= 1.28*smoothstep(1.03,1.42,spawn.x-next.x)
-	next.z = clampf(next.z+travel.y,spawn.z+near,spawn.z+FAR_DISTANCE)
+	var far := spawn.z+FAR_DISTANCE
+	if hole.visible and health.portal_open:
+		# Between the pieces of the rock you can go on.
+		far = lerpf(rock.HOME.z,far,smoothstep(.62,1.05,absf(next.x)))
+	next.z = clampf(next.z+travel.y,spawn.z+near,maxf(far,spawn.z+FAR_DISTANCE))
 	if trap:
 		next.z = trap.hold(camera.position.z,next.z)
 	next.y = Footwork.EYE_HEIGHT + footwork.height
@@ -858,7 +974,7 @@ func update_tally() -> void:
 func spoils(at: Vector3, i: int) -> void:
 	var lucky := health.count(Items.CLOVER)
 	if boss():
-		var kinds := [Items.COIN,Items.HEART,Items.COIN,health.gifts[-1],Items.COIN,Items.HEART,Items.COIN]
+		var kinds := [Items.COIN,Items.HEART,Items.COIN,health.gifts[4],Items.COIN,Items.KERNEL,Items.COIN]
 		for k in kinds.size():
 			make_pickup(kinds[k],at,Vector3((k-3)*.50,0.,spawn.z+3.05+.10*absf(k-3)))
 		for k in lucky:
@@ -874,6 +990,8 @@ func spoils(at: Vector3, i: int) -> void:
 		coin = SEATS[cast.size()-1][i].x*(.60 if i > 1 else .80)
 		heart = side*.40
 	make_pickup(Items.COIN,at,Vector3(coin,0.,spawn.z+2.99))
+	if health.level in health.corn and standing() == 0:
+		make_pickup(Items.KERNEL,at,Vector3(-.5*coin,0.,spawn.z+3.55))
 	if i < 2:
 		make_pickup(Items.HEART,at,Vector3(heart,0.,spawn.z+(2.99 if cast.size() < CROWD else 2.45)))
 	for k in lucky:
@@ -895,7 +1013,7 @@ func treasure() -> Drop:
 func reward() -> void:
 	if not health.claim():
 		return
-	foley.play("chest" if health.level == 3 else "crystal")
+	foley.play({3:"chest",4:"crystal",Health.SECRET:"popcorn"}[health.level])
 	if trap:
 		trap.retire()
 		foley.hush(trap.cues)
@@ -903,9 +1021,14 @@ func reward() -> void:
 	if health.level == 3:
 		# The treasure rises out of the chest and shows itself. The small things fall down on both sides.
 		make_pickup(health.gifts[0],HOARD+Vector3.UP*.62,HOARD,true)
-		var small := [Items.COIN,Items.COIN,Items.COIN,Items.HEART,health.prize]
+		var small := [Items.COIN,Items.COIN,Items.COIN,Items.HEART,health.prize,Items.KERNEL]
 		for i in small.size():
-			make_pickup(small[i],start,[Vector3(-1.42,0.,2.30),Vector3(1.42,0.,2.30),Vector3(-1.62,0.,1.62),Vector3(1.62,0.,1.62),Vector3(-.98,0.,1.78)][i])
+			make_pickup(small[i],start,[Vector3(-1.42,0.,2.30),Vector3(1.42,0.,2.30),Vector3(-1.62,0.,1.62),Vector3(1.62,0.,1.62),Vector3(-.98,0.,1.78),Vector3(.98,0.,1.78)][i])
+	elif health.level == Health.SECRET:
+		make_pickup(health.gifts[5],HOARD+Vector3.UP*.62,HOARD,true)
+		var small := [Items.KERNEL,Items.KERNEL,Items.KERNEL,Items.COIN,Items.COIN,Items.HEART]
+		for i in small.size():
+			make_pickup(small[i],start,[Vector3(-1.42,0.,3.10),Vector3(1.42,0.,3.10),Vector3(-1.62,0.,3.95),Vector3(1.62,0.,3.95),Vector3(-1.30,0.,4.75),Vector3(1.30,0.,4.75)][i])
 	else:
 		for i in 5:
 			make_pickup(Items.COIN,start,Vector3((i-2)*.49,0.,1.60+.12*absf(i-2)))
@@ -944,7 +1067,7 @@ func open_paths() -> void:
 	twin_hearts.hide()
 	if health.level in [3,4]:
 		portal.open_at(Vector3(0,0,-1.68),health.back(),health.place(health.back()),false,name_of(health.back()))
-	elif health.level == Health.SHOP:
+	elif health.level in [Health.SHOP,Health.SECRET]:
 		lead(portal,-1.54,health.back())
 	elif health.level == Health.ECLIPSE:
 		var next := health.tomorrow()
@@ -957,6 +1080,8 @@ func open_paths() -> void:
 		var sides := health.side_doors()
 		for i in sides.size():
 			lead(right_gate if i == sides.size()-1 else left_gate,1.54 if i == sides.size()-1 else -1.54,sides[i])
+		if health.found() and health.level == health.hidden and not hole.visible:
+			open_hole()
 	for i in jellies.size():
 		for item in [jellies[i],jellies[i].burst,shades[i]]:
 			item.hide()
@@ -975,7 +1100,7 @@ func name_of(room: int) -> String:
 func travel(dt: float, walked: bool) -> void:
 	if not portal.visible:
 		open_paths()
-	for gate in [portal,left_gate,right_gate]:
+	for gate in [portal,left_gate,right_gate,hole]:
 		if not gate.visible:
 			continue
 		if gate.advance(dt,camera.position) and walked:
@@ -996,6 +1121,9 @@ func locked_gate() -> Node3D:
 func start_round(fresh_run: bool) -> void:
 	if fresh_run:
 		member(health.cast_in(Health.ECLIPSE)[0])
+	if sun.active:
+		drop_suns()
+	gather_corn()
 	passage = MORNING if fresh_run else passage_to(health.place())
 	arrival = "morning" if fresh_run else "portal"
 	death_length = 0.
@@ -1011,7 +1139,9 @@ func start_round(fresh_run: bool) -> void:
 	portal.hide()
 	left_gate.hide()
 	right_gate.hide()
+	hole.hide()
 	vault.hide()
+	cinema.hide()
 	shop.enter(health.level == Health.SHOP,health)
 	seat_them()
 	if boss():
@@ -1026,6 +1156,13 @@ func start_round(fresh_run: bool) -> void:
 	trap = traps[health.level] if health.level in health.traps else null
 	if health.level in [3,4]:
 		vault.enter(health.level == 4,health.rewarded(),treasure() == null)
+	elif health.level == Health.SECRET:
+		cinema.enter(health.rewarded(),treasure() == null)
+	rock.visible = health.level in Health.ARENAS
+	if rock.visible:
+		rock.wear(health.level,health.looks[health.level],health.level == health.hidden,health.level in health.broken)
+		if health.found() and health.level == health.hidden:
+			open_hole()
 	if health.level == 1:
 		garden.wear(health.looks[1])
 	elif health.level == 2:
@@ -1137,13 +1274,16 @@ func seat_them() -> void:
 
 # A new run, from the pause menu. A sun that is still flying is back in your hand at once.
 func restart(wish := "") -> void:
+	drop_suns()
+	health.start_over(wish)
+	advance(0.)
+
+func drop_suns() -> void:
 	for flying in [sun]+wings:
 		flying.active = false
 		flying.hide()
 		flying.trail.clear_surfaces()
 	glove.set_flight(false)
-	health.start_over(wish)
-	advance(0.)
 
 # What the title card says over the name of the room.
 func greeting() -> String:
@@ -1175,6 +1315,8 @@ func set_air() -> void:
 	var mood: Dictionary = Places.ALL[health.place()].air
 	if health.level in [3,4]:
 		air.sky = vault.sky
+	elif health.level == Health.SECRET:
+		air.sky = cinema.sky
 	elif health.level == Health.SHOP:
 		air.sky = shop.sky
 	else:
@@ -1231,9 +1373,9 @@ func show_respawn() -> void:
 		fade = smoothstep(.82,.99,death_progress)
 		tint = MORNING
 	else:
-		for gate in [portal,left_gate,right_gate,back_gate]:
+		for gate in [portal,left_gate,right_gate,back_gate]+([hole] if health.portal_open else []):
 			if gate.visible and absf(camera.position.x-gate.position.x) < gate.width and gate != locked_gate():
-				var close := 1.-smoothstep(.55,1.22,camera.position.z-gate.position.z)
+				var close := 1.-smoothstep(.55,1.22,gate.gap(camera.position))
 				if close > fade:
 					fade = close
 					tint = passage_to(gate.place)
@@ -1354,10 +1496,16 @@ func direct(dt: float, frozen: bool) -> void:
 
 # Behind everybody's seats come the things they have thrown that you can hit back. A boss has a second target, like its open mouth,
 # and after it comes whatever he sends your way.
+# At the very end come the rock and the corn that lies around.
 func targets() -> Array:
-	return range(2+chief().loose() if boss() else cast.size()*(1+LOOSE) if foes.any(func(foe: Creature) -> bool: return foe != null and foe.loose() > 0) else cast.size())
+	return range(seats()+1+grains.size())
+
+func seats() -> int:
+	return 2+chief().loose() if boss() else cast.size()*(1+LOOSE) if foes.any(func(foe: Creature) -> bool: return foe != null and foe.loose() > 0) else cast.size()
 
 func center_of(i: int) -> Vector3:
+	if i >= seats():
+		return rock.center() if i == seats() else grains[i-seats()-1].position
 	if boss() and i > 0:
 		return chief().mouth() if i == 1 else chief().loose_at(i-2)
 	if i >= cast.size():
@@ -1367,6 +1515,8 @@ func center_of(i: int) -> Vector3:
 	return foe.center() if foe else jellies[i].body_center()
 
 func girth_of(i: int) -> Vector3:
+	if i >= seats():
+		return rock.radii() if i == seats() else grains[i-seats()-1].girth()
 	if boss() and i > 0:
 		return chief().loose_size(i-2) if i > 1 else (chief().GULLET if chief().gaping() else Vector3.ZERO)
 	if i >= cast.size():
@@ -1408,6 +1558,12 @@ func step(dt: float) -> void:
 		if walked and camera.position.z <= 4.12 and absf(camera.position.x)<1.12:
 			reward()
 		vault.animate(dt,health.rewarded(),treasure() == null)
+	elif health.level == Health.SECRET:
+		if walked and camera.position.z <= 4.12 and absf(camera.position.x)<1.12:
+			reward()
+		cinema.animate(dt,health.rewarded(),treasure() == null)
+	if rock.visible:
+		rock.advance(dt)
 	pickups(dt,walked and footwork.push_time >= Footwork.BUMP_DURATION)
 	if treasure() and treasure().age > 1.35:
 		trophy.offer_up(treasure().kind,health.count(treasure().kind)+1)
@@ -1438,6 +1594,9 @@ func step(dt: float) -> void:
 			chief().inside = sun.active and ((sun.position-chief().center())/chief().SKULL).length() < 1.
 		bar.advance(dt,smoothstep(2.1,3.1,chief().age),chief().nerves.rage)
 	health.advance(dt, sun.active)
+	tend_corn(dt)
+	if hole.visible and not health.portal_open:
+		hole.advance(dt,camera.position)
 	if back_gate.visible:
 		back_gate.advance(dt,camera.position)
 		back_gate.scale *= .45
@@ -1473,7 +1632,7 @@ func advance(dt: float) -> void:
 		effect.set_shader_parameter("kind",health.active_effect)
 		effect.set_shader_parameter("blend",health.mix_seed)
 	show_respawn()
-	for gate in [portal,left_gate,right_gate]:
+	for gate in [portal,left_gate,right_gate,hole]:
 		gate.place_caption(camera,belongings())
 		if title.covers(gate.caption.get_rect()):
 			gate.caption.hide()
@@ -1484,7 +1643,7 @@ func advance(dt: float) -> void:
 	vignette.set_shader_parameter("hit",glove.hit_weight if health.player > 0 else 0.)
 	vignette.set_shader_parameter("fall", glove.fall)
 	vignette.set_shader_parameter("stare",trap.glare() if trap and trap.visible else 0.)
-	sight.visible = not health.depleted()
+	sight.visible = not health.depleted() or at_leisure()
 	focus.dof_blur_far_distance = camera.position.z+(6.5 if boss() else 1.25)
 	darken()
 	if boss():
@@ -1546,6 +1705,14 @@ func way_out() -> String:
 		return "Walk into the next morning"
 	if health.level == Health.SHOP:
 		return "Left portal   ·   "+name_of(health.back())
+	if health.level == Health.SECRET:
+		if not health.rewarded():
+			return "Walk to the popcorn"
+		if treasure():
+			return "Walk on to take it" if treasure().ready_to_take() else ""
+		return "Left portal   ·   "+name_of(health.back())
+	if camera.position.z > 8.2 and absf(wrapf(yaw-PI,-PI,PI)) < 1.1 and rock.visible:
+		return behind_you()
 	if health.level in [3,4]:
 		if not health.rewarded():
 			return "Walk to the chest" if health.level == 3 else "Walk to the crystal"
@@ -1563,6 +1730,15 @@ func way_out() -> String:
 		return next
 	return "Straight ahead   ·   "+next
 
+# What the hint says when you turn around and stand in front of the rock.
+func behind_you() -> String:
+	if grains.any(func(grain: Kernel) -> bool: return grain.waiting()):
+		return "Hit the kernel with your sun"
+	if health.level in health.broken:
+		return Places.sign_of(Health.SECRET)+" room" if hole.visible else "Nothing left of it"
+	var words := ("X" if pad_id >= 0 else Keys.cap(KEY_E))+"   Throw a corn kernel" if health.count(Items.KERNEL) else "Popcorn could break it"
+	return ("There is light in the crack   ·   " if rock.hollow else "")+words
+
 # Which monster is attacking right now, apart from the jellies.
 func attacker() -> int:
 	for i in cast.size():
@@ -1573,7 +1749,7 @@ func attacker() -> int:
 func update_hint() -> void:
 	var state := "again"
 	if health.portal_open:
-		state = way_out()
+		state = feedback if feedback_left > 0. and at_leisure() else way_out()
 		# The thorns have something to say in a room without a fight.
 		if trap and trap.armed and trap.words(camera.position):
 			state = "!"+trap.words(camera.position)

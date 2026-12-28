@@ -2,7 +2,7 @@ extends RefCounted
 # Everything you can carry, as real objects and as pictures: for the floor, the open chest, the tray in the shop and your satchel.
 const Decor := preload("res://decor.gd")
 const Items := preload("res://items.gd")
-const SMALL := {Items.COIN:"Coin",Items.HEART:"Heart",Items.FLARE:"Flare",Items.SHIELD:"Shield",Items.PILL:"Pill"}   # these are in pickups.glb
+const SMALL := {Items.COIN:"Coin",Items.HEART:"Heart",Items.FLARE:"Flare",Items.SHIELD:"Shield",Items.PILL:"Pill",Items.KERNEL:"Kernel"}   # these are in pickups.glb, and the kernel is in popcorn.glb
 # The mystery capsule first, then one colour for each entry of Health.NAMES.
 const CAPS := [Color("b7c0d8"),Color("7a5cff"),Color("d9803a"),Color("4fd6e8"),Color("f4f6ff"),Color("ff7ac2"),Color("6fcf4a")]
 
@@ -26,7 +26,7 @@ static func picture(kind: int) -> Texture2D:
 
 static func make(kind: int, pill := 0) -> Node3D:
 	var holder := Node3D.new()
-	var tray: Node3D = (preload("res://art/pickups.glb") if SMALL.has(kind) else preload("res://art/items.glb")).instantiate()
+	var tray: Node3D = (preload("res://art/popcorn.glb") if kind == Items.KERNEL else preload("res://art/pickups.glb") if SMALL.has(kind) else preload("res://art/items.glb")).instantiate()
 	var thing: Node3D = tray.find_child(model_name(kind),true,false)
 	thing.get_parent().remove_child(thing)
 	thing.owner = null

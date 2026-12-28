@@ -1,19 +1,19 @@
 extends RefCounted
 # One saved run: what you carry, how the floor was dealt, who is left in each room and what lies around.
 # Runs from versions 5 and 6, when you could carry one item and rooms had two monsters at most, are brought up to date when they load,
-# and so are those from version 7, which knew fewer fights.
+# and so are those from version 7, which knew fewer fights, and from version 8, before there was a secret room.
 const Health = preload("res://health.gd")
 const Items = preload("res://items.gd")
 const Seed = preload("res://seed.gd")
 const Drop = preload("res://drop.gd")
 const Shop = preload("res://shop.gd")
-const VERSION := 8
+const VERSION := 9
 const OLD_CROWDS := [11,17]   # in version 7 the fights from here on had three and four monsters
 const MANY := 1000000000   # nothing in a run has a limit, so this only keeps nonsense out
 const LOOSE := 20000      # so many things can lie around. With enough clovers every monster leaves a heap of coins
 const LONGEST := 4194304
 const LIMITS := {
-	"level":[1,8], "player":[1,MANY], "coins":[0,MANY], "xp":[0,MANY], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12],
+	"level":[1,Health.SECRET], "player":[1,MANY], "coins":[0,MANY], "xp":[0,MANY], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12+256],
 	"substance":[0,5], "active_effect":[-1,5], "day":[1,MANY], "bitten":[0,MANY]
 }
 var path := "user://first_throw_run.json"
@@ -24,10 +24,17 @@ func snapshot(game) -> Dictionary:
 		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"rooms":h._rooms.duplicate(true),"loot":[],
 		"bag":pairs_of(h.bag),"used":pairs_of(h.used),"pocket":h.pocket.duplicate(),"sold":h.sold.duplicate(),
 		"seed":h.seed_text,"order":h.order.duplicate(),"fights":h.fights.duplicate(),"gifts":h.gifts.duplicate(),"traps":h.traps.duplicate(),
+		"hidden":h.hidden,"broken":h.broken.duplicate(),"corn":h.corn.duplicate(),
 		"doors":Health.SIDES.map(func(side: int) -> int: return h.doors[side]),"looks":Health.LOOKS.keys().map(func(room: int) -> int: return h.looks.get(room,0))}
 	for key in LIMITS:
 		data[key] = h.get(key)
 	data.rooms[h.level-1] = h.foes.duplicate()
+	# The corn that lies around unpopped is in your pocket again.
+	var bag: Dictionary = h.bag.duplicate()
+	for grain in game.grains:
+		if grain.waiting():
+			bag[Items.KERNEL] = bag.get(Items.KERNEL,0)+1
+	data.bag = pairs_of(bag)
 	for pick in game.loot:
 		data.loot.append([pick.trip,pick.kind,pick.landing.x,pick.landing.z,int(pick.on_show)])
 	return data
@@ -62,6 +69,13 @@ func floor_of(d: Dictionary) -> Dictionary:
 	# A run that began before there were traps has none.
 	if not d.get("traps") is Array or plan.traps.size() != d.traps.size() or d.traps and not deck(plan.traps,plan.order.slice(1)+[4],Health.RIGGED):
 		return {}
+	# The hollow rock is in one of the four rooms you fight in, and so are the broken ones and the corn. The old floor has no secret.
+	var rocks := Health.numbers(d.get("broken"))
+	var corn := Health.numbers(d.get("corn"))
+	if not number(d.get("hidden"),0,Health.ECLIPSE) or int(d.hidden) not in [0]+Health.ARENAS or not d.get("broken") is Array or not deck(rocks,Health.ARENAS,d.broken.size()) or not d.get("corn") is Array or not deck(corn,Health.ARENAS,d.corn.size()):
+		return {}
+	plan.hidden = int(d.hidden)
+	plan.corn = corn
 	return plan
 
 # So many different cards, all from the right pack.
@@ -109,7 +123,7 @@ func valid(d: Variant) -> bool:
 	if d.player > Health.PLAYER_MAX+bag.get(Items.CORE,0) or d.used.any(func(pair: Array) -> bool: return pair[1] > bag.get(int(pair[0]),0)):
 		return false
 	var plan := floor_of(d)
-	if plan.is_empty() or not d.get("rooms") is Array or d.rooms.size() != Health.ECLIPSE or not d.get("loot") is Array or d.loot.size() > LOOSE:
+	if plan.is_empty() or d.level == Health.SECRET and d.hidden not in d.broken or not d.get("rooms") is Array or d.rooms.size() != Health.SECRET or not d.get("loot") is Array or d.loot.size() > LOOSE:
 		return false
 	var rules := Health.new()
 	rules.fights = plan.fights
@@ -123,7 +137,7 @@ func valid(d: Variant) -> bool:
 			if not number(hearts[k],0,Health.full(cast[k],cast.size(),int(d.day))):
 				return false
 	for drop in d.loot:
-		if not drop is Array or drop.size() != 5 or not number(drop[0],1,Health.ECLIPSE) or not number(drop[1],Items.COIN,Items.CHILI) or not number(drop[4],0,1):
+		if not drop is Array or drop.size() != 5 or not number(drop[0],1,Health.SECRET) or not number(drop[1],Items.COIN,Items.LAST) or not number(drop[4],0,1):
 			return false
 		if not number(drop[2],-5,5,false) or not number(drop[3],-5,10,false):
 			return false
@@ -131,8 +145,10 @@ func valid(d: Variant) -> bool:
 
 # Bring an older run up to date. Whatever makes no sense in it is caught by valid() afterward.
 func renew(d: Variant) -> Variant:
+	if d is Dictionary and number(d.get("version"),8,8):
+		return hollow_out(d)
 	if d is Dictionary and number(d.get("version"),7,7):
-		return regroup(d)
+		return hollow_out(regroup(d))
 	if not d is Dictionary or not number(d.get("version"),5,6):
 		return d
 	var fresh: Dictionary = d.duplicate(true)
@@ -167,6 +183,30 @@ func renew(d: Variant) -> Variant:
 		if d.rooms[i] is Array:
 			fresh.rooms[i] = d.rooms[i].slice(0,rules.cast_in(i+1).size())
 	fresh.loot = d.loot.map(func(drop: Variant) -> Variant: return drop+[0] if drop is Array else drop)
+	return hollow_out(fresh)
+
+# Before version 9 no rock was hollow, the shop had no corn and a floor had one treasure less.
+func hollow_out(d: Variant) -> Variant:
+	if not d is Dictionary:
+		return d
+	var fresh: Dictionary = d.duplicate(true)
+	fresh.version = VERSION
+	var words: String = d.seed if d.get("seed") is String else ""
+	var dice := Seed.dice(words,1)
+	fresh.hidden = Seed.pick(dice,Health.ARENAS)
+	fresh.broken = []
+	fresh.corn = Seed.shuffle(dice,Health.ARENAS).slice(0,Health.CORN)
+	if d.get("rooms") is Array and d.rooms.size() < Health.SECRET:
+		fresh.rooms.append([])
+	var gifts := Health.numbers(d.get("gifts"))
+	for item in Seed.shuffle(dice,Items.TREASURES):
+		if gifts.size() < Health.GIFTS and item not in gifts:
+			gifts.append(item)
+	fresh.gifts = gifts
+	# The corn stands in the third row of the shop's list, and everything after it has moved down.
+	fresh.sold = Health.numbers(d.get("sold")).map(func(row_: int) -> int: return row_+int(row_ > 1))
+	if d.get("bag") is Array and not d.bag.any(func(pair: Variant) -> bool: return pair is Array and pair and pair[0] == Items.KERNEL):
+		fresh.bag.append([Items.KERNEL,1])
 	return fresh
 
 # The fights with three and four monsters were dealt from another list. Now somebody else is there, but as many and with the same hearts.
@@ -231,6 +271,7 @@ func resume(game) -> bool:
 	var h: Health = game.health
 	h.day = int(d.day)
 	h.settle(floor_of(d))
+	h.broken = Health.numbers(d.broken)
 	h.seed_text = d.seed
 	h.bag = bag_of(d.bag)
 	h.used = bag_of(d.used)
@@ -256,6 +297,8 @@ func resume(game) -> bool:
 		pick.age = Drop.SHOWN
 	if h.level == 3:
 		game.vault.enter(false,h.rewarded(),game.treasure() == null)
+	elif h.level == Health.SECRET:
+		game.cinema.enter(h.rewarded(),game.treasure() == null)
 	game.display_health()
 	game.update_tally()
 	game.title.welcome("Recovered backup" if backup else "Run resumed")

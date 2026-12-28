@@ -52,8 +52,8 @@ func exercise() -> bool:
 		seen[plan.gifts[0]] = true
 		for item in plan.gifts:
 			five = five and item in Items.TREASURES and plan.gifts.count(item) == 1
-		five = five and plan.gifts.size() == 5
-	check(five and seen.size() == Items.TREASURES.size(),"Five different treasures a day, and every one of them can be in the chest")
+		five = five and plan.gifts.size() == Health.GIFTS
+	check(five and seen.size() == Items.TREASURES.size(),"Six different treasures a day, and every one of them can be in the chest")
 	Health.rig([0,4,1,5])
 	for power in [Items.FREEZE,Items.NOVA,Items.TRIPLE]:
 		game = load("res://first_throw.tscn").instantiate()
@@ -64,6 +64,8 @@ func exercise() -> bool:
 			h.hit_foe()
 		game.advance(2.)
 		h.gifts[0] = power
+		h.bag = {}
+		game.update_tally()
 		h.enter_portal(3)
 		Input.action_press("walk_forward")
 		game.advance(1.1)
@@ -119,7 +121,7 @@ func exercise() -> bool:
 		for i in 3:
 			h.hit_player()
 		game.advance(3.)
-		check(h.level == 1 and h.bag.is_empty() and h.used.is_empty(),"Reset on death")
+		check(h.level == 1 and h.bag == {Items.KERNEL:1} and h.used.is_empty(),"Reset on death")
 		if power != Items.TRIPLE:
 			game.queue_free()
 	return true
