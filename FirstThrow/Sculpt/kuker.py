@@ -132,7 +132,7 @@ def mask():
         c.rope(BROW*np.array([s, 1, 1]), THICK, k=.050, n=30)
     c.rope([(0, .80, .56), (0, .46, .775), (0, .16, .835), (0, -.05, .800)], [.050, .085, .085, .060], k=.060, n=20)
     # Cut straight below the upper lip: the jaw is a piece of its own.
-    c.field(lambda x, y, z: y-edge(x), k=.030, op=KEEP) if False else c.field(lambda x, y, z: edge(x)-y, k=.030, op=KEEP)
+    c.field(lambda x, y, z: edge(x)-y, k=.030, op=KEEP)
     c.egg((0, -.16, .46), (.46, .20, .26), k=.03, op=CUT)
     for x, l, t in UP:
         tear(c, (x, edge(x)+.05, front(x, edge(x))-.050), (x*.10, -1, .02), l+.05, t, .12, (0, 0, -.05), .010, belly=.22)

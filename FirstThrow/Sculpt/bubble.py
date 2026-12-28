@@ -45,6 +45,13 @@ def run(v, stops, axis=1):
     return c
 
 
+def rope_ink(v, points, radii, n=24):
+    """1 on a rope that was laid through these points, 0 beside it."""
+    r = np.interp(np.linspace(0, 1, n+1), np.linspace(0, 1, len(radii)), radii)
+    d, _ = lines(v, [smooth_path(np.array(points, float), n)], [r])
+    return soft(1.25, 1.04, d)
+
+
 def dab(c, colour, k):
     """Put a colour on where k is 1."""
     return c+(rgb(colour)-c)*np.clip(np.asarray(k, float), 0, 1)[:, None]
