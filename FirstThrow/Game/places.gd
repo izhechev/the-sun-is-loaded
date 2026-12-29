@@ -82,9 +82,21 @@ const ALL := {
 		"air":{"ambient":"e0e4ff","light":.60,"haze":"d8dcff","fog":.0010,"exposure":.68,"contrast":1.05,"colour":1.24}},
 	9: {"name":"Popcorn Palace","ink":Color("ffe9b0"),"glow":Color("e6ecff"),"view":preload("res://art/views/9.webp"),
 		"air":{"ambient":"c89aff","light":.46,"haze":"3a1040","fog":.002,"exposure":.80,"contrast":1.05,"colour":1.18}},
+	19: {"name":"After Hours","ink":Color("ff8ad4"),"glow":Color("ff3ab4"),"view":preload("res://art/views/19.webp"),
+		"air":{"ambient":"b48aff","light":.44,"haze":"2a0a4a","fog":.004,"exposure":.80,"contrast":1.05,"colour":1.20}},
+	29: {"name":"Lucky Seven","ink":Color("ffc46a"),"glow":Color("ff4a4a"),"view":preload("res://art/views/29.webp"),
+		"air":{"ambient":"ffb0a0","light":.50,"haze":"4a0a1a","fog":.002,"exposure":.76,"contrast":1.05,"colour":1.20}},
+	39: {"name":"The Observatory","ink":Color("a8c4ff"),"glow":Color("5a7aff"),"view":preload("res://art/views/39.webp"),
+		"air":{"ambient":"8a9cff","light":.52,"haze":"0c1450","fog":.002,"exposure":.80,"contrast":1.05,"colour":1.18}},
+	49: {"name":"The Hoard","ink":Color("ffd35a"),"glow":Color("ffae1a"),"view":preload("res://art/views/49.webp"),
+		"air":{"ambient":"d0a0ff","light":.46,"haze":"3a1440","fog":.004,"exposure":.80,"contrast":1.05,"colour":1.20}},
+	59: {"name":"The Spring","ink":Color("8affea"),"glow":Color("2ee8d8"),"view":preload("res://art/views/59.webp"),
+		"air":{"ambient":"9ae8ff","light":.54,"haze":"0c4a58","fog":.005,"exposure":.76,"contrast":1.04,"colour":1.20}},
+	69: {"name":"Mirror Cabinet","ink":Color("dccaff"),"glow":Color("a07aff"),"view":preload("res://art/views/69.webp"),
+		"air":{"ambient":"c0b0ff","light":.54,"haze":"241460","fog":.002,"exposure":.78,"contrast":1.05,"colour":1.18}},
 }
 # What stands on the sign over the portal of a room that isn't there for a fight.
-const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",8:"Boss",18:"Boss",28:"Boss",38:"Boss",48:"Boss",58:"Boss",68:"Boss",78:"Boss",9:"Secret"}
+const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",8:"Boss",18:"Boss",28:"Boss",38:"Boss",48:"Boss",58:"Boss",68:"Boss",78:"Boss",9:"Secret",19:"Secret",29:"Secret",39:"Secret",49:"Secret",59:"Secret",69:"Secret"}
 
 static func sign_of(place: int) -> String:
 	return SIGNS.get(place,ALL[place].name)

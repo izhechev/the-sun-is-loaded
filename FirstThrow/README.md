@@ -44,7 +44,7 @@ Every treasure works with every weapon. The number next to your coins is what on
      │                               │
 Ember Forge ─── Glasshouse ─── Sunken Temple ─── Moon Court ─── The boss
                     │                                ┊
-               Thorn Vault                     Popcorn Palace
+               Thorn Vault                      A secret room
 ```
 
 This is one floor out of thousands. Every run has a seed of eight letters and numbers, and the seed deals:
@@ -52,7 +52,7 @@ This is one floor out of thousands. Every run has a seed of eight letters and nu
 - the order of the four rooms with a fight: the Glasshouse, Moon Court, Ember Forge and the Sunken Temple
 - which of three looks each of them has
 - which of them the chest, the cursed room and the shop hang on
-- which of them hides the secret room
+- which of them hides the secret room, and which of the seven it is
 - who waits inside
 - which two rooms hold a trap
 - which treasures lie in the chest, in the shop, in the secret room and with the boss
@@ -72,7 +72,7 @@ Press **Esc** to see your seed. Type another one to play that floor, or click **
 | 3 and 4 | [The Night Fair](#the-night-fair) | The Big Top and the Puppeteer |
 | 5 and 6 | [The Lower World](#the-lower-world) | Torbalan and Baba Marta |
 
-A dimension has its own rooms, its own monsters and its own bosses. The chest, the cursed room, the shop and the secret room are the same everywhere. After the Lower World you wake up at home again, and everybody has grown stronger.
+A dimension has its own rooms, its own monsters and its own bosses. The chest, the cursed room, the shop and the secret rooms are the same everywhere. After the Lower World you wake up at home again, and everybody has grown stronger.
 
 The first day in a dimension begins gently, with one monster in the first room. The second day doesn't, and it shows you none of the places you saw on the first.
 
@@ -105,7 +105,7 @@ Two rooms on every floor at home hold a trap, never more. It can be any room wit
 
 A trap takes turns with the monsters, so nothing else attacks while it is awake. Each hit costs one heart. A Shield stops it. Solar Eclipse freezes it, and a frozen eye doesn't see you move. Clear the room and the trap sleeps for good. The thorns never take your last heart. They only push you back.
 
-## Popcorn and the secret room
+## Popcorn and the secret rooms
 
 ![A kernel of corn lies in front of a purple rock with a crack that glows](pictures/rock.jpg)
 
@@ -119,13 +119,30 @@ The other three rocks have three coins in them.
 
 Popcorn also works in a fight. It does three times your damage to every monster close to it, and to a boss. It never hurts you. A kernel that you don't hit goes back into your pocket when you leave the room.
 
-You start with one kernel. Two of the four rooms leave another when you win. There is also one in the chest and one with the boss, the shop sells them, and there are three in the secret room.
+You start with one kernel. One of the four rooms leaves another when you win. There is also one in the chest and one with the boss, and the shop sells them.
 
 ### Popcorn Palace
 
 ![A giant bag of popcorn on the red carpet of an old cinema, where a silent film is running](pictures/popcorn-palace.jpg)
 
-A cinema that nobody has found for a long time, and the film still runs. Walk up to the popcorn and a treasure rises out of it. Three kernels, two coins and a heart fall down beside it, and you get 20 XP. The portal on the left leads back.
+A cinema that nobody has found for a long time, and the film still runs. Walk up to the popcorn and a treasure rises out of it. Three kernels, two coins and a heart fall down beside it.
+
+### The six others
+
+![Six rooms in two rows: a club with a dance floor and a tray on it, a pink slot machine with angry eyes, three treasures on stands in an observatory, then a green dragon with open eyes on a heap of coins, a heart over a bowl that three frogs carry in front of a waterfall, and three treasures in front of mirrors](pictures/secret-rooms.jpg)
+
+There is one secret room on every floor. The seed decides which one, and none of them comes back before you could have seen all seven. Your next run never begins with the same one either. Each of them gives you 20 XP, and the portal on the left leads back.
+
+| Room | What you find |
+| --- | --- |
+| **After Hours** | A club where the party never ended. A tray on the dance floor has five pills on it, three of them MDMA, and two coins |
+| **Lucky Seven** | A machine with teeth. **E** pulls its lever, three times for free and then for a coin each. After ten pulls it is worn out. It pays coins, hearts, pills, corn, shields and sometimes a treasure. Three skulls bite |
+| **The Observatory** | Three treasures that are nowhere else on this floor. You may take one, and the others fly home |
+| **The Hoard** | Sixteen coins, and a dragon sleeps on them. Take what you want, but stand still while its eyes are open. Whoever moves then gets burned. Each coin makes its sleep lighter |
+| **The Spring** | All your hearts are full again, you have one more, and the pills are washed out of you |
+| **Mirror Cabinet** | Three of your treasures stand behind the glass once more. Take one, and you have it twice |
+
+The machine's luck comes from the seed, so leaving and coming back doesn't change it. Neither the machine nor the dragon takes your last heart.
 
 ## Portals
 
@@ -138,7 +155,7 @@ Win a fight and the portals open. Straight ahead leads on, left leads back, and 
 | Treasure | [Sun Vault](#sun-vault) | A free chest |
 | Cursed | [Thorn Vault](#thorn-vault) | Five coins and 20 XP, for one heart |
 | Shop | [The Green Room](#the-green-room) | Hearts, shields and stranger things, for coins |
-| Secret | [Popcorn Palace](#popcorn-palace) | A treasure, for one kernel of corn |
+| Secret | [Popcorn Palace](#popcorn-palace) or one of [six others](#the-six-others) | Something good, for one kernel of corn |
 | Boss | [Eclipse Hall](#eclipse-hall), [Daybreak Roof](#daybreak-roof), [Midwinter Square](#midwinter-square) or [The Thirsty Well](#the-thirsty-well), at the Night Fair [The Sawdust Ring](#the-sawdust-ring) or [The Grand Stage](#the-grand-stage), in the Lower World [Under the Bed](#under-the-bed) or [Baba Marta's Yard](#baba-martas-yard) | One of the eight bosses |
 
 Release **W** after crossing, then press it again to move.
@@ -532,6 +549,7 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 | `vaults.py` | Sun Vault and Thorn Vault |
 | `greenroom.py` | The Green Room and its shopkeeper |
 | `rock.py`, `cinema.py` | The rocks, the corn and Popcorn Palace |
+| `dens.py` | The six other secret rooms, with their machine and their dragon |
 | `eclipse.py`, `roof.py`, `square.py`, `well.py` | Eclipse Hall, Daybreak Roof, Midwinter Square and The Thirsty Well |
 | `traps.py` | The five traps |
 | `treasures.py`, `items.py` | The portal frame, its emblems and everything you can pick up |
@@ -563,7 +581,8 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `powers.py` | Powers, pills and the shield |
 | `attacks.py` | Fireballs, bubbles, waves, curtains, spikes, embers and teeth |
 | `critters.py` | The snail, the hare, the kettle and the anglerfish |
-| `popcorn.py` | Corn, rocks and the secret room |
+| `popcorn.py` | Corn, rocks and Popcorn Palace |
+| `dens.py` | The six other secret rooms |
 | `gifts.py` | Items that do something on their own, such as the Umbrella and the Firework |
 | `traps.py` | The five traps, from waking up to lying down |
 | `steps.py` | Your steps on stone, wood, wet mosaic, snow and carpet |

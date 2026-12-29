@@ -72,6 +72,9 @@ const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Heal
 const STAGES := [{},{1:"fair/candy_row",2:"fair/carousel",Health.FORGE:"fair/theatre",Health.TEMPLE:"fair/mirrors"},
 	{1:"lower/root_cellar",2:"lower/old_mill",Health.FORGE:"lower/meadow",Health.TEMPLE:"lower/crystal_mine"}]
 
+# The secret rooms, one after another. The first one is the picture palace (cinema.gd).
+const DENS := ["","club","slots","stars","trove","spring","cabinet"]
+
 var garden := Garden.new()
 const Drop = preload("res://drop.gd")
 var release_forward := false
@@ -103,6 +106,7 @@ var forge := preload("res://forge.gd").new()
 var temple := preload("res://temple.gd").new()
 var lairs := {}      # where the bosses live, by boss
 var stages := {}     # the rooms of the other dimensions, by room and dimension
+var dens := {}       # and the secret rooms you have seen, by number
 var bar := preload("res://boss_bar.gd").new()
 const Trap := preload("res://trap.gd")
 var traps := {1:preload("res://trap_creeper.gd").new(),2:preload("res://trap_blade.gd").new(),4:preload("res://trap_thorns.gd").new(),
@@ -366,6 +370,21 @@ func stage() -> Node3D:
 			stages[key].sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	return stages[key]
 
+# The secret room you are in, or nothing if it is the picture palace, or none at all.
+func den() -> Node3D:
+	var kind: int = health.looks.get(Health.SECRET,0)
+	if health.level != Health.SECRET or kind == 0:
+		return null
+	if not dens.has(kind):
+		dens[kind] = load("res://dens/%s.gd" % DENS[kind]).new()
+		dens[kind].game = self
+		dens[kind].made.connect(foley.play)
+		add_child(dens[kind])
+		if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			dim_lights(dens[kind])
+			dens[kind].sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	return dens[kind]
+
 func adopt(who: int, creature: Creature) -> void:
 	packs[who].append(creature)
 	add_child(creature)
@@ -601,7 +620,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				foley.play("browse" if key in [KEY_UP,KEY_DOWN] else "deny")
 		elif key == KEY_E:
-			throw_corn()
+			reach_out()
 		elif key == KEY_R:
 			use_power(Items.FREEZE if health.count(Items.FREEZE) else Items.NOVA)
 		elif key == KEY_F:
@@ -619,7 +638,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			footwork.request_jump()
 			return
 		if event.button_index == JOY_BUTTON_X:
-			throw_corn()
+			reach_out()
 			return
 	trigger = trigger or pulls(event)
 	if not sun.ready_() or health.depleted() and not at_leisure():
@@ -802,6 +821,20 @@ func at_leisure() -> bool:
 
 # --- Popcorn ---
 
+# What E does: in a secret room it may pull a lever, everywhere else you throw a kernel.
+func reach_out() -> void:
+	if health.player > 0 and den() and health.portal_open:
+		if not den().use():
+			foley.play("deny")
+		display_health()
+		update_tally()
+		return
+	throw_corn()
+
+# The sign for a key: on a keyboard its letter, on a gamepad the button that does the same.
+func button(key: Key) -> String:
+	return {KEY_E:"X"}.get(key,"A") if pad_id >= 0 else Keys.cap(key)
+
 # A kernel flies to where you look and lies there. It needs your sun to pop.
 func throw_corn() -> void:
 	if health.player == 0 or health.level not in Health.ARENAS+[Health.ECLIPSE] or health.depleted() and not at_leisure() or not health.lose(Items.KERNEL):
@@ -869,10 +902,11 @@ func underfoot() -> int:
 	match health.place():
 		28: return 28 if chief().daylight() < .68 else Health.SECRET
 		38: return Health.TEMPLE if chief().daylight() > .3 else health.level
-	return health.place() if health.level == Health.ECLIPSE else health.level+(100*health.world if health.level in Health.ARENAS else 0)
+	return health.place() if health.level in [Health.ECLIPSE,Health.SECRET] else health.level+(100*health.world if health.level in Health.ARENAS else 0)
 
 func open_hole() -> void:
-	hole.open_at(rock.HOME-Vector3(0,0,.72),Health.SECRET,Health.SECRET,true,Places.sign_of(Health.SECRET),true)
+	var there := health.place(Health.SECRET)
+	hole.open_at(rock.HOME-Vector3(0,0,.72),Health.SECRET,there,true,Places.sign_of(there),true)
 
 # What your sun can hit besides the monsters: first the rock, then the corn.
 func strike_thing(k: int) -> void:
@@ -1179,6 +1213,18 @@ func on_trap(connected: bool) -> void:
 		if left_in(i) > 0:
 			nerves_of(i).gloat(1.3)
 
+# Something in a secret room has hurt you. It never takes your last heart, and it pushes you away.
+func hurt_by(words: String) -> void:
+	footwork.bump(0.,1.)
+	if guarded():
+		return
+	var hurt := health.prick()
+	glove.bump()
+	(player_hit_sound if hurt else bump_sound).play()
+	feedback = words if hurt else "Bumped!"
+	feedback_left = .9
+	display_health()
+
 func nerves_of(i := 0) -> RefCounted:
 	var foe := beast(i)
 	return foe.nerves if foe else jellies[i].nerves
@@ -1235,7 +1281,9 @@ func move_player(dt: float) -> void:
 		var shut := locked_gate()
 		if shut and next.x*signf(shut.position.x) > .78:
 			near = 2.
-		if health.level == Health.SECRET and next.x > -.92:
+		if den():
+			near = den().near(next.x)
+		elif health.level == Health.SECRET and next.x > -.92:
 			# The big bag of popcorn stands in your way.
 			near = 2.45
 	elif back_gate.visible and sun.ready_():
@@ -1337,19 +1385,29 @@ func make_pickup(kind: int, at: Vector3, landing: Vector3, on_show := false, pil
 	loot.append(pick)
 	pick.setup(health.level,kind,at,landing,pill,on_show)
 
-# What floats over the open chest and waits for you.
+# What floats over the open chest and waits for you. If there are several, the one you are closest to.
 func treasure() -> Drop:
+	var best: Drop = null
 	for pick in loot:
-		if pick.on_show and pick.trip == health.level:
-			return pick
-	return null
+		if pick.on_show and pick.trip == health.level and (best == null or pick.landing.distance_squared_to(camera.position) < best.landing.distance_squared_to(camera.position)):
+			best = pick
+	return best
+
+# You have found out what a secret room is about.
+func uncover() -> bool:
+	if not health.claim():
+		return false
+	honours.add("secrets")
+	return true
 
 func reward() -> void:
-	if not health.claim():
+	if den():
+		den().reach()
+		return
+	if not (uncover() if health.level == Health.SECRET else health.claim()):
 		return
 	foley.play({3:"chest",4:"crystal",Health.SECRET:"popcorn"}[health.level])
 	honours.add("crystals",int(health.level == 4))
-	honours.add("secrets",int(health.level == Health.SECRET))
 	if trap:
 		trap.retire()
 		foley.hush(trap.cues)
@@ -1384,12 +1442,17 @@ func pickups(dt: float, walked: bool) -> void:
 		pick.quiet_name(camera,treasure() != null,trophy.card.area())
 		if hidden and pick.age >= Drop.RELEASE:
 			foley.play("reveal" if pick.on_show else "appear")
-		if reached and health.take(pick.kind,pick.pill):
+		if reached and (not pick.on_show or pick == treasure()) and health.take(pick.kind,pick.pill):
 			foley.take(pick.kind)
 			if Items.is_item(pick.kind):
 				trophy.present(pick.kind,health.count(pick.kind),pick.item.global_position if pick.on_show else Vector3.INF)
 			display_health()
 			update_tally()
+			loot.remove_at(i)
+			pick.queue_free()
+			if pick.on_show and den():
+				den().taken(pick.kind)
+		elif pick.going > .7:
 			loot.remove_at(i)
 			pick.queue_free()
 
@@ -1491,6 +1554,8 @@ func start_round(fresh_run: bool) -> void:
 	hole.hide()
 	vault.hide()
 	cinema.hide()
+	for other: Node3D in dens.values():
+		other.leave()
 	shop.enter(health.level == Health.SHOP,health)
 	seat_them()
 	if boss():
@@ -1505,6 +1570,8 @@ func start_round(fresh_run: bool) -> void:
 	trap = traps[health.level] if health.level in health.traps else null
 	if health.level in [3,4]:
 		vault.enter(health.level == 4,health.rewarded(),treasure() == null)
+	elif den():
+		den().enter()
 	elif health.level == Health.SECRET:
 		cinema.enter(health.rewarded(),treasure() == null)
 	rock.visible = health.level in Health.ARENAS
@@ -1663,7 +1730,7 @@ func set_air() -> void:
 	if health.level in [3,4]:
 		air.sky = vault.sky
 	elif health.level == Health.SECRET:
-		air.sky = cinema.sky
+		air.sky = den().sky if den() else cinema.sky
 	elif health.level == Health.SHOP:
 		air.sky = shop.sky
 	elif stage():
@@ -1971,7 +2038,10 @@ func step(dt: float) -> void:
 	elif health.level == Health.SECRET:
 		if walked and camera.position.z <= 4.12 and absf(camera.position.x)<1.12:
 			reward()
-		cinema.animate(dt,health.rewarded(),treasure() == null)
+		if den():
+			den().animate(dt)
+		else:
+			cinema.animate(dt,health.rewarded(),treasure() == null)
 	if rock.visible:
 		rock.advance(dt)
 	pickups(dt,walked and footwork.push_time >= Footwork.BUMP_DURATION)
@@ -2135,8 +2205,10 @@ func way_out() -> String:
 		return Health.WORLDS[health.tomorrow().world].name+" is on its way" if on_its_way() else "Walk into the next morning"
 	if health.level == Health.SHOP:
 		return "Left portal   ·   "+name_of(health.back())
+	if den() and den().words():
+		return den().words()
 	if health.level == Health.SECRET:
-		if not health.rewarded():
+		if den() == null and not health.rewarded():
 			return "Walk to the popcorn"
 		if treasure():
 			return "Walk on to take it" if treasure().ready_to_take() else ""
@@ -2179,7 +2251,7 @@ func attacker() -> int:
 func update_hint() -> void:
 	var state := "again"
 	if health.portal_open:
-		state = feedback if feedback_left > 0. and at_leisure() else way_out()
+		state = feedback if feedback_left > 0. and (at_leisure() or den()) else way_out()
 		# The thorns have something to say in a room without a fight.
 		if trap and trap.armed and trap.words(camera.position):
 			state = "!"+trap.words(camera.position)

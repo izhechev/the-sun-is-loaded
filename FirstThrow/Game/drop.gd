@@ -13,6 +13,8 @@ var origin: Vector3
 var landing: Vector3
 var age := 0.
 var item := Node3D.new()
+var high := 1.95       # how far up a treasure rises
+var going := -1.       # seconds since you have chosen something else. It flies up and is gone
 var label: Label3D
 # A dark copy right behind the letters. They have no depth of their own, so the camera would blur them together with whatever is far behind them.
 var backing: Label3D
@@ -68,6 +70,12 @@ func setup(level: int, type: int, at: Vector3, to: Vector3, which: int, showing 
 # `pull` is how far away a magnet starts to draw it in.
 func advance(dt: float, viewer: Vector3, walked: bool, pull := 0.) -> bool:
 	age += dt
+	if going >= 0.:
+		going += dt
+		item.position.y += dt*(1.2+5.*going)
+		item.rotation.y += dt*9.
+		item.scale = Vector3.ONE*maxf(.001,1.12*smoothstep(.62,.12,going))
+		return false
 	if on_show:
 		return show_off(viewer,walked)
 	var t := smoothstep(RELEASE,1.04,age)
@@ -88,6 +96,10 @@ func advance(dt: float, viewer: Vector3, walked: bool, pull := 0.) -> bool:
 	scale = Vector3.ONE*maxf(.001,size)
 	return (walked or drawn) and t >= 1. and near < (1.18 if trip >= 3 else 1.02)
 
+func part_ways() -> void:
+	on_show = false
+	going = 0.
+
 func ready_to_take() -> bool:
 	return age >= SHOWN
 
@@ -95,7 +107,7 @@ func ready_to_take() -> bool:
 func show_off(viewer: Vector3, walked: bool) -> bool:
 	var t := smoothstep(.32,SHOWN,age)
 	position = landing
-	item.position.y = lerpf(origin.y,1.95,t)+.035*sin(1.7*age)*t
+	item.position.y = lerpf(origin.y,high,t)+.035*sin(1.7*age)*t
 	item.rotation.y = -.35+.9*(age-SHOWN)*smoothstep(SHOWN-.4,SHOWN+1.2,age)-9.*pow(1.-t,2.)
 	item.scale = Vector3.ONE*maxf(.001,1.12*smoothstep(.30,1.0,age))
 	return walked and ready_to_take() and Vector2(viewer.x-landing.x,viewer.z-landing.z).length() < 1.14

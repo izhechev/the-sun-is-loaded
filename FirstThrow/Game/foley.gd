@@ -48,6 +48,9 @@ const SOUNDS := {
 	"moon_out":[-18.2,.5,1], "bell_out":[-15.0,.5,1], "bell_ring":[-5.9,.4,1], "bell_echo":[-11.2,.3,1], "corn_shot":[-6.2,.6,1],
 	"mic_beat":[-14.6,0.,1], "mic_clap":[-20.2,0.,1], "mic_note":[-15.6,.6,1], "mic_loud":[-9.7,0.,1], "yoyo_out":[-16.3,.5,1], "yoyo_spin":[-17.9,.6,1], "yoyo_home":[-14.4,.5,1],
 	"honour":[-14.1,0.,1], "unlock":[-6.9,0.,1],
+	"room_19":[-13.3,0.,1], "room_29":[-16.9,0.,1], "room_39":[-16.4,0.,1], "room_49":[-12.0,0.,1], "room_59":[-16.8,0.,1], "room_69":[-17.4,0.,1],
+	"slot_pull":[-8.7,.2,1], "slot_tick":[-13.9,.6,1], "slot_stop":[-9.7,.3,1], "slot_miss":[-17.3,.2,1], "slot_win":[-10.7,.2,1], "slot_bite":[-2.7,.3,1], "slot_broke":[-10.8,.2,1],
+	"stars_go":[-13.0,.2,1], "mirror_take":[-11.4,.2,1], "spring_drink":[-9.6,.2,1], "dragon_wake":[-6.4,.2,1], "dragon_snore":[-14.7,.3,1], "dragon_fire":[-6.2,.2,1], "step_coins":[-14.7,.7,4],
 	"rave":[-16.7,0.,1], "zap":[-5.5,.6,1],
 	"choose":[-9.9,.4,1], "begin":[-8.3,0.,1],
 	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
@@ -55,7 +58,8 @@ const SOUNDS := {
 const Items := preload("res://items.gd")
 const ALWAYS := ["pause","resume","hover","press","deny","choose","begin","honour","unlock"]   # these play while the game stands still
 const FLOORS := {6:"step_wood",7:"step_wet",9:"step_soft",28:"step_snow",101:"step_crisp",102:"step_wood",105:"step_wood",48:"step_soft",58:"step_wood",
-	201:"step_earth",202:"step_wood",205:"step_soft",207:"step_glass",68:"step_wood",78:"step_snow"}   # every other room is paved with stone
+	201:"step_earth",202:"step_wood",205:"step_soft",207:"step_glass",68:"step_wood",78:"step_snow",
+	19:"step_glass",29:"step_soft",49:"step_coins",59:"step_wet"}   # every other room is paved with stone
 const STRIDE := .72
 const RUN := 1.1                                     # coins you take this close together climb
 const GAP := .05                                     # the same sound twice within this time is one sound
@@ -163,8 +167,8 @@ func arrive(place: int, known: bool, fresh: bool) -> void:
 		return
 	play("gate")
 	if not known:
-		# Every boss lives in a place of his own.
-		if place%10 == 8:
+		# Every boss lives in a place of his own, and so does every secret.
+		if place%10 in [8,9]:
 			play("room_%d" % place,1.,.26)
 		else:
 			play("room_%d" % (place-place%100+place%10),[1.,.749,1.122][place%100/10%3],.26)

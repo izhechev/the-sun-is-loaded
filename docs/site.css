@@ -221,6 +221,9 @@ p { text-wrap: pretty; }
 /* The other dimensions: two looks for each room, and everybody who lives there */
 .eight { padding-top: 2.25rem; }
 .eight ul { grid-template-columns: repeat(2, 1fr); }
+.six { padding-top: 2.25rem; }
+.six ul { grid-template-columns: repeat(2, 1fr); }
+.six p { margin-top: .1rem; text-align: center; line-height: 1.35; font-size: .95rem; text-wrap: balance; }
 .crew { padding-top: 3rem; }
 
 /* The monsters */
@@ -346,7 +349,9 @@ footer p + p { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1.
   .places h2 { padding-block: 0 2.4rem; }
   .places ul { grid-template-columns: repeat(6, 1fr); gap: 1.75rem 1.1rem; }
   .places h3 { font-size: clamp(1.05rem, 1.3vw, 1.6rem); }
-  .eight { padding-top: 3.5rem; }
+  .eight, .six { padding-top: 3.5rem; }
+  .six ul { grid-template-columns: repeat(6, 1fr); }
+  .six p { font-size: 1rem; }
   .eight ul { grid-template-columns: repeat(4, 1fr); }
 
   .monsters { padding-top: 7rem; }

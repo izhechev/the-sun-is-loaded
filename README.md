@@ -69,13 +69,17 @@ Two more bosses, and on the fifth morning you wake up under the ground, where ev
 
 ![Ten monsters in two rows: a mushroom, a mole with a miner's helmet, a mandrake, a karakondzhul and a talasam with a lantern, then an owl, a hedgehog, two dolls of red and white wool, a snake with a crown and a geode](FirstThrow/pictures/lower-world-monsters.jpg)
 
-## The secret room
+## Seven secret rooms
 
 | ![A kernel of corn lies in front of a purple rock with a crack that glows](FirstThrow/pictures/rock.jpg) | ![A giant bag of popcorn on the red carpet of an old cinema, where a silent film is running](FirstThrow/pictures/popcorn-palace.jpg) |
 | :---: | :---: |
 | **The hollow rock**<br>One on every floor, with light in its crack | **Popcorn Palace**<br>An old cinema with a treasure in the popcorn |
 
 A rock lies behind you in every room with a fight. Throw a kernel of corn in front of it and hit the kernel with your sun. It pops, and the rock is gone. Popcorn works on monsters too.
+
+![Six rooms in two rows: a club with a dance floor and a tray on it, a pink slot machine with angry eyes, three treasures on stands in an observatory, then a green dragon with open eyes on a heap of coins, a heart over a bowl that three frogs carry in front of a waterfall, and three treasures in front of mirrors](FirstThrow/pictures/secret-rooms.jpg)
+
+What is behind it is another one every day: the cinema, a club where somebody forgot a tray with pills, a slot machine with teeth, an observatory where you choose one of three treasures, a dragon on a heap of coins that opens its eyes when you least need it, a spring that gives you one more heart, or mirrors that double one of your treasures.
 
 ## The items
 

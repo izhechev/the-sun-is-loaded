@@ -39,6 +39,9 @@ func _initialize() -> void:
 			thing.hide()
 		for layer in root.find_children("*","CanvasLayer",true,false):
 			layer.hide()
+		# What is on show in a secret room is something else every time.
+		for pick in game.loot:
+			pick.visible = not pick.on_show
 		game.camera.attributes = null
 		game.camera.keep_aspect = Camera3D.KEEP_HEIGHT
 		game.camera.fov = 62.

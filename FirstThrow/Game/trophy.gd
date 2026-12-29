@@ -106,10 +106,11 @@ func tell(title: String, line: String, hue: Color, good := true) -> void:
 	card.accessibility_name = title+". "+line
 	telling = TELL
 
+# Where there are several, it is always the one closest to you.
 func offer_up(kind: int, owned: int) -> void:
-	if offered == 0 and age >= HOLD:
+	if offered != kind and age >= HOLD:
+		offer = 0. if offered == 0 else .55
 		offered = kind
-		offer = 0.
 		card.write(kind,owned)
 
 func put_away() -> void:

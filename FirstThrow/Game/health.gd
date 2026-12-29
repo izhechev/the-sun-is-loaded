@@ -79,7 +79,8 @@ const POOL := [
 	[GEODE,MOLE,SMOK,TALASAM],[MOLE,MOLE,GEODE,GEODE]]                                              # 157
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
-const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:8}   # in how many ways each of them can look, and how many places the boss can wait in
+const DENS := 7                      # so many secret rooms there are (cinema.gd and dens/)
+const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:8,SECRET:DENS,SHOP:2}   # in how many ways each of them can look, and how many places there are for the boss and for the secret
 const BOSSES := [UMBRA,KUKURIGU,BABUGER,LAMYA,BIG_TOP,PUPPETEER,TORBALAN,BABA_MARTA]     # who waits there. They take turns, day by day
 const RIGGED := 2                    # so many rooms of a floor hold a trap. Never the first one, the chest, the shop or the boss
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
@@ -123,6 +124,7 @@ var fights: Array = []               # who waits in them, in the order of ARENAS
 var traps: Array = []                # the rooms that hold a trap
 var hidden := 0                      # the fight room whose rock is hollow. The secret room is behind it
 var broken: Array = []               # the rooms whose rock you have blown up
+var pulls := 0                       # how often you have pulled the lever today (dens/slots.gd)
 var corn: Array = []                 # the rooms where the last monster leaves a corn kernel
 var day := 1
 var _tomorrow := {}
@@ -337,14 +339,14 @@ func blow_rock() -> bool:
 	return true
 
 # A new run. It throws seeds away until one builds a floor that shares nothing with the last you saw:
-# no room in the same place or in the same look, and another first monster. A seed you typed in is taken as it is.
+# no room in the same place or in the same look, another first monster and another secret. A seed you typed in is taken as it is.
 func new_seed(wish := "") -> void:
 	var before := recall() if order.is_empty() else today()
 	var plan := {}
 	for i in 900:
 		seed_text = wish if wish else Seed.fresh()
 		plan = lay_out(seed_text,1)
-		if wish or not rigged.is_empty() or unlike(plan,before):
+		if wish or not rigged.is_empty() or unlike(plan,before) and plan.looks.get(SECRET,-1) != before.get("looks",{}).get(SECRET,-2):
 			break
 	settle(plan)
 
@@ -357,6 +359,8 @@ static func lay_out(text: String, morning: int, before := {}) -> Dictionary:
 	for i in 900:
 		plan = one_floor(dice,morning)
 		plan.looks[ECLIPSE] = boss_of(text,morning)
+		plan.looks[SECRET] = den_of(text,morning)
+		plan.looks[SHOP] = 0
 		if unlike(plan,before):
 			break
 	return plan
@@ -365,6 +369,10 @@ static func lay_out(text: String, morning: int, before := {}) -> Dictionary:
 static func boss_of(text: String, morning: int) -> int:
 	var here: Array = WORLDS[world_of(morning)].bosses
 	return here[posmod(Seed.LETTERS.find(text.left(1))+morning,here.size())]
+
+# The secrets come in an order of their own, and none of them twice before you could have seen all seven.
+static func den_of(text: String, morning: int) -> int:
+	return Seed.shuffle(Seed.dice(text,2000),range(DENS))[(morning-1)%DENS]
 
 # The website draws the map of any seed with a copy of this in docs/site.js. Change both together.
 static func one_floor(dice: RandomNumberGenerator, morning := 1) -> Dictionary:
@@ -454,7 +462,7 @@ func remember() -> void:
 		return
 	var note := FileAccess.open(MEMORY,FileAccess.WRITE)
 	if note:
-		note.store_string(JSON.stringify([order,ARENAS.map(func(room: int) -> int: return looks[room]),fights,[looks.get(ECLIPSE,0)]]))
+		note.store_string(JSON.stringify([order,ARENAS.map(func(room: int) -> int: return looks[room]),fights,[looks.get(ECLIPSE,0),looks.get(SECRET,0)]]))
 
 static func recall() -> Dictionary:
 	if not FileAccess.file_exists(MEMORY):
@@ -468,7 +476,9 @@ static func recall() -> Dictionary:
 	var faces := {}
 	for i in ARENAS.size():
 		faces[ARENAS[i]] = lists[1][i]
-	faces[ECLIPSE] = lists[3][0] if lists.size() > 3 and lists[3].size() == 1 else 0
+	faces[ECLIPSE] = lists[3][0] if lists.size() > 3 and lists[3].size() in [1,2] else 0
+	if lists.size() > 3 and lists[3].size() == 2:
+		faces[SECRET] = lists[3][1]
 	return {"order":lists[0],"looks":faces,"fights":lists[2]}
 
 # JSON only knows fractions. A list that holds anything but whole numbers comes back empty.
@@ -700,6 +710,7 @@ func sunrise() -> void:
 
 func new_morning() -> void:
 	claimed = 0
+	pulls = 0
 	used = {}
 	sold = []
 	tale.today = 0

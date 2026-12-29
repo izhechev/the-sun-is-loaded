@@ -2,7 +2,7 @@ extends RefCounted
 # One saved run: what you carry, how the floor was dealt, who is left in each room and what lies around.
 # Runs from versions 5 and 6, when you could carry one item and rooms had two monsters at most, are brought up to date when they load,
 # and so are those from version 7, which knew fewer fights, from version 8, before there was a secret room, from version 9, before there were dimensions,
-# and from version 10, when everybody was Sunny and monsters had a few hearts.
+# from version 10, when everybody was Sunny and monsters had a few hearts, and from version 11, when popcorn was the only secret.
 const Health = preload("res://health.gd")
 const Items = preload("res://items.gd")
 const Heroes := preload("res://heroes.gd")
@@ -10,14 +10,14 @@ const Pills := preload("res://pills.gd")
 const Seed = preload("res://seed.gd")
 const Drop = preload("res://drop.gd")
 const Shop = preload("res://shop.gd")
-const VERSION := 11
+const VERSION := 12
 const OLD_CROWDS := [11,17]   # in version 7 the fights from here on had three and four monsters
 const MANY := 1000000000   # nothing in a run has a limit, so this only keeps nonsense out
 const LOOSE := 20000      # so many things can lie around. With enough clovers every monster leaves a heap of coins
 const LONGEST := 4194304
 const LIMITS := {
 	"level":[1,Health.SECRET], "player":[1,MANY], "coins":[0,MANY], "xp":[0,MANY], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12+256],
-	"substance":[0,5], "active_effect":[-1,11], "day":[1,MANY], "bitten":[0,MANY], "stopped":[0,MANY], "fuse":[0,4], "who":[0,Heroes.YANA]
+	"substance":[0,5], "active_effect":[-1,11], "day":[1,MANY], "bitten":[0,MANY], "stopped":[0,MANY], "fuse":[0,4], "who":[0,Heroes.YANA], "pulls":[0,10]
 }
 var path := "user://first_throw_run.json"
 
@@ -39,6 +39,8 @@ func snapshot(game) -> Dictionary:
 			bag[Items.KERNEL] = bag.get(Items.KERNEL,0)+1
 	data.bag = pairs_of(bag)
 	for pick in game.loot:
+		if pick.going >= 0.:
+			continue
 		data.loot.append([pick.trip,pick.kind,pick.landing.x,pick.landing.z,int(pick.on_show),pick.pill])
 	return data
 
@@ -64,7 +66,7 @@ func floor_of(d: Dictionary) -> Dictionary:
 		return {}
 	for i in looks.size():
 		var room: int = Health.LOOKS.keys()[i]
-		if looks[i] < 0 or looks[i] >= (Health.BOSSES.size() if room == Health.ECLIPSE else here.looks[room]):
+		if looks[i] < 0 or looks[i] >= (Health.BOSSES.size() if room == Health.ECLIPSE else Health.LOOKS[room] if room in [Health.SECRET,Health.SHOP] else here.looks[room]):
 			return {}
 		plan.looks[room] = looks[i]
 	for i in doors.size():
@@ -154,8 +156,18 @@ func valid(d: Variant) -> bool:
 
 # Bring an older run up to date. Whatever makes no sense in it is caught by valid() afterward.
 func renew(d: Variant) -> Variant:
-	var ten: Variant = older(d)
-	return toughen(ten) if ten is Dictionary and number(ten.get("version"),10,10) else ten
+	var now: Variant = older(d)
+	if now is Dictionary and number(now.get("version"),10,11):
+		now = now.duplicate(true)
+		var looks := Health.numbers(now.get("looks"))
+		while looks.size() >= 5 and looks.size() < Health.LOOKS.size():
+			looks.append(0)
+		now.looks = looks
+		now.pulls = 0
+		if now.version == 10:
+			now = toughen(now)
+		now.version = VERSION
+	return now
 
 func older(d: Variant) -> Variant:
 	if d is Dictionary and number(d.get("version"),9,9):
@@ -258,7 +270,7 @@ func regroup(d: Dictionary) -> Variant:
 # Before version 11 everybody was Sunny, and a monster had a few hearts. Whoever was hurt then has lost the same share of their health now.
 func toughen(d: Dictionary) -> Dictionary:
 	var fresh: Dictionary = d.duplicate(true)
-	fresh.version = VERSION
+	fresh.version = 11
 	fresh.who = Heroes.SUNNY
 	# A pill worked for two minutes, and until you had won a fight.
 	fresh.low = 0.
@@ -347,6 +359,10 @@ func resume(game) -> bool:
 	for key in d.tale:
 		h.tale[key] = int(d.tale[key])
 	h.effect_age = d.effect_age
+	# A secret room has just put its things out again. They are in the list too.
+	for pick in game.loot:
+		pick.queue_free()
+	game.loot.clear()
 	for drop in d.loot:
 		var at := Vector3(drop[2],0.,drop[3])
 		game.make_pickup(int(drop[1]),at,at,drop[4] == 1,int(drop[5]))
@@ -354,9 +370,11 @@ func resume(game) -> bool:
 		pick.trip = int(drop[0])
 		pick.visible = pick.trip == h.level
 		pick.age = Drop.SHOWN
+	if game.den():
+		game.den().settle()
 	if h.level == 3:
 		game.vault.enter(false,h.rewarded(),game.treasure() == null)
-	elif h.level == Health.SECRET:
+	elif h.level == Health.SECRET and game.den() == null:
 		game.cinema.enter(h.rewarded(),game.treasure() == null)
 	game.display_health()
 	game.update_tally()

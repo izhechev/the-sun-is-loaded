@@ -44,7 +44,7 @@
 <nav class="map" id="rooms" aria-labelledby="rooms-title">
   <div class="intro">
     <h2 id="rooms-title">Another floor every run</h2>
-    <p>Every run grows from a seed of eight letters and numbers. It deals the order of the rooms, what they look like, who waits inside, which boss comes at the end, which two rooms are <span class="tied">trapped<span class="mark" aria-hidden="true"></span></span> and where the secret room hides.</p>
+    <p>Every run grows from a seed of eight letters and numbers. It deals the order of the rooms, what they look like, who waits inside, which boss comes at the end, which two rooms are <span class="tied">trapped<span class="mark" aria-hidden="true"></span></span>, where the secret room hides and which of the seven it is.</p>
     <form class="seed" hidden>
       <label for="seed">Seed</label>
       <input id="seed" type="text" value="CUCU RUCU" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="seed-note">
@@ -57,7 +57,7 @@
     <li data-room="4" data-side="1" style="--step: 1; --hue: #e548ff"><a href="#thorn-vault"><span class="portal" data-hue="e548ff"><img class="view" src="portals/view-4.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-4.webp" width="480" height="568" alt=""></span><span class="name">Thorn Vault</span></a></li>
     <li data-room="2" data-side="0" style="--step: 2; --hue: #ff3222"><a href="#moon-court"><span class="portal" data-hue="ff3222"><img class="view" src="portals/view-12.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-2.webp" width="480" height="568" alt=""></span><span class="name">Blood Moon<span class="mark"> (trapped)</span></span></a></li>
     <li data-room="6" data-side="-1" style="--step: 2; --hue: #a4ec3a"><a href="#green-room"><span class="portal" data-hue="a4ec3a"><img class="view" src="portals/view-6.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-6.webp" width="480" height="568" alt=""></span><span class="name">Green Room</span></a></li>
-    <li data-room="9" data-side="1" style="--step: 2; --hue: #e6ecff"><a href="#popcorn-palace"><span class="portal" data-hue="e6ecff"><img class="view" src="portals/view-9.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-9.webp" width="480" height="568" alt=""></span><span class="name">Popcorn Palace</span></a></li>
+    <li data-room="9" data-side="1" style="--step: 2; --hue: #5a7aff"><a href="#popcorn-palace"><span class="portal" data-hue="5a7aff"><img class="view" src="portals/view-39.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-9.webp" width="480" height="568" alt=""></span><span class="name">The Observatory</span></a></li>
     <li data-room="1" data-side="0" style="--step: 3; --hue: #28e8c4"><a href="#glasshouse"><span class="portal" data-hue="28e8c4"><img class="view" src="portals/view-11.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-1.webp" width="480" height="568" alt=""></span><span class="name">Night Garden</span></a></li>
     <li data-room="3" data-side="-1" style="--step: 3; --hue: #ffc23a"><a href="#sun-vault"><span class="portal" data-hue="ffc23a"><img class="view" src="portals/view-3.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-3.webp" width="480" height="568" alt=""></span><span class="name">Sun Vault</span></a></li>
     <li data-room="7" data-side="0" style="--step: 4; --hue: #5a5cff"><a href="#sunken-temple"><span class="portal" data-hue="5a5cff"><img class="view" src="portals/view-17.webp" width="432" height="504" alt=""><img class="frame" src="portals/frame-7.webp" width="480" height="568" alt=""></span><span class="name">Black Abyss<span class="mark"> (trapped)</span></span></a></li>
@@ -372,9 +372,20 @@
   </picture>
   <div class="words">
     <h2>Popcorn Palace</h2>
-    <p>The secret room. A rock lies behind you in every room with a fight, and one of the four has light in its crack. Throw a kernel of corn at it, hit the kernel with your sun, and the popcorn blows the rock away. A treasure waits behind it.</p>
+    <p>One of seven secret rooms. A rock lies behind you in every room with a fight, and one of the four has light in its crack. Throw a kernel of corn at it, hit the kernel with your sun, and the popcorn blows the rock away. A treasure waits behind it.</p>
     <p>Corn works on monsters too. When it pops, it hits every one of them close by for triple damage.</p>
   </div>
+</section>
+
+<section class="places six" aria-label="The six other secret rooms">
+  <ul role="list">
+    <li style="--ink: #ff9ade"><img src="places/after-hours.webp" width="600" height="750" loading="lazy" alt="A dance floor in a dark club, with a tray in the middle and a neon sun with sunglasses on the wall"><h3>After Hours</h3><p>Somebody forgot a tray with five pills</p></li>
+    <li style="--ink: #ffc46a"><img src="places/lucky-seven.webp" width="600" height="750" loading="lazy" alt="A pink slot machine with angry eyes shows three stars"><h3>Lucky Seven</h3><p>Three pulls are free. Three skulls bite</p></li>
+    <li style="--ink: #b4ccff"><img src="places/observatory.webp" width="600" height="750" loading="lazy" alt="A spring, a dish of butter and a snow globe float over three stands next to a big telescope"><h3>The Observatory</h3><p>Choose one of three treasures</p></li>
+    <li style="--ink: #ffd35a"><img src="places/hoard.webp" width="600" height="750" loading="lazy" alt="A green dragon with orange horns lies on a heap of coins and looks at you"><h3>The Hoard</h3><p>Sixteen coins. Don’t move when it looks</p></li>
+    <li style="--ink: #8affea"><img src="places/spring.webp" width="600" height="750" loading="lazy" alt="A heart floats over a bowl that frogs carry, in front of a waterfall in a cave"><h3>The Spring</h3><p>Every heart full, and one more</p></li>
+    <li style="--ink: #dccaff"><img src="places/mirror-cabinet.webp" width="600" height="750" loading="lazy" alt="A shoe, a honey pot and a lantern float in front of three crooked mirrors"><h3>Mirror Cabinet</h3><p>One of your treasures, twice</p></li>
+  </ul>
 </section>
 
 <section class="room left" id="moon-court">
@@ -746,7 +757,7 @@
       <p>Nothing to install. You need a computer with a keyboard and a mouse, and the first visit loads about 130&nbsp;MB. The other dimensions follow while you play.</p>
       <p class="doors"><a class="go" href="play/">Play now</a></p>
     </div>
-    <div id="apps" data-release="first-throw-v0.23.0" hidden>
+    <div id="apps" data-release="first-throw-v0.24.0" hidden>
       <h3>As an app</h3>
       <p>The same game with sharper shadows, in a single file that also works without a connection.</p>
       <p class="doors"><a class="look" data-file="The-Sun-Is-Loaded.dmg">Mac</a> <a class="look" data-file="The-Sun-Is-Loaded.exe">Windows</a> <a class="look" data-file="The-Sun-Is-Loaded.x86_64">Linux</a></p>

@@ -12,6 +12,7 @@ const R := 13.5
 const INK := Trim.NIGHT
 const BOSSES := [7,8,9,10,16,17,22,23]   # the icon of each boss
 const WORLDS := [0,12,18]                # and the first of the four icons of each dimension
+const DENS := [11,24,25,26,27,28,29]     # and the icon of each secret room
 var health: Health
 var current := 1
 var cleared := 0
@@ -103,7 +104,7 @@ func link(a: Vector2, b: Vector2, walked: bool) -> void:
 # Which shape stands for a room today.
 func emblem(room: int) -> int:
 	if room == Health.SECRET:
-		return 11
+		return DENS[health.looks.get(room,0)]
 	if room == Health.ECLIPSE:
 		return BOSSES[health.looks.get(room,0)]
 	return WORLDS[health.world]+Health.ARENAS.find(room) if health.world and room in Health.ARENAS else room-1
@@ -267,4 +268,35 @@ func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
 			for side in [-1.,1.]:
 				draw_line(Vector2(side*1.4,-1.4),Vector2(side*4.8,-3.2),tint,2.1,true)
 			draw_colored_polygon(PackedVector2Array([Vector2(-1.4,-1.),Vector2(1.4,-1.),Vector2(2.4,4.),Vector2(0,5.4)]),tint)
+		24:
+			# The club: a ball of mirrors.
+			draw_line(Vector2(0,-13),Vector2(0,-8),tint,2.4,true)
+			draw_circle(Vector2(0,1.6),9.8,tint,true,-1.,true)
+			for y in [-3.4,1.6,6.6]:
+				draw_line(Vector2(-9.4,y),Vector2(9.4,y),hole,1.5)
+			for x in [-4.6,0.,4.6]:
+				draw_line(Vector2(x*.7,-8.),Vector2(x,1.6),hole,1.5)
+				draw_line(Vector2(x,1.6),Vector2(x*.7,11.),hole,1.5)
+		25:
+			# The one with the teeth: a seven.
+			draw_polyline(PackedVector2Array([Vector2(-7.4,-9.4),Vector2(8,-9.4),Vector2(1.4,1.),Vector2(-1.8,11.6)]),tint,5.2,true)
+		26:
+			# The observatory: a star with a tail.
+			draw_colored_polygon(Trim.ring_points(Vector2(3.4,-3.4),5,8.8,3.9),tint)
+			for k in 3:
+				draw_line(Vector2(-3.2+3.*k,3.4+1.6*k-1.2),Vector2(-10.6+4.4*k,9.6+1.4*k),tint,2.4,true)
+		27:
+			# The hoard: an eye with a slit.
+			draw_colored_polygon(PackedVector2Array([Vector2(-12,0),Vector2(-6,-6.6),Vector2(0,-8.6),Vector2(6,-6.6),Vector2(12,0),Vector2(6,6.6),Vector2(0,8.6),Vector2(-6,6.6)]),tint)
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-7.),Vector2(2.6,0),Vector2(0,7.),Vector2(-2.6,0)]),hole)
+		28:
+			# The spring: a drop.
+			draw_circle(Vector2(0,3.6),7.8,tint,true,-1.,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(-7.,.6),Vector2(0,-13),Vector2(7.,.6)]),tint)
+			draw_arc(Vector2(0,3.4),4.4,.5,1.9,10,hole,2.2,true)
+		29:
+			# The mirrors: something, and the same thing once more.
+			for side in [-1.,1.]:
+				draw_colored_polygon(PackedVector2Array([Vector2(side*2.2,-9.6),Vector2(side*10.8,8.6),Vector2(side*2.2,8.6)]),tint)
+			draw_line(Vector2(0,-12.6),Vector2(0,12.4),tint,1.7,true)
 	draw_set_transform(Vector2.ZERO)

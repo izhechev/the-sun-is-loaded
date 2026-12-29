@@ -157,12 +157,12 @@ function fail(why) {
   show("closed", "The sun won’t load", "Something went wrong: " + (why && why.message || why), [["go", "Try again", () => location.reload()], ["look", "Back to the website", "../"]]);
 }
 
-const plan = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":26775416,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const plan = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":29748620,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 // The engine is packed for the trip, about a quarter of its size, and unpacked here.
 // The game itself is in index.pck. The models for the first two days are in home.pck, and every other dimension has a file of its own, which comes
 // while you play. They travel in pieces of 40 MiB (home-aa, home-ab and so on), because GitHub takes no file above 100, and are put together here.
 // Release/build.sh writes down how big each of them is and which version: { name: [bytes, version] }
-const packs = { "index": [26775416, "4f8f889a"], "home": [109936972, "706e1a31"], "fair": [44706316, "5b2ab1c5"], "lower": [46722388, "e7fb979f"] };
+const packs = { "index": [29748620, "a2a0501a"], "home": [120164304, "7695221c"], "fair": [44706316, "5b2ab1c5"], "lower": [46722388, "e7fb979f"] };
 const PIECE = 40 * 1024 * 1024, later = Object.keys(packs).filter((name) => name !== "index" && name !== "home");
 const pieces = (name) => Array.from({ length: Math.ceil(packs[name][0] / PIECE) }, (_, i) => `${name}-a${String.fromCharCode(97 + i)}?${packs[name][1]}`);
 plan.fileSizes["home.pck"] = packs.home[0];

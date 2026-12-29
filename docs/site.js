@@ -196,6 +196,8 @@ function deal(text) {
   const traps = shuffle([...later, 4]).slice(0, 2);
   // The secret room is behind one of the four, where the map has room for it.
   const hidden = pick(order.filter(room => Object.values(doors).filter(host => host === room).length < 2));
+  // Which of the seven it is comes from dice of its own.
+  looks[9] = dice(text, 2000).shuffle([...Array(7).keys()])[0];
   return { order, doors, looks, fights, prize, pill, gifts, traps, hidden, corn: shuffle(order).slice(0, 1) };
 }
 
@@ -204,7 +206,9 @@ const PLACES = {
   2: ['Moon Court', '5ab8ff'], 12: ['Blood Moon', 'ff3222'], 22: ['Blossom Court', 'ff9cc4'],
   5: ['Ember Forge', 'ff7424'], 15: ['Ghost Forge', '3c9cff'], 25: ['Poison Forge', '8cf01c'],
   7: ['Sunken Temple', '36e4e0'], 17: ['Black Abyss', '5a5cff'], 27: ['Kelp Forest', 'e0b428'],
-  8: ['Eclipse Hall', 'ff2038'], 18: ['Daybreak Roof', 'ff7a3c'], 28: ['Midwinter Square', '6ea2ff'], 38: ['The Thirsty Well', '2ed8b0'] };
+  8: ['Eclipse Hall', 'ff2038'], 18: ['Daybreak Roof', 'ff7a3c'], 28: ['Midwinter Square', '6ea2ff'], 38: ['The Thirsty Well', '2ed8b0'],
+  9: ['Popcorn Palace', 'e6ecff'], 19: ['After Hours', 'ff3ab4'], 29: ['Lucky Seven', 'ff4a4a'], 39: ['The Observatory', '5a7aff'],
+  49: ['The Hoard', 'ffae1a'], 59: ['The Spring', '2ee8d8'], 69: ['Mirror Cabinet', 'a07aff'] };
 const HALLS = { 8: 'eclipse-hall', 18: 'daybreak-roof', 28: 'midwinter-square', 38: 'thirsty-well' };
 const form = document.querySelector('.seed');
 const field = form.querySelector('input');
