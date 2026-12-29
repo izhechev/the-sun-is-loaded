@@ -256,6 +256,7 @@ p { text-wrap: pretty; }
 #thorn-vault { --tint: #4a1070; --hue: #ee8bff; }
 #moon-court { --tint: #2d2a8c; --hue: #8accff; }
 #green-room { --tint: #14523a; --hue: #9be84a; }
+#closing-time { --tint: #6a1626; --hue: #ff9a7a; }
 #ember-forge { --tint: #6a1c3c; --hue: #ff9450; }
 #sunken-temple { --tint: #0b4c7c; --hue: #6ff2ee; }
 #eclipse-hall { --tint: #2a2140; --hue: #ff5668; }

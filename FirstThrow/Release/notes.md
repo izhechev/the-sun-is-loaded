@@ -4,7 +4,9 @@ Three dimensions, eight bosses, 32 monsters, 28 items, 12 pills and six characte
 
 **New: seven secret rooms** instead of one: a club, a slot machine that bites, an observatory, a sleeping dragon, a spring and a cabinet of mirrors.
 
-**New: achievements.** There are 46, they count in all your runs together, and none of them is easy.
+**New: the shopkeeper has bad days.** Then the shop is a boss fight with his prices, his till and his cigar. Afterwards you get a treasure and everything costs half.
+
+**New: achievements.** There are 47, they count in all your runs together, and none of them is easy.
 
 **Harder.** Monsters have a lot more health and get stronger every day, they attack sooner, treasures cost more, and hearts are rare. You see your damage next to your coins, on every hit, and how much health everybody has left.
 

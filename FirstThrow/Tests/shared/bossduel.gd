@@ -34,6 +34,10 @@ func expected() -> int:
 func kinds() -> Dictionary:
 	return {}
 
+# The room they wait in.
+func room() -> int:
+	return Health.ECLIPSE
+
 func all_duels() -> void:
 	pass
 
@@ -179,7 +183,8 @@ func start(kind: int) -> void:
 	h = game.health
 	h.day = kinds()[kind].day
 	h.world = kinds()[kind].world
-	h.looks[8] = Health.BOSSES.find(kind)
+	h.looks[8] = maxi(0,Health.BOSSES.find(kind))
+	h.looks[Health.SHOP] = int(kind == Health.PENKO)
 
 func shoot(at: Vector3) -> void:
 	var event := InputEventMouseButton.new()
@@ -195,8 +200,8 @@ func bottom(kind: int, share_left := 1.) -> void:
 		h._rooms[i].fill(0)
 	h.fill()
 	h.traps = []
-	h._rooms[7] = [maxi(1,int(h._rooms[7][0]*share_left+.001))]
-	h._arrive(8,false)
+	h._rooms[room()-1] = [maxi(1,int(h._rooms[room()-1][0]*share_left+.001))]
+	h._arrive(room(),false)
 	l = game.chief()
 	l.pause = 99.
 	game.advance(3.4)
@@ -221,7 +226,7 @@ func arrival() -> void:
 		for i in 7:
 			h._rooms[i].fill(0)
 		h.fill()
-		h._arrive(8,false)
+		h._arrive(room(),false)
 		game.advance(.1)
 		l = game.chief()
 		check(h.jelly == l.most and l.most == Health.full(kind,1,h.day) and l.most > 30 and l.TITLE == kinds()[kind].title and game.bar.title == l.TITLE and game.lair(kind).visible,"%s is there, in a place of its own" % kinds()[kind].title)
@@ -301,7 +306,7 @@ func saving() -> void:
 		game.set_physics_process(false)
 		h = game.health
 		game.checkpoint.path = slot.path
-		check(game.checkpoint.resume(game) and h.level == 8 and h.jelly == left and h.day == day and h.world == kinds()[kind].world and game.lair(kind).visible,"Resume in the same place with the same health")
+		check(game.checkpoint.resume(game) and h.level == room() and h.jelly == left and h.day == day and h.world == kinds()[kind].world and game.lair(kind).visible,"Resume in the same place with the same health")
 		l = game.chief()
 		check(l.TITLE == kinds()[kind].title and l.alive and l.stage == 1 and l.daylight() > .15,"And it has lost what it had lost")
 		DirAccess.remove_absolute(slot.path)

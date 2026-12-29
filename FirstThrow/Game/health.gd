@@ -16,6 +16,7 @@ const TOUCH := 10           # what your weapon costs whoever it touches, before 
 const EDGE := 3             # and so much more for each treasure that does
 const TOUGH := [80,70,50,40]   # how much health each monster has when there are one, two, three or four of them
 const BOSS_MAX := 600
+const KEEPER_MAX := 340    # the shopkeeper is only a man
 const GROW := 1.38          # everybody has so much more of it on every later day, because you get stronger too
 const GROW_BOSS := 1.30
 const LATER := 1.15         # and after the eighth so much
@@ -31,7 +32,7 @@ const Pills := preload("res://pills.gd")
 # Who you can meet, and every fight there is. Between one and four monsters stand in a room (SEATS in first_throw.gd).
 enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, KUKURIGU, BABUGER, LAMYA, SNAIL, HARE, KETTLE, ANGLER,
 	GUMMY, FLOSS, NUTCRACKER, JACK, PONY, BALLOON, PLUSH, HAT, MIRROR, DISCO, BIG_TOP, PUPPETEER,
-	SHROOM, MOLE, MANDRAKE, KARAKONDZHUL, TALASAM, OWL, HEDGEHOG, MARTENITSA, SMOK, GEODE, TORBALAN, BABA_MARTA }
+	SHROOM, MOLE, MANDRAKE, KARAKONDZHUL, TALASAM, OWL, HEDGEHOG, MARTENITSA, SMOK, GEODE, TORBALAN, BABA_MARTA, PENKO }
 const POOL := [
 	[JELLY],[MOTH],[CRAB],[SQUID],                                                                  # 0
 	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID],    # 4
@@ -82,6 +83,7 @@ const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed
 const DENS := 7                      # so many secret rooms there are (cinema.gd and dens/)
 const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:8,SECRET:DENS,SHOP:2}   # in how many ways each of them can look, and how many places there are for the boss and for the secret
 const BOSSES := [UMBRA,KUKURIGU,BABUGER,LAMYA,BIG_TOP,PUPPETEER,TORBALAN,BABA_MARTA]     # who waits there. They take turns, day by day
+const CHIEFS := BOSSES+[PENKO]        # everybody who fights alone and has a long bar. Bai Penko does it in his shop, on a bad day
 const RIGGED := 2                    # so many rooms of a floor hold a trap. Never the first one, the chest, the shop or the boss
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
 # the toad sits by the pond in the glasshouse, bats hang around the moon, cinders fall out of the furnace, and the crab, the squid and the
@@ -258,10 +260,10 @@ func _init() -> void:
 
 # How much health somebody has. The more of them, the smaller they are.
 static func full(who: int, many := 1, morning := 1) -> int:
-	var chief := who in BOSSES
+	var chief := who in CHIEFS
 	if small:
-		return (30+10*(morning-1) if chief else [5,5,3,2][many-1]+morning-1)
-	return roundi((BOSS_MAX if chief else TOUGH[many-1])*pow(GROW_BOSS if chief else GROW,mini(morning-1,7))*pow(LATER,maxi(0,morning-8)))
+		return ((20 if who == PENKO else 30)+10*(morning-1) if chief else [5,5,3,2][many-1]+morning-1)
+	return roundi((KEEPER_MAX if who == PENKO else BOSS_MAX if chief else TOUGH[many-1])*pow(GROW_BOSS if chief else GROW,mini(morning-1,7))*pow(LATER,maxi(0,morning-8)))
 
 # How fast the time between two attacks runs, and how fast an attack does. Day by day they lose their patience.
 func haste() -> float:
@@ -285,6 +287,8 @@ func finds_pill() -> bool:
 func cast_in(room: int) -> Array:
 	if room == ECLIPSE:
 		return [BOSSES[looks.get(ECLIPSE,0)]]
+	if room == SHOP and looks.get(SHOP,0) == 1:
+		return [PENKO]
 	var place := ARENAS.find(room)
 	return [] if place < 0 else POOL[fights[place]]
 
@@ -360,7 +364,7 @@ static func lay_out(text: String, morning: int, before := {}) -> Dictionary:
 		plan = one_floor(dice,morning)
 		plan.looks[ECLIPSE] = boss_of(text,morning)
 		plan.looks[SECRET] = den_of(text,morning)
-		plan.looks[SHOP] = 0
+		plan.looks[SHOP] = mood_of(text,morning)
 		if unlike(plan,before):
 			break
 	return plan
@@ -373,6 +377,22 @@ static func boss_of(text: String, morning: int) -> int:
 # The secrets come in an order of their own, and none of them twice before you could have seen all seven.
 static func den_of(text: String, morning: int) -> int:
 	return Seed.shuffle(Seed.dice(text,2000),range(DENS))[(morning-1)%DENS]
+
+# In most dimensions the shopkeeper has one bad day, but never your first.
+static func mood_of(text: String, morning: int) -> int:
+	var turn := (morning-1)/SPAN
+	var dice := Seed.dice(text,6000+turn)
+	var bad := dice.randf() < .75
+	var day_ := dice.randi_range(1,SPAN) if turn > 0 else SPAN
+	return int(bad and morning == turn*SPAN+day_)
+
+# After a bad day he is sorry, and everything costs half.
+func sorry() -> bool:
+	return looks.get(SHOP,0) == 1
+
+# And this is on the house.
+func amends() -> int:
+	return Seed.shuffle(Seed.dice(seed_text,6500+day),Items.TREASURES.filter(func(item: int) -> bool: return item not in gifts))[0]
 
 # The website draws the map of any seed with a copy of this in docs/site.js. Change both together.
 static func one_floor(dice: RandomNumberGenerator, morning := 1) -> Dictionary:
@@ -559,8 +579,9 @@ func wound(hearts: int, seat := 0) -> void:
 	wounded.emit(seat,hearts)
 	if foes[seat] == 0:
 		tale.beaten += 1
-		tale.bosses += int(level == ECLIPSE)
-		xp += KILL_XP*(5 if level == ECLIPSE else 1)
+		var chief: bool = level in [ECLIPSE,SHOP]
+		tale.bosses += int(chief)
+		xp += KILL_XP*(5 if chief else 1)
 		bitten += count(Items.FANG)
 		while bitten >= BITE and player < most():
 			bitten -= BITE
@@ -648,7 +669,7 @@ func collect(heart: bool) -> bool:
 
 func _after_hit() -> void:
 	if depleted():
-		_empty_left = BOSS_SECONDS if level == ECLIPSE and player > 0 else EMPTY_SECONDS
+		_empty_left = BOSS_SECONDS if level in [ECLIPSE,SHOP] and player > 0 else EMPTY_SECONDS
 		_waiting_for_catch = true
 	changed.emit()
 
@@ -718,7 +739,7 @@ func new_morning() -> void:
 
 func map_flags() -> int:
 	var flags := claimed
-	for i in [0,1,FORGE-1,TEMPLE-1,ECLIPSE-1]:
+	for i in [0,1,FORGE-1,TEMPLE-1,ECLIPSE-1]+([SHOP-1] if sorry() else []):
 		if empty(foes if level == i+1 else _rooms[i]):
 			flags |= 1<<i
 	return flags

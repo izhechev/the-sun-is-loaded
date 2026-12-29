@@ -75,7 +75,7 @@ func catalogue() -> void:
 		whole = whole and card.view.get_size() == Vector2(576,672) and card.ink is Color and card.glow is Color
 		for key in ["ambient","light","haze","fog","exposure","contrast","colour"]:
 			whole = whole and card.air.has(key)
-	var all := 19+Health.DENS+10*(Health.WORLDS.size()-1)
+	var all := 20+Health.DENS+10*(Health.WORLDS.size()-1)
 	check(whole and Places.ALL.size() == all and names.size() == all and pictures.size() == all,"%d places, each with its own name, air and picture" % all)
 	check(Health.LOOKS[Health.ECLIPSE] == Health.BOSSES.size() and range(Health.BOSSES.size()).all(func(i): return Places.ALL.has(8+10*i)),"A place for each boss")
 	check(range(1,Health.WORLDS.size()).all(func(world): return Health.ARENAS.all(func(room): return Places.ALL.has(100*world+room) and Places.ALL.has(100*world+room+10))),"Eight places in every other dimension")

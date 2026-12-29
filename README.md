@@ -6,7 +6,7 @@ A first-person roguelike where the morning keeps starting over and the rooms com
 
 ## Play
 
-**[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 130 MB. The other dimensions follow while you play.
+**[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 160 MB. The other dimensions follow while you play.
 
 **[Download it](https://github.com/izhechev/the-sun-is-loaded/releases/latest)** as an app for Mac, Windows or Linux. It is a single file and also works without a connection. The first time you open it, your computer stops it, and the download page says how to go on.
 
@@ -29,7 +29,7 @@ The game includes visual distortion and drug references.
 
 ![Six toys on a stage: a sun, a moon in a blue dress, a shaggy kuker with horns, a girl with popcorn for hair, a boombox with a gold chain and a cat in a woolly hat](FirstThrow/pictures/characters.jpg)
 
-You begin as Sunny. Everybody else is a dark shape on the shelf, and it takes a lot until they step into the light: beat 25 bosses, find 30 secret rooms, or beat Babuger 50 times. Then you can throw a moon that sweeps across the whole room, a bell that rings and echoes, a box of popcorn, notes that hit harder on the beat, or a yo-yo that grinds as long as you hold it. There are [46 achievements](FirstThrow/README.md#achievements), and none of them is easy.
+You begin as Sunny. Everybody else is a dark shape on the shelf, and it takes a lot until they step into the light: beat 25 bosses, find 30 secret rooms, or beat Babuger 50 times. Then you can throw a moon that sweeps across the whole room, a bell that rings and echoes, a box of popcorn, notes that hit harder on the beat, or a yo-yo that grinds as long as you hold it. There are [47 achievements](FirstThrow/README.md#achievements), and none of them is easy.
 
 ## The monsters
 
@@ -49,7 +49,7 @@ The four rooms you fight in have three looks each. The Glasshouse can also be a 
 | :---: | :---: |
 | **Moon Court**<br>A lake at night, with bats and a hare from the moon | **Sun Vault**<br>A free chest with loot and a treasure |
 | ![A glowing heart held by thorns](FirstThrow/pictures/thorn-vault.jpg) | ![A shopkeeper in a green beanie behind his counter](FirstThrow/pictures/green-room.jpg) |
-| **Thorn Vault**<br>Costs one heart to enter, pays five coins | **The Green Room**<br>A shop for hearts, treasures and stranger things |
+| **Thorn Vault**<br>Costs one heart to enter, pays five coins | **The Green Room**<br>A shop for hearts, treasures and stranger things. On a bad day its owner is a boss |
 | ![Three cinders with burning hair in front of a furnace](FirstThrow/pictures/ember-forge.jpg) | ![A red crab, a purple squid and a yellow puffer fish in a sunken temple](FirstThrow/pictures/sunken-temple.jpg) |
 | **Ember Forge**<br>Cinders, kettles, fire moths and molten jellies | **Sunken Temple**<br>Home of the crab, the squid, the puffer and the anglerfish |
 

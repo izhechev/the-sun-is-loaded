@@ -159,13 +159,13 @@ function fail(why) {
 
 const plan = $GODOT_CONFIG;
 // The engine is packed for the trip, about a quarter of its size, and unpacked here.
-// The game itself is in index.pck. The models for the first two days are in home.pck, and every other dimension has a file of its own, which comes
-// while you play. They travel in pieces of 40 MiB (home-aa, home-ab and so on), because GitHub takes no file above 100, and are put together here.
+// The game itself is in index.pck. The models and sounds for the first two days are in three packs, and every other dimension has a file of its own,
+// which comes while you play. They travel in pieces of 40 MiB (home-aa, home-ab and so on), because GitHub takes no file above 100, and are put together here.
 // Release/build.sh writes down how big each of them is and which version: { name: [bytes, version] }
 const packs = /*PACKS*/{};
-const PIECE = 40 * 1024 * 1024, later = Object.keys(packs).filter((name) => name !== "index" && name !== "home");
+const PIECE = 40 * 1024 * 1024, first = ["home", "cast", "sounds"], later = Object.keys(packs).filter((name) => name !== "index" && !first.includes(name));
 const pieces = (name) => Array.from({ length: Math.ceil(packs[name][0] / PIECE) }, (_, i) => `${name}-a${String.fromCharCode(97 + i)}?${packs[name][1]}`);
-plan.fileSizes["home.pck"] = packs.home[0];
+for (const name of first) plan.fileSizes[`${name}.pck`] = packs[name][0];
 const fetchPlain = window.fetch.bind(window);
 // Brings files one after another. When the line drops, it goes on where it stopped. Whatever comes while you play never gives up.
 async function* bring(names, patient) {
@@ -206,7 +206,7 @@ function stream(names) {
 window.fetch = async (what, how) => {
   const name = String(what);
   if (name.endsWith("index.pck")) return new Response(stream([`index.pck?${packs.index[1]}`]));
-  if (name.endsWith("home.pck")) return new Response(stream(pieces("home")));
+  for (const one of first) if (name.endsWith(`${one}.pck`)) return new Response(stream(pieces(one)));
   if (name.endsWith("index.wasm")) return new Response(stream(["engine.bin"]).pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } });
   return fetchPlain(what, how);
 };
@@ -317,7 +317,7 @@ if (!matchMedia("(any-pointer: fine)").matches || /iPhone|iPod|Android.+Mobile/.
   show("closed", "The sun won’t load", "This browser is missing something the game needs. " + (lacks.join(" ") || "Try a newer version."), away);
 } else {
   fill(0);
-  Promise.all([engine.init("index"), engine.preloadFile("index.pck", "index.pck"), engine.preloadFile("home.pck", "/home.pck")])
+  Promise.all([engine.init("index"), engine.preloadFile("index.pck", "index.pck"), ...first.map((name) => engine.preloadFile(`${name}.pck`, `/${name}.pck`))])
     .then(() => engine.start({ args: ["--main-pack", "index.pck", ...plan.args, ...day] })).then(() => {
     fill(1);
     show("ready", "The Sun Is Loaded", "Press Esc to pause.", [["go", "Play", play]], "The game includes visual distortion and drug references.");

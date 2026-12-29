@@ -19,6 +19,7 @@ const ALL := {
 	"puppeteer": {"name":"No strings attached","does":"Beat the Puppeteer 50 times","icon":"boss","counts":"puppeteer","of":50},
 	"torbalan": {"name":"Not under my bed","does":"Beat Torbalan 50 times","icon":"boss","counts":"torbalan","of":50},
 	"marta": {"name":"Happy spring","does":"Beat Baba Marta 50 times","icon":"boss","counts":"marta","of":50},
+	"penko": {"name":"The customer is king","does":"Beat Bai Penko 25 times","icon":"coin","counts":"penko","of":25},
 	"everyone": {"name":"Nobody left to beat","does":"Beat 500 bosses","icon":"boss","counts":"bosses","of":500},
 	"arm": {"name":"Good arm","does":"Beat 1,000 monsters","icon":"sun","counts":"beaten","of":1000},
 	"strong_arm": {"name":"Strong arm","does":"Beat 10,000 monsters","icon":"sun","counts":"beaten","of":10000},
@@ -54,7 +55,7 @@ const ALL := {
 	"wrong": {"name":"Wrong one","does":"Have 50 bad trips","icon":"pill","counts":"bad","of":50,"secret":true},
 	"flow": {"name":"In the flow","does":"Hit 32 beats in a row as MC Echo","icon":"star","secret":true},
 }
-const BOSSES := ["umbra","kukurigu","babuger","lamya","big_top","puppeteer","torbalan","marta"]   # in the order of BOSSES in health.gd
+const BOSSES := ["umbra","kukurigu","babuger","lamya","big_top","puppeteer","torbalan","marta","penko"]   # in the order of CHIEFS in health.gd
 const LISTS := ["kinds","cast"]      # of these every one counts once
 var path := PATH
 var asleep := true          # in a practice run and in the tests nobody keeps count

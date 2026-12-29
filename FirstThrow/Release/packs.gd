@@ -1,19 +1,20 @@
 extends SceneTree
-# Packs the models for the browser version: home.pck has everything the first two days need, and every other dimension has a file of its own.
-# The rest of the game (scripts, sounds, lettering, small pictures) is what the preset "Browser" exports. So a new version only brings a few
-# megabytes, and the other dimensions arrive while you play.
+# Packs the models and the sounds for the browser version. The first two days need three files: home.pck, cast.pck with everybody and everything that has
+# come along since, and sounds.pck. Every other dimension has a file of its own, which arrives while you play.
+# The rest of the game (scripts, lettering, small pictures) is what the preset "Browser" exports. So a new version only brings a few megabytes,
+# and the repository only grows by the packs that have changed.
 #   godot --headless --path Game --script Release/packs.gd -- <folder>
-const HOME := ["art","art/hides","art/heroes","art/dens"]     # only the models in the first one
+const FOLDERS := {"home":["art","art/hides"],"cast":["art/heroes","art/dens"],"sounds":["art/foley"]}     # only the models in the first one
 const Packs := preload("res://packs.gd")
 
 func _initialize() -> void:
 	var folder: String = OS.get_cmdline_user_args()[0]
-	for file: String in Packs.FILES:
+	for file: String in Packs.FIRST+Packs.FILES.slice(1):
 		var packer := PCKPacker.new()
 		var path := folder.path_join(file+".pck")
 		assert(packer.pck_start(path) == OK)
 		var count := 0
-		for place: String in (HOME if file == "home" else ["art/"+file]):
+		for place: String in FOLDERS.get(file,["art/"+file]):
 			var names := Array(DirAccess.get_files_at("res://"+place))
 			names.sort()
 			for name: String in names:

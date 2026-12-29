@@ -6,7 +6,7 @@ var words := Label.new()
 
 func _ready() -> void:
 	if not Packs.here(0):
-		push_error("home.pck is missing")
+		push_error("The first packs are missing")
 	var world := 0
 	if Packs.wished_day():
 		world = load("res://health.gd").world_of(Packs.wished_day())

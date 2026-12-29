@@ -50,6 +50,8 @@ const SOUNDS := {
 	"honour":[-14.1,0.,1], "unlock":[-6.9,0.,1],
 	"room_19":[-13.3,0.,1], "room_29":[-16.9,0.,1], "room_39":[-16.4,0.,1], "room_49":[-12.0,0.,1], "room_59":[-16.8,0.,1], "room_69":[-17.4,0.,1],
 	"slot_pull":[-8.7,.2,1], "slot_tick":[-13.9,.6,1], "slot_stop":[-9.7,.3,1], "slot_miss":[-17.3,.2,1], "slot_win":[-10.7,.2,1], "slot_bite":[-2.7,.3,1], "slot_broke":[-10.8,.2,1],
+	"penko_wake":[-7.1,0.,1], "penko_roar":[-5.6,0.,1], "penko_grunt":[-6.1,.6,1], "penko_ow":[-4.2,.5,1], "penko_choke":[-9.0,.2,1], "penko_tear":[-15.1,.4,1], "penko_roll":[-9.9,.4,1], "penko_sale":[-11.9,0.,1], "penko_swap":[-7.0,.2,1],
+	"penko_crash":[-3.4,.3,1], "penko_crank":[-9.2,.2,1], "penko_drawer":[-5.1,.2,1], "penko_throw":[-13.1,.6,1], "penko_whizz":[-14.7,.8,1], "penko_inhale":[-15.8,0.,1], "penko_blow":[-11.9,.2,1], "penko_fan":[-14.4,0.,1], "penko_cough":[-5.1,.4,1], "room_16":[-9.8,0.,1],
 	"stars_go":[-13.0,.2,1], "mirror_take":[-11.4,.2,1], "spring_drink":[-9.6,.2,1], "dragon_wake":[-6.4,.2,1], "dragon_snore":[-14.7,.3,1], "dragon_fire":[-6.2,.2,1], "step_coins":[-14.7,.7,4],
 	"rave":[-16.7,0.,1], "zap":[-5.5,.6,1],
 	"choose":[-9.9,.4,1], "begin":[-8.3,0.,1],
@@ -168,7 +170,7 @@ func arrive(place: int, known: bool, fresh: bool) -> void:
 	play("gate")
 	if not known:
 		# Every boss lives in a place of his own, and so does every secret.
-		if place%10 in [8,9]:
+		if players.has("room_%d" % place):
 			play("room_%d" % place,1.,.26)
 		else:
 			play("room_%d" % (place-place%100+place%10),[1.,.749,1.122][place%100/10%3],.26)

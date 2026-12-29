@@ -295,7 +295,7 @@ func toughen(d: Dictionary) -> Dictionary:
 		if not d.rooms[i] is Array or d.rooms[i].size() != cast.size():
 			continue
 		for k in cast.size():
-			var chief: bool = cast[k] in Health.BOSSES
+			var chief: bool = cast[k] in Health.CHIEFS
 			var before: int = 30+10*(int(d.day)-1) if chief else [5,5,3,2][cast.size()-1]+int(d.day)-1
 			if number(d.rooms[i][k],0,before):
 				fresh.rooms[i][k] = ceili(Health.full(cast[k],cast.size(),int(d.day))*d.rooms[i][k]/float(before))

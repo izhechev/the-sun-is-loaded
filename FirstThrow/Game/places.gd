@@ -26,6 +26,8 @@ const ALL := {
 		"air":{"ambient":"c0a4ff","light":.55,"haze":"2a1048","fog":.003,"exposure":.80,"contrast":1.04,"colour":1.16}},
 	6: {"name":"The Green Room","ink":Color("bdf36c"),"glow":Color("a4ec3a"),"view":preload("res://art/views/6.webp"),
 		"air":{"ambient":"f0fff0","light":.62,"haze":"2f5a40","fog":.0,"exposure":.70,"contrast":1.04,"colour":1.20}},
+	16: {"name":"Closing Time","ink":Color("ff9a7a"),"glow":Color("ff4a3a"),"view":preload("res://art/views/16.webp"),
+		"air":{"ambient":"ff9a9a","light":.44,"haze":"4a1420","fog":.004,"exposure":.80,"contrast":1.06,"colour":1.16}},
 	7: {"name":"Sunken Temple","ink":Color("6ff2ee"),"glow":Color("36e4e0"),"view":preload("res://art/views/7.webp"),
 		"air":{"ambient":"c4ecff","light":.58,"haze":"1c78b0","fog":.012,"exposure":.64,"contrast":1.04,"colour":1.24}},
 	17: {"name":"Black Abyss","ink":Color("8fa4ff"),"glow":Color("5a5cff"),"view":preload("res://art/views/17.webp"),
@@ -96,7 +98,7 @@ const ALL := {
 		"air":{"ambient":"c0b0ff","light":.54,"haze":"241460","fog":.002,"exposure":.78,"contrast":1.05,"colour":1.18}},
 }
 # What stands on the sign over the portal of a room that isn't there for a fight.
-const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",8:"Boss",18:"Boss",28:"Boss",38:"Boss",48:"Boss",58:"Boss",68:"Boss",78:"Boss",9:"Secret",19:"Secret",29:"Secret",39:"Secret",49:"Secret",59:"Secret",69:"Secret"}
+const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",16:"Shop?!",8:"Boss",18:"Boss",28:"Boss",38:"Boss",48:"Boss",58:"Boss",68:"Boss",78:"Boss",9:"Secret",19:"Secret",29:"Secret",39:"Secret",49:"Secret",59:"Secret",69:"Secret"}
 
 static func sign_of(place: int) -> String:
 	return SIGNS.get(place,ALL[place].name)

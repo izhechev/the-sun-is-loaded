@@ -463,17 +463,14 @@ def storeroom():
         s += bun('Wood', .95, .85, .95, '#c87a3a', .2, 5).move(side*4.55, .42, 3.4)+bun('Wood', 1.0, .16, 1.0, '#f0a85a', .5, 4).move(side*4.55, .80, 3.4)
         for i in range(9):
             s += ball('Gloss', .19, .18, .19, (('#ff4a3a', '#ff8a2a'), ('#8ad83a', '#4ab83a'))[side > 0][i % 2], 10, 7).move(side*4.55+.27*((i % 3)-1), .98+.10*(i == 4), 3.4+.27*(i//3-1))
-    # A rail over the lanes, for the signs.
-    s += sausage('Gilt', [(-X, 5.35, 2.4), (X, 5.35, 2.4)], .075, GOLD, 10)
     for x, z in ((-2.8, 1.0), (2.8, 1.0), (-2.6, 6.6), (2.6, 6.6)):
         s += g.lamp().size(1.25).move(x, 3.7, z)
     r.put(s)
+    # The three prices stand on the floor, one in front of each lane. They come up out of it when he has a sale.
     for i, (text, board, ink) in enumerate((('20%', '#fff2d8', '#8a2a4a'), ('50%', '#ffd23e', '#a01a3a'), ('70%', '#ff3a4a', '#fff6dc'))):
-        o = bun('Gloss', 1.18, .78, .16, board, .35, 7).move(0, -.52, 0)+write(text, .44, .048, 'Gloss', ink, .10, 1.55).move(0, -.52, 0)
-        o += write(text, .44, .048, 'Gloss', ink, .10, 1.55).turn(y=pi).move(0, -.52, 0)
-        for x in (-.42, .42):
-            o += sausage('Gilt', [(x, -.14, 0), (x, 3.2, 0)], .020, GOLD, 5)+ball('Gilt', .05, .05, .05, GOLD, 8, 6).move(x, -.13, 0)
-        r.put(o, r.node('Sign%d' % i, (-1.05+1.05*i, 5.35, 2.4)))
+        o = bun('Gloss', 1.02, .70, .17, board, .40, 7).move(0, 1.02, 0)+write(text, .40, .046, 'Gloss', ink, .105, 1.50).move(0, 1.02, 0)
+        o += sausage('Gilt', [(0, .06, 0), (0, .72, 0)], .055, GOLD, 9)+bun('Gilt', .56, .10, .44, GOLD, .7, 5).move(0, .05, 0)
+        r.put(o, r.node('Sign%d' % i, (-1.05+1.05*i, 0, 1.35)))
     # Two fans in the walls. Whatever he breathes out, they take it away.
     for side, name in ((-1, 'FanL'), (1, 'FanR')):
         f = ring('Gilt', .98, .13, GOLD, 40, 10).turn(x=pi/2)+lathe('Gloss', [(0, -.10), (.95, -.10)], '#12203a', 36, cap=False).turn(x=pi/2)

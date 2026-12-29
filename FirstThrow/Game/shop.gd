@@ -19,6 +19,7 @@ const PILLS := 3
 const ROWS := FIRST_PILL+1+PILLS
 const HIGH := 532.
 const TRAY := Vector3(-.28,1.47,1.70)
+const CRATE := Vector3(-.36,1.30,1.75)    # and in his storeroom he holds it out to you
 var menu := Control.new()
 var selection := 0
 var note := ""
@@ -34,10 +35,16 @@ var face := preload("res://evil_face.gd").new()
 var mood := preload("res://menace.gd").new(2)
 var sky := Sky.new()
 var smoke: Array[MeshInstance3D] = []
+var away := false
 var age := 0.
 
-func enter(open: bool, h: Health) -> void:
+# `out` is when he sits in his storeroom and sells from there (dens/storeroom.gd): then only what he sells is in here.
+func enter(open: bool, h: Health, out := false) -> void:
 	health = h
+	away = out
+	for part in get_children():
+		if part not in wares.values() and part is Node3D:
+			part.visible = not out
 	today = h.pills_today()
 	visible = open
 	menu.visible = open
@@ -82,7 +89,7 @@ func price_of(i: int) -> int:
 	elif i >= FIRST_PILL:
 		price = PRICE_MYSTERY if i == FIRST_PILL else PRICE_PILL
 	price += health.sold.count(i)*(1 if i < BASICS.size() or i >= FIRST_PILL else 5)
-	return ceili(price*.5) if health.mod("half",0.) else price
+	return ceili(price*.5) if health.mod("half",0.) or health.sorry() else price
 
 func handle(key: Key, h: Health) -> bool:
 	if not visible or h.level != Health.SHOP:
@@ -125,10 +132,14 @@ func present() -> void:
 	if not wares.has(key):
 		var ware := Goods.make(kind,pill)
 		add_child(ware)
-		ware.position = TRAY
+		ware.position = tray()
 		ware.scale = Vector3.ONE*.92
 		wares[key] = ware
+	wares[key].position = tray()
 	wares[key].show()
+
+func tray() -> Vector3:
+	return CRATE if away else TRAY
 
 func draw_menu() -> void:
 	if not health:
@@ -136,7 +147,7 @@ func draw_menu() -> void:
 	const WIDE := 306.
 	var coins := health.coins
 	Trim.panel(menu,Rect2(0,0,WIDE,HIGH),24,Color("9be84a"),Color("14523af7"))
-	Trim.say(menu,Trim.TITLE,Vector2(22,44),"The Green Room",27,Color("e9f7c9"))
+	Trim.say(menu,Trim.TITLE,Vector2(22,44),"Sorry! Half price" if health.sorry() else "The Green Room",27,Color("e9f7c9"))
 	Trim.coin(menu,Vector2(WIDE-52.,35),9.5)
 	Trim.say(menu,Trim.BOLD,Vector2(WIDE-37.,41.5),str(coins),19,Trim.CREAM)
 	menu.draw_line(Vector2(22,60),Vector2(WIDE-22.,60),Color("9be84a55"),3.)
@@ -253,7 +264,7 @@ func _process(dt: float) -> void:
 	for ware in wares.values():
 		if ware.visible:
 			ware.rotation.y = age*.9
-			ware.position.y = TRAY.y+.018*sin(age*1.7)
+			ware.position.y = tray().y+.018*sin(age*1.7)
 	if viewer:
 		var to := viewer.global_position-head.global_position
 		head.rotation.y = clampf(atan2(to.x,to.z),-.5,.5)*.75

@@ -65,9 +65,9 @@ const SCRIPTS := {Health.MOTH:"fire_moth",Health.CRAB:"coral_crab",Health.SQUID:
 	Health.GUMMY:"fair/gummy",Health.FLOSS:"fair/floss",Health.NUTCRACKER:"fair/nutcracker",Health.JACK:"fair/jack",Health.PONY:"fair/pony",Health.BALLOON:"fair/balloon",
 	Health.PLUSH:"fair/plush",Health.HAT:"fair/hat",Health.MIRROR:"fair/mirror",Health.DISCO:"fair/disco",Health.BIG_TOP:"fair/big_top",Health.PUPPETEER:"fair/puppeteer",
 	Health.SHROOM:"lower/shroom",Health.MOLE:"lower/mole",Health.MANDRAKE:"lower/mandrake",Health.KARAKONDZHUL:"lower/karakondzhul",Health.TALASAM:"lower/talasam",Health.OWL:"lower/owl",
-	Health.HEDGEHOG:"lower/hedgehog",Health.MARTENITSA:"lower/martenitsa",Health.SMOK:"lower/smok",Health.GEODE:"lower/geode",Health.TORBALAN:"lower/torbalan",Health.BABA_MARTA:"lower/baba_marta"}
+	Health.HEDGEHOG:"lower/hedgehog",Health.MARTENITSA:"lower/martenitsa",Health.SMOK:"lower/smok",Health.GEODE:"lower/geode",Health.TORBALAN:"lower/torbalan",Health.BABA_MARTA:"lower/baba_marta",Health.PENKO:"dens/penko"}
 const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Health.BABUGER:"midwinter_square",Health.LAMYA:"thirsty_well",
-	Health.BIG_TOP:"fair/sawdust_ring",Health.PUPPETEER:"fair/grand_stage",Health.TORBALAN:"lower/under_bed",Health.BABA_MARTA:"lower/marta_yard"}
+	Health.BIG_TOP:"fair/sawdust_ring",Health.PUPPETEER:"fair/grand_stage",Health.TORBALAN:"lower/under_bed",Health.BABA_MARTA:"lower/marta_yard",Health.PENKO:"dens/storeroom"}
 # The rooms you fight in, one dimension after another. The ones of the first are always there, the others are built when you come to them.
 const STAGES := [{},{1:"fair/candy_row",2:"fair/carousel",Health.FORGE:"fair/theatre",Health.TEMPLE:"fair/mirrors"},
 	{1:"lower/root_cellar",2:"lower/old_mill",Health.FORGE:"lower/meadow",Health.TEMPLE:"lower/crystal_mine"}]
@@ -344,7 +344,7 @@ func member(who: int, copy := 0) -> Creature:
 		packs[who] = []
 	while packs[who].size() <= copy:
 		var made: GDScript = load("res://%s.gd" % SCRIPTS[who])
-		adopt(who,made.new() if who in Health.BOSSES else made.new(packs[who].size()))
+		adopt(who,made.new() if who in Health.CHIEFS else made.new(packs[who].size()))
 	return packs[who][copy]
 
 # The place where a boss waits for you.
@@ -393,9 +393,11 @@ func adopt(who: int, creature: Creature) -> void:
 	creature.made.connect(foley.play)
 	creature.resolved.connect(on_attack.bind(creature))
 	creature.backfired.connect(on_backfire.bind(creature))
-	if who not in Health.BOSSES:
+	if who not in Health.CHIEFS:
 		return
 	creature.shed.connect(on_shed)
+	if creature.has_signal("tossed"):
+		creature.tossed.connect(func(at: Vector3) -> void: make_pickup(Items.COIN,at,Vector3(clampf(at.x,-1.4,1.4),0.,at.z)))
 	if creature.has_signal("broke"):
 		creature.broke.connect(func() -> void: foley.hush(creature.cues))
 	creature.settle_in(lair(who))
@@ -484,7 +486,7 @@ func standing() -> int:
 	return health.foes.filter(func(left: int) -> bool: return left > 0).size()
 
 func boss() -> bool:
-	return cast.size() == 1 and cast[0] in Health.BOSSES
+	return cast.size() == 1 and cast[0] in Health.CHIEFS
 
 # The boss of today.
 func chief() -> Creature:
@@ -558,7 +560,7 @@ func setup_sound() -> void:
 	player_hit_sound = sound(preload("res://art/foley/player_hit.wav"),-9)
 	jelly_death_sound = sound(preload("res://art/foley/jelly_death.wav"),-7)
 	player_death_sound = sound(preload("res://art/foley/player_death.wav"),-10)
-	for entry in [[Health.TORBALAN,preload("res://art/foley/torb_fall.wav"),-6],[Health.BABA_MARTA,preload("res://art/foley/marta_fall.wav"),-6],[Health.UMBRA,preload("res://art/foley/umbra_fall.wav"),-6],[Health.KUKURIGU,preload("res://art/foley/kuku_fall.wav"),-6],[Health.BABUGER,preload("res://art/foley/bab_fall.wav"),-6],[Health.LAMYA,preload("res://art/foley/lam_fall.wav"),-6],[Health.BIG_TOP,preload("res://art/foley/top_fall.wav"),-6],[Health.PUPPETEER,preload("res://art/foley/pup_fall.wav"),-6]]:
+	for entry in [[Health.PENKO,preload("res://art/foley/penko_fall.wav"),-7],[Health.TORBALAN,preload("res://art/foley/torb_fall.wav"),-6],[Health.BABA_MARTA,preload("res://art/foley/marta_fall.wav"),-6],[Health.UMBRA,preload("res://art/foley/umbra_fall.wav"),-6],[Health.KUKURIGU,preload("res://art/foley/kuku_fall.wav"),-6],[Health.BABUGER,preload("res://art/foley/bab_fall.wav"),-6],[Health.LAMYA,preload("res://art/foley/lam_fall.wav"),-6],[Health.BIG_TOP,preload("res://art/foley/top_fall.wav"),-6],[Health.PUPPETEER,preload("res://art/foley/pup_fall.wav"),-6]]:
 		boss_death_sounds[entry[0]] = sound(entry[1],entry[2])
 	footwork.jumped.connect(sound(preload("res://art/foley/jump.wav"),-16).play)
 	footwork.landed.connect(sound(preload("res://art/foley/land.wav"),-20).play)
@@ -685,7 +687,7 @@ func beaten(i: int) -> void:
 		return
 	if honours.asleep:
 		return
-	honours.fell(Health.BOSSES.find(cast[0]),health.who)
+	honours.fell(Health.CHIEFS.find(cast[0]),health.who)
 	if duel.hurt == 0:
 		honours.add("danced")
 	if health.player == 1:
@@ -837,7 +839,7 @@ func button(key: Key) -> String:
 
 # A kernel flies to where you look and lies there. It needs your sun to pop.
 func throw_corn() -> void:
-	if health.player == 0 or health.level not in Health.ARENAS+[Health.ECLIPSE] or health.depleted() and not at_leisure() or not health.lose(Items.KERNEL):
+	if health.player == 0 or health.level not in Health.ARENAS+[Health.ECLIPSE] and not boss() or health.depleted() and not at_leisure() or not health.lose(Items.KERNEL):
 		foley.play("deny")
 		return
 	var grain := Kernel.new()
@@ -902,7 +904,7 @@ func underfoot() -> int:
 	match health.place():
 		28: return 28 if chief().daylight() < .68 else Health.SECRET
 		38: return Health.TEMPLE if chief().daylight() > .3 else health.level
-	return health.place() if health.level in [Health.ECLIPSE,Health.SECRET] else health.level+(100*health.world if health.level in Health.ARENAS else 0)
+	return health.place() if health.level in [Health.ECLIPSE,Health.SECRET,Health.SHOP] else health.level+(100*health.world if health.level in Health.ARENAS else 0)
 
 func open_hole() -> void:
 	var there := health.place(Health.SECRET)
@@ -1347,7 +1349,7 @@ func update_tally() -> void:
 func spoils(at: Vector3, i: int) -> void:
 	var lucky := health.count(Items.CLOVER)
 	if boss():
-		var kinds := [Items.COIN,Items.HEART,Items.COIN,health.gifts[4],Items.COIN,Items.KERNEL,Items.COIN]
+		var kinds := [Items.COIN,Items.HEART,Items.COIN,health.amends() if cast[0] == Health.PENKO else health.gifts[4],Items.COIN,Items.KERNEL,Items.COIN]
 		for k in kinds.size():
 			make_pickup(kinds[k],at,Vector3((k-3)*.50,0.,spawn.z+3.05+.10*absf(k-3)))
 		for k in lucky:
@@ -1468,6 +1470,8 @@ func open_paths() -> void:
 		portal.open_at(Vector3(0,0,-1.68),health.back(),health.place(health.back()),false,name_of(health.back()))
 	elif health.level in [Health.SHOP,Health.SECRET]:
 		lead(portal,-1.54,health.back())
+		if boss():
+			make_up()
 	elif health.level == Health.ECLIPSE:
 		var next := health.tomorrow()
 		var dawn: int = next.order[0]
@@ -1487,6 +1491,11 @@ func open_paths() -> void:
 			item.hide()
 	for creature in everybody():
 		creature.leave()
+
+# Bai Penko is himself again. He sits down and sells you everything for half.
+func make_up() -> void:
+	lair(Health.PENKO).calm(true)
+	shop.enter(true,health,true)
 
 func lead(gate: Node3D, x: float, to: int) -> void:
 	var words := Places.sign_of(health.place(to))
@@ -1556,7 +1565,7 @@ func start_round(fresh_run: bool) -> void:
 	cinema.hide()
 	for other: Node3D in dens.values():
 		other.leave()
-	shop.enter(health.level == Health.SHOP,health)
+	shop.enter(health.level == Health.SHOP and not health.sorry(),health)
 	seat_them()
 	if boss():
 		var most := Health.full(cast[0],1,health.day)
@@ -1598,6 +1607,8 @@ func start_round(fresh_run: bool) -> void:
 		other.visible = other == scene
 	for who in lairs:
 		lairs[who].visible = boss() and cast[0] == who
+	if boss() and cast[0] == Health.PENKO:
+		lair(Health.PENKO).calm(health.portal_open)
 	if trap:
 		trap.arm(health.looks.get(health.level,0),health.trapped(),cast.size() > 1)
 	court.things["Tiles"].set_shader_parameter("bed",1. if trap and court.visible else 0.)
@@ -1651,7 +1662,7 @@ func seat_them() -> void:
 	for creature in everybody():
 		creature.leave()
 		foley.hush(creature.cues)
-	for who in Health.BOSSES:
+	for who in Health.CHIEFS:
 		if packs.has(who):
 			packs[who][0].stage = 0
 	foes.clear()
@@ -1731,7 +1742,7 @@ func set_air() -> void:
 		air.sky = vault.sky
 	elif health.level == Health.SECRET:
 		air.sky = den().sky if den() else cinema.sky
-	elif health.level == Health.SHOP:
+	elif health.level == Health.SHOP and not boss():
 		air.sky = shop.sky
 	elif stage():
 		air.sky = stage().sky

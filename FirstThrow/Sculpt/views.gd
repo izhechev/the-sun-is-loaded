@@ -25,13 +25,15 @@ func _initialize() -> void:
 		if h.world:
 			h.fights = h.ARENAS.map(func(room: int) -> int: return h.WORLDS[h.world].homes[room].keys()[0])
 		h.traps = []
+		if place == 16:
+			h.fill()
 		h._arrive(level,false)
 		# Rooms are empty in their pictures. Only a boss looks back at you.
 		if game.boss():
 			game.chief().pause = 99.
-		for i in 250 if level == 8 else 72:
+		for i in 250 if game.boss() else 72:
 			game.advance(1./60.)
-		if level != 8:
+		if not game.boss():
 			for i in game.foes.size():
 				if game.beast(i):
 					game.beast(i).hide()

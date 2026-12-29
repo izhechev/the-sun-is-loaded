@@ -155,6 +155,7 @@ Win a fight and the portals open. Straight ahead leads on, left leads back, and 
 | Treasure | [Sun Vault](#sun-vault) | A free chest |
 | Cursed | [Thorn Vault](#thorn-vault) | Five coins and 20 XP, for one heart |
 | Shop | [The Green Room](#the-green-room) | Hearts, shields and stranger things, for coins |
+| Shop?! | [Closing Time](#a-bad-day) | A shopkeeper who has had enough of customers |
 | Secret | [Popcorn Palace](#popcorn-palace) or one of [six others](#the-six-others) | Something good, for one kernel of corn |
 | Boss | [Eclipse Hall](#eclipse-hall), [Daybreak Roof](#daybreak-roof), [Midwinter Square](#midwinter-square) or [The Thirsty Well](#the-thirsty-well), at the Night Fair [The Sawdust Ring](#the-sawdust-ring) or [The Grand Stage](#the-grand-stage), in the Lower World [Under the Bed](#under-the-bed) or [Baba Marta's Yard](#baba-martas-yard) | One of the eight bosses |
 
@@ -262,6 +263,22 @@ Browse with **↑ / ↓**, buy with **E** and take a pill with **Q**. The portal
 | Three treasures of the day | 6 to 20 |
 
 Buy as much as you can pay for. Each time you buy something, it costs one coin more until the next morning, and a treasure five. Treasures also cost 15% more every day.
+
+### A bad day
+
+![A furious shopkeeper with a red face, a cigar and raised arms behind three signs that say 70%, 20% and 50%](pictures/bad-day.jpg)
+
+In most dimensions Bai Penko has one bad day, but never on your first. The sign over his portal then says **Shop?!**, and you find him in his storeroom. He fights like a boss, with a little more than half of a boss's health, and nobody leaves before it is over.
+
+| Attack | What you see | What to do |
+| --- | --- | --- |
+| **Receipt** | Rolls of paper run over the floor, as wide as the room | Jump over each of them |
+| **Sale** | Three prices come up out of the floor | Go to the biggest discount. His goods fall down on the other two. Later he changes the prices while you walk |
+| **Drawer** | The till shoots its drawer at you | Step out of the lane. Now and then a coin falls out |
+| **Price tags** | They hang in the air and fly at you one by one | Hit one, and it flies back to him |
+| **Cigar** | He opens his mouth and breathes in | Throw something inside. Otherwise he fills the room with smoke, and you can only breathe next to the fan that turns |
+
+He loses his hat at two thirds of his health and his cigar at one third. When he is down he is sorry. He gives you a treasure that you won't find anywhere else that day, and everything costs half until the next morning.
 
 ## Ember Forge
 
@@ -482,10 +499,10 @@ Each of them also changes what you see. All of this is made up for the game.
 
 ## Achievements
 
-There are 46, and they count in all your runs together. After each boss a note shows how far you are, and **Achievements** in the pause menu or on the shelf lists all of them. Six are secret until you have them.
+There are 47, and they count in all your runs together. After each boss a note shows how far you are, and **Achievements** in the pause menu or on the shelf lists all of them. Six are secret until you have them.
 
 - Five bring a new character: see [Who you can be](#who-you-can-be).
-- Beat each of the eight bosses 50 times, 500 bosses, 10,000 monsters, and every kind of monster there is.
+- Beat each of the eight bosses 50 times, Bai Penko 25 times, 500 bosses, 10,000 monsters, and every kind of monster there is.
 - Get through a whole day without being hit, beat ten bosses without being hit, ten with your last heart, or one in less than 20 seconds.
 - Dodge 5,000 attacks, hit back 500 things they throw, and throw into 250 open mouths.
 - Reach day 10 and day 20, carry 200 coins or 25 different treasures, or get to 100 damage.
@@ -513,7 +530,7 @@ To look at a later day without beating every boss before it, add `?day=3` to the
 
 ## Build the apps and the browser version
 
-[build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it, in pieces that are small enough for GitHub. The models are in packs of their own there, one for each dimension ([packs.gd](Release/packs.gd)). The first one comes with the game, the others while you play. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
+[build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it, in pieces that are small enough for GitHub. The models and sounds are in packs of their own there ([packs.gd](Release/packs.gd)). Three of them come with the game, and every other dimension has one that comes while you play. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
 
 ```sh
 Release/build.sh
@@ -549,7 +566,8 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 | `vaults.py` | Sun Vault and Thorn Vault |
 | `greenroom.py` | The Green Room and its shopkeeper |
 | `rock.py`, `cinema.py` | The rocks, the corn and Popcorn Palace |
-| `dens.py` | The six other secret rooms, with their machine and their dragon |
+| `dens.py` | The six other secret rooms, with their machine and their dragon, and the storeroom behind the shop |
+| `penko.py` | Bai Penko on a bad day, his till and everything he throws |
 | `eclipse.py`, `roof.py`, `square.py`, `well.py` | Eclipse Hall, Daybreak Roof, Midwinter Square and The Thirsty Well |
 | `traps.py` | The five traps |
 | `treasures.py`, `items.py` | The portal frame, its emblems and everything you can pick up |
@@ -587,6 +605,7 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `traps.py` | The five traps, from waking up to lying down |
 | `steps.py` | Your steps on stone, wood, wet mosaic, snow and carpet |
 | `menus.py` | The shop and the pause menu |
+| `penko.py` | Bai Penko and his storeroom |
 | `heroes.py` | The other weapons, the shelf and the achievements |
 | `pills.py` | A party behind a wall, and lightning |
 | `hits.py`, `deaths.py` | Hits and deaths |
