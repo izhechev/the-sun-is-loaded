@@ -20,10 +20,14 @@ const ALL := {
 	"torbalan": {"name":"Not under my bed","does":"Beat Torbalan 50 times","icon":"boss","counts":"torbalan","of":50},
 	"marta": {"name":"Happy spring","does":"Beat Baba Marta 50 times","icon":"boss","counts":"marta","of":50},
 	"penko": {"name":"The customer is king","does":"Beat Bai Penko 25 times","icon":"coin","counts":"penko","of":25},
+	"sun": {"name":"The sun is loaded","does":"Beat the Black Sun","icon":"sun","counts":"black_sun","of":1},
+	"suns": {"name":"Every single morning","does":"Beat the Black Sun 25 times","icon":"sun","counts":"black_sun","of":25},
+	"home": {"name":"Everybody came home","does":"Beat the Black Sun with all six characters","icon":"star","counts":"home","of":6},
+	"shadows": {"name":"Shadow boxing","does":"Beat 25 shadows in the Last Sky","icon":"boss","counts":"shadows","of":25},
 	"everyone": {"name":"Nobody left to beat","does":"Beat 500 bosses","icon":"boss","counts":"bosses","of":500},
 	"arm": {"name":"Good arm","does":"Beat 1,000 monsters","icon":"sun","counts":"beaten","of":1000},
 	"strong_arm": {"name":"Strong arm","does":"Beat 10,000 monsters","icon":"sun","counts":"beaten","of":10000},
-	"kinds": {"name":"Zoologist","does":"Beat all 32 kinds of monsters","icon":"sun","counts":"kinds","of":32},
+	"kinds": {"name":"Zoologist","does":"Beat all 42 kinds of monsters","icon":"sun","counts":"kinds","of":42},
 	"ten": {"name":"One more morning","does":"Reach day 10","icon":"star"},
 	"twenty": {"name":"Endless summer","does":"Reach day 20","icon":"star"},
 	"clean": {"name":"Not a scratch","does":"Get through a whole day without being hit","icon":"heart"},
@@ -54,10 +58,11 @@ const ALL := {
 	"window": {"name":"Just looking","does":"Leave the shop with 100 coins and buy nothing","icon":"coin","secret":true},
 	"never": {"name":"Never again","does":"Beat five bosses during a comedown","icon":"pill","counts":"never","of":5,"secret":true},
 	"wrong": {"name":"Wrong one","does":"Have 50 bad trips","icon":"pill","counts":"bad","of":50,"secret":true},
+	"eclipse": {"name":"Total eclipse","does":"Beat the Black Sun without being hit","icon":"heart","secret":true},
 	"flow": {"name":"In the flow","does":"Hit 32 beats in a row as MC Echo","icon":"star","secret":true},
 }
-const BOSSES := ["umbra","kukurigu","babuger","lamya","big_top","puppeteer","torbalan","marta","penko"]   # in the order of CHIEFS in health.gd
-const LISTS := ["kinds","cast","found"]      # of these every one counts once
+const BOSSES := ["umbra","kukurigu","babuger","lamya","big_top","puppeteer","torbalan","marta","black_sun","penko"]   # in the order of CHIEFS in health.gd
+const LISTS := ["kinds","cast","found","home"]      # of these every one counts once
 var path := PATH
 var asleep := true          # in a practice run and in the tests nobody keeps count
 var got := []               # in the order in which you got them
@@ -111,6 +116,8 @@ func fell(chief: int, who: int) -> void:
 		add("lower")
 	if name == "marta":
 		collect("cast",who)
+	if name == "black_sun":
+		collect("home",who)
 	if got.size() == before:
 		var near := ALL.keys().filter(func(id: String) -> bool: return not has(id) and ALL[id].get("counts","") in [name,"bosses","fair" if name in ["big_top","puppeteer"] else name,"lower" if name in ["torbalan","marta"] else name] and id != "everyone")
 		near.sort_custom(func(a: String, b: String) -> bool: return int(ALL[a].has("hero"))*2+int(ALL[a].counts != "bosses") > int(ALL[b].has("hero"))*2+int(ALL[b].counts != "bosses"))

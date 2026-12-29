@@ -2,11 +2,11 @@
 
 ![A scowling pink jelly floats in a glasshouse while the sun glows in your glove](FirstThrow/pictures/glasshouse.jpg)
 
-A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun through a whole row of monsters, step sideways and catch it again. At the far end waits a boss, somewhere on the way a secret room hides behind a rock that only popcorn can open, and every two days you wake up in another dimension. Five more characters wait in the dark, each with a weapon of their own, until you have earned them.
+A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun through a whole row of monsters, step sideways and catch it again. At the far end waits a boss, somewhere on the way a secret room hides behind a rock that only popcorn can open, and every two days you wake up in another dimension. On the eighth day the last boss of all waits above the clouds, and behind it the first real morning. Five more characters wait in the dark, each with a weapon of their own, until you have earned them.
 
 ## Play
 
-**[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 160 MB. The other dimensions follow while you play.
+**[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 180 MB. Another dimension follows every two days while you play.
 
 **[Download it](https://github.com/izhechev/the-sun-is-loaded/releases/latest)** as an app for Mac, Windows or Linux. It is a single file and also works without a connection. The first time you open it, your computer stops it, and the download page says how to go on.
 
@@ -29,7 +29,7 @@ The game includes visual distortion and drug references.
 
 ![Six toys on a stage: a sun, a moon in a blue dress, a shaggy kuker with horns, a girl with popcorn for hair, a boombox with a gold chain and a cat in a woolly hat](FirstThrow/pictures/characters.jpg)
 
-You begin as Sunny. Everybody else is a dark shape on the shelf, and it takes a lot until they step into the light: beat 25 bosses, find 30 secret rooms, or beat Babuger 50 times. Then you can throw a moon that sweeps across the whole room, a bell that rings and echoes, a box of popcorn, notes that hit harder on the beat, or a yo-yo that grinds as long as you hold it. There are [48 achievements](FirstThrow/README.md#achievements), and none of them is easy.
+You begin as Sunny. Everybody else is a dark shape on the shelf, and it takes a lot until they step into the light: beat 25 bosses, find 30 secret rooms, or beat Babuger 50 times. Then you can throw a moon that sweeps across the whole room, a bell that rings and echoes, a box of popcorn, notes that hit harder on the beat, or a yo-yo that grinds as long as you hold it. There are [53 achievements](FirstThrow/README.md#achievements), and none of them is easy.
 
 ## The monsters
 
@@ -69,6 +69,14 @@ Two more bosses, and on the fifth morning you wake up under the ground, where ev
 
 ![Ten monsters in two rows: a mushroom, a mole with a miner's helmet, a mandrake, a karakondzhul and a talasam with a lantern, then an owl, a hedgehog, two dolls of red and white wool, a snake with a crown and a geode](FirstThrow/pictures/lower-world-monsters.jpg)
 
+## The Last Sky
+
+![Eight places in two rows: Star Harbor and Storm Harbor, the Toy Planets and the Red Planets, the Comet Works and the Frozen Works, the Milky Way and the Event Horizon](FirstThrow/pictures/last-sky.jpg)
+
+On the seventh morning there is no ground left. The last dimension is a harbor for paper boats, a mobile of toy planets, a factory for comets and a road of milk that ends in a black hole.
+
+![Ten monsters in two rows: a rocket, an astronaut, a satellite, a planet with a ring and a green blob, then a flying saucer, a tin robot, a ball of ice, a yellow star and a small black hole](FirstThrow/pictures/last-sky-monsters.jpg)
+
 ## Seven secret rooms
 
 | ![A kernel of corn lies in front of a purple rock with a crack that glows](FirstThrow/pictures/rock.jpg) | ![A giant bag of popcorn on the red carpet of an old cinema, where a silent film is running](FirstThrow/pictures/popcorn-palace.jpg) |
@@ -104,7 +112,9 @@ At home two rooms on every floor hold a trap, and the seed decides which. The cr
 | **The Big Top**<br>A circus tent on legs in The Sawdust Ring | **The Puppeteer**<br>A mask, two gloves and a wooden king on The Grand Stage |
 | ![A purple goblin with a crooked hat shakes marbles as big as you out of his sack, in the dust under a bed](FirstThrow/pictures/under-the-bed.jpg) | ![An old woman with a red scarf and a long icicle for a nose raises her hands in front of her house, and half of the yard lies under snow](FirstThrow/pictures/baba-martas-yard.jpg) |
 | **Torbalan**<br>The man with the sack, Under the Bed | **Baba Marta**<br>Grandmother March with two faces, in her yard |
+| ![A black sun with golden cracks, a crown of flames and a mouth full of teeth in front of a machine of golden rings, high above the clouds](FirstThrow/pictures/edge-of-night.jpg) | ![A giant with horns and bells, burnt black with a glowing edge, stands between two fires in front of the moon](FirstThrow/pictures/shadow.jpg) |
+| **The Black Sun**<br>The last one of all, at The Edge of Night | **A shadow**<br>On day 7 one of the eight comes back |
 
-Every day ends with another one, and the seed decides who begins. Each has a moment when your sun does the most damage: when Umbra opens its mouth to breathe in, when Kukurigu’s throat fills up to crow, when Babuger swings his great bell, when one of Lamya’s heads drinks, when the curtain of the Big Top opens, when the Puppeteer laughs, when Torbalan’s sack sucks you in and when Baba Marta has to sneeze. Beat the boss and the next morning begins with new fights, while you keep everything you carry.
+Every day ends with another one, and the seed decides who begins. On day 7 one of them comes back as a shadow, and on day 8 the Black Sun waits. After that the game has an end, and you choose whether the same run goes on. Each has a moment when your sun does the most damage: when Umbra opens its mouth to breathe in, when Kukurigu’s throat fills up to crow, when Babuger swings his great bell, when one of Lamya’s heads drinks, when the curtain of the Big Top opens, when the Puppeteer laughs, when Torbalan’s sack sucks you in, when Baba Marta has to sneeze and when the Black Sun breathes in all the light there is. Beat the boss and the next morning begins with new fights, while you keep everything you carry.
 
 The [guide](FirstThrow/README.md) covers every monster, power and price, along with the tests and how the models are made.

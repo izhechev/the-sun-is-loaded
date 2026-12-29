@@ -10,8 +10,8 @@ const ROW := 62.
 const REACH := 37.
 const R := 13.5
 const INK := Trim.NIGHT
-const BOSSES := [7,8,9,10,16,17,22,23]   # the icon of each boss
-const WORLDS := [0,12,18]                # and the first of the four icons of each dimension
+const BOSSES := [7,8,9,10,16,17,22,23,34]   # the icon of each boss
+const WORLDS := [0,12,18,30]             # and the first of the four icons of each dimension
 const DENS := [11,24,25,26,27,28,29]     # and the icon of each secret room
 var health: Health
 var current := 1
@@ -299,4 +299,39 @@ func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
 			for side in [-1.,1.]:
 				draw_colored_polygon(PackedVector2Array([Vector2(side*2.2,-9.6),Vector2(side*10.8,8.6),Vector2(side*2.2,8.6)]),tint)
 			draw_line(Vector2(0,-12.6),Vector2(0,12.4),tint,1.7,true)
+		30:
+			# The harbor: a paper boat.
+			draw_colored_polygon(PackedVector2Array([Vector2(-12.6,-.6),Vector2(-5.6,2.6),Vector2(5.6,2.6),Vector2(12.6,-.6),Vector2(7.4,10.6),Vector2(-7.4,10.6)]),tint)
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-12.4),Vector2(6.6,1.),Vector2(-6.6,1.)]),tint)
+			draw_line(Vector2(0,-9.),Vector2(0,1.4),hole,1.6,true)
+		31:
+			# The planets: one with a ring.
+			draw_circle(Vector2.ZERO,7.4,tint,true,-1.,true)
+			var ring := PackedVector2Array()
+			for k in 25:
+				ring.append((Vector2.from_angle(TAU*k/24.)*Vector2(13.,4.4)).rotated(-.38))
+			draw_polyline(ring.slice(1,12),hole,5.4,true)
+			draw_polyline(ring.slice(0,13),tint,2.8,true)
+			draw_polyline(PackedVector2Array([ring[12],ring[13],ring[14]]),tint,2.8,true)
+			draw_polyline(PackedVector2Array([ring[22],ring[23],ring[24]]),tint,2.8,true)
+		32:
+			# The works: a comet.
+			draw_circle(Vector2(-4.4,4.4),7.,tint,true,-1.,true)
+			for k in 3:
+				var way := Vector2.from_angle(-PI*.25+(k-1)*.34)
+				draw_line(Vector2(-4.4,4.4)+way*5.,Vector2(-4.4,4.4)+way*(20. if k == 1 else 14.5),tint,3.6,true)
+			draw_circle(Vector2(-6.4,2.6),1.9,hole,true,-1.,true)
+		33:
+			# The Milky Way: a bottle.
+			draw_colored_polygon(PackedVector2Array([Vector2(-3.,-12.6),Vector2(3.,-12.6),Vector2(3.,-7.),Vector2(6.8,-1.4),Vector2(6.8,11.6),Vector2(-6.8,11.6),Vector2(-6.8,-1.4),Vector2(-3.,-7.)]),tint)
+			draw_line(Vector2(-6.8,1.8),Vector2(6.8,1.8),hole,2.)
+			draw_colored_polygon(Trim.ring_points(Vector2(0,7.),5,3.4,1.6),hole)
+		34:
+			# The last one: a sun with a black middle, and a crack in it.
+			for k in 10:
+				var way := Vector2.from_angle(TAU*k/10.)
+				draw_colored_polygon(PackedVector2Array([way*13.4,way.rotated(.30)*7.6,way.rotated(-.30)*7.6]),tint)
+			draw_circle(Vector2.ZERO,8.2,tint,true,-1.,true)
+			draw_circle(Vector2.ZERO,5.6,hole,true,-1.,true)
+			draw_polyline(PackedVector2Array([Vector2(-1.4,-6.),Vector2(1.6,-1.8),Vector2(-1.8,1.2),Vector2(1.2,6.)]),tint,1.7,true)
 	draw_set_transform(Vector2.ZERO)

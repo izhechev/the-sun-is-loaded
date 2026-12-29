@@ -62,7 +62,7 @@ No room stands where it stood on the last floor you saw or looks the same, and t
 
 The map in the lower left shows the way to the boss. A full circle is a room you have cleared, a ring is one you haven't, and a question mark is a room you know nothing about yet. Side rooms appear once you've found their door, and the secret room once you've blown it open.
 
-Press **Esc** to see your seed. Type another one to play that floor, or click **New run** and let the game pick. The [website](https://izhechev.github.io/the-sun-is-loaded/#rooms) draws the map of any seed.
+Press **Esc** to see your seed. Type another one to play that floor just for fun, without achievements, or click **New run** and let the game pick. The [website](https://izhechev.github.io/the-sun-is-loaded/#rooms) draws the map of any seed.
 
 ## Another dimension every two days
 
@@ -71,8 +71,9 @@ Press **Esc** to see your seed. Type another one to play that floor, or click **
 | 1 and 2 | [Home](#twelve-places) | Two of Umbra, Kukurigu, Babuger and Lamya |
 | 3 and 4 | [The Night Fair](#the-night-fair) | The Big Top and the Puppeteer |
 | 5 and 6 | [The Lower World](#the-lower-world) | Torbalan and Baba Marta |
+| 7 and 8 | [The Last Sky](#the-last-sky) | The shadow of one of the eight, and the Black Sun |
 
-A dimension has its own rooms, its own monsters and its own bosses. The chest, the cursed room, the shop and the secret rooms are the same everywhere. After the Lower World you wake up at home again, and everybody has grown stronger.
+A dimension has its own rooms, its own monsters and its own bosses. The chest, the cursed room, the shop and the secret rooms are the same everywhere. Behind the Black Sun waits [the end](#the-end). If you keep going after that, you wake up at home again on day 9, and everybody has grown stronger.
 
 The first day in a dimension begins gently, with one monster in the first room. The second day doesn't, and it shows you none of the places you saw on the first.
 
@@ -148,7 +149,7 @@ The machine's luck comes from the seed, so leaving and coming back doesn't chang
 
 ![Three open portals in the Glasshouse: treasure, Moon Court and cursed](pictures/portals.jpg)
 
-Win a fight and the portals open. Straight ahead leads on, left leads back, and on the right is whatever hangs on the room. The first room has no room before it, so its left side can hold a second door. During a fight the way back on the left is already open.
+Win a fight and the portals open. Straight ahead leads on, left leads back, and on the right is whatever hangs on the room. The first room has no room before it, so its left side can hold a second door. During a fight the way back on the left is already open. If you come back to a fight you have left, the door falls shut behind you until you have faced three attacks, and what works once in every room doesn't work again.
 
 | Sign | Leads to | What's inside |
 | --- | --- | --- |
@@ -534,6 +535,69 @@ Baba Marta is Grandmother March, and nobody is as moody. She has two faces: when
 | **Spindles** | They stick in the ground behind you, one after another, and each pulls a thread after it. At the end she tears at all of them. | Don't stand on a thread |
 | **Sneeze** | She draws breath with her mouth wide open | Throw the sun in. Otherwise a blizzard comes, and you have to stay in the ray of sun that wanders through it. |
 
+## The Last Sky
+
+![Eight places in two rows: Star Harbor and Storm Harbor, the Toy Planets and the Red Planets, the Comet Works and the Frozen Works, the Milky Way and the Event Horizon](pictures/last-sky.jpg)
+
+On the seventh morning there is no ground left. This is the last dimension, and nobody there is easy.
+
+| Room | It can be |
+| --- | --- |
+| **Star Harbor** | **Star Harbor**, where the paper boats leave, or **Storm Harbor**, where they had better not |
+| **Toy Planets** | The **Toy Planets**, which hang on strings, or the **Red Planets** |
+| **Comet Works** | The **Comet Works**, where somebody makes all of them, or the **Frozen Works** |
+| **The Milky Way** | **The Milky Way**, exactly as it sounds, or the **Event Horizon**, where it ends |
+
+### The monsters of the sky
+
+![Ten monsters in two rows: a rocket, an astronaut, a satellite, a planet with a ring and a green blob, then a flying saucer, a tin robot, a ball of ice, a yellow star and a small black hole](pictures/last-sky-monsters.jpg)
+
+| Monster | Attack | How to dodge | Where it lives |
+| --- | --- | --- | --- |
+| **Rocket** | Counts down from three, flies past you and comes back from behind | Step out of the lane, twice | Star Harbor, Comet Works |
+| **Astronaut** | Three slow hops, and from every landing a ring of dust runs over the floor. The last one is meant for you. | Jump over the rings and get out from under him | Star Harbor |
+| **Sputnik** | Flies once around you and leaves a ring of mines in the air, with one gap | Out through the gap before they all go off | Star Harbor, Comet Works, The Milky Way |
+| **Ringo** | Lets its ring slide over the floor until it lies around you, and back again | Jump over the band both times | Toy Planets |
+| **Glorp** | Spits three puddles, dives, and bites out of one of them after another | Leave the puddle that bubbles, and don't get stuck in the others | Toy Planets |
+| **Saucer** | A cone of light looks for you | Keep walking. It is a little slower than you. | Toy Planets, The Milky Way |
+| **Robot** | Shows you three arrows, and then shoots in exactly that order | Remember them | Comet Works |
+| **Comet** | Crosses the room three times at the depth where you stand | Step forward or back | Comet Works |
+| **Star** | Lies down and turns, and five rays turn with it. After a while it changes its mind. | Jump over each ray | The Milky Way |
+| **Nothing** | A small black hole. It pulls you in, and whatever it has swallowed comes flying from behind. | Walk away from it and mind your back | The Milky Way |
+
+### Somebody you know
+
+![A giant with horns and bells, burnt black with a glowing edge, stands between two fires in front of the moon](pictures/shadow.jpg)
+
+On the seventh evening one of the eight other bosses comes back as a shadow: burnt black, faster, and with more health. It never is the one from the day before.
+
+### The Edge of Night
+
+![A black sun with golden cracks, a crown of flames and a mouth full of teeth in front of a machine of golden rings, high above the clouds](pictures/edge-of-night.jpg)
+
+This is where the sun has been the whole time. Somebody put it out and locked it up in a shell of cold night, and the shell has learned to hate. At two thirds and at one third of its health a part of the shell breaks off, and you see who is in there. For each of the eight bosses there is a stone, and one fire after another starts to burn.
+
+Arrows around your crosshair help you: a golden one points to where you should be, a red one to what you should run from.
+
+| Attack | What you see | What to do |
+| --- | --- | --- |
+| **Rays** | The flames of its crown come down and stick in the floor, and then all of them burst | Go where the golden light falls. Whoever is in the shell wants to help you, and the light gets brighter with every part that breaks off. |
+| **Pulse** | It holds its hands in front of its face, and rings of fire run over the floor in their own rhythm | Jump, and don't throw: it catches your sun and throws one back |
+| **Noon** | It burns, and only a small moon stands in its way | Keep the moon exactly between you and it |
+| **Shadow** | Your own shadow gets up and walks wherever you have walked | Keep moving, in a circle, and never cross your own way too soon |
+| **Breath** | It breathes in all the light there is | Throw the sun into its mouth. Otherwise only three spots of light are left. They go out one after another, and then everything burns but the last one. |
+
+### The end
+
+Beat the Black Sun, walk through its portal, and you see how the game ends and what you have done on the way. Then it is up to you: **Keep going**, and the same run goes on with everything you carry, at home again on day 9 and harder every day. Or begin a **New run**.
+
+<details>
+<summary>What it looks like</summary>
+
+![A big golden sun with a smile hangs in a machine of golden rings, and six toys stand in front of it](pictures/good-morning.jpg)
+
+</details>
+
 ## Pills
 
 ![Twelve pills in two rows: six capsules, then six pressed ones with a tie, a bolt, a heart, a ghost, a crown and a diamond](pictures/pills.jpg)
@@ -564,21 +628,24 @@ Each of them also changes what you see. All of this is made up for the game.
 
 ## Achievements
 
-There are 48, and they count in all your runs together. After each boss a note shows how far you are, and **Achievements** in the pause menu or on the shelf lists all of them. Six are secret until you have them.
+There are 53, and they count in all your runs together. After each boss a note shows how far you are, and **Achievements** in the pause menu or on the shelf lists all of them. Seven are secret until you have them.
 
 - Five bring a new character: see [Who you can be](#who-you-can-be).
-- Beat each of the eight bosses 50 times, Bai Penko 25 times, 500 bosses, 10,000 monsters, and every kind of monster there is.
+- Beat the Black Sun once, then 25 times, and with all six characters.
+- Beat each of the other eight bosses 50 times, 25 shadows, Bai Penko 25 times, 500 bosses, 10,000 monsters, and all 42 kinds of monsters.
 - Get through a whole day without being hit, beat ten bosses without being hit, ten with your last heart, or one in less than 20 seconds.
 - Dodge 5,000 attacks, hit back 500 things they throw, and throw into 250 open mouths.
 - Reach day 10 and day 20, find all 77 treasures, carry 200 coins or 25 different treasures, or get to 100 damage.
 
-A run that you start on a later day (see [Run the tests](#run-the-tests)) doesn't count. In return everybody is on the shelf there.
+A run from a seed that you typed doesn't count, and neither does one that you start on a later day (see [Run the tests](#run-the-tests)). On a later day everybody is on the shelf in return.
 
 ## Save and exit
 
 **Esc** pauses the game, and so does switching to another window. Press it again or click **Resume** to continue.
 
-**Save & Exit** brings you back to the entrance of the same room on your next launch. The day, its floor with its fights and traps, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once, so use **Save & Exit** again before leaving. Closing the window quits without saving. In the browser the run stays in the browser you played in, and letting go of the mouse pauses the game.
+**Save & Exit** brings you back to the entrance of the same room on your next launch. The day, its floor with its fights and traps, your hearts, monster health, drops, items, coins and XP carry over. Attacks restart. Each save loads once. Closing the window saves your run in the same way.
+
+In the browser, letting go of the mouse pauses the game, and the run stays in the browser you played in. Only **Save & Exit** saves it there, so the page asks before it closes in the middle of a run.
 
 ## Run the tests
 
@@ -595,7 +662,7 @@ To look at a later day without beating every boss before it, add `?day=3` to the
 
 ## Build the apps and the browser version
 
-[build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it, in pieces that are small enough for GitHub. The models and sounds are in packs of their own there ([packs.gd](Release/packs.gd)). Three of them come with the game, and every other dimension has one that comes while you play. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
+[build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it, in pieces that are small enough for GitHub. The models and sounds are in packs of their own there ([packs.gd](Release/packs.gd)). Three of them come with the game, and every other dimension has one that comes the day before you need it. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
 
 ```sh
 Release/build.sh
@@ -645,6 +712,9 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 | `lower.py` | The ten monsters of the Lower World |
 | `underworld.py` | All rooms of the Lower World, the two bosses' places as well |
 | `torbalan.py`, `marta.py` | Torbalan with his sack, and Baba Marta |
+| `sky.py` | The ten monsters of the Last Sky |
+| `starry.py` | All rooms of the Last Sky, and the Edge of Night |
+| `blacksun.py` | The Black Sun, what is in it, your shadow and the small moon |
 | `rooster.py` | Kukurigu and the feathers he shoots |
 | `kuker.py`, `snowball.py` | Babuger and his snowballs |
 | `lamya.py` | Lamya, her heads, her claws and her tail |
@@ -679,6 +749,8 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `bigtop.py`, `puppeteer.py` | The two bosses of the Night Fair |
 | `lower.py` | The monsters and the rooms of the Lower World |
 | `torbalan.py`, `marta.py` | Torbalan and Baba Marta |
+| `sky.py` | The monsters and the rooms of the Last Sky |
+| `blacksun.py` | The Black Sun, and the tune of the first real morning |
 
 Coins, latches, clicks and steps start from real recordings: [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) by Kenney, both free of any conditions (CC0). [foley.gd](Game/foley.gd) decides when each sound plays and how loud it is.
 

@@ -116,6 +116,28 @@ func part(_k: int) -> bool:
 func hit_on(_seat: int) -> void:
 	pass
 
+# In the last dimension somebody you have beaten comes back: the same body, burnt as black as the sun.
+var burnt := false
+
+func haunt(on: bool) -> void:
+	if on == burnt:
+		return
+	burnt = on
+	for part: MeshInstance3D in find_children("*","MeshInstance3D",true,false):
+		if part.material_override is ShaderMaterial:
+			part.material_override.set_shader_parameter("burnt",1. if on else 0.)
+
+# Whether it catches what you throw right now, and what it then does with it.
+func catches() -> bool:
+	return false
+
+func keep() -> void:
+	pass
+
+# Where you should be, and what you had better stay away from: [place, whether it is good]. Arrows around the crosshair point there.
+func points(_viewer: Vector3) -> Array:
+	return []
+
 # What pulls at you, in meters per second to the side and back.
 func tug() -> Vector2:
 	return Vector2.ZERO

@@ -66,6 +66,14 @@
     }
     @media (max-height: 30rem) { #sun { width: 6rem; } h1 { font-size: 2.4rem; margin-top: .6rem; } #doors { margin-top: .9rem; } }
 
+    #news {
+      position: fixed; top: 4.4rem; left: 50%; z-index: 1; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem);
+      padding: .7rem 1.2rem; border-radius: 1.4rem; text-align: center; text-wrap: balance; pointer-events: none;
+      color: #fffaf0; background: #2e256ef2; box-shadow: inset 0 0 0 3px #ffc233;
+      font: 650 1rem/1.4 Figtree, system-ui, sans-serif;
+    }
+    #news[hidden] { display: none; }
+
     /* A phone can't play. It shows the throw from the website and sends the link to a computer. */
     #door[data-state="phone"] {
       --puff: 2rem;
@@ -122,11 +130,12 @@
   <div id="doors"></div>
   <p id="note"></p>
 </main>
+<p id="news" role="status" hidden>There is a new version. Press Esc, then Save &amp; Exit, and load this page again.</p>
 <script src="$GODOT_URL"></script>
 <script>
 "use strict";
 const door = document.getElementById("door"), title = door.querySelector("h1"), say = document.getElementById("say");
-const doors = document.getElementById("doors"), note = document.getElementById("note"), canvas = document.getElementById("canvas"), rays = document.getElementById("rays");
+const news = document.getElementById("news"), doors = document.getElementById("doors"), note = document.getElementById("note"), canvas = document.getElementById("canvas"), rays = document.getElementById("rays");
 for (let i = 0; i < 12; i++) {
   const ray = document.createElementNS("http://www.w3.org/2000/svg", "path");
   ray.setAttribute("d", "M-6.5-33Q0-38 6.5-33L2.4-51Q0-56-2.4-51Z");
@@ -160,7 +169,7 @@ function fail(why) {
 const plan = $GODOT_CONFIG;
 // The engine is packed for the trip, about a quarter of its size, and unpacked here.
 // The game itself is in index.pck. The models and sounds for the first two days are in three packs, and every other dimension has a file of its own,
-// which comes while you play. They travel in pieces of 40 MiB (home-aa, home-ab and so on), because GitHub takes no file above 100, and are put together here.
+// which comes the day before you need it. They travel in pieces of 40 MiB (home-aa, home-ab and so on), because GitHub takes no file above 100, and are put together here.
 // Release/build.sh writes down how big each of them is and which version: { name: [bytes, version] }
 const packs = /*PACKS*/{};
 const PIECE = 40 * 1024 * 1024, first = ["home", "cast", "sounds"], later = Object.keys(packs).filter((name) => name !== "index" && !first.includes(name));
@@ -215,15 +224,19 @@ let sound;
 const Sound = window.AudioContext;
 if (Sound) window.AudioContext = class extends Sound { constructor(...how) { super(...how); sound = this; } };
 
-// The other dimensions, one after another. The game looks for them where they are put here (packs.gd).
+// The other dimensions, one after another, each when the game says that somebody will soon be there (want() in packs.gd).
+// The game looks for them where they are put here.
 async function follow() {
-  for (const name of later) {
+  for (const [i, name] of later.entries()) {
+    while ((window.sunWants || 0) <= i) await new Promise((go) => setTimeout(go, 1000));
     const whole = new Uint8Array(packs[name][0]);
     let have = 0;
     for await (const bit of bring(pieces(name), true)) {
+      if (have + bit.length > whole.length) break;
       whole.set(bit, have);
       have += bit.length;
     }
+    if (have !== whole.length) throw new Error(`${name} has another size`);
     engine.copyToFS(`/${name}.pck`, whole);
   }
 }
@@ -295,6 +308,9 @@ function phone() {
   roll();
 }
 
+// In the middle of a run the browser asks before it closes the page. The game says when there is one (tell_page in first_throw.gd).
+addEventListener("beforeunload", (event) => { if (window.sunRuns) event.preventDefault(); });
+
 // play/?day=3 begins on the third day.
 const wish = new URLSearchParams(location.search).get("day"), day = /^\d\d?$/.test(wish) ? ["--", "--day=" + wish] : [];
 const engine = new Engine({
@@ -307,7 +323,7 @@ const engine = new Engine({
     if (part < 1) say.textContent = Math.floor(part * 100) + " %";
     else if (door.dataset.state === "loading") show("opening", "The sun is loading", "Almost there. The first start takes a moment.");
   },
-  onExit() { show("over", "See you tomorrow", "Your run is saved in this browser.", [["go", "Play on", () => location.reload()], ["look", "Back to the website", "../"]]); },
+  onExit() { window.sunRuns = false; show("over", "See you tomorrow", "Your run is saved in this browser.", [["go", "Play on", () => location.reload()], ["look", "Back to the website", "../"]]); },
 });
 const lacks = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
 // A pen counts as a mouse here, and many phones have one, so phones are known by their name too.
@@ -322,7 +338,8 @@ if (!matchMedia("(any-pointer: fine)").matches || /iPhone|iPod|Android.+Mobile/.
     fill(1);
     show("ready", "The Sun Is Loaded", "Press Esc to pause.", [["go", "Play", play]], "The game includes visual distortion and drug references.");
     doors.firstChild.focus();
-    return follow();
+    // If this version isn't there any more, a new one has come out in the meantime. The run can go on in that one.
+    follow().catch((why) => { console.error(why); news.hidden = false; });
   }).catch(fail);
 }
 </script>

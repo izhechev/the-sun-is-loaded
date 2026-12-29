@@ -4,6 +4,10 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, shadows_dis
 // A ring of black fire that runs over the floor. The mesh is a flat strip: UV.x goes around, UV.y across.
 uniform float radius = 1.;
 uniform float life = 1.;
+uniform vec3 table = vec3(0.,4.8,5.55);   // where the floor is round, and how far it goes
+uniform vec3 ember = vec3(.50,.016,.026);
+uniform vec3 flame = vec3(1.75,.20,.12);
+uniform vec3 tip = vec3(2.1,1.75,1.85);
 varying float tall;
 varying vec3 world;
 float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -28,15 +32,15 @@ void vertex() {
 	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 }
 void fragment() {
-	// It runs over the floor of the hall and stops at the edge.
-	if (length(world.xz-vec2(0.,4.8)) > 5.55) { discard; }
+	// It runs over the floor and stops at the edge.
+	if (length(world.xz-table.xy) > table.z) { discard; }
 	float a = UV.x*6.2831853, v = UV.y;
 	float lick = around(a,15.,TIME*2.6)*.55+around(a,38.,-TIME*4.)*.45;
 	float heat = tall+.55*(lick-.5);
 	// Black at the foot, embers in the middle, white-hot tips.
-	vec3 c = mix(vec3(.012,.006,.016),vec3(.50,.016,.026),smoothstep(.12,.55,heat));
-	c = mix(c,vec3(1.75,.20,.12),smoothstep(.52,.80,heat));
-	c = mix(c,vec3(2.1,1.75,1.85),smoothstep(.86,1.06,heat));
+	vec3 c = mix(vec3(.012,.006,.016),ember,smoothstep(.12,.55,heat));
+	c = mix(c,flame,smoothstep(.52,.80,heat));
+	c = mix(c,tip,smoothstep(.86,1.06,heat));
 	ALBEDO = c;
 	ALPHA = smoothstep(0.,.16,tall)*mix(.80,1.,lick)*life*(1.-.35*smoothstep(.9,1.15,heat));
 	ALBEDO = to_screen(ALBEDO);

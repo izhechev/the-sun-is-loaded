@@ -14,6 +14,7 @@ func _ready() -> void:
 		var run: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if run is Dictionary and run.get("world",0) is float:
 			world = clampi(int(run.get("world",0)),0,Packs.FILES.size()-1)
+	Packs.want(world)
 	if not Packs.here(world):
 		var wall := ColorRect.new()
 		wall.color = Color("2c2374")

@@ -44,6 +44,7 @@ const SLOW_BOSS := .8
 const LOOSE := 3                     # so many things of one monster can be hit back
 const NEWS := ["There, there","Bounced off!","The moon took it!","Back again!","A secret room!","It sounds hollow","Solid rock"]   # what you hear about even in the middle of an attack
 const RAVE := 3.75                    # two bars at 128 beats a minute
+const HASTY := 1.12                    # so much faster is the shadow of a boss
 const FEAST := 5.                     # so many times your damage a sun in the open mouth of a boss does
 const HAZY := .06                    # so much of the haze there is in the sky
 const NAMES := {Health.JELLY:"Jelly",Health.MOTH:"Moth",Health.CRAB:"Crab",Health.SQUID:"Squid",Health.TOAD:"Toad",Health.BAT:"Bat",Health.PUFFER:"Puffer",Health.CINDER:"Cinder",
@@ -51,13 +52,17 @@ const NAMES := {Health.JELLY:"Jelly",Health.MOTH:"Moth",Health.CRAB:"Crab",Healt
 	Health.GUMMY:"Gummy",Health.FLOSS:"Floss",Health.NUTCRACKER:"Nutcracker",Health.JACK:"Jack",Health.PONY:"Pony",Health.BALLOON:"Balloon",
 	Health.PLUSH:"Plush",Health.HAT:"Hat",Health.MIRROR:"Mirror",Health.DISCO:"Disco",
 	Health.SHROOM:"Shroom",Health.MOLE:"Mole",Health.MANDRAKE:"Mandrake",Health.KARAKONDZHUL:"Karakondzhul",Health.TALASAM:"Talasam",Health.OWL:"Owl",
-	Health.HEDGEHOG:"Hedgehog",Health.MARTENITSA:"Pizho and Penda",Health.SMOK:"Smok",Health.GEODE:"Geode"}
+	Health.HEDGEHOG:"Hedgehog",Health.MARTENITSA:"Pizho and Penda",Health.SMOK:"Smok",Health.GEODE:"Geode",
+	Health.SAUCER:"Saucer",Health.ASTRONAUT:"Astronaut",Health.ROCKET:"Rocket",Health.COMET:"Comet",Health.RINGO:"Ringo",Health.GLORP:"Glorp",
+	Health.STAR:"Star",Health.NOTHING:"Nothing",Health.ROBOT:"Robot",Health.SPUTNIK:"Sputnik"}
 const INKS := {Health.MOTH:Color("ffb873"),Health.CRAB:Color("ff9c8e"),Health.SQUID:Color("c9b0ff"),Health.TOAD:Color("d2a4ff"),Health.BAT:Color("ff9ac8"),Health.PUFFER:Color("ffe07a"),Health.CINDER:Color("ffa27a"),
 	Health.SNAIL:Color("b4f07a"),Health.HARE:Color("ece4ff"),Health.KETTLE:Color("a4b0ff"),Health.ANGLER:Color("7ae8ff"),
 	Health.GUMMY:Color("ff8a6a"),Health.FLOSS:Color("ffa6e0"),Health.NUTCRACKER:Color("ff9a8a"),Health.JACK:Color("7af0e0"),Health.PONY:Color("ffeecb"),Health.BALLOON:Color("d79aff"),
 	Health.PLUSH:Color("a6c6ff"),Health.HAT:Color("b89cff"),Health.MIRROR:Color("ffd36a"),Health.DISCO:Color("a8f4ff"),
 	Health.SHROOM:Color("ff8e7e"),Health.MOLE:Color("b8a4ff"),Health.MANDRAKE:Color("ffd394"),Health.KARAKONDZHUL:Color("ad98ff"),Health.TALASAM:Color("8ff0ff"),Health.OWL:Color("ffc880"),
-	Health.HEDGEHOG:Color("e4a8ff"),Health.MARTENITSA:Color("ff9ea8"),Health.SMOK:Color("8ef2a4"),Health.GEODE:Color("ffa4f6")}
+	Health.HEDGEHOG:Color("e4a8ff"),Health.MARTENITSA:Color("ff9ea8"),Health.SMOK:Color("8ef2a4"),Health.GEODE:Color("ffa4f6"),
+	Health.SAUCER:Color("c8a8ff"),Health.ASTRONAUT:Color("ffc67a"),Health.ROCKET:Color("ff9a94"),Health.COMET:Color("94d8ff"),Health.RINGO:Color("ffac84"),Health.GLORP:Color("94f8a8"),
+	Health.STAR:Color("ffe070"),Health.NOTHING:Color("f4a4ff"),Health.ROBOT:Color("84f0ec"),Health.SPUTNIK:Color("c4d0ff")}
 # A monster is made when a room first needs it, and a boss with his whole place on the morning of his day. This way the game starts quickly.
 const SCRIPTS := {Health.MOTH:"fire_moth",Health.CRAB:"coral_crab",Health.SQUID:"lantern_squid",Health.UMBRA:"umbra",Health.TOAD:"pond_toad",Health.BAT:"night_bat",
 	Health.PUFFER:"puffer",Health.CINDER:"cinder",Health.KUKURIGU:"kukurigu",Health.BABUGER:"babuger",Health.LAMYA:"lamya",
@@ -65,12 +70,15 @@ const SCRIPTS := {Health.MOTH:"fire_moth",Health.CRAB:"coral_crab",Health.SQUID:
 	Health.GUMMY:"fair/gummy",Health.FLOSS:"fair/floss",Health.NUTCRACKER:"fair/nutcracker",Health.JACK:"fair/jack",Health.PONY:"fair/pony",Health.BALLOON:"fair/balloon",
 	Health.PLUSH:"fair/plush",Health.HAT:"fair/hat",Health.MIRROR:"fair/mirror",Health.DISCO:"fair/disco",Health.BIG_TOP:"fair/big_top",Health.PUPPETEER:"fair/puppeteer",
 	Health.SHROOM:"lower/shroom",Health.MOLE:"lower/mole",Health.MANDRAKE:"lower/mandrake",Health.KARAKONDZHUL:"lower/karakondzhul",Health.TALASAM:"lower/talasam",Health.OWL:"lower/owl",
-	Health.HEDGEHOG:"lower/hedgehog",Health.MARTENITSA:"lower/martenitsa",Health.SMOK:"lower/smok",Health.GEODE:"lower/geode",Health.TORBALAN:"lower/torbalan",Health.BABA_MARTA:"lower/baba_marta",Health.PENKO:"dens/penko"}
+	Health.HEDGEHOG:"lower/hedgehog",Health.MARTENITSA:"lower/martenitsa",Health.SMOK:"lower/smok",Health.GEODE:"lower/geode",Health.TORBALAN:"lower/torbalan",Health.BABA_MARTA:"lower/baba_marta",Health.PENKO:"dens/penko",
+	Health.SAUCER:"sky/saucer",Health.ASTRONAUT:"sky/astronaut",Health.ROCKET:"sky/rocket",Health.COMET:"sky/comet",Health.RINGO:"sky/ringo",Health.GLORP:"sky/glorp",
+	Health.STAR:"sky/star",Health.NOTHING:"sky/nothing",Health.ROBOT:"sky/robot",Health.SPUTNIK:"sky/sputnik",Health.BLACK_SUN:"sky/black_sun"}
 const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Health.BABUGER:"midwinter_square",Health.LAMYA:"thirsty_well",
-	Health.BIG_TOP:"fair/sawdust_ring",Health.PUPPETEER:"fair/grand_stage",Health.TORBALAN:"lower/under_bed",Health.BABA_MARTA:"lower/marta_yard",Health.PENKO:"dens/storeroom"}
+	Health.BIG_TOP:"fair/sawdust_ring",Health.PUPPETEER:"fair/grand_stage",Health.TORBALAN:"lower/under_bed",Health.BABA_MARTA:"lower/marta_yard",Health.PENKO:"dens/storeroom",Health.BLACK_SUN:"sky/summit"}
 # The rooms you fight in, one dimension after another. The ones of the first are always there, the others are built when you come to them.
 const STAGES := [{},{1:"fair/candy_row",2:"fair/carousel",Health.FORGE:"fair/theatre",Health.TEMPLE:"fair/mirrors"},
-	{1:"lower/root_cellar",2:"lower/old_mill",Health.FORGE:"lower/meadow",Health.TEMPLE:"lower/crystal_mine"}]
+	{1:"lower/root_cellar",2:"lower/old_mill",Health.FORGE:"lower/meadow",Health.TEMPLE:"lower/crystal_mine"},
+	{1:"sky/harbor",2:"sky/planets",Health.FORGE:"sky/works",Health.TEMPLE:"sky/milky"}]
 
 # The secret rooms, one after another. The first one is the picture palace (cinema.gd).
 const DENS := ["","club","slots","stars","trove","spring","cabinet"]
@@ -100,6 +108,8 @@ var checkpoint := preload("res://checkpoint.gd").new()
 const Creature := preload("res://creature.gd")
 var honours := Honours.new()                      # what you have done in all your runs
 var laurels := preload("res://honours_page.gd").new(honours)
+var ending := preload("res://ending.gd").new()
+var played := 0.         # the part of a second that isn't in the tale of this run yet
 var lineup := preload("res://lineup.gd").new()    # where you choose who you are
 var court := preload("res://moon_court.gd").new()
 var forge := preload("res://forge.gd").new()
@@ -107,6 +117,7 @@ var temple := preload("res://temple.gd").new()
 var lairs := {}      # where the bosses live, by boss
 var stages := {}     # the rooms of the other dimensions, by room and dimension
 var dens := {}       # and the secret rooms you have seen, by number
+var been := 0        # the dimension that all of these belong to
 var bar := preload("res://boss_bar.gd").new()
 const Trap := preload("res://trap.gd")
 var traps := {1:preload("res://trap_creeper.gd").new(),2:preload("res://trap_blade.gd").new(),4:preload("res://trap_thorns.gd").new(),
@@ -261,7 +272,16 @@ func _ready() -> void:
 	add_child(foley)
 	add_child(lineup)
 	add_child(laurels)
+	add_child(ending)
 	laurels.made.connect(foley.play)
+	ending.made.connect(foley.play)
+	ending.goes_on.connect(func() -> void:
+		health.enter_portal()
+		sight.capture())
+	ending.starts_over.connect(func() -> void:
+		var last := health.tell()
+		health.start_over()
+		choose(last))
 	lineup.made.connect(foley.play)
 	lineup.honours = honours
 	lineup.laurels = laurels
@@ -288,10 +308,11 @@ func _ready() -> void:
 	respawn_age = 2.
 	if get_tree().current_scene == self:
 		honours.recall()
-		# Whoever starts on a later day only has a look around. Nobody keeps count.
-		honours.asleep = Packs.wished_day() > 0
 		if Packs.wished_day() or not checkpoint.resume(self):
 			choose()
+		else:
+			honours.asleep = health.for_fun
+			tell_page(true)
 	advance(0.)
 
 # Before every run you choose who you are.
@@ -300,17 +321,31 @@ func choose(last := {}) -> void:
 		return
 	sight.leave()
 	honours.save()
+	# Whoever starts on a later day only has a look around. Everybody is on the shelf then.
+	honours.asleep = first_run and Packs.wished_day() > 0
 	lineup.who = health.who
 	lineup.open(last)
+	tell_page(false)
+
+# The window closes, and there was no time for the menu.
+func keep_run() -> void:
+	honours.save()
+	if health.player > 0 and not lineup.visible:
+		checkpoint.save(self)
+
+# A browser can't save at the last moment. There the page asks before it closes in the middle of a run (browser/page.html).
+func tell_page(running: bool) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.sunRuns = %s" % running)
 
 func on_chosen(hero: int) -> void:
 	drop_suns()
 	health.become(hero)
 	if Packs.wished_day() and first_run:
 		health.skip_to(Packs.wished_day())
-	else:
-		honours.asleep = get_tree().current_scene != self
+	honours.asleep = get_tree().current_scene != self or health.for_fun
 	first_run = false
+	tell_page(true)
 	advance(0.)
 	sight.capture()
 
@@ -538,10 +573,16 @@ func on_health_changed() -> void:
 		var cue := jelly_death_sound if health.player > 0 else player_death_sound
 		cue.pitch_scale = Health.EMPTY_SECONDS / death_length
 		if health.player > 0 and boss():
-			cue = boss_death_sounds[cast[0]]
+			cue = fall_of(cast[0])
 		cue.play()
 		feedback_left = 0.
 		lane.hide()
+
+# The last boss brings its own sound along with its dimension.
+func fall_of(who: int) -> AudioStreamPlayer:
+	if not boss_death_sounds.has(who):
+		boss_death_sounds[who] = sound(load("res://art/sky/foley/bsun_fall.wav"),-6)
+	return boss_death_sounds[who]
 
 func remaining_death_time() -> float:
 	return health.time_until_refill(maxf(.0,sun.left()))
@@ -699,8 +740,11 @@ func beaten(i: int) -> void:
 	if honours.asleep:
 		return
 	honours.fell(Health.CHIEFS.find(cast[0]),health.who)
+	honours.add("shadows",int(health.haunted()))
 	if duel.hurt == 0:
 		honours.add("danced")
+		if cast[0] == Health.BLACK_SUN:
+			honours.earn("eclipse")
 	if health.player == 1:
 		honours.add("nerves")
 	if health.low > 0.:
@@ -971,6 +1015,12 @@ func on_boop(returning: bool, i := 0, nova := false, share := Vector2.ZERO) -> v
 		feedback = chief().parry()
 		feedback_left = .7
 		return
+	if boss() and not nova and not health.depleted() and chief().catches():
+		chief().keep()
+		sight.hit_left = .15
+		feedback = "Caught!"
+		feedback_left = .7
+		return
 	if boss() and not nova and not health.depleted():
 		chief().hit_on(maxi(0,i-1))
 		i = 0
@@ -1169,6 +1219,8 @@ func on_lunge(connected: bool, i := 0) -> void:
 		breath = maxf(breath,Health.breath(.40))
 	elif beasts:
 		breath = maxf(breath,Health.breath(1.16 if beasts == 2 else .45))
+	if health.shut and health.hold_out() and not health.depleted():
+		open_back()
 	if health.depleted() or left_in(i) == 0:
 		return
 	charms.attacked(i,connected)
@@ -1316,8 +1368,11 @@ func move_player(dt: float) -> void:
 	if health.mod("mirror",0.):
 		direction.x = -direction.x
 	var travel := direction.rotated(-yaw)*pace*dt + footwork.advance(dt)
-	if boss() and health.player > 0 and health.freeze <= 0.:
-		travel += chief().tug()*dt*charms.grip()
+	if health.player > 0 and health.freeze <= 0. and not health.portal_open:
+		# Somebody breathes in, and you slide toward them.
+		for foe: Creature in foes:
+			if foe:
+				travel += foe.tug()*dt*charms.grip()
 	var next := camera.position
 	var branching := at_leisure()
 	next.x = clampf(next.x+travel.x,-2.14 if branching else spawn.x-SIDE_LIMIT,2.14 if branching else spawn.x+SIDE_LIMIT)
@@ -1537,6 +1592,8 @@ func open_paths() -> void:
 		var dawn: int = next.order[0]
 		var other: bool = next.world != health.world
 		portal.open_at(Vector3(0,0,spawn.z),dawn,Health.place_in(next,dawn),false,Health.WORLDS[next.world].name if other and next.world else "Next morning")
+		if cast[0] == Health.BLACK_SUN:
+			portal.shine()
 	else:
 		lead(portal,0.,health.onward())
 		if health.back():
@@ -1576,10 +1633,25 @@ func travel(dt: float, walked: bool) -> void:
 			var hearts := health.player
 			if health.level == Health.SHOP and health.sold.is_empty() and health.coins >= 100:
 				honours.earn("window")
+			if boss() and cast[0] == Health.BLACK_SUN and get_tree().current_scene == self:
+				finish()
+				return
 			health.enter_portal(gate.destination)
 			if health.player < hearts:
 				foley.play("prick",1.,.12)
 			return
+
+# The name over the long bar.
+func called() -> String:
+	return "Shadow of "+chief().TITLE.replace("The ","the ") if health.haunted() else str(chief().TITLE)
+
+# Behind the last boss of all there is no ordinary morning. Whether the run goes on after that is up to you.
+func finish() -> void:
+	if ending.visible:
+		return
+	sight.leave()
+	honours.save()
+	ending.open(health.tell())
 
 # In the browser the next dimension may still be loading when you want to go there.
 func on_its_way() -> bool:
@@ -1631,7 +1703,8 @@ func start_round(fresh_run: bool) -> void:
 		var most := Health.full(cast[0],1,health.day)
 		chief().most = most
 		chief().feel(health.jelly)
-		bar.setup(health.jelly,most,chief().TITLE)
+		chief().haunt(health.haunted())
+		bar.setup(health.jelly,most,called())
 	bar.visible = boss() and health.jelly > 0
 	for device: Trap in traps.values():
 		device.leave()
@@ -1687,11 +1760,7 @@ func start_round(fresh_run: bool) -> void:
 	footwork.reset()
 	release_forward = not fresh_run or health.day > 1
 	move_player(0.)
-	if health.level in Health.ARENAS and health.back() and not health.portal_open:
-		back_gate.open_at(spawn,health.back(),health.place(health.back()))
-		back_gate.position = spawn + Vector3(-1.91,-.28,1.58)
-		back_gate.rotation.y = .57
-		back_gate.width = .65
+	open_back()
 	first_health.visible = cast.size() in [1,2] and not boss()
 	second_health.visible = cast.size() == 2
 	for i in mini(2,cast.size()):
@@ -1708,8 +1777,45 @@ func start_round(fresh_run: bool) -> void:
 	title.arrive(health.place(),greeting(),health.map_flags() & (1<<(health.level-1)) != 0,trap.card if trap and trap.armed else "")
 	first = true
 	charms.arrive()
+	Packs.want(Health.world_of(health.day+1))
+	if fresh_run and health.world != been:
+		forget()
 	if fresh_run and get_tree().current_scene == self:
 		health.remember()
+
+# In the middle of a fight you can leave the way you came, unless you have done that before (hold_out in health.gd).
+func open_back() -> void:
+	if health.level not in Health.ARENAS or not health.back() or health.portal_open or health.shut:
+		return
+	back_gate.open_at(spawn,health.back(),health.place(health.back()))
+	back_gate.position = spawn + Vector3(-1.91,-.28,1.58)
+	back_gate.rotation.y = .57
+	back_gate.width = .65
+
+# In a new dimension everybody who has stayed behind goes, and their places go with them. All four at once are too much for the memory of a small
+# graphics card. If you ever come back, they are made again.
+func forget() -> void:
+	been = health.world
+	var here := [Health.BOSSES[health.looks[Health.ECLIPSE]]]
+	for home: Dictionary in Health.WORLDS[been].homes.values():
+		for fight: int in home:
+			here.append_array(Health.POOL[fight])
+	for who: int in packs.keys():
+		if who not in here:
+			for creature: Creature in packs[who]:
+				creature.queue_free()
+			packs.erase(who)
+	for who: int in lairs.keys():
+		if who not in here:
+			lairs[who].queue_free()
+			lairs.erase(who)
+	for key: int in stages.keys():
+		if key/100 != been:
+			stages[key].queue_free()
+			stages.erase(key)
+	for kind: int in dens.keys():
+		dens[kind].queue_free()
+		dens.erase(kind)
 
 # Everybody takes a seat, small ones when there are many.
 func seat_them() -> void:
@@ -1822,6 +1928,13 @@ func set_air() -> void:
 	air.adjustment_saturation = mood.colour
 	if boss():
 		lair(cast[0]).follow(chief(),air)
+		haunt_air(air)
+
+# Where a shadow lives there is little colour left.
+func haunt_air(air: Environment) -> void:
+	if health.haunted():
+		air.adjustment_saturation *= .62
+		air.tonemap_exposure *= .80
 
 # An anglerfish puts out the light. What shines by itself you still see.
 func darken() -> void:
@@ -1968,7 +2081,7 @@ func direct(dt: float, frozen: bool) -> void:
 			patience[i] += dt
 		var stiff := frozen or chill[i] > 0. or charms.daze[i] > 0.
 		var foe := beast(i)
-		var rush := health.tempo()*health.mod("tempo")
+		var rush := health.tempo()*health.mod("tempo")*(HASTY if health.haunted() else 1.)
 		if sticky[i] > 0. and not stiff:
 			# Honey: for this one, time runs slower.
 			sticky[i] = maxf(0.,sticky[i]-dt)
@@ -2077,6 +2190,10 @@ func strike_down(i: int, much := 1.2) -> void:
 
 func step(dt: float) -> void:
 	foley.advance(dt)
+	played += dt
+	if played >= 1.:
+		played -= 1.
+		health.tale.seconds += 1
 	if arrival:
 		foley.arrive(health.place(),title.quiet,arrival == "morning")
 		arrival = ""
@@ -2215,6 +2332,7 @@ func advance(dt: float) -> void:
 	if boss():
 		# Where a boss lives the light follows him.
 		lair(cast[0]).follow(chief(),camera.environment)
+		haunt_air(camera.environment)
 	if lane.visible:
 		lane.timing(warning_motion.progress() if warning_motion.phase==Motion.Phase.WARNING else 1.)
 	var alarm := warning_motion.progress() if warning_motion.phase == Motion.Phase.WARNING else -1.
@@ -2247,6 +2365,11 @@ func advance(dt: float) -> void:
 	var bait: bool = boss() and chief().gaping() and not health.depleted()
 	sight.bait(bait,camera.unproject_position(chief().mouth()) if bait else Vector2.ZERO,chief().breath_drawn() if bait else 0.)
 	sight.show_power(health.freeze)
+	sight.arrows.clear()
+	if boss() and not health.depleted():
+		for point in chief().points(camera.position):
+			var off := ((point[0] as Vector3)-camera.position).rotated(Vector3.UP,-yaw)
+			sight.arrows.append([atan2(off.x,-off.z),Vector2(off.x,off.z).length(),point[1]])
 	miracle.play(health.freeze,health.blast)
 	sight.advance(dt,not health.depleted() and alarm >= 0.,head,maxf(0.,alarm),sun.ready_())
 	if armed == Heroes.ECHO:
@@ -2275,7 +2398,7 @@ func count_heads(alarmed: int) -> void:
 # In front of a door the hint says where it goes. From further away it names the one that leads on.
 func way_out() -> String:
 	if health.level == Health.ECLIPSE:
-		return Health.WORLDS[health.tomorrow().world].name+" is on its way" if on_its_way() else "Walk into the next morning"
+		return Health.WORLDS[health.tomorrow().world].name+" is on its way" if on_its_way() else "Walk into the light" if cast[0] == Health.BLACK_SUN else "Walk into the next morning"
 	if health.level == Health.SHOP:
 		return "Left portal   ·   "+name_of(health.back())
 	if den() and den().words():

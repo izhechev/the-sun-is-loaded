@@ -115,8 +115,23 @@ func bait(open: bool, at: Vector2, time: float) -> void:
 		bait_time = maxf(0.,time)
 		queue_redraw()
 
+# Which way to go: [angle, how far, whether it is good]. Straight ahead is 0.
+var arrows: Array = []
+
 func _draw() -> void:
 	var center := size*.5
+	for arrow in arrows:
+		var unit := size.y/750.
+		var way := Vector2.from_angle(arrow[0]-PI*.5)
+		var good: bool = arrow[2]
+		var shown := smoothstep(.18,.45,arrow[1]) if good else 1.
+		var close := smoothstep(2.6,.5,arrow[1])
+		var big := (23. if good else 18.+11.*close)*unit
+		var tip := center+way*(118.*unit+big*.5)
+		for layer in [[1.55,Color(OUTLINE,.80*shown)],[1.,Color(HONEY if good else FIRE,shown)]]:
+			var k: float = big*layer[0]
+			var end := tip+way*(k-big)*.62
+			draw_colored_polygon(PackedVector2Array([end,end-way*k*1.25+way.orthogonal()*k*.86,end-way*k*.78,end-way*k*1.25-way.orthogonal()*k*.86]),layer[1])
 	if bait_at.x >= 0.:
 		var unit := size.y/750.
 		var r := lerpf(118.,64.,bait_time)*unit

@@ -1,7 +1,7 @@
 extends RefCounted
-# In the browser the game travels in several files. First comes everything you need at home, and while you play the other dimensions arrive one
-# after another (Release/packs.gd makes these files, Game/browser/page.html brings them). An app has everything from the start.
-const FILES := ["home","fair","lower"]        # by dimension
+# In the browser the game travels in several files. First comes everything you need at home. The other dimensions follow while you play, each of them
+# the day before you need it (Release/packs.gd makes these files, Game/browser/page.html brings them). An app has everything from the start.
+const FILES := ["home","fair","lower","sky"]        # by dimension
 const FIRST := ["home","cast","sounds"]       # and what has to be there before the game begins
 static var opened := {}
 
@@ -18,6 +18,12 @@ static func wished_day() -> int:
 			return clampi(int(word.trim_prefix("--day=")),1,99)
 	return 0
 
-# Has this dimension arrived?
+# Somebody will soon be in this dimension. The page brings everything up to there, one after another. Most people fall long before the last one,
+# and nobody has to wait for what they never see.
+static func want(world: int) -> void:
+	if world and OS.has_feature("web"):
+		JavaScriptBridge.eval("window.sunWants = Math.max(window.sunWants || 0, %d)" % world)
+
+# Has this dimension arrived, and every one before it? In the last one somebody from the others may come back.
 static func here(world: int) -> bool:
-	return not OS.has_feature("web") or (FIRST if world == 0 else [FILES[world]]).all(open)
+	return not OS.has_feature("web") or (FIRST if world == 0 else FILES.slice(1,world+1)).all(open)

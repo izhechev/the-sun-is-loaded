@@ -60,6 +60,20 @@ const SOUNDS := {
 	"choose":[-9.9,.4,1], "begin":[-8.3,0.,1],
 	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
 	"pause":[-20.6,0.,1], "resume":[-21.7,0.,1], "hover":[-19.,.5,1], "press":[-13.3,.3,1]}
+# What the last dimension sounds like. These files lie next to its pictures, and in a browser they come along with them.
+const LAST := {
+	"saucer_catch":[-9.8,0.2,1], "saucer_lift":[-14.2,0.2,1], "saucer_light":[-17.2,0.2,1],
+	"astro_crouch":[-13.3,0.2,1], "astro_hop":[-13.1,0.4,1], "astro_land":[-6.0,0.4,1],
+	"rocket_back":[-10.1,0.3,1], "rocket_count_1":[-16.5,0.0,1], "rocket_count_2":[-16.9,0.0,1], "rocket_count_3":[-17.0,0.0,1], "rocket_go":[-5.9,0.3,1],
+	"comet_off":[-13.6,0.2,1], "comet_pass":[-9.8,0.4,1],
+	"ringo_slide":[-14.1,0.2,1], "ringo_spin":[-13.0,0.2,1],
+	"glorp_bite":[-5.2,0.2,1], "glorp_bubble":[-13.6,0.2,1], "glorp_dive":[-10.3,0.2,1], "glorp_spit":[-9.6,0.6,1], "glorp_splat":[-6.4,0.6,1],
+	"star_burn":[-8.1,0.4,1], "star_lie":[-9.8,0.2,1], "star_spin":[-13.2,0.2,1],
+	"nothing_gulp":[-8.9,0.2,1], "nothing_inhale":[-10.2,0.2,1], "nothing_junk":[-11.8,0.6,1],
+	"robot_left":[-17.1,0.0,1], "robot_middle":[-17.5,0.0,1], "robot_on":[-10.8,0.2,1], "robot_right":[-18.3,0.0,1], "robot_shot":[-7.2,0.4,1],
+	"sputnik_beep":[-17.8,0.0,1], "sputnik_boom":[-3.9,0.2,1], "sputnik_lap":[-14.5,0.2,1], "sputnik_mine":[-9.3,0.5,4], "sputnik_tick":[-15.0,0.0,1],
+	"bsun_back":[-6.3,0.4,1], "bsun_beat":[-3.8,0.2,3], "bsun_breath":[-11.2,0.2,1], "bsun_burst":[-2.9,0.2,1], "bsun_catch":[-7.5,0.4,1], "bsun_choke":[-5.9,0.2,1], "bsun_glare":[-7.2,0.2,1], "bsun_heat":[-11.6,0.2,1], "bsun_moon":[-15.6,0.2,1], "bsun_nova":[-3.1,0.2,1], "bsun_out":[-11.4,0.2,1], "bsun_pulse":[-7.9,0.2,1], "bsun_rays":[-11.0,0.2,1], "bsun_roar":[-2.9,0.2,1], "bsun_spots":[-12.2,0.2,1], "bsun_stick":[-1.9,0.5,3], "bsun_twin":[-10.7,0.2,1], "bsun_up":[-6.6,0.2,1], "bsun_wake":[-3.7,0.0,1], "bsun_whistle":[-15.2,0.5,3],
+	"room_301":[-14.2,0.0,1], "room_302":[-15.4,0.0,1], "room_305":[-14.0,0.0,1], "room_307":[-14.5,0.0,1], "room_88":[-11.2,0.0,1]}
 const Items := preload("res://items.gd")
 const ALWAYS := ["pause","resume","hover","press","deny","choose","begin","honour","unlock"]   # these play while the game stands still
 const FLOORS := {6:"step_wood",7:"step_wet",9:"step_soft",28:"step_snow",101:"step_crisp",102:"step_wood",105:"step_wood",48:"step_soft",58:"step_wood",
@@ -71,6 +85,7 @@ const GAP := .05                                     # the same sound twice with
 const HEAP := 1.6                                    # and a heap of coins rings no longer than this
 
 var players := {}
+var wander := {}        # how far the pitch of each may wander
 var latest := {}        # the version that played last, so it is not the next one again
 var rest := {}          # seconds until a sound may play again
 var waiting: Array[Dictionary] = []
@@ -83,14 +98,18 @@ var rng := RandomNumberGenerator.new()   # its own dice, so a sound never change
 func _init() -> void:
 	name = "Foley"
 	rng.randomize()
-	for sound in SOUNDS:
-		var entry: Array = SOUNDS[sound]
+	learn(SOUNDS,"res://art/foley/")
+
+func learn(sounds: Dictionary, folder: String) -> void:
+	for sound in sounds:
+		var entry: Array = sounds[sound]
 		var file: String = entry[3] if entry.size() > 3 else sound
+		wander[sound] = entry[1]
 		players[sound] = []
 		for i in entry[2]:
 			var player := AudioStreamPlayer.new()
 			player.name = "%s %d" % [sound,i+1]
-			player.stream = load("res://art/foley/%s.wav" % (file if entry[2] == 1 else "%s_%d" % [file,i+1]))
+			player.stream = load(folder+"%s.wav" % (file if entry[2] == 1 else "%s_%d" % [file,i+1]))
 			player.volume_db = entry[0]
 			player.max_polyphony = 3
 			if sound in ALWAYS:
@@ -98,7 +117,14 @@ func _init() -> void:
 			players[sound].append(player)
 			add_child(player)
 
+# Whether there is such a sound. The ones of the last dimension are fetched as soon as somebody asks for one of them.
+func knows(sound: String) -> bool:
+	if not players.has(sound) and LAST.has(sound):
+		learn(LAST,"res://art/sky/foley/")
+	return players.has(sound)
+
 func play(sound: String, pitch := 1., wait := 0., version := -1) -> void:
+	knows(sound)
 	if wait > 0.:
 		waiting.append({"sound":sound,"pitch":pitch,"left":wait,"version":version})
 		return
@@ -112,18 +138,18 @@ func play(sound: String, pitch := 1., wait := 0., version := -1) -> void:
 			version = (version+1)%players[sound].size()
 	latest[sound] = version
 	var player: AudioStreamPlayer = players[sound][version]
-	var wander: float = SOUNDS[sound][1]
-	player.pitch_scale = pitch*pow(2.,rng.randf_range(-wander,wander)/12.)
+	var wide: float = wander[sound]
+	player.pitch_scale = pitch*pow(2.,rng.randf_range(-wide,wide)/12.)
 	player.play()
 	heard.emit(sound)
 
 func playing(sound: String) -> bool:
-	return players[sound].any(func(player: AudioStreamPlayer) -> bool: return player.playing)
+	return knows(sound) and players[sound].any(func(player: AudioStreamPlayer) -> bool: return player.playing)
 
 # Its reason is gone, so it stops.
 func hush(sounds: Array) -> void:
 	for sound in sounds:
-		for player in players[sound]:
+		for player in players.get(sound,[]):
 			player.stop()
 	waiting = waiting.filter(func(cue: Dictionary) -> bool: return not cue.sound in sounds)
 
@@ -173,7 +199,7 @@ func arrive(place: int, known: bool, fresh: bool) -> void:
 	play("gate")
 	if not known:
 		# Every boss lives in a place of his own, and so does every secret.
-		if players.has("room_%d" % place):
+		if knows("room_%d" % place):
 			play("room_%d" % place,1.,.26)
 		else:
 			play("room_%d" % (place-place%100+place%10),[1.,.749,1.122][place%100/10%3],.26)

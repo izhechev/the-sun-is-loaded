@@ -109,7 +109,11 @@ func warning() -> float:
 	return minf(1.,clock/wind) if act == Act.WARN else -1.
 
 func instruction(viewer: Vector3) -> String:
-	return advice(viewer) if busy() else "Aim for the "+title().to_lower()
+	return advice(viewer) if busy() else "Aim for "+("the "+title().to_lower() if common() else title())
+
+# Whether its name is what it is, or what somebody has called it.
+func common() -> bool:
+	return true
 
 # Where you will be in so many seconds, if you keep walking.
 func ahead(viewer: Vector3, seconds: float) -> float:

@@ -7,6 +7,7 @@ var paint := ShaderMaterial.new()
 var gems := {}
 var frame: Node3D
 var horns: Node3D
+var late: Node3D        # the emblems of the Last Sky. They come with it
 var glow := OmniLight3D.new()
 var stars: Array[MeshInstance3D]
 var age := 0.
@@ -53,6 +54,8 @@ func open_at(home: Vector3, to: int, look: int, small := false, text := "", back
 	paint.set_shader_parameter("hue",Vector3(ink.r,ink.g,ink.b))
 	gems["Glow"].set_shader_parameter("tint",Vector3(ink.r,ink.g,ink.b))
 	glow.light_color = hue
+	if late == null and to in ARENAS and look >= 300:
+		late = Decor.place(frame,load("res://art/sky/emblems.glb"),gems)
 	# Every room of every dimension has its own. All bosses share one.
 	for emblem: Node3D in frame.find_children("Emblem*","Node3D",true,false):
 		if not emblem is MeshInstance3D:
@@ -61,6 +64,11 @@ func open_at(home: Vector3, to: int, look: int, small := false, text := "", back
 	horns.visible = to == 8
 	age = 0.
 	show()
+
+# Behind the last boss there is no room. There is the first real morning.
+func shine() -> void:
+	paint.set_shader_parameter("view",preload("res://art/views/98.webp"))
+	caption.label("Good morning",Color("ffc23a"))
 
 func advance(dt: float, viewer: Vector3) -> bool:
 	age += dt

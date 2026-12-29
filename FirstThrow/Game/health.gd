@@ -19,6 +19,8 @@ const BOSS_MAX := 600
 const KEEPER_MAX := 340    # the shopkeeper is only a man
 const GROW := 1.38          # everybody has so much more of it on every later day, because you get stronger too
 const GROW_BOSS := 1.38
+const SHADOW := 1.05                 # what comes back in the last dimension has so much more health
+const LAST := 1.12                   # and the last one of all
 const LATER := 1.15         # and after the eighth so much
 const EMPTY_SECONDS := 1.25
 const BOSS_SECONDS := 3.6
@@ -32,7 +34,8 @@ const Pills := preload("res://pills.gd")
 # Who you can meet, and every fight there is. Between one and four monsters stand in a room (SEATS in first_throw.gd).
 enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, KUKURIGU, BABUGER, LAMYA, SNAIL, HARE, KETTLE, ANGLER,
 	GUMMY, FLOSS, NUTCRACKER, JACK, PONY, BALLOON, PLUSH, HAT, MIRROR, DISCO, BIG_TOP, PUPPETEER,
-	SHROOM, MOLE, MANDRAKE, KARAKONDZHUL, TALASAM, OWL, HEDGEHOG, MARTENITSA, SMOK, GEODE, TORBALAN, BABA_MARTA, PENKO }
+	SHROOM, MOLE, MANDRAKE, KARAKONDZHUL, TALASAM, OWL, HEDGEHOG, MARTENITSA, SMOK, GEODE, TORBALAN, BABA_MARTA, PENKO,
+	SAUCER, ASTRONAUT, ROCKET, COMET, RINGO, GLORP, STAR, NOTHING, ROBOT, SPUTNIK, BLACK_SUN }
 const POOL := [
 	[JELLY],[MOTH],[CRAB],[SQUID],                                                                  # 0
 	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID],    # 4
@@ -77,12 +80,26 @@ const POOL := [
 	[SHROOM,MOLE,MANDRAKE,HEDGEHOG],[SHROOM,SHROOM,MANDRAKE,MANDRAKE],                              # 151
 	[KARAKONDZHUL,KARAKONDZHUL,OWL,TALASAM],[OWL,KARAKONDZHUL,TALASAM,TALASAM],                     # 153
 	[HEDGEHOG,HEDGEHOG,MANDRAKE,OWL],[HEDGEHOG,MANDRAKE,MARTENITSA,OWL],                            # 155
-	[GEODE,MOLE,SMOK,TALASAM],[MOLE,MOLE,GEODE,GEODE]]                                              # 157
+	[GEODE,MOLE,SMOK,TALASAM],[MOLE,MOLE,GEODE,GEODE],                                              # 157
+	# The Last Sky
+	[SAUCER],[ASTRONAUT],[ROCKET],[COMET],[RINGO],[GLORP],[STAR],[NOTHING],[ROBOT],[SPUTNIK],       # 159
+	[ROCKET,ASTRONAUT],[ASTRONAUT,SPUTNIK],[ROCKET,SPUTNIK],[ASTRONAUT,ASTRONAUT],                  # 169
+	[RINGO,GLORP],[RINGO,SAUCER],[GLORP,SAUCER],[GLORP,GLORP],                                      # 173
+	[ROBOT,COMET],[ROBOT,ROCKET],[COMET,ROCKET],[ROBOT,ROBOT],                                      # 177
+	[STAR,NOTHING],[STAR,SAUCER],[NOTHING,SAUCER],[STAR,STAR],                                      # 181
+	[ROCKET,ASTRONAUT,SPUTNIK],[ASTRONAUT,ASTRONAUT,SPUTNIK],[ROCKET,ROCKET,ASTRONAUT],             # 185
+	[RINGO,GLORP,SAUCER],[GLORP,GLORP,SAUCER],[RINGO,RINGO,GLORP],                                  # 188
+	[ROBOT,COMET,ROCKET],[ROBOT,ROBOT,COMET],[ROCKET,ROBOT,SPUTNIK],                                # 191
+	[STAR,NOTHING,SAUCER],[STAR,STAR,SAUCER],[NOTHING,STAR,SPUTNIK],                                # 194
+	[ROCKET,ASTRONAUT,ASTRONAUT,SPUTNIK],[ROCKET,ROCKET,SPUTNIK,ASTRONAUT],                         # 197
+	[RINGO,GLORP,GLORP,SAUCER],[RINGO,RINGO,SAUCER,GLORP],                                          # 199
+	[ROBOT,ROCKET,COMET,ROBOT],[ROBOT,COMET,SPUTNIK,ROCKET],                                        # 201
+	[STAR,NOTHING,SAUCER,STAR],[NOTHING,STAR,SAUCER,SPUTNIK]]                                       # 203
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
 const DENS := 7                      # so many secret rooms there are (cinema.gd and dens/)
-const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:8,SECRET:DENS,SHOP:2}   # in how many ways each of them can look, and how many places there are for the boss and for the secret
-const BOSSES := [UMBRA,KUKURIGU,BABUGER,LAMYA,BIG_TOP,PUPPETEER,TORBALAN,BABA_MARTA]     # who waits there. They take turns, day by day
+const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:9,SECRET:DENS,SHOP:2}   # in how many ways each of them can look, and how many places there are for the boss and for the secret
+const BOSSES := [UMBRA,KUKURIGU,BABUGER,LAMYA,BIG_TOP,PUPPETEER,TORBALAN,BABA_MARTA,BLACK_SUN]     # who waits there. They take turns, day by day
 const CHIEFS := BOSSES+[PENKO]        # everybody who fights alone and has a long bar. Bai Penko does it in his shop, on a bad day
 const RIGGED := 2                    # so many rooms of a floor hold a trap. Never the first one, the chest, the shop or the boss
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
@@ -98,7 +115,8 @@ const HOMES := {
 # A dimension has its own fights, looks for its four rooms, and bosses, by their number in BOSSES. After the last one it starts again with the first.
 # In the Night Fair the sweets have their stalls, the horse and the prizes stand at the carousel, the toys act in the theatre, and what glitters
 # hangs in the hall of mirrors. In the Lower World the mushroom, the mandrake and the mole live between the roots, the karakondzhul and the talasam haunt the
-# mill, the hedgehog and the two dolls wait in the meadow, the smok guards the crystals, and the geode is one of them.
+# mill, the hedgehog and the two dolls wait in the meadow, the smok guards the crystals, and the geode is one of them. In the Last Sky everything that can fly
+# leaves from the harbor, what is round hangs among the planets, the robot builds comets in the works, and where the milk ends there is nothing.
 const SPAN := 2
 const WORLDS := [
 	{"name":"","homes":HOMES,"looks":{1:3,2:3,FORGE:3,TEMPLE:3},"bosses":[0,1,2,3]},
@@ -111,13 +129,21 @@ const WORLDS := [
 		1: {113:5,115:4,114:3, 123:2,124:3,125:3,126:3, 139:3,140:3,141:3, 151:3,152:2},
 		2: {116:5,117:4,118:3, 127:3,128:3,129:3,130:1, 142:4,143:3,144:2, 153:3,154:3},
 		FORGE: {119:4,120:5,118:2, 131:4,132:3,133:3,134:1, 145:4,146:2,147:3, 155:3,156:3},
-		TEMPLE: {122:5,121:5,114:2, 135:3,136:4,137:3,138:1, 148:4,149:3,150:2, 157:4,158:2}}}]
+		TEMPLE: {122:5,121:5,114:2, 135:3,136:4,137:3,138:1, 148:4,149:3,150:2, 157:4,158:2}}},
+	{"name":"The Last Sky","looks":{1:2,2:2,FORGE:2,TEMPLE:2},"bosses":[0,1,2,3,4,5,6,7],"homes":{
+		1: {161:4,160:5,168:3, 169:4,170:3,171:3,172:1, 185:4,186:3,187:2, 197:4,198:3},
+		2: {163:5,164:4,159:3, 173:4,174:3,175:3,176:1, 188:4,189:3,190:2, 199:4,200:3},
+		FORGE: {167:5,162:5,161:2, 177:4,178:3,179:3,180:1, 191:4,192:3,193:2, 201:4,202:3},
+		TEMPLE: {165:5,166:5,159:2, 181:4,182:3,183:3,184:1, 194:4,195:3,196:2, 203:4,204:3}}}]
 # The floor every run had before floors were random. Saved runs from then still use it.
 const CLASSIC := {"world":0,"order":[1,2,FORGE,TEMPLE],"doors":{3:1,4:1,SHOP:2},"looks":{1:0,2:0,FORGE:0,TEMPLE:0},"fights":[0,4,1,5]}
 const MEMORY := "user://last_floor.json"
 static var rigged := {}              # the tests put a floor here to get the same one every time
 static var small := false            # and they count with small numbers: one for a touch, five for a monster, and nobody is in a hurry
 var seed_text := ""
+var for_fun := false       # a seed that you typed, or a run that began on a later day: nobody keeps count of what you do in it
+var fled := 0              # the rooms you have run away from today, one bit for each
+var shut := 0              # after you come back to one of them: so many attacks are left until the way back opens again
 var world := 0                       # the dimension this day is in
 var order: Array = []                # the four fight rooms, in the order you meet them; after them comes the boss
 var doors := {}                      # which fight room the chest, the cursed room and the shop hang on
@@ -252,6 +278,7 @@ const BANG := 3                      # how many times your damage a popcorn does
 const PIGGY_COINS := 10
 const LESSON := 400                  # so much XP is worth one more edge with a diploma
 const PAGE := 10                     # and so many different treasures with an album
+const STAY := 3                      # so many attacks you have to face when you come back to a fight you have left
 const THREADS := 3                   # so many hearts can grow on a thread
 const OLD := 27                      # so many treasures there were when the first floors were dealt
 const COIN_ODDS := .6                # how often a monster leaves a coin
@@ -290,7 +317,8 @@ static func full(who: int, many := 1, morning := 1) -> int:
 	var chief := who in CHIEFS
 	if small:
 		return ((20 if who == PENKO else 30)+10*(morning-1) if chief else [5,5,3,2][many-1]+morning-1)
-	return roundi((KEEPER_MAX if who == PENKO else BOSS_MAX if chief else TOUGH[many-1])*pow(GROW_BOSS if chief else GROW,mini(morning-1,7))*pow(LATER,maxi(0,morning-8)))
+	var more := LAST if who == BLACK_SUN else SHADOW if who in BOSSES and world_of(morning) == WORLDS.size()-1 else 1.
+	return roundi(more*(KEEPER_MAX if who == PENKO else BOSS_MAX if chief else TOUGH[many-1])*pow(GROW_BOSS if chief else GROW,mini(morning-1,7))*pow(LATER,maxi(0,morning-8)))
 
 # How fast the time between two attacks runs, and how fast an attack does. Day by day they lose their patience.
 func haste() -> float:
@@ -310,6 +338,10 @@ func leaves(heart: bool) -> bool:
 # And whether there is a pill among it, and which one.
 func finds_pill() -> bool:
 	return not small and randf() < PILL_ODDS+LUCK*count(Items.HORSESHOE)
+
+# In the last dimension somebody you have beaten comes back, as black as the sun itself: faster, and harder to kill.
+func haunted() -> bool:
+	return level == ECLIPSE and world == WORLDS.size()-1 and cast_in(ECLIPSE)[0] != BLACK_SUN
 
 func cast_in(room: int) -> Array:
 	if room == ECLIPSE:
@@ -397,9 +429,13 @@ static func lay_out(text: String, morning: int, before := {}) -> Dictionary:
 			break
 	return plan
 
-# The first letter of the seed says which boss of a dimension comes first, and after that they take turns.
+# The first letter of the seed says which boss of a dimension comes first, and after that they take turns. In the last dimension one of those you have
+# beaten comes back as a shadow, and on the day after that the last one of all is waiting.
 static func boss_of(text: String, morning: int) -> int:
 	var here: Array = WORLDS[world_of(morning)].bosses
+	if world_of(morning) == WORLDS.size()-1:
+		var yesterday := boss_of(text,morning-1)
+		return BOSSES.find(BLACK_SUN) if morning%SPAN == 0 else Seed.pick(Seed.dice(text,9000+morning),here.filter(func(who: int) -> bool: return who != yesterday))
 	return here[posmod(Seed.LETTERS.find(text.left(1))+morning,here.size())]
 
 # The secrets come in an order of their own, and none of them twice before you could have seen all seven.
@@ -627,7 +663,7 @@ func wound(hearts: int, seat := 0) -> void:
 		bitten = mini(bitten,BITE)
 		if chief and grown < THREADS*count(Items.THREAD) and player > 0:
 			grown += 1
-			player += 1
+			player = mini(most(),player+1)      # with enough contracts there is no room for it
 	_after_hit()
 
 func take(kind: int, pill := substance) -> bool:
@@ -737,6 +773,7 @@ func tell() -> Dictionary:
 # From nothing: after a fall, or because you asked for a new run.
 func start_over(wish := "", hero := who) -> void:
 	who = hero
+	for_fun = not wish.is_empty()
 	equip()
 	new_seed(wish)
 	new_morning()
@@ -755,9 +792,9 @@ func equip() -> void:
 	sober_up()
 	effect_age = 0.
 	bag = Heroes.ALL[who].bag.duplicate()
+	grown = 0
 	player = most()
 	bitten = 0
-	grown = 0
 	fuse = 0.
 	crumbs = 0.
 	coins = Heroes.ALL[who].coins
@@ -772,6 +809,7 @@ func sunrise() -> void:
 
 func new_morning() -> void:
 	claimed = 0
+	fled = 0
 	pulls = 0
 	used = {}
 	sold = []
@@ -806,6 +844,7 @@ func claim() -> bool:
 
 # Straight to a later day, with what the chests and the bosses before it would have given you.
 func skip_to(morning: int) -> void:
+	for_fun = true
 	var plan := {}
 	for one in range(1,morning+1):
 		plan = lay_out(seed_text,one,plan)
@@ -818,6 +857,16 @@ func skip_to(morning: int) -> void:
 	player = most()
 	new_morning()
 
+# You have run away from this fight before. You can do that whenever you like, but if you come back, the door falls shut behind you until you have faced
+# a few attacks. Otherwise somebody who always throws until the first attack and then runs would beat every room without a scratch.
+func again() -> bool:
+	return fled&(1<<level) != 0 and not depleted()
+
+# An attack is over. Says when the way back is open again.
+func hold_out() -> bool:
+	shut = maxi(0,shut-1)
+	return shut == 0
+
 func enter_portal(destination := 0) -> void:
 	var out := ways()
 	if destination == 0:
@@ -825,7 +874,7 @@ func enter_portal(destination := 0) -> void:
 	if destination not in out:
 		return
 	# In the middle of a fight only the way back is open, and the boss's door is shut.
-	if not portal_open and (depleted() or level not in ARENAS or destination != back()):
+	if not portal_open and (depleted() or level not in ARENAS or destination != back() or shut):
 		return
 	if level == ECLIPSE:
 		sunrise()
@@ -835,6 +884,8 @@ func enter_portal(destination := 0) -> void:
 			return
 		player -= 1
 	_rooms[level-1] = foes.duplicate()
+	if not depleted():
+		fled |= 1<<level
 	_arrive(destination,false)
 
 func _arrive(destination: int, fresh_run: bool) -> void:
@@ -847,5 +898,6 @@ func _arrive(destination: int, fresh_run: bool) -> void:
 	level = destination
 	foes = _rooms[level-1].duplicate()
 	portal_open = depleted()
+	shut = STAY if again() else 0
 	entered.emit(fresh_run)
 	changed.emit()

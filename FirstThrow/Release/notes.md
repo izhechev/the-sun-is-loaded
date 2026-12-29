@@ -1,4 +1,8 @@
-Three dimensions, eight bosses, 32 monsters, 78 items, 12 pills and six characters. One file each, and you don't need Godot.
+Four dimensions, nine bosses, 42 monsters, 78 items, 12 pills, six characters and an ending. One file each, and you don't need Godot.
+
+**New: the Last Sky.** On the seventh morning there is no ground left: eight places above the clouds and ten monsters that are harder than all others. On its first evening an old boss comes back as a shadow.
+
+**New: the Black Sun**, the last boss of all, and **the ending**. Afterwards you choose: the same run goes on, harder every day, or a new one begins.
 
 **New: 50 more items.** A cape that makes you stronger in the air, a contract that costs you a heart, a skateboard, a gong, a train that runs everybody over, a duck that buys you four seconds of peace. Point at one in the pause menu to read what it does.
 
@@ -8,9 +12,13 @@ Three dimensions, eight bosses, 32 monsters, 78 items, 12 pills and six characte
 
 **New: the shopkeeper has bad days.** Then the shop is a boss fight with his prices, his till and his cigar. Afterwards you get a treasure and everything costs half.
 
-**New: achievements.** There are 48, they count in all your runs together, and none of them is easy.
+**New: achievements.** There are 53, they count in all your runs together, and none of them is easy.
 
-**Harder.** Monsters have a lot more health and get stronger every day, they attack sooner, treasures cost more, and hearts are rare. You see your damage next to your coins, on every hit, and how much health everybody has left.
+**Harder.** Monsters have a lot more health and get stronger every day, they attack sooner, treasures cost more, and hearts are rare. You see your damage next to your coins, on every hit, and how much health everybody has left. And you can't wear them down from the door any more: if you run out of a fight and come back, the door stays shut until you have faced three attacks.
+
+**Nothing gets lost.** Closing the window saves your run, like **Save & Exit**.
+
+**Seeds.** A run from a seed that you typed is just for fun and earns no achievements.
 
 **Stronger pills.** There are twelve now. Six can go either way, and MDMA comes with six stamps and a comedown.
 

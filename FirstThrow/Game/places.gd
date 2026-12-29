@@ -74,6 +74,22 @@ const ALL := {
 		"air":{"ambient":"a89cff","light":.52,"haze":"1a104a","fog":.003,"exposure":.82,"contrast":1.05,"colour":1.20}},
 	217: {"name":"Salt Mine","ink":Color("ffd8e4"),"glow":Color("ff9ab8"),"view":preload("res://art/views/217.webp"),
 		"air":{"ambient":"ffe4ec","light":.58,"haze":"d8a0b8","fog":.004,"exposure":.68,"contrast":1.05,"colour":1.22}},
+	301: {"name":"Star Harbor","ink":Color("ffc4dc"),"glow":Color("ff7ab4"),"view":preload("res://art/views/301.webp"),
+		"air":{"ambient":"c4a8ff","light":.56,"haze":"6a3a9a","fog":.003,"exposure":.76,"contrast":1.04,"colour":1.20}},
+	311: {"name":"Storm Harbor","ink":Color("9cc8ff"),"glow":Color("4a8cff"),"view":preload("res://art/views/311.webp"),
+		"air":{"ambient":"7a94ff","light":.50,"haze":"10204a","fog":.006,"exposure":.84,"contrast":1.06,"colour":1.14}},
+	302: {"name":"Toy Planets","ink":Color("ccc4ff"),"glow":Color("8a78ff"),"view":preload("res://art/views/302.webp"),
+		"air":{"ambient":"b0a8ff","light":.58,"haze":"2a2288","fog":.002,"exposure":.76,"contrast":1.04,"colour":1.20}},
+	312: {"name":"Red Planets","ink":Color("ffb48c"),"glow":Color("ff6434"),"view":preload("res://art/views/312.webp"),
+		"air":{"ambient":"ffa890","light":.52,"haze":"8a2a20","fog":.006,"exposure":.76,"contrast":1.05,"colour":1.18}},
+	305: {"name":"Comet Works","ink":Color("8adcff"),"glow":Color("32b0ff"),"view":preload("res://art/views/305.webp"),
+		"air":{"ambient":"b4a4ff","light":.56,"haze":"3a1a6a","fog":.002,"exposure":.76,"contrast":1.05,"colour":1.20}},
+	315: {"name":"Frozen Works","ink":Color("dcf6ff"),"glow":Color("98e6ff"),"view":preload("res://art/views/315.webp"),
+		"air":{"ambient":"c0dcff","light":.58,"haze":"5a9ae0","fog":.008,"exposure":.70,"contrast":1.05,"colour":1.16}},
+	307: {"name":"The Milky Way","ink":Color("f0ecff"),"glow":Color("c0c8ff"),"view":preload("res://art/views/307.webp"),
+		"air":{"ambient":"c0c4ff","light":.58,"haze":"2a2c8a","fog":.002,"exposure":.74,"contrast":1.04,"colour":1.18}},
+	317: {"name":"Event Horizon","ink":Color("f4a8ff"),"glow":Color("c83cff"),"view":preload("res://art/views/317.webp"),
+		"air":{"ambient":"c08cff","light":.46,"haze":"2a0848","fog":.004,"exposure":.84,"contrast":1.06,"colour":1.18}},
 	48: {"name":"The Sawdust Ring","ink":Color("ff7a5a"),"glow":Color("ff3a2a"),"view":preload("res://art/views/48.webp"),
 		"air":{"ambient":"a08aff","light":.46,"haze":"2a1458","fog":.004,"exposure":.80,"contrast":1.05,"colour":1.18}},
 	58: {"name":"The Grand Stage","ink":Color("ff6a8a"),"glow":Color("e8184a"),"view":preload("res://art/views/58.webp"),
@@ -82,6 +98,8 @@ const ALL := {
 		"air":{"ambient":"8a90ff","light":.42,"haze":"141450","fog":.010,"exposure":.82,"contrast":1.06,"colour":1.16}},
 	78: {"name":"Baba Marta's Yard","ink":Color("ff9aa8"),"glow":Color("ff4a6a"),"view":preload("res://art/views/78.webp"),
 		"air":{"ambient":"e0e4ff","light":.60,"haze":"d8dcff","fog":.0010,"exposure":.68,"contrast":1.05,"colour":1.24}},
+	88: {"name":"The Edge of Night","ink":Color("ffc86a"),"glow":Color("ff8a1a"),"view":preload("res://art/views/88.webp"),
+		"air":{"ambient":"a890f0","light":.50,"haze":"4a2a90","fog":.004,"exposure":.72,"contrast":1.08,"colour":1.22}},
 	9: {"name":"Popcorn Palace","ink":Color("ffe9b0"),"glow":Color("e6ecff"),"view":preload("res://art/views/9.webp"),
 		"air":{"ambient":"c89aff","light":.46,"haze":"3a1040","fog":.002,"exposure":.80,"contrast":1.05,"colour":1.18}},
 	19: {"name":"After Hours","ink":Color("ff8ad4"),"glow":Color("ff3ab4"),"view":preload("res://art/views/19.webp"),
@@ -98,7 +116,7 @@ const ALL := {
 		"air":{"ambient":"c0b0ff","light":.54,"haze":"241460","fog":.002,"exposure":.78,"contrast":1.05,"colour":1.18}},
 }
 # What stands on the sign over the portal of a room that isn't there for a fight.
-const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",16:"Shop?!",8:"Boss",18:"Boss",28:"Boss",38:"Boss",48:"Boss",58:"Boss",68:"Boss",78:"Boss",9:"Secret",19:"Secret",29:"Secret",39:"Secret",49:"Secret",59:"Secret",69:"Secret"}
+const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",16:"Shop?!",8:"Boss",18:"Boss",28:"Boss",38:"Boss",48:"Boss",58:"Boss",68:"Boss",78:"Boss",88:"The end",9:"Secret",19:"Secret",29:"Secret",39:"Secret",49:"Secret",59:"Secret",69:"Secret"}
 
 static func sign_of(place: int) -> String:
 	return SIGNS.get(place,ALL[place].name)

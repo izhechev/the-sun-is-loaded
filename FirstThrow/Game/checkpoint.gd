@@ -2,8 +2,8 @@ extends RefCounted
 # One saved run: what you carry, how the floor was dealt, who is left in each room and what lies around.
 # Runs from versions 5 and 6, when you could carry one item and rooms had two monsters at most, are brought up to date when they load,
 # and so are those from version 7, which knew fewer fights, from version 8, before there was a secret room, from version 9, before there were dimensions,
-# from version 10, when everybody was Sunny and monsters had a few hearts, from version 11, when popcorn was the only secret, and from version 12,
-# when there were 27 treasures.
+# from version 10, when everybody was Sunny and monsters had a few hearts, from version 11, when popcorn was the only secret, from version 12,
+# when there were 27 treasures, and from version 13, which didn't know that you had run away.
 const Health = preload("res://health.gd")
 const Items = preload("res://items.gd")
 const Heroes := preload("res://heroes.gd")
@@ -11,7 +11,7 @@ const Pills := preload("res://pills.gd")
 const Seed = preload("res://seed.gd")
 const Drop = preload("res://drop.gd")
 const Shop = preload("res://shop.gd")
-const VERSION := 13
+const VERSION := 14
 const DEBT := 10*1000      # nobody can owe him more than that
 const OLD_CROWDS := [11,17]   # in version 7 the fights from here on had three and four monsters
 const MANY := 1000000000   # nothing in a run has a limit, so this only keeps nonsense out
@@ -19,13 +19,13 @@ const LOOSE := 20000      # so many things can lie around. With enough clovers e
 const LONGEST := 4194304
 const LIMITS := {
 	"level":[1,Health.SECRET], "player":[1,MANY], "coins":[-DEBT,MANY], "xp":[0,MANY], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12+256],
-	"substance":[0,5], "active_effect":[-1,11], "day":[1,MANY], "bitten":[0,MANY], "stopped":[0,MANY], "fuse":[0,4], "who":[0,Heroes.YANA], "pulls":[0,10], "grown":[0,MANY]
+	"substance":[0,5], "active_effect":[-1,11], "day":[1,MANY], "bitten":[0,MANY], "stopped":[0,MANY], "fuse":[0,4], "who":[0,Heroes.YANA], "pulls":[0,10], "grown":[0,MANY], "fled":[0,(1<<Health.SECRET+1)-1]
 }
 var path := "user://first_throw_run.json"
 
 func snapshot(game) -> Dictionary:
 	var h: Health = game.health
-	var data := {"version":VERSION,"low":h.low,"tale":h.tale.duplicate(),"good":h.good,"effect_age":h.effect_age,"freeze":h.freeze,
+	var data := {"version":VERSION,"low":h.low,"tale":h.tale.duplicate(),"good":h.good,"for_fun":h.for_fun,"effect_age":h.effect_age,"freeze":h.freeze,
 		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"rooms":h._rooms.duplicate(true),"loot":[],
 		"bag":pairs_of(h.bag),"used":pairs_of(h.used),"pocket":h.pocket.duplicate(),"sold":h.sold.duplicate(),
 		"seed":h.seed_text,"order":h.order.duplicate(),"fights":h.fights.duplicate(),"gifts":h.gifts.duplicate(),"traps":h.traps.duplicate(),
@@ -122,7 +122,7 @@ func valid(d: Variant) -> bool:
 			return false
 	if not d.get("tale") is Dictionary or d.tale.keys().any(func(key: Variant) -> bool: return not Health.BLANK.has(key) or not number(d.tale[key],0,MANY)):
 		return false
-	if not d.get("good") is bool:
+	if not d.get("good") is bool or not d.get("for_fun") is bool:
 		return false
 	if not number(d.get("freeze"),0,MANY,false) or not number(d.get("mix_seed"),0,1,false) or not number(d.get("effect_age"),0,MANY,false) or not number(d.get("low"),0,Pills.DOWN,false):
 		return false
@@ -163,7 +163,10 @@ func renew(d: Variant) -> Variant:
 	var now: Variant = older(d)
 	if now is Dictionary and number(now.get("version"),10,VERSION-1):
 		now = now.duplicate(true)
-		now.grown = 0
+		if now.version < 13:
+			now.grown = 0
+		now.fled = 0
+		now.for_fun = false
 		var looks := Health.numbers(now.get("looks"))
 		while looks.size() >= 5 and looks.size() < Health.LOOKS.size():
 			looks.append(0)
@@ -246,7 +249,7 @@ func hollow_out(d: Variant) -> Variant:
 	fresh.gifts = gifts
 	# The corn stands in the third row of the shop's list, and everything after it has moved down.
 	fresh.sold = Health.numbers(d.get("sold")).map(func(row_: int) -> int: return row_+int(row_ > 1))
-	if d.get("bag") is Array and not d.bag.any(func(pair: Variant) -> bool: return pair is Array and pair and pair[0] == Items.KERNEL):
+	if d.get("bag") is Array and not d.bag.any(func(pair: Variant) -> bool: return pair is Array and pair and number(pair[0],Items.KERNEL,Items.KERNEL)):
 		fresh.bag.append([Items.KERNEL,1])
 	return fresh
 
@@ -356,6 +359,7 @@ func resume(game) -> bool:
 		h.set(key,int(d[key]))
 	h._rooms = d.rooms.map(Health.numbers)
 	h.good = d.good
+	h.for_fun = d.for_fun
 	h.trip_seconds = d.trip_seconds
 	h.mix_seed = d.mix_seed
 	h._arrive(h.level,false)

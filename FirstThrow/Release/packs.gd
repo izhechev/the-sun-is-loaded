@@ -4,7 +4,7 @@ extends SceneTree
 # The rest of the game (scripts, lettering, small pictures) is what the preset "Browser" exports. So a new version only brings a few megabytes,
 # and the repository only grows by the packs that have changed.
 #   godot --headless --path Game --script Release/packs.gd -- <folder>
-const FOLDERS := {"home":["art","art/hides"],"cast":["art/heroes","art/dens","art/curios"],"sounds":["art/foley"]}     # only the models in the first one
+const FOLDERS := {"home":["art","art/hides"],"cast":["art/heroes","art/dens","art/curios"],"sounds":["art/foley"],"sky":["art/sky","art/sky/foley"]}     # only the models in the first one
 const Packs := preload("res://packs.gd")
 
 func _initialize() -> void:

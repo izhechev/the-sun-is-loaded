@@ -107,9 +107,14 @@ func arrive() -> void:
 	for it in toys.values():
 		it.hide()
 	var fight := not living().is_empty()
-	peace = PEACE*h.count(Items.DUCK) if fight else 0.
-	sick = SICK if fight and h.count(Items.GARLIC) else -1.
-	snapped = not fight
+	peace = PEACE*h.count(Items.DUCK) if fight and not h.again() else 0.
+	sick = SICK if fight and not h.again() and h.count(Items.GARLIC) else -1.
+	snapped = not fight or h.again()
+	if h.again():
+		# What works once in every room doesn't work again because you have been outside.
+		h.stopped = h.count(Items.UMBRELLA)
+		h.moon = MOON/h.count(Items.LITTLE_MOON) if h.count(Items.LITTLE_MOON) else 0.
+		shout("The door fell shut behind you",1.8)
 	if fight and h.level == Health.ECLIPSE and h.charges(Items.HELMET) > 0:
 		h.own(Items.SHIELD,2*h.charges(Items.HELMET))
 		h.used[Items.HELMET] = h.count(Items.HELMET)

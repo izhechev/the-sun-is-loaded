@@ -46,6 +46,13 @@ static func say(on: CanvasItem, font: Font, at: Vector2, words: String, size: in
 		on.draw_string_outline(font,at+Vector2(0,1.5),words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,shade,Color(.02,.05,.10,.62*tint.a))
 	on.draw_string(font,at,words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,tint)
 
+# 1234567 as 1,234,567.
+static func commas(number: int) -> String:
+	var words := str(number)
+	for i in range(words.length()-3,0,-3):
+		words = words.insert(i,",")
+	return words
+
 # Big letters with a fat dark outline, so they read on a bright sky.
 static func glow(on: CanvasItem, font: Font, at: Vector2, words: String, size: int, tint: Color) -> void:
 	var fat := maxi(6,int(size*.26))

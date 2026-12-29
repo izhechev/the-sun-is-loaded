@@ -50,6 +50,7 @@ func _initialize() -> void:
 	carrying()
 	guests()
 	notes()
+	await for_fun()
 	Health.rigged = {}
 	game.free()
 	DirAccess.remove_absolute(file)
@@ -57,20 +58,21 @@ func _initialize() -> void:
 	print("Honours — %d passed, %d failed" % [passed,failed])
 	quit(0 if failed == 0 and passed == EXPECTED else 1)
 
-const EXPECTED := 57
+const EXPECTED := 67
 
 func list() -> void:
 	start()
-	check(Honours.ALL.size() == 48,"There are 48 of them: %d" % Honours.ALL.size())
+	check(Honours.ALL.size() == 53,"There are 53 of them: %d" % Honours.ALL.size())
 	var names := {}
 	for id in Honours.ALL:
 		var one: Dictionary = Honours.ALL[id]
 		names[one.name] = true
 		if one.has("of") != one.has("counts"):
 			check(false,"%s counts nothing" % id)
-	check(names.size() == 48,"All of them have their own name")
-	for i in Health.BOSSES.size():
+	check(names.size() == 53,"All of them have their own name")
+	for i in Health.BOSSES.size()-1:
 		check(Honours.ALL.has(Honours.BOSSES[i]) and Honours.ALL[Honours.BOSSES[i]].of == 50,"Every boss has one: "+Honours.BOSSES[i])
+	check(Honours.BOSSES[Health.BOSSES.find(Health.BLACK_SUN)] == "black_sun" and Honours.BOSSES[Health.CHIEFS.find(Health.PENKO)] == "penko" and Honours.ALL.suns.of == 25,"And so has the last one")
 	var guests := range(1,6).map(func(who): return Honours.ALL[Honours.key_to(who)].of)
 	check(guests == [25,50,30,50,25] and Honours.key_to(0) == "","What it takes until somebody comes: %s" % [guests])
 
@@ -264,3 +266,38 @@ func notes() -> void:
 	check(page.page.visible,"The page opens")
 	page.close()
 	check(not page.page.visible,"And closes")
+
+# A seed that you typed is just for fun, and so is a run that began on a later day, even if you save it and go on without the day.
+func for_fun() -> void:
+	start()
+	Health.rigged = {}
+	current_scene = game
+	h.start_over()
+	game.on_chosen(0)
+	check(not h.for_fun and not book.asleep,"A run like any other counts")
+	book.got = []
+	game.restart("SUNFLAKE")
+	check(h.for_fun and h.seed_text == "SUNFLAKE" and not game.lineup.here(1),"You typed a seed, and that brings nobody to the shelf")
+	game.lineup.close()
+	game.on_chosen(0)
+	check(book.asleep,"Nobody keeps count of what you do there")
+	var slot = game.checkpoint
+	slot.path = OS.get_temp_dir().path_join("fun-%d.json" % OS.get_process_id())
+	check(slot.save(game),"Save it")
+	var data: Dictionary = slot.read_slot(slot.path)
+	h.start_over()
+	game.on_chosen(0)
+	check(not book.asleep,"The next one counts again")
+	check(slot.resume(game) and h.for_fun and data.for_fun,"And the saved one still knows what it is")
+	game.honours.asleep = h.for_fun
+	game.choose()
+	check(not book.asleep and not game.lineup.here(1),"After it, the shelf is what it was before")
+	game.lineup.close()
+	h.start_over()
+	h.skip_to(8)
+	check(h.for_fun and h.day == 8,"Neither does a run that begins on day 8")
+	h.start_over()
+	check(not h.for_fun,"A new one does")
+	DirAccess.remove_absolute(slot.path)
+	current_scene = null
+	await process_frame

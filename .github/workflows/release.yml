@@ -1,5 +1,6 @@
 # Builds the game for Mac, Windows and Linux, starts each file on its own system and then publishes all three as a release.
 # It never runs by itself. Press the button: Actions > Release > Run workflow.
+# Everything that comes from outside has a fixed version: a commit or a checksum. So nobody can slip something else into the files that people download.
 name: Release
 run-name: ${{ inputs.publish && 'Publish the game' || 'Test build' }}
 
@@ -28,8 +29,9 @@ jobs:
       GODOT_VERSION: 4.7.2
       DMG_TOOLS: fa1f1561cad074f5bd75811d3914a4d6191679e1
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: |
             /FirstThrow/Game/
             /FirstThrow/Release/
@@ -93,7 +95,7 @@ jobs:
           FirstThrow/Release/build.sh mac windows linux
           ! grep -E "^(SCRIPT )?ERROR" FirstThrow/Release/out/*.log
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: files
           path: FirstThrow/Release/out/The-Sun-Is-Loaded.*
@@ -113,7 +115,7 @@ jobs:
           - { system: Windows, runner: windows-latest, file: The-Sun-Is-Loaded.exe }
           - { system: Linux, runner: ubuntu-latest, file: The-Sun-Is-Loaded.x86_64 }
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: files
       - name: Start the game
@@ -135,7 +137,7 @@ jobs:
     outputs:
       broken: ${{ steps.verdict.outputs.broken }}
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: files
       - name: Open the disk image and start the game
@@ -161,10 +163,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: FirstThrow/Release
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: files
           path: files

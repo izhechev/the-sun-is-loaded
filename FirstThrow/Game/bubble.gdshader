@@ -19,6 +19,7 @@ uniform float hit = 0.;
 uniform float sway = 0.;      // how far the tips of a flame lean, and in which colour everything that glows burns
 uniform mat3 dye = mat3(1.);
 uniform mat3 kin = mat3(1.);  // turns every clear colour, but leaves white, black and grey: brothers and sisters of one mould
+uniform float burnt = 0.;     // 1 makes it the shadow of itself: black, and only its edge still glows
 uniform float gild = -99.;    // up to this height, seen from the floor, it has turned to gold
 varying float tall;
 varying vec3 place;
@@ -40,6 +41,7 @@ void fragment() {
 	paint = mix(paint,max(vec3(0.),dye*paint),smoothstep(.10,.35,form.g));
 	float gold = 1.-smoothstep(gild-.05,gild+.05,tall);
 	paint = mix(paint,vec3(1.,.52,.055)*(.45+.75*dot(paint,vec3(.30,.55,.15))),gold);
+	paint = mix(paint,vec3(.018,.009,.042)+dot(paint,vec3(.30,.55,.15))*vec3(.090,.040,.175),burnt);
 	vec3 n = normalize(NORMAL);
 	n = normalize(n+VIEW*max(0.,.10-dot(n,VIEW)));
 	NORMAL = n;
@@ -52,6 +54,7 @@ void fragment() {
 	EMISSION += mix(rim_tone,film(edge,n),.35)*rim*pow(edge,3.5)*open;
 	EMISSION += mix(paint,vec3(1.),.70)*window_light(n,VIEW)*.70*(.45+.55*open);
 	EMISSION += vec3(2.4,1.5,.45)*exp(-pow((tall-gild)*9.,2.));
+	EMISSION += burnt*open*(vec3(2.1,.66,.10)*pow(edge,3.2)+vec3(.55,.06,.30)*pow(edge,1.5)*.35);
 	EMISSION += hit*(paint*.8+vec3(1.,.50,.24)*(.06+1.2*edge*edge*edge));
 	ROUGHNESS = mix(rough,.22,gold);
 	METALLIC = .55*gold;

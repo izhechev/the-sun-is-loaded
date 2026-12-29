@@ -8,10 +8,12 @@ const PIECES := 16
 # The colour of the stone in every look of every room, and of what grows on it.
 const STONE := {1:"f6dcb0",11:"5a86d8",21:"cfe4ff",2:"9a86f4",12:"b8424e",22:"ffd6e0",5:"8440b4",15:"3a6cf0",25:"6a5a94",7:"ffc8a4",17:"3a44c4",27:"b8a850",
 	101:"ff9ad0",111:"b8f04a",102:"ffd890",112:"8ab4ff",105:"b86a5a",115:"8a6a4a",107:"b0a4ff",117:"6a4af0",
-	201:"b87a8a",211:"3a7aa8",202:"9a86c4",212:"d4dcff",205:"6a7ad0",215:"d8c8f0",207:"6a50d8",217:"ffd8e8"}
+	201:"b87a8a",211:"3a7aa8",202:"9a86c4",212:"d4dcff",205:"6a7ad0",215:"d8c8f0",207:"6a50d8",217:"ffd8e8",
+	301:"a894f0",311:"5a78c8",302:"9c90ec",312:"e07a4c",305:"6a78e0",315:"c4e2ff",307:"c4c0f8",317:"7a58d0"}
 const GROWTH := {1:"ffffff",11:"4a9cff",21:"f4faff",2:"d88cff",12:"ff5a5a",22:"ffb8d4",5:"ffffff",15:"5ac8ff",25:"9cff3a",7:"ffffff",17:"5a78ff",27:"ffd24a",
 	101:"ffffff",111:"ffffff",102:"ffffff",112:"ffffff",105:"ffffff",115:"ffffff",107:"ffffff",117:"ffffff",
-	201:"ffffff",211:"5affd0",202:"ffffff",212:"ffffff",205:"8affc0",215:"ffffff",207:"ffffff",217:"ffffff"}
+	201:"ffffff",211:"5affd0",202:"ffffff",212:"ffffff",205:"8affc0",215:"ffffff",207:"ffffff",217:"ffffff",
+	301:"ffffff",311:"8ac0ff",302:"ffffff",312:"ff9a5a",305:"ffffff",315:"ffffff",307:"ffffff",317:"d07aff"}
 const PLANTS := {"Garden":[1,11,21,2,12,22,201,211,205,215],"Sea":[7,17,27],"Coal":[5,15,25]}   # what grows on it, and in which places
 var model: Node3D = preload("res://art/rock.glb").instantiate()
 var parts := {}

@@ -3,6 +3,7 @@ extends SceneTree
 
 const DT := 1./60.
 const Health := preload("res://health.gd")
+const Items := preload("res://items.gd")
 var game
 var h
 var failed := 0
@@ -39,10 +40,13 @@ func _initialize():
 	later()
 	fights()
 	mixed_save()
+	runaway()
+	threads()
+	rubbish()
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Pool — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 29+3*Health.WORLDS.size()+4*Health.POOL.size() else 1)
+	quit(0 if failed == 0 and passed == 48+3*Health.WORLDS.size()+4*Health.POOL.size() else 1)
 
 func rolls() -> void:
 	var seen := {}
@@ -169,13 +173,15 @@ func dimensions() -> void:
 					fresh = fresh and Health.place_in(plan,room) not in Health.ARENAS.map(func(other): return Health.place_in(before,other))
 			var boss: int = plan.looks[Health.ECLIPSE]
 			waited[world][boss] = true
-			bosses = bosses and boss in Health.WORLDS[world].bosses and (before.is_empty() or before.looks[Health.ECLIPSE] != boss)
+			# In the last dimension one of the others comes back, and on its second day the last one waits.
+			var last: bool = world == many-1 and morning%2 == 0
+			bosses = bosses and (Health.BOSSES[boss] == Health.BLACK_SUN if last else boss in Health.WORLDS[world].bosses) and (before.is_empty() or before.looks[Health.ECLIPSE] != boss)
 			calm = calm and (world == 0 or plan.traps == [4])
 			before = plan
 	check(right,"Two days in each dimension, and after the last one it starts again")
 	check(local,"Everybody stays in their own dimension")
 	check(fresh,"The second day in a dimension shows none of the places of the first")
-	check(bosses and range(many).all(func(w): return waited[w].size() == Health.WORLDS[w].bosses.size()),"Every dimension has bosses of its own, never the same one two days running")
+	check(bosses and range(many).all(func(w): return waited[w].size() == Health.WORLDS[w].bosses.size()+int(w == many-1)),"Every dimension has bosses of its own, never the same one two days running")
 	check(calm,"There are only thorns in the other dimensions")
 	for world in many:
 		check(seen[world].size() == residents(world).size(),"Every fight of dimension %d comes up: %d of %d" % [world+1,seen[world].size(),residents(world).size()])
@@ -263,10 +269,13 @@ func fights() -> void:
 		var gained: int = h.xp
 		var fell := true
 		for k in range(who.size()-1,0,-1):
+			# Far enough away that nobody pulls you onto a coin.
+			game.camera.position.z = 8.6
 			h.wound(9,k)
 			game.advance(2.5)
 			fell = fell and not h.depleted() and not seated(k).visible and seated(0).visible
 			h.player = 3
+		game.camera.position.z = 8.6
 		h.wound(9,0)
 		game.advance(2.6)
 		var coins: int = game.loot.slice(drops).filter(func(pick): return pick.kind == 0).size()
@@ -294,3 +303,93 @@ func mixed_save() -> void:
 	check(slot.valid(data),"But this one is")
 	data.rooms[0] = [6]
 	check(not slot.valid(data),"Nobody has more hearts than they were born with")
+
+# You can leave a fight through the left portal. But if you come back, the door falls shut until you have faced three attacks.
+func runaway() -> void:
+	Health.rigged = {}
+	start()
+	h.start_over("SUNFLAKE")
+	for item in [Items.DUCK,Items.UMBRELLA,Items.LITTLE_MOON,Items.GARLIC]:
+		h.bag[item] = 1
+	var second: int = h.order[1]
+	h._rooms[h.order[0]-1].fill(0)
+	h._arrive(second,false)
+	check(h.shut == 0 and game.back_gate.visible and game.charms.peace > 0. and game.charms.sick > 0. and h.shelter(),"The first time the door is open, and everything works that works in every room")
+	game.advance(1.)
+	var fresh: Array = h.foes.duplicate()
+	h.wound(fresh[0],0)
+	h.wound(1,1)
+	h.enter_portal(h.back())
+	check(h.level == h.order[0] and h._rooms[second-1][0] == 0 and h._rooms[second-1][1] == fresh[1]-1,"You run. Who is gone stays gone, and who is hurt stays hurt: %s" % [h._rooms[second-1]])
+	check(h.fled == 1<<second,"And the game remembers where you ran from")
+	h.enter_portal(second)
+	check(h.shut == 3 and not game.back_gate.visible and game.feedback == "The door fell shut behind you" and h.foes[1] == fresh[1]-1,"You come back, and the door falls shut")
+	check(game.charms.peace == 0. and game.charms.sick < 0. and not h.shelter() and h.moon > 0.,"What works once in every room has worked")
+	h.enter_portal(h.back())
+	check(h.level == second,"There is no way out")
+	game.on_lunge(false,1)
+	game.on_lunge(false,1)
+	check(not game.back_gate.visible and h.shut == 1,"Two attacks are not enough")
+	var slot = game.checkpoint
+	slot.path = OS.get_temp_dir().path_join("runaway-%d.json" % OS.get_process_id())
+	check(slot.save(game),"Save it")
+	var data: Dictionary = slot.read_slot(slot.path)
+	check(int(data.fled) == 1<<second and data.for_fun,"Both are in the saved run")
+	# A run from the version before this one doesn't know either of them.
+	data = data.duplicate(true)
+	data.version = 13
+	data.grown = 2
+	data.bag.append([Items.THREAD,1])
+	data.erase("fled")
+	data.erase("for_fun")
+	data = slot.renew(data)
+	check(slot.valid(data) and data.fled == 0 and not data.for_fun and data.grown == 2,"And an older run still loads, with all of its hearts")
+	game.on_lunge(false,1)
+	check(game.back_gate.visible and h.shut == 0,"After three of them it is open again")
+	h.enter_portal(h.back())
+	check(h.level == h.order[0],"And you can leave")
+	h.sunrise()
+	check(h.fled == 0,"Tomorrow nobody remembers")
+	DirAccess.remove_absolute(slot.path)
+	# Somebody closes the window.
+	game.lineup.show()
+	game.keep_run()
+	check(not FileAccess.file_exists(slot.path),"While you choose who you are, there is no run to save")
+	game.lineup.hide()
+	game.keep_run()
+	check(FileAccess.file_exists(slot.path) and slot.read_slot(slot.path).day == 2,"In the middle of one it is saved")
+	for file in [slot.path,slot.path+".bak"]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
+
+# A heart on your thread needs room for it. With enough contracts there is none, and a run with more hearts than you can have couldn't be saved.
+func threads() -> void:
+	start()
+	h.start_over("SUNFLAKE")
+	h.bag[Items.THREAD] = 1
+	h.bag[Items.CONTRACT] = 4
+	h.player = h.most()
+	h._arrive(8,false)
+	h.wound(h.foes[0])
+	check(h.player == 1 and h.most() == 1 and h.grown == 1 and game.checkpoint.valid(game.checkpoint.snapshot(game)),"Four contracts, one heart, and the run can be saved: %d of %d" % [h.player,h.most()])
+	h.bag.erase(Items.CONTRACT)
+	h.start_over()
+	check(h.player == 3 and h.grown == 0 and game.checkpoint.valid(game.checkpoint.snapshot(game)),"What has grown stays behind when a new run begins: %d hearts" % h.player)
+
+# Files that somebody has edited, or that were never finished. The game doesn't take them, and it doesn't stumble.
+func rubbish() -> void:
+	start()
+	h.start_over("SUNFLAKE")
+	var slot = game.checkpoint
+	var good: Dictionary = JSON.parse_string(JSON.stringify(slot.snapshot(game)))
+	check(slot.valid(good),"This one is fine")
+	var fine := true
+	for key in good:
+		for junk in [null,-7.,1e300,"",[[]],{"a":[1]},[[[1],2],["x",{}]],true]:
+			for version in [7.,8.,9.,12.,13.,14.]:
+				var bad: Dictionary = good.duplicate(true)
+				bad.version = version
+				bad[key] = junk
+				# Whatever comes out is a run or it isn't. An error in between would leave neither.
+				fine = fine and slot.valid(slot.renew(bad)) in [true,false]
+	check(fine,"Rubbish in any place of it is no problem")

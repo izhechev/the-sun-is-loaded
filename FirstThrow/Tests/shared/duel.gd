@@ -42,8 +42,9 @@ func duel(it: Node3D, from: Vector2, way: Vector2, wish: Callable, jump := Calla
 		way = wish.call(it,viewer,way)
 		var speed: float = WALK*it.mire(viewer)
 		var step := way.limit_length(1.)*speed*DT
-		viewer.x = clampf(viewer.x+step.x,-SIDE,SIDE)
-		viewer.z = clampf(viewer.z+step.y,4.55,9.4)
+		var pull: Vector2 = it.tug()
+		viewer.x = clampf(viewer.x+step.x+pull.x*DT,-SIDE,SIDE)
+		viewer.z = clampf(viewer.z+step.y+pull.y*DT,4.55,9.4)
 		if jump.is_valid() and air < 0. and jump.call(it,viewer):
 			air = 0.
 		if air >= 0.:

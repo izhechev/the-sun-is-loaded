@@ -11,6 +11,8 @@ const Satchel := preload("res://satchel.gd")
 const Keys := preload("res://keys.gd")
 const Licenses := preload("res://licenses.gd")
 const ABOUT := "The same seed always builds the same rooms"
+const OWN := "A seed you type is just for fun, without achievements"
+const FUN := "This run is just for fun, without achievements"
 const CONTROLS := [[[KEY_W,KEY_A,KEY_S,KEY_D],"Move"],[["Space"],"Jump"],[["Mouse"],"Aim and throw"],[[KEY_E],"Throw a kernel"],[[KEY_R,KEY_F],"Use a power"],[[KEY_Q],"Take a pill"],[["Esc"],"Pause"]]
 var sight: Control
 var exit := Button.new()
@@ -93,7 +95,7 @@ func _ready() -> void:
 	letters.position = Vector2(76,412)
 	letters.size = Vector2(156,46)
 	letters.text_submitted.connect(begin)
-	letters.text_changed.connect(func(_words: String) -> void: tell(ABOUT))
+	letters.text_changed.connect(func(_words: String) -> void: tell(OWN))
 	var credit := LinkButton.new()
 	credit.name = "Licenses"
 	credit.text = "Licenses"
@@ -164,7 +166,7 @@ func draw_card() -> void:
 		x_ += spaces[i]+22.
 	for y in [393,496]:
 		card.draw_line(Vector2(40,y),Vector2(wide-40,y),Color(Trim.GOLD,.28),1.)
-	card.draw_string(Trim.TEXT,Vector2(0,480),advice,HORIZONTAL_ALIGNMENT_CENTER,wide,15,Trim.MIST if advice == ABOUT else Trim.BAD)
+	card.draw_string(Trim.TEXT,Vector2(0,480),advice,HORIZONTAL_ALIGNMENT_CENTER,wide,15,Trim.MIST if advice in [ABOUT,OWN,FUN] else Trim.BAD)
 	for i in CONTROLS.size():
 		var x := 36.+(i%2)*214.
 		var y := 509.+floorf(i/2.)*35.
@@ -359,7 +361,7 @@ func set_paused(value: bool) -> void:
 		exit.text = "Run ended" if exit.disabled else "Save & Exit"
 		letters.text = Seed.pretty(get_parent().health.seed_text)
 		letters.release_focus()
-		advice = ABOUT
+		advice = FUN if get_parent().health.for_fun else ABOUT
 		card.queue_redraw()
 		measure_bag()
 		sight.leave()

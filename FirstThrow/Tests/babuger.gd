@@ -37,17 +37,23 @@ func _initialize() -> void:
 	print("Babuger — %d passed, %d failed" % [passed,failed])
 	quit(0 if failed == 0 and passed == 88 else 1)
 
-# Every day another boss, and each of them in his own dimension.
+# Every day another boss, and each of them in his own dimension. In the last one somebody comes back, and at the very end stands the Black Sun.
 func turns() -> void:
-	var seen := {}
+	var seen := []
 	var plan := {}
 	var home := true
 	for day in range(1,2*Health.WORLDS.size()+1):
 		plan = Health.lay_out("SUNSHINE",day,plan)
 		var who: int = plan.looks[Health.ECLIPSE]
-		home = home and who in Health.WORLDS[plan.world].bosses
-		seen[who] = true
-	check(home and seen.size() == 2*Health.WORLDS.size(),"A run through all dimensions shows another boss every day: %s" % [seen.keys()])
+		home = home and (who in Health.WORLDS[plan.world].bosses or day == 8)
+		if day < 7:
+			home = home and who not in seen
+		elif day == 7:
+			home = home and who < 8 and who != seen.back()
+		else:
+			home = home and Health.BOSSES[who] == Health.BLACK_SUN
+		seen.append(who)
+	check(home,"A run through all dimensions shows another boss every day, then a shadow, then the last one: %s" % [seen])
 
 # --- Duels ---
 

@@ -47,9 +47,11 @@ void vertex() {
 #endif
 	place = VERTEX;
 }
+uniform float burnt = 0.;     // 1 makes it the shadow of itself
 void fragment() {
 	vec4 paint = texture(tone,UV);
 	paint.rgb = to_light(paint.rgb);
+	paint.rgb = mix(paint.rgb,vec3(.018,.009,.042)+dot(paint.rgb,vec3(.30,.55,.15))*vec3(.090,.040,.175),burnt);
 	vec4 form = texture(relief,UV);
 	vec2 bend = (form.rg*2.-1.)*depth;
 	vec3 n = normalize(TANGENT*bend.x+BINORMAL*bend.y+NORMAL*sqrt(max(.04,1.-dot(bend,bend))));
@@ -72,6 +74,7 @@ void fragment() {
 	}
 	EMISSION = fire*power*tint*mix(cool,hot,smoothstep(.20,.95,fire));
 	EMISSION += rim_tone*rim*edge*edge*edge*shade;
+	EMISSION += burnt*shade*vec3(2.1,.66,.10)*edge*edge*edge;
 	EMISSION += paint.rgb*under*soak*(.30+.70*edge)*shade;
 	EMISSION += heat*vec3(1.9,.42,.05)*(.012+.22*smoothstep(.75,.15,form.b)*step(form.b,.75));
 	// A hit runs along its edges like hot light. The hide underneath stays what it is.
