@@ -1085,6 +1085,8 @@ func flinch(i: int, returning := false) -> void:
 		foe.strike()
 	else:
 		jellies[i].boop(returning)
+		# It waits for your first throw. But a Baby Sun or a Toy Train wakes it, too.
+		brains[i].begin(camera.position)
 
 # What your items add to a hit. A small hit gets less of it.
 func aftermath(i: int, weight := 1.) -> void:

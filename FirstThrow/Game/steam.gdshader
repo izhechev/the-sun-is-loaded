@@ -14,7 +14,7 @@ varying float fresh;
 float dice(float n) { return fract(sin(n*91.345)*47453.5453); }
 void vertex() {
 	float id = float(INSTANCE_ID);
-	float t = fract(id/many+age*2.1);
+	float t = fract(id/many+age*1.05);
 	fresh = 1.-t;
 	float there = step(t,grown)*step(drained,t);
 	float wide = mix(.055,.38,pow(t,.85))*(.55+.85*dice(id));
@@ -22,7 +22,7 @@ void vertex() {
 	vec3 way = goal-muzzle;
 	vec3 side = normalize(cross(way,vec3(0.,1.,0.)));
 	vec3 high = normalize(cross(side,way));
-	float a = id*2.4+age*5.;
+	float a = id*2.4+age*2.4;
 	vec3 at = muzzle+way*t+(side*cos(a)+high*sin(a))*(.03+.40*t)*sqrt(dice(id+7.));
 	up = NORMAL.y;
 	VERTEX = at+VERTEX*wide;

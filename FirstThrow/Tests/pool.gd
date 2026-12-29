@@ -43,10 +43,11 @@ func _initialize():
 	runaway()
 	threads()
 	rubbish()
+	sleeper()
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Pool — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 48+3*Health.WORLDS.size()+4*Health.POOL.size() else 1)
+	quit(0 if failed == 0 and passed == 50+3*Health.WORLDS.size()+4*Health.POOL.size() else 1)
 
 func rolls() -> void:
 	var seen := {}
@@ -393,3 +394,18 @@ func rubbish() -> void:
 				# Whatever comes out is a run or it isn't. An error in between would leave neither.
 				fine = fine and slot.valid(slot.renew(bad)) in [true,false]
 	check(fine,"Rubbish in any place of it is no problem")
+
+# A jelly does nothing before your first throw. That must not make it an easy prey for something that hits by itself.
+func sleeper() -> void:
+	start()
+	h.start_over("SUNFLAKE")
+	h.deal([0,8,2,6])
+	h._rooms[h.order[0]-1].fill(0)
+	h.order = [2,1,5,7]
+	h._arrive(1,false)
+	game.advance(6.)
+	check(game.brains[0].phase == 0 and h.foes == [Health.full(Health.JELLY,1,1)],"It leaves you in peace")
+	h.bag[Items.BABY] = 1
+	game.update_tally()
+	game.advance(6.)
+	check(game.brains[0].phase != 0 and h.foes[0] < Health.full(Health.JELLY,1,1),"But when your Baby Sun hits it, it wakes up")

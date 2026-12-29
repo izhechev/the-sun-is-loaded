@@ -336,7 +336,7 @@ if (!matchMedia("(any-pointer: fine)").matches || /iPhone|iPod|Android.+Mobile/.
   Promise.all([engine.init("index"), engine.preloadFile("index.pck", "index.pck"), ...first.map((name) => engine.preloadFile(`${name}.pck`, `/${name}.pck`))])
     .then(() => engine.start({ args: ["--main-pack", "index.pck", ...plan.args, ...day] })).then(() => {
     fill(1);
-    show("ready", "The Sun Is Loaded", "Press Esc to pause.", [["go", "Play", play]], "The game includes visual distortion and drug references.");
+    show("ready", "The Sun Is Loaded", "Press Esc to pause.", [["go", "Play", play]], "The game includes flashing lights, visual distortion and drug references.");
     doors.firstChild.focus();
     // If this version isn't there any more, a new one has come out in the meantime. The run can go on in that one.
     follow().catch((why) => { console.error(why); news.hidden = false; });

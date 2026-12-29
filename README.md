@@ -23,7 +23,7 @@ To play it from the source, install [Godot 4.7.2](https://godotengine.org/downlo
 | **Q** | Take a pill |
 | **Esc** | Pause, or save and exit |
 
-The game includes visual distortion and drug references.
+The game includes flashing lights, visual distortion and drug references.
 
 ## The characters
 

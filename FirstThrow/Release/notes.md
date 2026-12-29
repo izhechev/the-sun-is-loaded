@@ -29,4 +29,4 @@ Four dimensions, nine bosses, 42 monsters, 78 items, 12 pills, six characters an
 - **Windows:** click **More info**, then **Run anyway**.
 - **Linux:** allow the file to run as a program in its properties.
 
-The game includes visual distortion and drug references.
+The game includes flashing lights, visual distortion and drug references.

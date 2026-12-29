@@ -17,8 +17,9 @@ void fragment() {
 	float r = length(q);
 	float soft = clamp(fwidth(r)*1.2,.004,.2);
 	if (r < .94) { discard; }
-	// Rings run away from the hole, as from a stone in the water.
-	float wave = .5+.5*sin(r*7.5-TIME*13.);
+	// A few fat rings around the hole. The wall comes at you fast, so from where you stand they already run outward by themselves. They go the other way
+	// a little, or they would flicker all over the screen (see curtain.gdshader).
+	float wave = .5+.5*sin(r*3.4+TIME*4.);
 	float band = smoothstep(.40,.62,wave);
 	vec3 c = mix(vec3(.62,.010,.20),vec3(1.65,.16,.13),band);
 	float rim = 1.-smoothstep(.085-soft,.085+soft,abs(r-1.05));

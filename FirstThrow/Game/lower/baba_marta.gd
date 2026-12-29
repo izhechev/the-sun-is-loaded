@@ -655,8 +655,11 @@ func lasso() -> void:
 	var r := lerpf(lerpf(4.2,WIDE,come),.30,pull)
 	var y := lerpf(lerpf(2.6,1.05+.05*sin(age*7.),come),.18,pull)
 	var n := loop.instance_count
+	# It turns slowly around you, and a little further when it draws together. Red and white that run past any faster would be more than three
+	# flashes a second (see curtain.gdshader).
+	var turn := .55*age+.5*pull
 	for i in n:
-		var a := TAU*i/n+age*(3.2+5.*pull)
+		var a := TAU*i/n+turn
 		var wave := .10*sin(a*3.+age*6.)*(1.-pull)
 		var p := Vector3(spot.x+(r+wave)*cos(a),y+.12*sin(a*2.+age*5.)*(1.-pull),spot.z+(r+wave)*sin(a))
 		var way := Vector3(-sin(a),0.,cos(a))

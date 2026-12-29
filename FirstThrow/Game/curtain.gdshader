@@ -2,7 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
 #include "res://space.gdshaderinc"
 // Something is about to come down here: a round curtain with arrows that run down it. Standing inside, you see it in front of you.
-// While it still follows you it is violet, and red once it stands still.
+// While it still follows you it is violet, and red once it stands still. It fills most of the screen then, so only two arrows a second pass any
+// spot, and nothing else pulses: more than three flashes a second are dangerous for some people.
 uniform float locked = 0.;
 uniform float progress = 0.;
 uniform float reach = .8;
@@ -20,7 +21,7 @@ void fragment() {
 	float s = reach/.8;
 	float count = 24.;
 	float u = (atan(at.x,at.z)/6.2831853+.5)*count;
-	vec2 p = vec2((fract(u)-.5)*6.2831853*.8/count,y/s+TIME*mix(.55,1.25,locked));
+	vec2 p = vec2((fract(u)-.5)*6.2831853*.8/count,y/s+TIME*mix(.30,.44,locked));
 	float gap = .22;
 	p.y = (fract(p.y/gap)-.5)*gap;
 	float soft = clamp((fwidth(at.x)+fwidth(at.y)+fwidth(at.z))/s,.004,.05);
@@ -31,6 +32,6 @@ void fragment() {
 	vec3 loud = mix(vec3(1.45,.0,.05),vec3(2.0,1.55,.85),arrow);
 	ALBEDO = mix(calm,loud,locked);
 	float foot = 1.-smoothstep(.05,.10,y);
-	ALPHA = shown*clamp(low*(.44+.28*locked+.55*arrow)+.75*foot+.10*locked*sin(progress*40.)*low,0.,.95);
+	ALPHA = shown*clamp(low*(.44+.28*locked+.55*arrow)+.75*foot+.06*locked*progress*low,0.,.95);
 	ALBEDO = to_screen(ALBEDO);
 }
