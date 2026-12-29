@@ -603,6 +603,20 @@ func claim() -> bool:
 		xp += 20
 	return true
 
+# Straight to a later day, with what the chests and the bosses before it would have given you.
+func skip_to(morning: int) -> void:
+	var plan := {}
+	for one in range(1,morning+1):
+		plan = lay_out(seed_text,one,plan)
+		if one < morning:
+			own(plan.gifts[0])
+			own(plan.gifts[4])
+			coins += 8
+	day = morning
+	settle(plan)
+	player = most()
+	new_morning()
+
 func enter_portal(destination := 0) -> void:
 	var out := ways()
 	if destination == 0:

@@ -10,6 +10,13 @@ static func open(file: String) -> bool:
 		opened[file] = FileAccess.file_exists(path) and ProjectSettings.load_resource_pack(path,false)
 	return opened[file]
 
+# To look at a later day without beating every boss before it, add ?day=3 to the address of the browser version, or start an app with -- --day=3.
+static func wished_day() -> int:
+	for word in OS.get_cmdline_user_args():
+		if word.begins_with("--day="):
+			return clampi(int(word.trim_prefix("--day=")),1,99)
+	return 0
+
 # Has this dimension arrived?
 static func here(world: int) -> bool:
 	return not OS.has_feature("web") or open(FILES[world])

@@ -236,7 +236,10 @@ func _ready() -> void:
 	start_round(true)
 	respawn_age = 2.
 	if get_tree().current_scene == self:
-		checkpoint.resume(self)
+		if Packs.wished_day():
+			health.skip_to(Packs.wished_day())
+		else:
+			checkpoint.resume(self)
 	advance(0.)
 
 # One more jelly, with its shadow and somebody who moves it.

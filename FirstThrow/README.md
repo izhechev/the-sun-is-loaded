@@ -385,6 +385,8 @@ for suite in Tests/*.gd; do
 done
 ```
 
+To look at a later day without beating every boss before it, add `?day=3` to the address of the browser version, or start an app with `-- --day=3`. You get what the chests and bosses of the days before would have given you.
+
 ## Build the apps and the browser version
 
 [build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it, in pieces that are small enough for GitHub. The models are in packs of their own there, one for each dimension ([packs.gd](Release/packs.gd)). The first one comes with the game, the others while you play. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:

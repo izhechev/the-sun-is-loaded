@@ -157,12 +157,12 @@ function fail(why) {
   show("closed", "The sun won’t load", "Something went wrong: " + (why && why.message || why), [["go", "Try again", () => location.reload()], ["look", "Back to the website", "../"]]);
 }
 
-const plan = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18528796,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const plan = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18529548,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 // The engine is packed for the trip, about a quarter of its size, and unpacked here.
 // The game itself is in index.pck. The models for the first two days are in home.pck, and every other dimension has a file of its own, which comes
 // while you play. They travel in pieces of 40 MiB (home-aa, home-ab and so on), because GitHub takes no file above 100, and are put together here.
 // Release/build.sh writes down how big each of them is and which version: { name: [bytes, version] }
-const packs = { "index": [18528796, "7436a565"], "home": [98449252, "38d75212"], "fair": [44706316, "5b2ab1c5"] };
+const packs = { "index": [18529548, "4c9fcabe"], "home": [98449252, "38d75212"], "fair": [44706316, "5b2ab1c5"] };
 const PIECE = 40 * 1024 * 1024, later = Object.keys(packs).filter((name) => name !== "index" && name !== "home");
 const pieces = (name) => Array.from({ length: Math.ceil(packs[name][0] / PIECE) }, (_, i) => `${name}-a${String.fromCharCode(97 + i)}?${packs[name][1]}`);
 plan.fileSizes["home.pck"] = packs.home[0];
@@ -295,6 +295,8 @@ function phone() {
   roll();
 }
 
+// play/?day=3 begins on the third day.
+const wish = new URLSearchParams(location.search).get("day"), day = /^\d\d?$/.test(wish) ? ["--", "--day=" + wish] : [];
 const engine = new Engine({
   ...plan,
   canvas,
@@ -316,7 +318,7 @@ if (!matchMedia("(any-pointer: fine)").matches || /iPhone|iPod|Android.+Mobile/.
 } else {
   fill(0);
   Promise.all([engine.init("index"), engine.preloadFile("index.pck", "index.pck"), engine.preloadFile("home.pck", "/home.pck")])
-    .then(() => engine.start({ args: ["--main-pack", "index.pck", ...plan.args] })).then(() => {
+    .then(() => engine.start({ args: ["--main-pack", "index.pck", ...plan.args, ...day] })).then(() => {
     fill(1);
     show("ready", "The Sun Is Loaded", "Press Esc to pause.", [["go", "Play", play]], "The game includes visual distortion and drug references.");
     doors.firstChild.focus();

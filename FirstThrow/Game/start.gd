@@ -8,7 +8,9 @@ func _ready() -> void:
 	if not Packs.here(0):
 		push_error("home.pck is missing")
 	var world := 0
-	if OS.has_feature("web") and FileAccess.file_exists(SAVE):
+	if Packs.wished_day():
+		world = load("res://health.gd").world_of(Packs.wished_day())
+	elif OS.has_feature("web") and FileAccess.file_exists(SAVE):
 		var run: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if run is Dictionary and run.get("world",0) is float:
 			world = clampi(int(run.get("world",0)),0,Packs.FILES.size()-1)

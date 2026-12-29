@@ -295,6 +295,8 @@ function phone() {
   roll();
 }
 
+// play/?day=3 begins on the third day.
+const wish = new URLSearchParams(location.search).get("day"), day = /^\d\d?$/.test(wish) ? ["--", "--day=" + wish] : [];
 const engine = new Engine({
   ...plan,
   canvas,
@@ -316,7 +318,7 @@ if (!matchMedia("(any-pointer: fine)").matches || /iPhone|iPod|Android.+Mobile/.
 } else {
   fill(0);
   Promise.all([engine.init("index"), engine.preloadFile("index.pck", "index.pck"), engine.preloadFile("home.pck", "/home.pck")])
-    .then(() => engine.start({ args: ["--main-pack", "index.pck", ...plan.args] })).then(() => {
+    .then(() => engine.start({ args: ["--main-pack", "index.pck", ...plan.args, ...day] })).then(() => {
     fill(1);
     show("ready", "The Sun Is Loaded", "Press Esc to pause.", [["go", "Play", play]], "The game includes visual distortion and drug references.");
     doors.firstChild.focus();

@@ -35,12 +35,13 @@ func _initialize():
 	rolls()
 	dimensions()
 	every_day()
+	later()
 	fights()
 	mixed_save()
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Pool — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 28+3*Health.WORLDS.size()+4*Health.POOL.size() else 1)
+	quit(0 if failed == 0 and passed == 29+3*Health.WORLDS.size()+4*Health.POOL.size() else 1)
 
 func rolls() -> void:
 	var seen := {}
@@ -202,6 +203,14 @@ func every_day() -> void:
 				game.checkpoint.path = slot.path
 				right = right and game.checkpoint.resume(game) and h.day == day and h.level == room and h.today() == before and h.world == Health.world_of(day)
 		check(right,"A run can be saved and goes on where it was on day %d" % day)
+
+# play/?day=3
+func later() -> void:
+	start()
+	h.seed_text = "FAIRFA23"
+	h.skip_to(3)
+	var plan := Health.lay_out("FAIRFA23",3,Health.lay_out("FAIRFA23",2,Health.lay_out("FAIRFA23",1)))
+	check(h.day == 3 and h.world == 1 and h.today().fights == plan.fights and h.level == plan.order[0] and h.foes == [Health.full(h.cast_in(h.level)[0],1,3)] and h.bag.values().reduce(func(a,b): return a+b) == 5 and h.coins == 16 and game.stage().visible,"You can start on a later day, with what you would have found by then")
 
 # Who stands in each seat, as you see it.
 func seated(i: int) -> Node3D:
