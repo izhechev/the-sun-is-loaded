@@ -4,11 +4,38 @@ Every monster, room and power, then how to test and change the game. To start pl
 
 ## Throw and dodge
 
-Aim with the center crosshair and **left-click** to throw. The sun flies through every monster in its way, on the way out and again on the way back, so line them up. Move with **WASD** relative to your view. Keys count by where they sit, so everything also works on a keyboard that writes Cyrillic, and a French one shows its own letters. Nobody in the first room attacks before your first throw.
+Aim with the center crosshair and **left-click** to throw. Hold the button to keep throwing. The sun flies through every monster in its way, on the way out and again on the way back, so line them up. Move with **WASD** relative to your view. Keys count by where they sit, so everything also works on a keyboard that writes Cyrillic, and a French one shows its own letters. Nobody in the first room attacks before your first throw.
 
-You have three hearts. One monster or two have five each. In a room with three or four they are smaller, have three or two, and carry them over their heads. A kill earns 10 XP and drops a coin and a heart, but only two hearts per room. Walk over them to pick them up. A spare heart stays on the floor when you're full.
+You have three hearts, and a hit costs one of them. Your sun does 10 damage on its way out and 10 on its way back. Next to your coins you see how much it is right now, and every hit shows its number.
+
+| On the first day | Health |
+| --- | ---: |
+| A monster on its own | 80 |
+| Two of them | 70 each |
+| Three | 50 each |
+| Four | 40 each |
+| A boss | 600 |
+
+Every day monsters have 38% more health than the day before, bosses have 30% more, and all of them attack a little sooner. A kill earns 10 XP and often leaves a coin. The last monster in a room sometimes leaves a heart, more often when you have only one left. Walk over things to pick them up. A spare heart stays on the floor when you're full.
 
 Your hearts carry over from room to room, and cleared rooms stay empty until the next morning. Lose your last heart and a new run begins, with another seed, another floor and no loot or XP.
+
+## Who you can be
+
+![Six toys on a stage: a sun, a moon in a blue dress, a shaggy kuker with horns, a girl with popcorn for hair, a boombox with a gold chain and a cat in a woolly hat](pictures/characters.jpg)
+
+Before every run you choose who you are, with **←** and **→** or the mouse, and **Space** starts. At first only Sunny is there. The others come with something you have done, in all your runs together.
+
+| Who | Weapon | How it works | Starts with | Comes when you |
+| --- | --- | --- | --- | --- |
+| **Sunny** | The sun | Flies out and comes home, and hits on both ways | Three hearts, a kernel of corn | Always there |
+| **Luna** | The moon | Flies one wide round, out on the right and home on the left, and hits everybody in front of you once. The first one gets the most | Three hearts, a kernel, Springs | Beat 25 bosses |
+| **Zvanko** | The bell | Flies in an arc, rings where it lands and hits everybody close by. Then comes the echo and goes further. Throw it between two of them | Four hearts, a kernel, a Shield. He is slow | Beat Babuger 50 times |
+| **Poppy** | Popcorn | Eight at once, and they spread. From close up all of them hit. What misses bounces off the floor once | Three hearts, four kernels | Find 30 secret rooms |
+| **MC Echo** | The microphone | A ring falls into the crosshair on every beat. Click when it arrives, and the note is almost three times as strong. Beat after beat you get into a flow, and that makes it stronger still | Two hearts, a kernel, ten coins. Quick on his feet | Beat the bosses of the Lower World 50 times |
+| **Yana** | The yo-yo | Hold the button and it stays out there, follows your eyes and hits four times a second. Let go, and it comes home and hits once more | Three hearts, a kernel, a Magnet | Beat the bosses of the Night Fair 25 times |
+
+Every treasure works with every weapon. The number next to your coins is what one hit of yours does right now.
 
 ## A new floor every run
 
@@ -90,7 +117,7 @@ In every room with a fight, a rock lies behind you. One of the four is hollow, a
 
 The other three rocks have three coins in them.
 
-Popcorn also works in a fight. Every monster close to it loses three hearts, and so does a boss. It never hurts you. A kernel that you don't hit goes back into your pocket when you leave the room.
+Popcorn also works in a fight. It does three times your damage to every monster close to it, and to a boss. It never hurts you. A kernel that you don't hit goes back into your pocket when you leave the room.
 
 You start with one kernel. Two of the four rooms leave another when you win. There is also one in the chest and one with the boss, the shop sells them, and there are three in the secret room.
 
@@ -135,7 +162,7 @@ Release **W** after crossing, then press it again to move.
 | **Kettle** | Whistles, then blows a jet of steam that follows you | Walk away from it and don't stop | Ember Forge |
 | **Anglerfish** | Puts out the light until only its lantern is left, then snaps at you | Step aside when the lantern blinks, or hit the lantern | Sunken Temple |
 
-Aim at the moth's body, between the wings. An ember that you hit flies back and costs its cinder two hearts, and so does the hammer of the hare. A snail falls over when you hit it while it rolls. Hit the lantern, and it is light again and the anglerfish sees stars. However many there are, only one monster attacks at a time, and whoever has waited longest is next. You can hear what is coming: fire crackles, bubbles gurgle, bats scream, kettles whistle and claws clack before they get to you.
+Aim at the moth's body, between the wings. An ember that you hit flies back and hits its cinder for double damage, and so does the hammer of the hare. A snail falls over when you hit it while it rolls. Hit the lantern, and it is light again and the anglerfish sees stars. However many there are, only one monster attacks at a time, and whoever has waited longest is next. You can hear what is coming: fire crackles, bubbles gurgle, bats scream, kettles whistle and claws clack before they get to you.
 
 ![The same jelly in pink, blue, molten black and sea green](pictures/jellies.jpg)
 
@@ -161,34 +188,34 @@ There is no limit. You can carry as many items as you find, and every copy count
 
 | Item | What each one does |
 | --- | --- |
-| **Twinflare** | One more damage on the way back |
-| **Magnifying Glass** | One more damage on the way out |
+| **Twinflare** | 3 more damage on the way back |
+| **Magnifying Glass** | 3 more damage on the way out |
 | **Fat Sun** | A sun that is 30% bigger |
 | **Espresso** | A sun that is 18% faster |
 | **Triple Sun** | Two more suns with every throw |
-| **Prism** | Every hit jumps to one more monster for one damage |
-| **Chili** | Whatever you hit burns for one more damage |
+| **Prism** | Every hit jumps to one more monster, with 70% of your damage |
+| **Chili** | Whatever you hit burns, and that is one more hit |
 | **Ice Cube** | Your first hit freezes a monster for two seconds |
 | **Solar Eclipse** | Press **R** once a day to stop time for three seconds. You can still throw. |
-| **Supernova** | Press **R**, or **F** if you also have an Eclipse, once a day to hit everybody for two |
+| **Supernova** | Press **R**, or **F** if you also have an Eclipse, once a day to hit everybody for triple damage |
 | **Shield** | Blocks one hit and is gone |
 | **Big Heart** | Room for one more heart, and it comes filled |
 | **Vampire Fang** | Heals a heart for every fourth monster you beat |
-| **Cactus** | Whoever hits you loses two hearts |
+| **Cactus** | Whoever hits you takes double damage |
 | **Springs** | One more jump in the air |
 | **Sneakers** | You walk 12% faster |
 | **Magnet** | Loot comes to you, from further away with every one |
 | **Lucky Clover** | One more coin from every monster |
 | **Baby Sun** | Flies beside you and hits somebody every four seconds |
-| **Butter** | Popcorn reaches 20% further and costs two more hearts |
+| **Butter** | Popcorn reaches 20% further and does two more times your damage |
 | **Corn Cob** | Every fight you win leaves a kernel of corn |
 | **Treasure Map** | The map shows every room, even the secret one, and rocks have three more coins in them |
-| **Piggy Bank** | One more damage for every 20 coins you carry |
+| **Piggy Bank** | 3 more damage for every 10 coins you carry |
 | **Phoenix Egg** | When you lose your last heart, you get up again with all of them, and the egg is gone |
 | **Umbrella** | Blocks the first hit in every room |
 | **Snow Globe** | Time stops for two seconds when you get hit |
 | **Honey** | Whatever you hit is slow for two seconds |
-| **Firework** | Every fifth hit explodes and costs everybody two hearts |
+| **Firework** | Every fifth hit explodes and hits everybody for double damage |
 
 ## Thorn Vault
 
@@ -211,13 +238,13 @@ Browse with **↑ / ↓**, buy with **E** and take a pill with **Q**. The portal
 | Stock | Coins |
 | --- | ---: |
 | Mystery pill | 1 |
-| Heart | 2 |
-| LSD, Shrooms, Ketamine, Cocaine, Pink cocaine or Weed | 2 each |
-| Corn kernel | 2 |
-| Shield | 3 |
-| Three treasures of the day | 3 to 9 |
+| Heart | 3 |
+| Three pills of the day | 2 each |
+| Corn kernel | 3 |
+| Shield | 4 |
+| Three treasures of the day | 6 to 20 |
 
-Buy as much as you can pay for. Each time you buy something, it costs one coin more until the next morning, and a treasure three.
+Buy as much as you can pay for. Each time you buy something, it costs one coin more until the next morning, and a treasure five. Treasures also cost 15% more every day.
 
 ## Ember Forge
 
@@ -233,9 +260,9 @@ Home of the coral crab, the lantern squid, the puffer and the anglerfish.
 
 ## The bosses
 
-Every day ends with another one, and the first letter of the seed decides who begins. On the first day a boss has 30 hearts, shown as a bar at the top, and ten more on every later day. Nobody leaves before the fight is over, so visit the shop first.
+Every day ends with another one, and the first letter of the seed decides who begins. The bar at the top shows what is left of him. Nobody leaves before the fight is over, so visit the shop first.
 
-At two thirds and at one third of its health a boss loses a part of itself and gets faster. It drops a heart then, or a coin if you're at full health. No attack takes more than two hearts.
+At two thirds and at one third of its health a boss loses a part of itself and gets faster. It drops a heart then, or a coin if you're at full health. Whatever you throw into his open mouth does five times your damage. No attack takes more than two hearts.
 
 ### Eclipse Hall
 
@@ -247,18 +274,18 @@ Umbra is a dead moon that swallows suns. Three suns burn in its crown, and they 
 | --- | --- | --- |
 | **Slam** | It brings its claws down and a ring of black fire runs across the floor, later two in a row | Jump over each ring |
 | **Comets** | It marks the spot where you stand and throws a comet there, later up to three in a row | Move sideways each time |
-| **Gulp** | It opens its mouth, breathes in and bites | Throw the sun inside for three damage and it chokes. Otherwise get out of its lane before it bites. |
+| **Gulp** | It opens its mouth, breathes in and bites | Throw the sun inside and it chokes. Otherwise get out of its lane before it bites. |
 
 ### Daybreak Roof
 
 ![A giant weathercock on a roof spreads his wings between hovering feathers](pictures/daybreak-roof.jpg)
 
-Kukurigu has turned in the wind on this roof for a hundred years. Now he has woken up and won't let the morning come. With every heart he loses it gets a little lighter, and he loses his tail feathers two by two.
+Kukurigu has turned in the wind on this roof for a hundred years. Now he has woken up and won't let the morning come. The more health he loses, the lighter it gets, and he loses his tail feathers two by two.
 
 | Attack | What you see | What to do |
 | --- | --- | --- |
 | **Peck** | A red lane, then he leaps at you, later up to three times in a row | Get out of the lane. After the last peck his beak is stuck in the roof, so keep throwing. |
-| **Crow** | He breathes in and his throat fills up like a balloon | Burst it with the sun for three damage. Otherwise he crows two to four walls of noise, and you have to stand in the hole of each. |
+| **Crow** | He breathes in and his throat fills up like a balloon | Burst it with the sun. Otherwise he crows two to four walls of noise, and you have to stand in the hole of each. |
 | **Feathers** | Three to five feathers hang in the air and take aim one after another | Leave the red beam and turn around each time |
 | **Arrow** | The arrow he sits on grows and swings over the roof, later up to three times | Wait for **Jump!** and press **Space** |
 
@@ -266,12 +293,12 @@ Kukurigu has turned in the wind on this roof for a hundred years. Now he has wok
 
 ![A shaggy giant with curled horns and a belt of bells between two fires in a snowy village](pictures/midwinter-square.jpg)
 
-Kukers dance in shaggy costumes and bells to scare the winter away. Babuger, the biggest of them, scares the spring instead. With every heart he loses the snow melts a little, and at two thirds and at one third he loses a horn.
+Kukers dance in shaggy costumes and bells to scare the winter away. Babuger, the biggest of them, scares the spring instead. The more health he loses, the more snow melts, and at two thirds and at one third he loses a horn.
 
 | Attack | What you see | What to do |
 | --- | --- | --- |
 | **Dance** | He hops closer, always in the same rhythm, and a ring of snow runs out from every landing | Jump over each ring |
-| **Bell** | He swings his great bell and gets ready to bring it down | Ring it with the sun for three damage and it knocks him silly. Otherwise jump over the ring when it lands. |
+| **Bell** | He swings his great bell and gets ready to bring it down | Ring it with the sun and it knocks him silly. Otherwise jump over the ring when it lands. |
 | **Horns** | He lowers his head along a red lane, runs past you, turns around and comes again | Step out of the lane, both times |
 | **Snowballs** | He rolls snowballs as big as you | Step aside, or melt them with the sun |
 
@@ -284,13 +311,13 @@ Lamya sits at the bottom of a well and drinks it dry, so nobody else gets any wa
 | Attack | What you see | What to do |
 | --- | --- | --- |
 | **Bite** | Red lanes light up one after another, and her heads bite in the same order | Remember the order. The lane that was bitten first is safe first. |
-| **Drink** | A head breathes in and pulls you closer | Throw the sun into its mouth for three damage, or walk away from it |
+| **Drink** | A head breathes in and pulls you closer | Throw the sun into its mouth, or walk away from it |
 | **Fire** | Green fire follows you | Hit it back with the sun, or step aside at the last moment |
 | **Tail** | Her tail comes out of the pit and sweeps over the floor, there and back | Wait for **Jump!** and press **Space** |
 
 ### The next morning
 
-Beating a boss earns 50 XP, four coins, a heart, a kernel of corn and a treasure. Then a portal opens to the next morning and the first room of a new floor, where no room stands where it stood the day before and the next boss waits at the end. Both vaults pay again and your powers are ready to use again. You keep your hearts, coins, XP, items and pills. Everybody has one heart more each day, and the boss ten. On the second day in a dimension the first room already has two or three monsters and the last one four.
+Beating a boss earns 50 XP, four coins, a heart, a kernel of corn and a treasure. Then a portal opens to the next morning and the first room of a new floor, where no room stands where it stood the day before and the next boss waits at the end. Both vaults pay again and your powers are ready to use again. You keep your hearts, coins, XP, items and pills. Everybody is stronger each day. On the second day in a dimension the first room already has two or three monsters and the last one four.
 
 ## The Night Fair
 
@@ -326,15 +353,15 @@ On the third morning you wake up on a fair in the middle of the night, and every
 
 ![A circus tent on legs opens its curtain, and behind it is a mouth full of teeth](pictures/sawdust-ring.jpg)
 
-The Big Top is a circus tent that has pulled up its pegs, and it wants the show to go on forever. At two thirds and at one third of its health it loses a flag, and with every heart the morning comes a little closer.
+The Big Top is a circus tent that has pulled up its pegs, and it wants the show to go on forever. At two thirds and at one third of its health it loses a flag, and with every hit the morning comes a little closer.
 
 | Attack | What you see | What to do |
 | --- | --- | --- |
 | **Lights** | A drum roll, and round lights look for you | When the drum stops, get out of the light before something heavy lands in it |
 | **Clubs** | Juggling clubs rain down in rows beside you | Don't move. They never hit the row you stand in. |
-| **Ball** | It shoots a heavy ball at you | Hit it back for two damage, or get out from under it |
+| **Ball** | It shoots a heavy ball at you | Hit it back for double damage, or get out from under it |
 | **Rope** | A skipping rope as wide as the ring | Jump every time it comes around |
-| **Parade** | The curtain opens | Throw the sun in for three damage. Otherwise cars drive out, two next to each other, and you have to find the gap. |
+| **Parade** | The curtain opens | Throw the sun in. Otherwise cars drive out, two next to each other, and you have to find the gap. |
 
 ### The Grand Stage
 
@@ -346,9 +373,9 @@ Everybody on this stage hangs on the Puppeteer's strings, and now it is your tur
 | --- | --- | --- |
 | **Clap** | His hands come from both sides | Step out from between them |
 | **Strings** | Strings run toward you over the stage | Jump over the red ones, and stay on your feet under the blue ones |
-| **Pull** | He has you on his strings and pulls you toward a trapdoor, to one side or to himself | Walk against it, or hit the cross in his hand for two damage and you are free |
-| **King** | A wooden king marches at you | Knock him back with the sun until he falls apart. That costs his master two hearts. |
-| **Laugh** | His mouth opens wide | Throw the sun in for three damage. Otherwise he drops a whole house on the stage, and you have to stand where the window is open. |
+| **Pull** | He has you on his strings and pulls you toward a trapdoor, to one side or to himself | Walk against it, or hit the cross in his hand for double damage and you are free |
+| **King** | A wooden king marches at you | Knock him back with the sun until he falls apart. His master takes double damage for it. |
+| **Laugh** | His mouth opens wide | Throw the sun in. Otherwise he drops a whole house on the stage, and you have to stand where the window is open. |
 
 ## The Lower World
 
@@ -384,7 +411,7 @@ On the fifth morning you wake up under the ground, where everybody from the old 
 
 ![A purple goblin with a crooked hat shakes marbles as big as you out of his sack, in the dust under a bed](pictures/under-the-bed.jpg)
 
-Torbalan comes for whoever is still awake, and he brings a sack. At two thirds of his health he loses his hat, and at one third his sack gets a hole. With every heart it gets a little lighter behind the blanket.
+Torbalan comes for whoever is still awake, and he brings a sack. At two thirds of his health he loses his hat, and at one third his sack gets a hole. With every hit it gets a little lighter behind the blanket.
 
 | Attack | What you see | What to do |
 | --- | --- | --- |
@@ -392,13 +419,13 @@ Torbalan comes for whoever is still awake, and he brings a sack. At two thirds o
 | **Marbles** | He shakes the sack out, and rows of marbles as big as you roll across the floor | Stand where one is missing |
 | **Bed** | He climbs onto the bed and jumps around on it | Walk away from the place where the mattress comes down |
 | **Dark** | The light goes out, and there are eyes everywhere | Only one pair follows you. Hit it, or get away from his hand. |
-| **Sack** | The sack opens its mouth and sucks you in | Walk back and throw the sun in for three damage. Otherwise it spits out what it has already got. |
+| **Sack** | The sack opens its mouth and sucks you in | Walk back and throw the sun in. Otherwise it spits out what it has already got. |
 
 ### Baba Marta's Yard
 
 ![An old woman with a red scarf and a long icicle for a nose raises her hands in front of her house, and half of the yard lies under snow](pictures/baba-martas-yard.jpg)
 
-Baba Marta is Grandmother March, and nobody is as moody. She has two faces: when she smiles the snow melts, and when she is angry it is winter again. At two thirds of her health she loses the red half of her martenitsa, and at one third the white one. With every heart there is a little less snow.
+Baba Marta is Grandmother March, and nobody is as moody. She has two faces: when she smiles the snow melts, and when she is angry it is winter again. At two thirds of her health she loses the red half of her martenitsa, and at one third the white one. With every hit there is a little less snow.
 
 | Attack | What you see | What to do |
 | --- | --- | --- |
@@ -406,26 +433,47 @@ Baba Marta is Grandmother March, and nobody is as moody. She has two faces: when
 | **Noose** | A red and a white thread fly around you and draw together | Jump when they do |
 | **Seasons** | Winter comes back from one side, and then ice shoots up out of the snow | Stand where it is spring |
 | **Spindles** | They stick in the ground behind you, one after another, and each pulls a thread after it. At the end she tears at all of them. | Don't stand on a thread |
-| **Sneeze** | She draws breath with her mouth wide open | Throw the sun in for three damage. Otherwise a blizzard comes, and you have to stay in the ray of sun that wanders through it. |
+| **Sneeze** | She draws breath with her mouth wide open | Throw the sun in. Otherwise a blizzard comes, and you have to stay in the ray of sun that wanders through it. |
 
 ## Pills
 
-A pill makes you 35% faster or 30% slower, with equal odds. It also changes what you see.
+![Twelve pills in two rows: six capsules, then six pressed ones with a tie, a bolt, a heart, a ghost, a crown and a diamond](pictures/pills.jpg)
 
-| Pill | What you see |
+You find them after a fight, in the chest, with every boss and in the shop, where three others are on sale every day. **Q** takes the next one. You can carry as many as you like, but only one works at a time, and its seconds only run while you fight. What was grown or cooked can go either way, with equal odds:
+
+| Pill | On a good day | On a bad one |
+| --- | --- | --- |
+| **LSD** | Two more with every throw, and every hit jumps to one more | Left is right, and right is left |
+| **Shrooms** | Everybody is tiny, and everything hurts them twice as much | Everybody is huge |
+| **Ketamine** | They move at half speed | You do |
+| **Cocaine** | You walk and throw half again as fast, and hit harder | You are fast, and they are faster |
+| **Pink cocaine** | Something else every eight seconds | The same |
+| **Weed** | Nobody is in a hurry, and a heart comes back | Munchies: snacks for six coins, and heavy legs |
+
+**MDMA** comes with one of six stamps. It always begins well, and it always ends with a comedown: for twelve seconds you are slow and weak.
+
+| Stamp | What it does |
 | --- | --- |
-| LSD | Colors split at the edges |
-| Shrooms | Breathing patterns |
-| Ketamine | A drifting double image |
-| Cocaine | A red pulse |
-| Pink cocaine | Pink ripples that differ each time |
-| Weed | Green haze |
+| **The Networker** | Everybody is connected. What one of them feels, all of them feel |
+| **The Volt** | You are fast, and lightning strikes them |
+| **The Heart** | They love you, and nobody attacks |
+| **The Ghost** | Everything goes right through you |
+| **The Crown** | Three more coins from everybody, and half price in the shop |
+| **The Diamond** | Twice the damage |
 
-These effects are fictional game visuals.
+Each of them also changes what you see. All of this is made up for the game.
 
-An effect lasts at least **two minutes of play**. To end it, win a room after fighting there for at least **five seconds**. Win sooner and the clock keeps running. If the clock runs out first, the display reads **Overtime** until you win such a fight. You can carry any number of pills, and take the next one once the effect ends.
+## Achievements
 
-Pausing and Save & Exit stop the clock. Leaving a fight through a portal resets the five seconds. The shop, the vaults and cleared rooms don't count as fights.
+There are 46, and they count in all your runs together. After each boss a note shows how far you are, and **Achievements** in the pause menu or on the shelf lists all of them. Six are secret until you have them.
+
+- Five bring a new character: see [Who you can be](#who-you-can-be).
+- Beat each of the eight bosses 50 times, 500 bosses, 10,000 monsters, and every kind of monster there is.
+- Get through a whole day without being hit, beat ten bosses without being hit, ten with your last heart, or one in less than 20 seconds.
+- Dodge 5,000 attacks, hit back 500 things they throw, and throw into 250 open mouths.
+- Reach day 10 and day 20, carry 200 coins or 25 different treasures, or get to 100 damage.
+
+A run that you start on a later day (see [Run the tests](#run-the-tests)) doesn't count. In return everybody is on the shelf there.
 
 ## Save and exit
 
@@ -487,7 +535,9 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 | `eclipse.py`, `roof.py`, `square.py`, `well.py` | Eclipse Hall, Daybreak Roof, Midwinter Square and The Thirsty Well |
 | `traps.py` | The five traps |
 | `treasures.py`, `items.py` | The portal frame, its emblems and everything you can pick up |
-| `glove.py` | Your glove |
+| `glove.py`, `hands.py` | The hands of all six characters, and what they throw |
+| `heroes.py`, `wardrobe.py` | The six characters and the stage they stand on |
+| `pills.py` | The six stamps |
 | `fair.py` | The ten monsters of the Night Fair |
 | `fairground.py` | All rooms of the Night Fair, the two bosses' places as well |
 | `bigtop.py`, `puppeteer.py` | The Big Top and the Puppeteer with his king |
@@ -518,6 +568,8 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `traps.py` | The five traps, from waking up to lying down |
 | `steps.py` | Your steps on stone, wood, wet mosaic, snow and carpet |
 | `menus.py` | The shop and the pause menu |
+| `heroes.py` | The other weapons, the shelf and the achievements |
+| `pills.py` | A party behind a wall, and lightning |
 | `hits.py`, `deaths.py` | Hits and deaths |
 | `umbra.py`, `kukurigu.py`, `babuger.py`, `lamya.py` | The voices of the four bosses at home |
 | `fair.py` | The monsters and the rooms of the Night Fair |

@@ -134,7 +134,7 @@ func go(next: Act) -> void:
 
 func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
 	# Your speed over the last quarter of a second tells it where you will be.
-	var step := (viewer-prey)/maxf(dt,.0001)
+	var step := (viewer-prey)*rush/maxf(dt,.0001)
 	step.y = 0.
 	pace = pace.lerp(step.limit_length(4.),1.-exp(-dt*7.))
 	prey = viewer

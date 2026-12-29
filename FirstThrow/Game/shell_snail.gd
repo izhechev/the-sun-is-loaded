@@ -146,7 +146,7 @@ func ahead(viewer: Vector3, seconds: float) -> float:
 	return clampf(viewer.x+pace.x*(seconds+.05),-1.55,1.55)
 
 func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
-	var step := (viewer-prey)/maxf(dt,.0001)
+	var step := (viewer-prey)*rush/maxf(dt,.0001)
 	step.y = 0.
 	pace = pace.lerp(step.limit_length(4.),1.-exp(-dt*8.))
 	prey = viewer

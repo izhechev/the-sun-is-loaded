@@ -176,7 +176,7 @@ func swim() -> Vector3:
 	return home+Vector3(.22*sin(age*.8+number*2.),.12*sin(age*1.3+number),.08*sin(age*.6))*size
 
 func advance(dt: float, viewer: Vector3, _height: float, turn: bool) -> void:
-	var step := (viewer-prey)/maxf(dt,.0001)
+	var step := (viewer-prey)*rush/maxf(dt,.0001)
 	step.y = 0.
 	pace = pace.lerp(step.limit_length(4.),1.-exp(-dt*8.))
 	prey = viewer

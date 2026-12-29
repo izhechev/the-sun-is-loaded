@@ -11,7 +11,6 @@ const Zone := preload("res://drop_zone.gd")
 const REST := 0                 # the first three acts are the same for all of them
 const CHOKE := 1
 const ROAR := 2
-const FEAST := 3                # what one sun in the open mouth costs
 const SIDE := 1.55              # so far to the side you can go
 const WALL := 1.25              # nobody aims deep into the wall, where you would turn around
 
@@ -227,7 +226,7 @@ func ahead(viewer: Vector3, seconds: float) -> Vector3:
 
 func advance(dt: float, viewer: Vector3, height: float, _turn: bool) -> void:
 	# Your speed over the last quarter of a second tells it where you will be.
-	var step := (viewer-prey)/maxf(dt,.0001)
+	var step := (viewer-prey)*rush/maxf(dt,.0001)
 	step.y = 0.
 	pace = pace.lerp(step.limit_length(4.),1.-exp(-dt*8.))
 	prey = viewer

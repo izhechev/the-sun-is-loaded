@@ -3,7 +3,7 @@ extends SceneTree
 # The rest of the game (scripts, sounds, lettering, small pictures) is what the preset "Browser" exports. So a new version only brings a few
 # megabytes, and the other dimensions arrive while you play.
 #   godot --headless --path Game --script Release/packs.gd -- <folder>
-const HOME := ["art","art/hides"]     # only the models in the first one
+const HOME := ["art","art/hides","art/heroes"]     # only the models in the first one
 const Packs := preload("res://packs.gd")
 
 func _initialize() -> void:

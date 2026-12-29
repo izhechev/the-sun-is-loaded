@@ -46,6 +46,7 @@ func clever(_it: Node3D, _at: Vector3, _way: Vector2) -> Vector2:
 	return Vector2.ZERO
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	var only := OS.get_cmdline_user_args()
 	if not "game" in only:
@@ -243,7 +244,7 @@ func throat() -> void:
 		check(game.girth_of(1) == l.GULLET,"And it is something to aim at")
 		shoot(l.mouth())
 		game.advance(.75)
-		check(h.jelly == l.most-3 and l.act == l.CHOKE and game.feedback == l.CRY,"A sun in there costs three hearts")
+		check(h.jelly == l.most-5 and l.act == l.CHOKE and game.feedback == l.CRY,"A sun in there costs five hearts")
 		check(not game.foley.playing(kinds()[kind].sound),"And it is quiet")
 		game.advance(l.stunned+.1)
 		check(h.player == 3 and l.act == l.REST,"Nothing comes out of it any more")

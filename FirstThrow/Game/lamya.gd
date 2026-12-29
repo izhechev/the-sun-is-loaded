@@ -35,7 +35,6 @@ const DART := .16
 const BREATH := [2.7,2.4,2.15]
 const PULL := [1.20,1.38,1.52]   # how fast she draws you in. You walk at 2
 const SAFE := 5.45               # further away than this she can't reach you when her breath is over
-const FEAST := 3
 const SPITS := [3,4,4]
 const SPIT_GAP := [.95,.85,.78]
 const SPEED := [3.6,4.0,4.4]
@@ -421,7 +420,7 @@ func ahead(viewer: Vector3, seconds: float) -> Vector3:
 	return Vector3(clampf(spot.x,-1.55,1.55),0.,clampf(spot.z,4.4,9.4))
 
 func advance(dt: float, viewer: Vector3, height: float, _turn: bool) -> void:
-	var step := (viewer-prey)/maxf(dt,.0001)
+	var step := (viewer-prey)*rush/maxf(dt,.0001)
 	step.y = 0.
 	pace = pace.lerp(step.limit_length(4.),1.-exp(-dt*8.))
 	prey = viewer

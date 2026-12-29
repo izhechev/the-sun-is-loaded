@@ -4,6 +4,7 @@ extends Node3D
 const Goods := preload("res://goods.gd")
 const Items := preload("res://items.gd")
 const HOLD := 2.9
+const TELL := 2.6
 const HERE := Vector3(0.,.05,-1.25)
 const AWAY := Vector3(-.92,.36,-1.25)   # into the satchel, top left
 
@@ -13,6 +14,7 @@ class Card extends Control:
 	var line := ""
 	var extra := ""
 	var hue := Color.WHITE
+	var bad := false
 	var shown := 0.
 
 	func _ready() -> void:
@@ -50,7 +52,7 @@ class Card extends Control:
 			var chip := Rect2(x+words+12.,at.y+18.,Trim.wide(Trim.BOLD,extra,24)+18.,34.)
 			draw_style_box(Trim.box(Trim.GOLD,15),chip)
 			Trim.say(self,Trim.BOLD,chip.position+Vector2(9.,25.),extra,24,Trim.NIGHT)
-		Trim.say(self,Trim.BOLD,Vector2(at.x+(wide-Trim.wide(Trim.BOLD,line,21))*.5,at.y+79.),line,21,Trim.CREAM)
+		Trim.say(self,Trim.BOLD,Vector2(at.x+(wide-Trim.wide(Trim.BOLD,line,21))*.5,at.y+79.),line,21,Trim.BAD if bad else Trim.CREAM)
 
 var card := Card.new()
 var thing: Node3D
@@ -61,6 +63,7 @@ var age := 99.
 var from := HERE
 var offered := 0        # the treasure over the chest, if there is one
 var offer := 0.
+var telling := 0.
 
 func _ready() -> void:
 	var sheet := QuadMesh.new()
@@ -92,6 +95,17 @@ func present(kind: int, owned: int, at := Vector3.INF) -> void:
 	show()
 	advance(0.)
 
+# Something you have swallowed: only words, in its colour. What went wrong has a red line.
+func tell(title: String, line: String, hue: Color, good := true) -> void:
+	put_away()
+	card.title = title
+	card.line = line
+	card.extra = ""
+	card.hue = hue
+	card.bad = not good
+	card.accessibility_name = title+". "+line
+	telling = TELL
+
 func offer_up(kind: int, owned: int) -> void:
 	if offered == 0 and age >= HOLD:
 		offered = kind
@@ -101,6 +115,8 @@ func offer_up(kind: int, owned: int) -> void:
 func put_away() -> void:
 	age = 99.
 	offered = 0
+	telling = 0.
+	card.bad = false
 	if thing:
 		thing.queue_free()
 		thing = null
@@ -111,6 +127,13 @@ func advance(dt: float) -> void:
 	if offered:
 		offer = minf(1.,offer+dt*3.)
 		card.fade(smoothstep(0.,1.,offer))
+	if telling > 0.:
+		telling = maxf(0.,telling-dt)
+		show()
+		card.fade(smoothstep(TELL,TELL-.2,telling)*smoothstep(0.,.35,telling))
+		if telling == 0.:
+			put_away()
+		return
 	if not thing:
 		return
 	age += dt

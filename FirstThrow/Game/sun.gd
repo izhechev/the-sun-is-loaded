@@ -1,30 +1,25 @@
-extends Node3D
+extends "res://weapon.gd"
+# Sunny's sun. It flies out, turns around behind whoever it was meant for, and comes home. It hits on both ways.
 
-signal booped(returning: bool, seat: int)
-signal caught
-
-const Shapes = preload("res://shapes.gd")
 const OUT_SECONDS := 1.02
 const BACK_SECONDS := .94
 const DURATION := OUT_SECONDS + BACK_SECONDS
 
-var active := false
 var grip: Vector3
 var center: Vector3
 var turnaround: Vector3
 var release_point: Vector3
-var out_hit := false       # it has hit somebody on its way out
-var back_hit := false      # and on its way back
-var out_hits := {}         # whom, by seat. Everybody can be hit once on each way
-var back_hits := {}
-var touching := {}         # who it is inside of right now
-var once := []             # it hits only one of these seats on each way: the boss's head, his open mouth, and his other heads
-var girth := 1.            # how big it is
-var pace := 1.             # how fast time runs for it
-var elapsed := 0.0
+var flier := Flier.new()
+var out_hits:             # whom it has touched on its way out, and on its way back, by seat
+	get:
+		return flier.out
+var back_hits:
+	get:
+		return flier.back
+var touching:
+	get:
+		return flier.inside
 var halo: MeshInstance3D
-var trail := ImmediateMesh.new()
-var ribbon := MeshInstance3D.new()
 
 var hot := ShaderMaterial.new()
 var rim := ShaderMaterial.new()
@@ -109,9 +104,7 @@ func launch(hand: Vector3, aim: Vector3, yaw := 0.) -> void:
 	active = true
 	out_hit = false
 	back_hit = false
-	out_hits.clear()
-	back_hits.clear()
-	touching.clear()
+	flier.forget()
 	set_returning(false)
 	trail.clear_surfaces()
 	position = grip
@@ -143,28 +136,8 @@ func left() -> float:
 	return (DURATION-elapsed)/pace if active else 0.
 
 func test_contact(start: Vector3, finish: Vector3, body_start: Vector3, body_end: Vector3, radii: Vector3, returning: bool, seat := 0) -> void:
-	var hits := back_hits if returning else out_hits
-	if hits.has(seat) or seat in once and once.any(func(one: int) -> bool: return hits.has(one)):
-		return
-	# Sweep in relative space to catch fast crossings of a moving, ellipsoidal body.
-	var a := (start-body_start)/radii
-	var b := (finish-body_end)/radii
-	var nearest := b
-	if a.distance_squared_to(b) > .000000001:
-		nearest = Geometry3D.get_closest_point_to_segment(Vector3.ZERO,a,b)
-	var contact := nearest.length_squared() <= 1.
-	var already: bool = touching.get(seat,false)
-	touching[seat] = b.length_squared() <= 1.
-	if contact and not already:
-		if returning:
-			back_hit = true
-			back_hits[seat] = true
-		else:
-			out_hit = true
-			out_hits[seat] = true
-		booped.emit(returning,seat)
+	graze(flier,start,finish,body_start,body_end,radii,returning,seat)
 
-# Where everybody was, where they are now, and how big they are, by seat. A size of zero can't be hit.
 func advance(dt: float, hand: Vector3, from: Array, to: Array, sizes: Array) -> void:
 	if not active:
 		return

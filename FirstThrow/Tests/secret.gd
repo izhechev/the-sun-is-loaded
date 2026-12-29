@@ -64,6 +64,7 @@ func walk(key: String, seconds: float) -> void:
 	game.advance(DT)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	floors()
 	corn()
@@ -84,9 +85,9 @@ func floors() -> void:
 		var plan: Dictionary = Health.lay_out(Seed.fresh(),1+i%3)
 		where[plan.hidden] = where.get(plan.hidden,0)+1
 		fine = fine and plan.hidden in Health.ARENAS and plan.doors.values().count(plan.hidden) < 2
-		corn_fine = corn_fine and plan.corn.size() == 2 and plan.corn[0] != plan.corn[1] and plan.corn.all(func(room: int) -> bool: return room in Health.ARENAS)
+		corn_fine = corn_fine and plan.corn.size() == Health.CORN and plan.corn.all(func(room: int) -> bool: return room in Health.ARENAS)
 	check(fine and where.size() == 4 and where.values().min() > 250,"One of the four rooms, each of them often, and there is a place for it on the map: %s" % where)
-	check(corn_fine,"Two different rooms with corn")
+	check(corn_fine,"One room with corn")
 	var twice: Dictionary = Health.lay_out("ABCD EFGH",1)
 	check(twice.hidden == Health.lay_out("ABCD EFGH",1).hidden and twice.corn == Health.lay_out("ABCD EFGH",1).corn,"The same seed hides it in the same place")
 
@@ -191,7 +192,7 @@ func rocks() -> void:
 	click(game.grains[0].position)
 	var lying: int = game.loot.size()
 	game.advance(1.8)
-	check(game.rock.broken and h.broken == [1] and game.loot.size() == lying+3 and not game.hole.visible,"It breaks, and there are three coins in it")
+	check(game.rock.broken and h.broken == [1] and game.loot.size() == lying+1 and not game.hole.visible,"It breaks, and there is a coin in it")
 	check(not h.found() and h.ways() == [2,4,3] or h.ways() == [2,3,4],"But no door: %s" % [h.ways()])
 	check(game.girth_of(game.seats()) == Vector3.ZERO and not h.blow_rock(),"A broken rock is gone")
 	# And this one is.

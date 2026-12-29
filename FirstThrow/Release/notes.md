@@ -1,9 +1,14 @@
-Three dimensions, eight bosses, 32 monsters, 28 items and a secret room on every floor. One file each, and you don't need Godot.
+Three dimensions, eight bosses, 32 monsters, 28 items, 12 pills and six characters. One file each, and you don't need Godot.
 
-**New: the Lower World.** Every two days you wake up in another dimension. After the Night Fair, on the fifth morning, you wake up under the ground, where everybody from the old Bulgarian stories lives.
-- Eight places, from the Root Cellar to the Salt Mine.
-- Ten monsters, each with its own attack: a mushroom, a mole, a mandrake, a karakondzhul, a talasam, an owl, a hedgehog, two dolls of red and white wool, a smok and a geode.
-- Two bosses: Torbalan with his sack, under your bed, and Baba Marta, who has two faces and brings the winter back whenever she likes.
+**New: the characters.** Before every run you choose who you are. At first only Sunny is there. Luna, Zvanko, Poppy, MC Echo and Yana wait in the dark until you have earned them, and each of them has another weapon: a moon, a bell, popcorn, a microphone and a yo-yo.
+
+**New: achievements.** There are 46, they count in all your runs together, and none of them is easy.
+
+**Harder.** Monsters have a lot more health and get stronger every day, they attack sooner, treasures cost more, and hearts are rare. You see your damage next to your coins, on every hit, and how much health everybody has left.
+
+**Stronger pills.** There are twelve now. Six can go either way, and MDMA comes with six stamps and a comedown.
+
+**New: the Lower World.** On the fifth morning you wake up under the ground, where everybody from the old Bulgarian stories lives: eight places, ten monsters, and the bosses Torbalan and Baba Marta.
 
 **The first time you open it**, your computer stops it, because the game isn't registered with Apple or Microsoft.
 - **Mac:** System Settings > Privacy & Security, scroll down to Security and click **Open Anyway**.

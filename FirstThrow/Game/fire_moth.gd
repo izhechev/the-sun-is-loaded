@@ -104,6 +104,10 @@ func busy() -> bool:
 func eager() -> bool:
 	return alive and not missile.visible and recovery <= .511
 
+func hurry(much: float) -> void:
+	if not missile.visible and recovery > .51:
+		recovery = maxf(.51,recovery-much)
+
 func radii() -> Vector3:
 	return Vector3(.74,.68,.44)*size
 

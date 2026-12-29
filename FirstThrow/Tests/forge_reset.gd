@@ -22,6 +22,7 @@ func walk(keys: Array, seconds: float) -> void:
 	game.advance(.033)
 
 func _initialize():
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()
@@ -40,7 +41,7 @@ func _initialize():
 	game.advance(.85)
 	h.bag = {h.Items.NOVA:1}
 	game.use_power(h.Items.NOVA)
-	check(h.jelly == 3 and h.charges(h.Items.NOVA) == 0,"Nova removes two moth hearts")
+	check(h.jelly == 2 and h.charges(h.Items.NOVA) == 0,"Nova hits for three times your damage")
 	walk(["walk_left"],1.)
 	walk(["walk_forward"],1.85)
 	check(h.level == 2 and not game.member(Health.MOTH).visible,"Walk back during a live fight")

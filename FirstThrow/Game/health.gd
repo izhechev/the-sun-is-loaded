@@ -3,24 +3,30 @@ extends RefCounted
 signal changed
 signal entered(fresh_run: bool)
 signal risen                        # out of the egg
+signal over(tale: Dictionary)       # you have fallen, and this is how far you came
+signal wounded(seat: int, hurt: int)   # somebody has lost so much health
 
-const DURATION := 120.
-const MIN_COMBAT := 5.
 const FORGE := 5
 const SHOP := 6
 const TEMPLE := 7
 const ECLIPSE := 8
 const SECRET := 9
 const PLAYER_MAX := 3
-const HEARTS := [5,5,3,2]   # how many each monster has when there are one, two, three or four of them
-const BOSS_MAX := 30
-const BOSS_MORE := 10       # and so many more for the boss on every later day
+const TOUCH := 10           # what your weapon costs whoever it touches, before any treasure makes it stronger
+const EDGE := 3             # and so much more for each treasure that does
+const TOUGH := [80,70,50,40]   # how much health each monster has when there are one, two, three or four of them
+const BOSS_MAX := 600
+const GROW := 1.38          # everybody has so much more of it on every later day, because you get stronger too
+const GROW_BOSS := 1.30
+const LATER := 1.15         # and after the eighth so much
 const EMPTY_SECONDS := 1.25
 const BOSS_SECONDS := 3.6
 const KILL_XP := 10
 const BITE := 4             # a fang heals a heart after this many monsters, two fangs after half as many
 const Seed := preload("res://seed.gd")
 const Items := preload("res://items.gd")
+const Heroes := preload("res://heroes.gd")
+const Pills := preload("res://pills.gd")
 
 # Who you can meet, and every fight there is. Between one and four monsters stand in a room (SEATS in first_throw.gd).
 enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, KUKURIGU, BABUGER, LAMYA, SNAIL, HARE, KETTLE, ANGLER,
@@ -107,6 +113,7 @@ const WORLDS := [
 const CLASSIC := {"world":0,"order":[1,2,FORGE,TEMPLE],"doors":{3:1,4:1,SHOP:2},"looks":{1:0,2:0,FORGE:0,TEMPLE:0},"fights":[0,4,1,5]}
 const MEMORY := "user://last_floor.json"
 static var rigged := {}              # the tests put a floor here to get the same one every time
+static var small := false            # and they count with small numbers: one for a touch, five for a monster, and nobody is in a hurry
 var seed_text := ""
 var world := 0                       # the dimension this day is in
 var order: Array = []                # the four fight rooms, in the order you meet them; after them comes the boss
@@ -120,6 +127,7 @@ var corn: Array = []                 # the rooms where the last monster leaves a
 var day := 1
 var _tomorrow := {}
 
+var who := Heroes.SUNNY      # who you are
 var player := PLAYER_MAX
 var foes: Array = []   # hearts left of everybody in this room, by seat
 var jelly: int:        # and of the first two by name
@@ -139,7 +147,8 @@ var freeze := 0.
 var blast := 0.
 var bitten := 0        # what your fangs have collected since they last healed you
 var stopped := 0       # how many hits your umbrellas have stopped in this room
-var fuse := 0          # how many hits since the last firework
+var fuse := 0.         # how many hits since the last firework
+var crumbs := 0.       # what was too little for a whole point of damage
 
 func count(item: int) -> int:
 	return bag.get(item,0)
@@ -160,15 +169,22 @@ func lose(item: int) -> bool:
 
 # How many hearts you can have.
 func most() -> int:
-	return PLAYER_MAX+count(Items.CORE)
+	return Heroes.ALL[who].hearts+count(Items.CORE)
 
-# What a touch of the sun costs, on its way out and on its way back.
+# What a touch of your weapon costs, on its way out and on its way back.
 func damage(returning: bool) -> int:
-	return 1+count(Items.FLARE if returning else Items.LENS)+count(Items.PIGGY)*floori(coins/20.)
+	return maxi(1,roundi(((1 if small else TOUCH)+edge()*(count(Items.FLARE if returning else Items.LENS)+count(Items.PIGGY)*floori(coins/float(PIGGY_COINS))))*mod("might")))
+
+static func edge() -> int:
+	return 1 if small else EDGE
+
+# Everything else that hurts them is as strong as you are: so many times what your weapon does on its way out.
+func times(much: float) -> int:
+	return maxi(1,roundi(much*damage(false)))
 
 # What a popcorn does to everybody around it, and how far that is.
 func bang() -> int:
-	return BANG+2*count(Items.BUTTER)
+	return times(BANG+2.*count(Items.BUTTER))
 
 func bang_reach() -> float:
 	return 2.1+.4*count(Items.BUTTER)
@@ -180,12 +196,15 @@ func shelter() -> bool:
 	stopped += 1
 	return true
 
-# Every fifth hit sets off your fireworks. This is what they do to everybody.
-func light_fuse() -> int:
+# Every fifth hit sets off your fireworks. This is what they do to everybody. Small hits count for less.
+func light_fuse(weight := 1.) -> int:
 	if count(Items.FIREWORK) == 0:
 		return 0
-	fuse = (fuse+1)%5
-	return 2*count(Items.FIREWORK) if fuse == 0 else 0
+	fuse += weight
+	if fuse < 4.999:
+		return 0
+	fuse = maxf(0.,fuse-5.)
+	return times(2.*count(Items.FIREWORK))
 
 # You can use a power once a day for each one you own.
 func charges(power: int) -> int:
@@ -201,11 +220,13 @@ func activate(power: int) -> bool:
 		blast = .55
 	return true
 
-const NAMES := ["LSD","Shrooms","Ketamine","Cocaine","Pink cocaine","Weed"]
-const FEEL := ["Color shift","Moving patterns","Double vision","Racing pulse","Unstable mix","Green haze"]
 const GIFTS := 6
-const CORN := 2                      # so many rooms of a floor have a kernel in them
-const BANG := 3                      # what a popcorn does
+const CORN := 1                      # so many rooms of a floor have a kernel in them
+const BANG := 3                      # how many times your damage a popcorn does
+const PIGGY_COINS := 10
+const COIN_ODDS := .6                # how often a monster leaves a coin
+const HEART_ODDS := [.75,.45,.35]    # and how often the last one in a room leaves a heart, when you have one, two or more left
+const PILL_ODDS := .40               # and how often a pill
 var gifts: Array = []                # the treasures of this day: one in the chest, three in the shop, one from the boss and one in the secret room
 var sold: Array = []                 # what you have bought today, once for each time
 var substance := 0                   # which pill lies on this floor
@@ -213,28 +234,51 @@ var pocket: Array = []               # the pills you carry. You take the first o
 var active_effect := -1
 var mix_seed := 0.
 var prize := Items.SHIELD            # the small thing that lies next to the coins in the chest
-var trip_seconds := 0.
+var good := false                    # it could have gone either way
+var trip_seconds := 0.               # seconds of fighting until it wears off
+var low := 0.                        # and of the comedown after that
 var effect_age := 0.
-var combat_time := 0.
-var clear_met := false
-var good := false
 var claimed := 0
 var coins := 0
 var xp := 0
 var portal_open := false
 var _empty_left := 0.
 var _waiting_for_catch := false
-var _rooms: Array = []               # the hearts of everybody in every room
+var _rooms: Array = []               # the health of everybody in every room
+const BLANK := {"beaten":0,"bosses":0,"dealt":0,"hurt":0,"today":0,"spent":0,"pills":0,"stamps":0,"seconds":0}   # `today` is how often you were hit today
+var tale := BLANK.duplicate()        # what has happened in this run so far
 
 func _init() -> void:
 	new_seed()
-	bag = {Items.KERNEL:1}
+	bag = Heroes.ALL[who].bag.duplicate()
 	level = order[0]
 	foes = _rooms[level-1].duplicate()
 
-# How many hearts a monster has. The more of them, the smaller they are. Every new day gives each of them one more.
+# How much health somebody has. The more of them, the smaller they are.
 static func full(who: int, many := 1, morning := 1) -> int:
-	return BOSS_MAX+BOSS_MORE*(morning-1) if who in BOSSES else HEARTS[many-1]+morning-1
+	var chief := who in BOSSES
+	if small:
+		return (30+10*(morning-1) if chief else [5,5,3,2][many-1]+morning-1)
+	return roundi((BOSS_MAX if chief else TOUGH[many-1])*pow(GROW_BOSS if chief else GROW,mini(morning-1,7))*pow(LATER,maxi(0,morning-8)))
+
+# How fast the time between two attacks runs, and how fast an attack does. Day by day they lose their patience.
+func haste() -> float:
+	return 1. if small else 1.5+.2*mini(day-1,8)
+
+func tempo() -> float:
+	return 1. if small else 1.+.025*mini(day-1,10)
+
+# How long everybody waits after an attack before the next one may begin.
+static func breath(long: float) -> float:
+	return long*(1. if small else .32)
+
+# Whether somebody you have beaten leaves a coin, or the last one in a room a heart. You find one sooner when you need it.
+func leaves(heart: bool) -> bool:
+	return small or randf() < (HEART_ODDS[clampi(player,1,3)-1] if heart else COIN_ODDS)
+
+# And whether there is a pill among it, and which one.
+func finds_pill() -> bool:
+	return not small and randf() < PILL_ODDS
 
 func cast_in(room: int) -> Array:
 	if room == ECLIPSE:
@@ -340,7 +384,7 @@ static func one_floor(dice: RandomNumberGenerator, morning := 1) -> Dictionary:
 	for room in [1,FORGE,TEMPLE,2]:
 		hand[room] = draw(dice,WORLDS[here].homes[room],many[path.find(room)],hand.values())
 	return {"world":here,"order":path,"doors":hooks,"looks":faces,"fights":ARENAS.map(func(room: int) -> int: return hand[room]),
-		"prize":dice.randi_range(Items.SHIELD,Items.PILL),"pill":dice.randi_range(0,NAMES.size()-1),
+		"prize":dice.randi_range(Items.SHIELD,Items.PILL),"pill":dice.randi_range(0,Pills.MDMA-1),
 		"gifts":Seed.shuffle(dice,Items.TREASURES).slice(0,GIFTS),"traps":Seed.shuffle(dice,(path.slice(1) if here == 0 else [])+[4]).slice(0,RIGGED),
 		# The secret hides in a room that has room for it on the map.
 		"hidden":Seed.pick(dice,path.filter(func(room: int) -> bool: return hooks.values().count(room) < 2)),"corn":Seed.shuffle(dice,path).slice(0,CORN)}
@@ -384,7 +428,7 @@ func settle(plan: Dictionary) -> void:
 	corn = plan.get("corn",[])
 	broken = []
 	prize = plan.get("prize",randi_range(Items.SHIELD,Items.PILL))
-	substance = plan.get("pill",randi_range(0,NAMES.size()-1))
+	substance = plan.get("pill",randi_range(0,Pills.MDMA-1))
 	gifts = plan.get("gifts",[])
 	if gifts.is_empty():
 		gifts = Items.TREASURES.duplicate()
@@ -471,6 +515,8 @@ func hit_player() -> void:
 	if depleted():
 		return
 	player -= 1
+	tale.hurt += 1
+	tale.today += 1
 	if player == 0 and lose(Items.EGG):
 		player = most()
 		risen.emit()
@@ -484,14 +530,26 @@ func prick() -> bool:
 	changed.emit()
 	return true
 
-func hit_foe(seat := 0, returning := false, nova := false) -> void:
-	wound(2 if nova else damage(returning),seat)
+func hit_foe(seat := 0, returning := false, nova := false, share := Vector2.ZERO) -> void:
+	wound(times(3.) if nova else damage(returning) if share == Vector2.ZERO else part(share),seat)
+
+# A weapon that hits often does only a part of your damage each time: so much of it from the way out, and so much from the way back.
+# What is left over counts for the next hit.
+func part(share: Vector2) -> int:
+	var much := share.x*damage(false)+share.y*damage(true)+crumbs
+	var whole := maxi(1,floori(much+.001))
+	crumbs = clampf(much-whole,0.,1.)
+	return whole
 
 func wound(hearts: int, seat := 0) -> void:
 	if depleted() or seat >= foes.size() or foes[seat] == 0:
 		return
+	tale.dealt += mini(hearts,foes[seat])
 	foes[seat] = maxi(0,foes[seat]-hearts)
+	wounded.emit(seat,hearts)
 	if foes[seat] == 0:
+		tale.beaten += 1
+		tale.bosses += int(level == ECLIPSE)
 		xp += KILL_XP*(5 if level == ECLIPSE else 1)
 		bitten += count(Items.FANG)
 		while bitten >= BITE and player < most():
@@ -499,20 +557,15 @@ func wound(hearts: int, seat := 0) -> void:
 			player += 1
 		# A fang that is full waits until you need it.
 		bitten = mini(bitten,BITE)
-		if active_effect >= 0 and depleted():
-			if combat_time >= MIN_COMBAT:
-				clear_met = true
-				if trip_seconds <= 0.:
-					active_effect = -1
 	_after_hit()
 
-func take(kind: int) -> bool:
+func take(kind: int, pill := substance) -> bool:
 	if player == 0:
 		return false
 	if kind in [Items.COIN,Items.HEART]:
 		return collect(kind == Items.HEART)
 	if kind == Items.PILL:
-		pocket.append(substance)
+		pocket.append(pill)
 	else:
 		own(kind)
 	return true
@@ -521,33 +574,58 @@ func use_pill() -> bool:
 	if pocket.is_empty() or player == 0 or active_effect >= 0:
 		return false
 	active_effect = pocket.pop_front()
+	good = active_effect >= Pills.MDMA or randf() < .5
 	mix_seed = randf()
-	good = randf() < .5
-	trip_seconds = DURATION
-	clear_met = false
-	combat_time = 0.
+	trip_seconds = Pills.ALL[active_effect].seconds
+	low = 0.
 	effect_age = 0.
+	tale.pills += 1
+	if active_effect >= Pills.MDMA:
+		tale.stamps |= 1<<(active_effect-Pills.MDMA)
+	player = mini(most(),player+int(mod("heal",0.)))
+	coins = maxi(0,coins-int(mod("eat",0.)))
 	return true
 
-func speed() -> float:
-	return (1.+.12*count(Items.SHOES))*(1. if active_effect < 0 else (1.35 if good else .7))
-
-func tick_bonus(dt: float, fighting := false) -> bool:
+# What the pill does to you right now. Everything that isn't in there is as always.
+func trip() -> Dictionary:
 	if active_effect < 0:
+		return {}
+	return Pills.COMEDOWN if low > 0. else Pills.feel(active_effect,good,mix_seed,effect_age)
+
+func mod(key: String, usual := 1.) -> float:
+	return float(trip().get(key,usual)) if active_effect >= 0 else usual
+
+func speed() -> float:
+	return Heroes.ALL[who].speed*(1.+.12*count(Items.SHOES))*mod("speed")
+
+# It only wears off while you fight. True when there is something new to show.
+func tick_bonus(dt: float, fighting := false) -> bool:
+	if active_effect < 0 or not fighting or depleted():
 		return false
-	var old := ceili(trip_seconds)
-	var before := floori(combat_time)
+	var before := [ceili(trip_seconds+low),trip()]
 	effect_age += dt
-	if fighting and not depleted() and not clear_met:
-		combat_time = minf(MIN_COMBAT,combat_time+dt)
-		if MIN_COMBAT-combat_time < .00001:
-			combat_time = MIN_COMBAT
-	trip_seconds = maxf(0.,trip_seconds-dt)
-	if trip_seconds < .00001:
-		trip_seconds = 0.
-		if clear_met:
-			active_effect = -1
-	return old != ceili(trip_seconds) or before != floori(combat_time)
+	if low > 0.:
+		low = maxf(0.,low-dt)
+		if low < .0001:
+			sober_up()
+	else:
+		trip_seconds = maxf(0.,trip_seconds-dt)
+		if trip_seconds < .0001:
+			trip_seconds = 0.
+			if active_effect >= Pills.MDMA:
+				low = Pills.DOWN
+			else:
+				sober_up()
+	return before != [ceili(trip_seconds+low),trip()]
+
+func sober_up() -> void:
+	active_effect = -1
+	trip_seconds = 0.
+	low = 0.
+
+# The three pills he has in the shop today.
+func pills_today() -> Array:
+	return Seed.shuffle(Seed.dice(seed_text,3000+day),range(Pills.ALL.size())).slice(0,3)
 
 func collect(heart: bool) -> bool:
 	if player == 0 or (heart and player >= most()):
@@ -574,24 +652,44 @@ func advance(dt: float, sun_away: bool) -> void:
 	if player > 0:
 		portal_open = true
 		return
+	var last := tell()
 	start_over()
+	over.emit(last)
+
+# The run in one line, for the shelf where you choose who comes next.
+func tell() -> Dictionary:
+	var last := tale.duplicate()
+	last.merge({"day":day,"xp":xp,"who":who,"seed":seed_text,"level":level})
+	last.words = "%s, day %d, %d monster%s, %d XP" % [Heroes.ALL[who].name,day,last.beaten,"" if last.beaten == 1 else "s",xp]
+	return last
 
 # From nothing: after a fall, or because you asked for a new run.
-func start_over(wish := "") -> void:
-	player = PLAYER_MAX
-	day = 1
-	clear_met = false
-	effect_age = 0.
-	pocket = []
-	active_effect = -1
-	bag = {Items.KERNEL:1}
-	bitten = 0
-	fuse = 0
-	trip_seconds = 0.
-	coins = 0
-	xp = 0
+func start_over(wish := "", hero := who) -> void:
+	who = hero
+	equip()
 	new_seed(wish)
 	new_morning()
+
+# The floor is dealt, and now you know who you are.
+func become(hero: int) -> void:
+	who = hero
+	equip()
+	_arrive(order[0],true)
+
+# What you have when a run begins.
+func equip() -> void:
+	day = 1
+	tale = BLANK.duplicate()
+	pocket = []
+	sober_up()
+	effect_age = 0.
+	bag = Heroes.ALL[who].bag.duplicate()
+	player = most()
+	bitten = 0
+	fuse = 0.
+	crumbs = 0.
+	coins = Heroes.ALL[who].coins
+	xp = 0
 
 # The boss is gone and the sun is up. You keep what you carry, and the rooms are dealt again.
 func sunrise() -> void:
@@ -604,6 +702,7 @@ func new_morning() -> void:
 	claimed = 0
 	used = {}
 	sold = []
+	tale.today = 0
 	_arrive(order[0],true)
 
 func map_flags() -> int:
@@ -661,7 +760,6 @@ func _arrive(destination: int, fresh_run: bool) -> void:
 	freeze = 0.
 	blast = 0.
 	stopped = 0
-	combat_time = 0.
 	level = destination
 	foes = _rooms[level-1].duplicate()
 	portal_open = depleted()

@@ -53,6 +53,7 @@ func paint_of(node: Node, skip: Array, into := {}, path := "") -> Dictionary:
 	return into
 
 func _initialize():
+	preload("res://health.gd").small = true
 	await process_frame
 	catalogue()
 	wardrobe()

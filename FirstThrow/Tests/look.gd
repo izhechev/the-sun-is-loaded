@@ -14,6 +14,7 @@ func turn(x: float, y := 0.) -> void:
 	root.push_input(motion,true)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()

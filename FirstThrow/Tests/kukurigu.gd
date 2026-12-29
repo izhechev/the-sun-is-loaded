@@ -24,6 +24,7 @@ func check(ok: bool, label: String) -> void:
 		push_error(label)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	turns()
 	for act in [Cock.Act.PECK,Cock.Act.CROW,Cock.Act.PLUMES,Cock.Act.VANE]:
@@ -223,8 +224,8 @@ func way_in() -> void:
 	check(game.portal.visible and game.portal.destination == 8 and game.portal.horns.visible,"A horned portal to the boss")
 	h.enter_portal(8)
 	game.advance(.1)
-	check(h.level == 8 and h.jelly == h.BOSS_MAX and k.alive and game.lair(Health.KUKURIGU).visible and not game.lair(Health.UMBRA).visible and not game.member(Health.UMBRA).visible,"It leads to the roof")
-	check(game.bar.visible and not game.jelly_hearts.visible and game.chief() == k,"With his own health bar")
+	check(h.level == 8 and h.jelly == h.full(h.KUKURIGU) and k.alive and game.lair(Health.KUKURIGU).visible and not game.lair(Health.UMBRA).visible and not game.member(Health.UMBRA).visible,"It leads to the roof")
+	check(game.bar.visible and not game.first_health.visible and game.chief() == k,"With his own health bar")
 	check(preload("res://places.gd").ALL[h.place()].name == "Daybreak Roof","The place has a name of its own")
 	h.enter_portal(7)
 	h.enter_portal(1)
@@ -251,7 +252,7 @@ func throat() -> void:
 	check(k.gaping() and game.hint.message == "Burst his throat with the sun!" and game.sight.bait_at.x > 0.,"The full throat is marked")
 	shoot(k.mouth())
 	game.advance(.75)
-	check(h.jelly == 27 and k.act == k.Act.CHOKE and game.feedback == "Burst!","A sun in his throat costs him three hearts")
+	check(h.jelly == 25 and k.act == k.Act.CHOKE and game.feedback == "Burst!","A sun in his throat costs him five hearts")
 	check(not game.foley.playing("kuku_breath"),"And his breath is cut off")
 	game.advance(3.)
 	check(h.player == 3 and k.launched == 0,"No crow comes out")

@@ -6,6 +6,7 @@ const Places := preload("res://places.gd")
 const Seed := preload("res://seed.gd")
 const Goods := preload("res://goods.gd")
 const Items := preload("res://items.gd")
+const Heroes := preload("res://heroes.gd")
 const Satchel := preload("res://satchel.gd")
 const Keys := preload("res://keys.gd")
 const Licenses := preload("res://licenses.gd")
@@ -50,7 +51,7 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	both.add_theme_constant_override("separation",22)
 	center.add_child(both)
-	card.custom_minimum_size = Vector2(452,634)
+	card.custom_minimum_size = Vector2(452,690)
 	both.add_child(card)
 	card.draw.connect(draw_card)
 	both.add_child(bag)
@@ -62,7 +63,10 @@ func _ready() -> void:
 	exit = button("Save & Exit",Rect2(76,271,300,46),false)
 	exit.pressed.connect(save_and_exit)
 	exit.pressed.connect(func() -> void: get_parent().foley.play("press"))
-	var again := button("New run",Rect2(242,356,134,46),false)
+	var deeds := button("Achievements",Rect2(76,325,300,46),false)
+	deeds.name = "Achievements"
+	deeds.pressed.connect(func() -> void: get_parent().laurels.open())
+	var again := button("New run",Rect2(242,412,134,46),false)
 	again.name = "NewRun"
 	# Untouched letters are the ones you are playing now, and then the button picks others.
 	again.pressed.connect(func() -> void: begin("" if Seed.tidy(letters.text) == get_parent().health.seed_text else letters.text))
@@ -81,7 +85,7 @@ func _ready() -> void:
 	letters.add_theme_stylebox_override("normal",Trim.box(Color("1d1747"),16,Color(Trim.EDGE,.60),3))
 	letters.add_theme_stylebox_override("focus",Trim.box(Color.TRANSPARENT,15,Trim.GOLD,3))
 	card.add_child(letters)
-	letters.position = Vector2(76,356)
+	letters.position = Vector2(76,412)
 	letters.size = Vector2(156,46)
 	letters.text_submitted.connect(begin)
 	letters.text_changed.connect(func(_words: String) -> void: tell(ABOUT))
@@ -96,11 +100,11 @@ func _ready() -> void:
 		credit.add_theme_color_override(tone,Trim.CREAM)
 	card.add_child(credit)
 	credit.size = credit.get_combined_minimum_size()
-	credit.position = Vector2((card.custom_minimum_size.x-credit.size.x)*.5,593)
+	credit.position = Vector2((card.custom_minimum_size.x-credit.size.x)*.5,649)
 	credit.pressed.connect(read_licenses.bind(true))
 	credit.pressed.connect(func() -> void: get_parent().foley.play("press"))
 	set_licenses(center)
-	for item in [resume,exit,again,credit,papers.get_node("Back")]:
+	for item in [resume,exit,deeds,again,credit,papers.get_node("Back")]:
 		item.mouse_entered.connect(func() -> void: if not item.disabled: get_parent().foley.play("hover"))
 
 func button(words: String, place: Rect2, bright: bool, on := card) -> Button:
@@ -138,17 +142,27 @@ func draw_card() -> void:
 	var h = game.health
 	var here: Dictionary = Places.ALL[h.place()]
 	card.draw_string(Trim.NAME,Vector2(0,139),here.name,HORIZONTAL_ALIGNMENT_CENTER,wide,20,here.ink.lerp(Color.WHITE,.3))
-	var middle := wide*.5
-	Trim.coin(card,Vector2(middle-56.,168),8.)
-	Trim.say(card,Trim.BOLD,Vector2(middle-42.,174),str(h.coins),17,Trim.CREAM)
-	Trim.star(card,Vector2(middle+18.,168),8.,Color("9fe4ff"))
-	Trim.say(card,Trim.BOLD,Vector2(middle+32.,174),"%d XP" % h.xp,17,Trim.CREAM)
-	for y in [337,440]:
+	# Coins, experience, and how hard you hit on the way out and back.
+	var harm := Heroes.harm(h.who,h.damage(false),h.damage(true))
+	var facts := [str(h.coins),"%d XP" % h.xp," / ".join(harm.map(str) if harm[0] != harm[-1] else [str(harm[0])])+(" × 8" if h.who == Heroes.POPPY else "")+" damage"]
+	var spaces := facts.map(func(fact: String) -> float: return 26.+Trim.wide(Trim.BOLD,fact,17))
+	var x_: float = (wide-spaces[0]-spaces[1]-spaces[2]-44.)*.5
+	for i in 3:
+		var at := Vector2(x_+8.,168)
+		if i == 0:
+			Trim.coin(card,at,8.)
+		elif i == 1:
+			Trim.star(card,at,8.,Color("9fe4ff"))
+		else:
+			Trim.sun(card,at,9.5)
+		Trim.say(card,Trim.BOLD,Vector2(x_+22.,174),facts[i],17,Trim.CREAM)
+		x_ += spaces[i]+22.
+	for y in [393,496]:
 		card.draw_line(Vector2(40,y),Vector2(wide-40,y),Color(Trim.GOLD,.28),1.)
-	card.draw_string(Trim.TEXT,Vector2(0,424),advice,HORIZONTAL_ALIGNMENT_CENTER,wide,15,Trim.MIST if advice == ABOUT else Trim.BAD)
+	card.draw_string(Trim.TEXT,Vector2(0,480),advice,HORIZONTAL_ALIGNMENT_CENTER,wide,15,Trim.MIST if advice == ABOUT else Trim.BAD)
 	for i in CONTROLS.size():
 		var x := 36.+(i%2)*214.
-		var y := 453.+floorf(i/2.)*35.
+		var y := 509.+floorf(i/2.)*35.
 		for cap in CONTROLS[i][0]:
 			x += Trim.key(card,Vector2(x,y),cap if cap is String else Keys.cap(cap),25.)+4.
 		Trim.say(card,Trim.TEXT,Vector2(x+6.,y+18.),CONTROLS[i][1],16,Trim.MIST)
@@ -253,12 +267,15 @@ func save_and_exit() -> void:
 	var game := get_parent()
 	if not visible or WindowExit.closing:
 		return
+	game.honours.save()
 	if game.checkpoint.save(game):
 		WindowExit.request_close()
 	else:
 		exit.text = "Save failed · Retry"
 
 func _input(event: InputEvent) -> void:
+	if get_parent().lineup.visible or get_parent().laurels.page.visible:
+		return
 	if event is InputEventKey and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		if event.pressed and not event.echo and not WindowExit.closing and not waiting and Time.get_ticks_msec()-let_go > 400:
@@ -273,7 +290,7 @@ func _process(_dt: float) -> void:
 	if waiting:
 		if JavaScriptBridge.eval("window.sunBegun ? 1 : 0") == 1:
 			waiting = false
-			get_tree().paused = false
+			get_tree().paused = get_parent().lineup.visible
 			sight.may_hold = true
 			# The page has already asked for the mouse.
 			sight.asked = Time.get_ticks_msec()
@@ -284,7 +301,7 @@ func _process(_dt: float) -> void:
 	if holding and not held and not get_tree().paused:
 		let_go = Time.get_ticks_msec()
 		set_paused(true)
-	elif held and get_tree().paused:
+	elif held and get_tree().paused and get_parent().lineup.leaving < 0.:
 		# The browser took its time to hand it over. By now the menu needs it.
 		sight.leave()
 	holding = held

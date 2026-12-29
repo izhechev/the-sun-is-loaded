@@ -19,6 +19,7 @@ func key(code: Key, echo := false) -> void:
 	root.push_input(event,true)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	var game = load("res://first_throw.tscn").instantiate()
@@ -127,14 +128,16 @@ func seeds(game) -> void:
 	menu.set_paused(true)
 	check(old.length() == 8 and menu.letters.text == old.left(4)+" "+old.right(4),"The card shows the seed")
 	menu.card.get_node("NewRun").pressed.emit()
-	check(not paused and not menu.visible and h.seed_text != old and h.unlike(h.today(),before),"A new run is a new floor")
+	check(paused and game.lineup.visible and not menu.visible and h.seed_text != old and h.unlike(h.today(),before),"A new run is a new floor, and first you choose who you are")
+	game.lineup.close()
 	check(h.player == 3 and h.coins == 0 and h.day == 1 and h.level == h.order[0] and not game.sun.active,"It starts from nothing, sun in hand")
 	menu.set_paused(true)
 	menu.begin("k7qm-2rt0")
 	check(paused and menu.advice != menu.ABOUT,"Letters that can't be a seed start nothing")
 	menu.begin("k7qm-2rtx")
 	var floor_one: Dictionary = h.today()
-	check(not paused and h.seed_text == "K7QM2RTX","You can spell out a seed")
+	check(paused and game.lineup.visible and not menu.visible and h.seed_text == "K7QM2RTX","You can spell out a seed")
+	game.lineup.close()
 	h.start_over()
 	h.start_over("K7QM2RTX")
 	check(h.today() == floor_one,"And get the same rooms again")

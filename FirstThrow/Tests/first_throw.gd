@@ -8,6 +8,7 @@ var passed := 0
 var failed := 0
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	if "--verify-exit-code" in OS.get_cmdline_user_args():

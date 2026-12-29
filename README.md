@@ -2,7 +2,7 @@
 
 ![A scowling pink jelly floats in a glasshouse while the sun glows in your glove](FirstThrow/pictures/glasshouse.jpg)
 
-A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun through a whole row of monsters, step sideways and catch it again. At the far end waits a boss, somewhere on the way a secret room hides behind a rock that only popcorn can open, and every two days you wake up in another dimension.
+A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun through a whole row of monsters, step sideways and catch it again. At the far end waits a boss, somewhere on the way a secret room hides behind a rock that only popcorn can open, and every two days you wake up in another dimension. Five more characters wait in the dark, each with a weapon of their own, until you have earned them.
 
 ## Play
 
@@ -16,7 +16,7 @@ To play it from the source, install [Godot 4.7.2](https://godotengine.org/downlo
 | --- | --- |
 | **W A S D** | Move |
 | **Mouse** | Look around and aim |
-| **Left-click** | Throw the sun |
+| **Left-click** | Throw. Hold the button to keep throwing |
 | **Space** | Jump |
 | **E** | Throw a kernel of corn, or buy something in the shop |
 | **R** and **F** | Use your powers |
@@ -24,6 +24,12 @@ To play it from the source, install [Godot 4.7.2](https://godotengine.org/downlo
 | **Esc** | Pause, or save and exit |
 
 The game includes visual distortion and drug references.
+
+## The characters
+
+![Six toys on a stage: a sun, a moon in a blue dress, a shaggy kuker with horns, a girl with popcorn for hair, a boombox with a gold chain and a cat in a woolly hat](FirstThrow/pictures/characters.jpg)
+
+You begin as Sunny. Everybody else is a dark shape on the shelf, and it takes a lot until they step into the light: beat 25 bosses, find 30 secret rooms, or beat Babuger 50 times. Then you can throw a moon that sweeps across the whole room, a bell that rings and echoes, a box of popcorn, notes that hit harder on the beat, or a yo-yo that grinds as long as you hold it. There are [46 achievements](FirstThrow/README.md#achievements), and none of them is easy.
 
 ## The monsters
 

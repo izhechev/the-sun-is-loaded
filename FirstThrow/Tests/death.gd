@@ -9,6 +9,7 @@ var hearts := []
 var catches := 0
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	if "--verify-exit-code" in OS.get_cmdline_user_args():
@@ -77,7 +78,7 @@ func player() -> bool:
 		if f == 654:
 			check(game.glove.position.y < game.glove.base.y - .29, "Gauntlet falls below the view")
 			check(game.vignette.get_shader_parameter("fall") > .60, "Eyelids close while empty")
-			check(game.player_hearts.visible and game.jelly_hearts.visible, "Both heart meters stay above the eyelids")
+			check(game.player_hearts.visible and game.first_health.visible, "Both heart meters stay above the eyelids")
 			check(not game.hint.visible and not game.sight.visible, "No floating prompts while the eyes are shut")
 			click()
 			check(not game.sun.active and game.health.player == 0, "A click cannot restart the death sequence")

@@ -45,10 +45,15 @@ const SOUNDS := {
 	"creeper_rise":[-14.6,.4,1], "creeper_slam":[-4.9,.4,1], "creeper_sweep":[-16.5,.4,1], "creeper_sink":[-16.8,.4,1],
 	"thorns_stir":[-14.9,.5,1], "thorns_up":[-13.,.7,1], "thorns_down":[-21.2,.5,1],
 	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4], "step_soft":[-13.,.7,4], "step_snow":[-20.9,.7,4], "step_crisp":[-15.,.7,4], "step_earth":[-20.5,.7,4], "step_glass":[-18.,.7,4],
+	"moon_out":[-18.2,.5,1], "bell_out":[-15.0,.5,1], "bell_ring":[-5.9,.4,1], "bell_echo":[-11.2,.3,1], "corn_shot":[-6.2,.6,1],
+	"mic_beat":[-14.6,0.,1], "mic_clap":[-20.2,0.,1], "mic_note":[-15.6,.6,1], "mic_loud":[-9.7,0.,1], "yoyo_out":[-16.3,.5,1], "yoyo_spin":[-17.9,.6,1], "yoyo_home":[-14.4,.5,1],
+	"honour":[-14.1,0.,1], "unlock":[-6.9,0.,1],
+	"rave":[-16.7,0.,1], "zap":[-5.5,.6,1],
+	"choose":[-9.9,.4,1], "begin":[-8.3,0.,1],
 	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
 	"pause":[-20.6,0.,1], "resume":[-21.7,0.,1], "hover":[-19.,.5,1], "press":[-13.3,.3,1]}
 const Items := preload("res://items.gd")
-const ALWAYS := ["pause","resume","hover","press","deny"]   # these play while the game stands still
+const ALWAYS := ["pause","resume","hover","press","deny","choose","begin","honour","unlock"]   # these play while the game stands still
 const FLOORS := {6:"step_wood",7:"step_wet",9:"step_soft",28:"step_snow",101:"step_crisp",102:"step_wood",105:"step_wood",48:"step_soft",58:"step_wood",
 	201:"step_earth",202:"step_wood",205:"step_soft",207:"step_glass",68:"step_wood",78:"step_snow"}   # every other room is paved with stone
 const STRIDE := .72
@@ -89,7 +94,8 @@ func play(sound: String, pitch := 1., wait := 0., version := -1) -> void:
 		waiting.append({"sound":sound,"pitch":pitch,"left":wait,"version":version})
 		return
 	if version < 0:
-		if rest.get(sound,0.) > 0.:
+		# While the game stands still nobody counts down, and a menu may click as fast as you do.
+		if rest.get(sound,0.) > 0. and not (sound in ALWAYS and is_inside_tree() and get_tree().paused):
 			return
 		rest[sound] = GAP
 		version = rng.randi_range(0,players[sound].size()-1)

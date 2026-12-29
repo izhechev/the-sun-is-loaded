@@ -48,10 +48,12 @@ func _draw() -> void:
 	var rise := 14.*(1.-smoothstep(0.,1.1,age))
 	if opening:
 		var words := "The Sun Is Loaded"
-		var wide := Trim.wide(Trim.TITLE,words,78)
+		# As big as it can be between your hearts and theirs.
+		var big := mini(78,int(78.*(size.x-660.)/Trim.wide(Trim.TITLE,words,78)))
+		var wide := Trim.wide(Trim.TITLE,words,big)
 		var y := size.y*.205+rise
 		Trim.sun(self,Vector2(middle,y-92.),25.,Trim.GOLD,Trim.CREAM,16)
-		Trim.glow(self,Trim.TITLE,Vector2(middle-wide*.5,y),words,78,Trim.CREAM)
+		Trim.glow(self,Trim.TITLE,Vector2(middle-wide*.5,y),words,big,Trim.CREAM)
 		caps("First Throw",Vector2(middle,y+36.),17,Trim.PALE)
 		return
 	var hue: Color = Places.ALL[room].ink

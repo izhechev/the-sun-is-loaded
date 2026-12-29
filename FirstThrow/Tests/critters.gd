@@ -91,6 +91,7 @@ func to(x: float, goal: float) -> float:
 	return 0. if absf(goal-x) < .05 else signf(goal-x)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	snail()
 	hare()

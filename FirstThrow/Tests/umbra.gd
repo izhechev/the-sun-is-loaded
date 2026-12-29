@@ -58,6 +58,7 @@ func attack(act: int) -> void:
 	u.sideshow = false
 
 func _initialize():
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	for part in [way_in,arrival,slam,comets,gulp,bite,crown,items,saving,winning,losing,old_save]:
@@ -83,8 +84,8 @@ func way_in() -> void:
 	check(game.portal.visible and game.portal.destination == 8 and game.portal.horns.visible and not game.left_gate.horns.visible,"A horned portal to the boss")
 	game.advance(.8)
 	walk(["walk_forward"],2.3)
-	check(h.level == 8 and game.lair(Health.UMBRA).visible and u.alive and h.jelly == h.BOSS_MAX,"Walk into Eclipse Hall")
-	check(game.bar.visible and not game.jelly_hearts.visible and not game.twin_hearts.visible and game.chart.current == 8,"A health bar instead of hearts")
+	check(h.level == 8 and game.lair(Health.UMBRA).visible and u.alive and h.jelly == h.full(h.UMBRA),"Walk into Eclipse Hall")
+	check(game.bar.visible and not game.first_health.visible and not game.second_health.visible and game.chart.current == 8,"A health bar instead of hearts")
 	h.enter_portal(7)
 	h.enter_portal(1)
 	h.enter_portal()
@@ -162,9 +163,9 @@ func gulp() -> void:
 	check(u.gaping() and game.hint.message == "Throw the sun into its mouth!" and game.sight.bait_at.x > 0.,"The open mouth is marked")
 	shoot(u.mouth())
 	game.advance(.75)
-	check(h.jelly == 27 and u.act == u.Act.CHOKE,"A sun in the mouth costs it three and stops the bite")
+	check(h.jelly == 25 and u.act == u.Act.CHOKE,"A sun in the mouth costs it five and stops the bite")
 	game.advance(1.2)
-	check(h.jelly == 26 and h.player == 3,"The way back is an ordinary hit")
+	check(h.jelly == 24 and h.player == 3,"The way back is an ordinary hit")
 	hall()
 	attack(u.Act.GULP)
 	game.advance(.6)
@@ -218,7 +219,7 @@ func items() -> void:
 	h.bag = {h.Items.NOVA:1}
 	h.used = {}
 	game.use_power(h.Items.NOVA)
-	check(h.jelly == 28,"Supernova takes two")
+	check(h.jelly == 27,"Supernova takes three times your damage")
 	h.bag = {h.Items.FREEZE:1}
 	h.used = {}
 	attack(u.Act.COMETS)

@@ -43,8 +43,10 @@ func _initialize() -> void:
 		light.light_color = Color(entry[1])
 		light.light_energy = entry[2]
 		room.add_child(light)
-	for kind in Items.ALL:
-		var thing: Node3D = Goods.make(kind)
+	var Pills: GDScript = load("res://pills.gd")
+	for entry in Items.ALL.keys()+range(Pills.MDMA,Pills.ALL.size()).map(func(pill: int) -> int: return -pill):
+		var kind: int = Items.PILL if entry < 0 else entry
+		var thing: Node3D = Goods.make(kind,-entry if entry < 0 else -1)
 		room.add_child(thing)
 		thing.rotation.y = -.30
 		for i in 4:
@@ -58,6 +60,7 @@ func _initialize() -> void:
 		var square := Image.create_empty(half*2,half*2,false,Image.FORMAT_RGBA8)
 		square.blit_rect(picture,Rect2i(used.get_center()-Vector2i.ONE*half,Vector2i.ONE*half*2).intersection(Rect2i(0,0,SIDE,SIDE)),(Vector2i.ONE*half-used.get_center()).max(Vector2i.ZERO))
 		square.resize(small,small,Image.INTERPOLATE_LANCZOS)
-		square.save_webp(to.path_join(Goods.model_name(kind).to_snake_case()+".webp"),true,.92)
+		var name: String = "pill_"+Pills.ALL[-entry].model.to_lower() if entry < 0 else Goods.model_name(kind).to_snake_case()
+		square.save_webp(to.path_join(name+".webp"),true,.92)
 		thing.free()
 	quit()

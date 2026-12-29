@@ -31,6 +31,7 @@ func shoot(at: Vector3) -> void:
 	game._unhandled_input(event)
 
 func _initialize():
+	preload("res://health.gd").small = true
 	await process_frame
 	rolls()
 	dimensions()
@@ -285,7 +286,7 @@ func mixed_save() -> void:
 	check(slot.save(game),"Save a mixed fight")
 	start()
 	check(slot.resume(game) and h.fights == [3,8,2,6] and h.jelly == 0 and h.twin == 4,"The same fights come back")
-	check(not game.member(Health.CRAB).visible and game.twin.visible and game.jelly_hearts.caption.text == "Crab" and game.twin_hearts.caption.text == "Jelly","With the same survivor")
+	check(not game.member(Health.CRAB).visible and game.twin.visible and game.first_health.title == "Crab" and game.second_health.title == "Jelly","With the same survivor")
 	var data = slot.snapshot(game)
 	data.fights = [1,1,2,3]
 	check(not slot.valid(data),"A hand with a repeat is not a run")

@@ -60,6 +60,7 @@ func peace(seconds: float) -> void:
 		game.advance(DT)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	sun()
 	you()
@@ -106,7 +107,8 @@ func sun() -> void:
 	start()
 	var from := [Vector3(0,1.5,1.4),Vector3(0,1.5,.4)]
 	var hits := []
-	game.sun.booped.disconnect(game.on_boop)
+	for link in game.sun.booped.get_connections():
+		game.sun.booped.disconnect(link.callable)
 	game.sun.booped.connect(func(back, seat): hits.append([back,seat]))
 	game.sun.launch(Vector3(.2,1.5,4.6),Vector3(0,1.5,.9))
 	for i in 130:
@@ -249,16 +251,16 @@ func shop() -> void:
 	var wares := []
 	for i in game.shop.ROWS:
 		wares.append(game.shop.name_of(i))
-	check(wares.slice(3,6) == h.gifts.slice(1,4).map(func(item): return Items.ALL[item].name) and wares.size() == 13 and wares[2] == "Corn Kernel","Three treasures of the day are for sale")
+	check(wares.slice(3,6) == h.gifts.slice(1,4).map(func(item): return Items.ALL[item].name) and wares.size() == 10 and wares[2] == "Corn Kernel","Three treasures of the day are for sale")
 	press(KEY_DOWN)
 	for i in 3:
 		press(KEY_E)
-	check(h.count(Items.SHIELD) == 3 and h.coins == 60-3-4-5,"Three shields, each a little dearer")
+	check(h.count(Items.SHIELD) == 3 and h.coins == 60-4-5-6,"Three shields, each a little dearer")
 	for i in 2:
 		press(KEY_DOWN)
 	var price: int = game.shop.price_of(3)
 	press(KEY_E)
-	check(h.count(h.gifts[1]) == 1 and game.shop.price_of(3) == price+3 and game.trophy.thing != null and game.trophy.card.visible == false,"A treasure lands in your hand")
+	check(h.count(h.gifts[1]) == 1 and game.shop.price_of(3) == price+5 and game.trophy.thing != null and game.trophy.card.visible == false,"A treasure lands in your hand")
 	game.advance(.6)
 	check(game.trophy.card.visible and game.trophy.card.title == Items.ALL[h.gifts[1]].name,"With a card that says what it is")
 	for i in 4:

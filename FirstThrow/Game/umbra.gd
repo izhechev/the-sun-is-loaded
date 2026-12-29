@@ -31,7 +31,6 @@ const GULLET := Vector3(.95,.74,.55)
 const HINGE := Vector3(0,-.55,-.60)   # the jaw turns here; both numbers come from Sculpt/umbra.py
 const WIDE := .86
 const THROAT := Vector3(0,-.70,-.75)  # where the fire in it burns
-const FEAST := 3      # what one sun in the open mouth costs it
 
 var act := Act.REST
 var pause := ARRIVAL

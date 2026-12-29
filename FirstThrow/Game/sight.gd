@@ -95,6 +95,15 @@ func wave_countdown(seconds: float, what := "Wave") -> void:
 		wave_name = what
 		queue_redraw()
 
+var pulse := -1.
+var flow := 0
+
+# The beat of the microphone: a ring falls into the crosshair, and when it arrives is the time to sing. The dots are your flow.
+func beat(phase: float, much: int, on: bool) -> void:
+	pulse = phase if on else -1.
+	flow = much
+	queue_redraw()
+
 var bait_at := Vector2(-1,-1)
 var bait_time := 0.
 
@@ -161,6 +170,17 @@ func _draw() -> void:
 		draw_circle(p+Vector2(0,10),3.9,LIGHT,true,-1,true)
 	if not mouse_inside:
 		return
+	if pulse >= 0.:
+		var hit := maxf(1.-pulse*5.,0.)
+		var far := lerpf(46.,13.,pulse)
+		draw_arc(mouse_at,far,0.,TAU,48,Color(OUTLINE,.55*pulse),6.,true)
+		draw_arc(mouse_at,far,0.,TAU,48,Color(1.,.62,.86,.95*pulse),3.,true)
+		if hit > 0.:
+			draw_arc(mouse_at,13.+9.*(1.-hit),0.,TAU,40,Color(1.,.86,.44,hit),4.,true)
+		for i in flow:
+			var at := mouse_at+Vector2((i-(flow-1)*.5)*12.,34.)
+			draw_circle(at,5.2,OUTLINE,true,-1,true)
+			draw_circle(at,3.4,Color("ff8ac8") if i < 7 else HONEY,true,-1,true)
 	# One fat ring with a dot in it.
 	var tint := HONEY if ready_to_throw else Color("83ffdc")
 	var r := 11. if ready_to_throw else 8.5

@@ -21,6 +21,7 @@ func walk(keys: Array, seconds: float) -> void:
 	game.advance(.033)
 
 func _initialize():
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()
@@ -40,27 +41,32 @@ func _initialize():
 	walk(["walk_right"],.72)
 	walk(["walk_forward"],2.25)
 	check(h.level == 6 and game.shop.visible and game.shop.menu.visible,"Walk into shop")
-	h.coins = 12
+	h.coins = 15
 	h.bag = {}
 	press(KEY_E)
-	check(h.coins == 12,"Full hearts cost nothing")
+	check(h.coins == 15,"Full hearts cost nothing")
 	h.player = 2
 	press(KEY_E)
-	check(h.player == 3 and h.coins == 10,"Buy heart")
+	check(h.player == 3 and h.coins == 12,"Buy heart")
 	press(KEY_DOWN)
 	press(KEY_E)
-	check(h.bag == {h.Items.SHIELD:1} and h.coins == 7,"Buy shield")
+	check(h.bag == {h.Items.SHIELD:1} and h.coins == 8,"Buy shield")
 	press(KEY_E)
-	check(h.coins == 3 and h.bag == {h.Items.SHIELD:2},"And another one, for four")
+	check(h.coins == 3 and h.bag == {h.Items.SHIELD:2},"And another one, for five")
 	for i in 2:
 		press(KEY_UP)
+	var pill: int = game.shop.today[2]
 	press(KEY_E)
-	check(h.coins == 1 and h.pocket == [5] and h.bag == {h.Items.SHIELD:2},"Buy weed separately")
+	check(h.coins == 1 and h.pocket == [pill] and h.bag == {h.Items.SHIELD:2},"Buy the last pill in the list")
 	press(KEY_E)
-	check(h.coins == 1 and h.pocket == [5],"Too few coins buy nothing")
+	check(h.coins == 1 and h.pocket == [pill],"Too few coins buy nothing")
 	press(KEY_Q)
 	game.advance(.4)
-	check(h.pocket.is_empty() and h.active_effect == 5 and game.lens.visible,"Green haze")
+	h.coins = 1
+	check(h.pocket.is_empty() and h.active_effect == pill and game.lens.visible,"You can take it right there")
+	h.sober_up()
+	h.active_effect = 5
+	h.trip_seconds = 20.
 	game.shop.selection = game.shop.FIRST_PILL
 	press(KEY_E)
 	check(h.pocket.size() == 1 and h.coins == 0,"Mystery pill")

@@ -354,6 +354,7 @@ footer p + p { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1.
   .monsters .intro p { font-size: clamp(1.1rem, 1.25vw, 1.45rem); max-width: 30em; }
   .monsters ul { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
   .monsters li { grid-template-columns: 1fr; align-content: start; }
+  #heroes ul { grid-template-columns: repeat(3, 1fr); }
   .monsters img { height: auto; border-radius: 2rem; }
   .monsters li div { align-self: start; padding: 1.2rem .4rem 0; }
   .monsters h3 { font-size: clamp(1.4rem, 1.8vw, 2rem); }

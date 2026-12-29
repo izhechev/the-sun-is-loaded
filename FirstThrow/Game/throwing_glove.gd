@@ -1,6 +1,6 @@
 extends Node3D
 
-const Glove := preload("res://art/glove.glb")
+const Heroes := preload("res://heroes.gd")
 const Finish := preload("res://gauntlet.gdshader")
 const HAND_PLANE := .779
 const GRIP := Vector2(.802,.783)
@@ -11,6 +11,7 @@ var rig: Node3D
 var spool := Node3D.new()
 var animation: AnimationPlayer
 var materials := {}
+var kick_age := 9.        # since it has shot something and kept what shoots
 var base: Vector3
 var flight := false
 var beat := 1.
@@ -25,13 +26,25 @@ var glints: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	settle()
-	rig = Glove.instantiate()
-	add_child(rig)
 	embers.name = "Last light"
 	add_child(embers)
 	glints = preload("res://shapes.gd").make_glints(embers,6)
+	wear(Heroes.SUNNY)
+
+# Somebody else's hand, with what they throw in its fingers.
+func wear(who: int) -> void:
+	if rig:
+		rig.queue_free()
+	rig = load(Heroes.ALL[who].hand).instantiate()
+	add_child(rig)
+	spool = Node3D.new()
 	spool.name = "Solar dial"
 	rig.add_child(spool)
+	materials.clear()
+	previous_pose = -1.
+	flight = false
+	beat = 1.
+	kick_age = 9.
 	for part in rig.find_children("*","MeshInstance3D",true,false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var token: String = part.mesh.surface_get_material(0).resource_name
@@ -89,6 +102,10 @@ func release_light() -> void:
 func bump() -> void:
 	bump_age = .0
 
+# It shoots, and jumps in your hand.
+func kick() -> void:
+	kick_age = 0.
+
 func set_flight(away: bool) -> void:
 	flight = away
 	beat = 0.
@@ -98,6 +115,7 @@ func set_flight(away: bool) -> void:
 func advance(dt: float, motion_reduced: bool) -> void:
 	age += dt
 	bump_age += dt
+	kick_age += dt
 	beat += dt
 	var reach := .0
 	var recoil := .0
@@ -132,11 +150,14 @@ func advance(dt: float, motion_reduced: bool) -> void:
 	var kick := hit_weight - .26*smoothstep(.15,.26,bump_age)*(1.-smoothstep(.26,.39,bump_age))
 	if motion_reduced or fall > 0.:
 		kick = 0.
+	var shot := 0. if motion_reduced else smoothstep(0.,.025,kick_age)*exp(-kick_age*11.)
+	light += 1.4*shot
+	position += Vector3(.006,.016,.052)*shot
 	position += Vector3(-.065,.077,.034)*kick
 	position.y -= .031*jolt
 	position += Vector3(-.097*flinch-.072*drop,.095*flinch-.34*drop*drop,.056*flinch-.024*drop)
 	rig.rotation = Vector3(.20*slack,.09*flinch,-.072*recoil+.043*reach-.15*jolt-.29*flinch+.75*drop)
-	rig.rotation += Vector3(.22,.10,-.27)*kick
+	rig.rotation += Vector3(.22,.10,-.27)*kick+Vector3(.30,-.05,.04)*shot
 	if revive < 1. and not flight:
 		var lift_hand := sin(PI*smoothstep(.0,.82,revive))
 		position += Vector3(-.052,.078,.016)*lift_hand

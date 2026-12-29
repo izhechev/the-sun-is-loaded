@@ -11,6 +11,7 @@ func check(ok: bool, label: String):
 		push_error(label)
 
 func _initialize():
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	var game = load("res://first_throw.tscn").instantiate()

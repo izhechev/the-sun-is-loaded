@@ -42,6 +42,7 @@ func start(fight: int, bag := {}, room := 1) -> void:
 	game.breath = 99.
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	baby()
 	butter()
@@ -102,14 +103,14 @@ func chart() -> void:
 	game.update_tally()
 	check(Health.ARENAS+Health.SIDES+[Health.SECRET] == (Health.ARENAS+Health.SIDES+[Health.SECRET]).filter(game.chart.met),"Then you know every room")
 	game.split_rock()
-	check(game.loot.filter(func(pick): return pick.kind == Items.COIN).size() == 6,"Six coins in a rock instead of three")
+	check(game.loot.filter(func(pick): return pick.kind == Items.COIN).size() == 3,"Three coins in a rock instead of one")
 
 func piggy() -> void:
 	start(0,{Items.PIGGY:1})
-	h.coins = 19
+	h.coins = 9
 	check(h.damage(false) == 1 and h.damage(true) == 1,"Too poor")
-	h.coins = 45
-	check(h.damage(false) == 3 and h.damage(true) == 3,"Two more with 45 coins")
+	h.coins = 25
+	check(h.damage(false) == 3 and h.damage(true) == 3,"Two more with 25 coins")
 	h.own(Items.PIGGY)
 	check(h.damage(false) == 5,"Four more with two of them")
 	game.on_boop(false,0)

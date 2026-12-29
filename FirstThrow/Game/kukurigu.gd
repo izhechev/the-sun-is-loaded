@@ -27,7 +27,6 @@ const LEAP := .36
 const HALF := .78            # half as wide as the lane
 const STUCK_FOR := [2.3,2.0,1.7]
 const BREATH := [2.0,1.75,1.5]
-const FEAST := 3             # what one sun in his throat costs him
 const SYLLABLE := [1.02,.96,.90]
 const SPEED := 6.2           # of a wall
 const MOUTH := -.6           # where the walls start
@@ -332,7 +331,7 @@ func ahead(viewer: Vector3, seconds: float) -> Vector3:
 
 func advance(dt: float, viewer: Vector3, height: float, _turn: bool) -> void:
 	# Your speed over the last quarter of a second tells him where you will be.
-	var step := (viewer-prey)/maxf(dt,.0001)
+	var step := (viewer-prey)*rush/maxf(dt,.0001)
 	step.y = 0.
 	pace = pace.lerp(step.limit_length(4.),1.-exp(-dt*8.))
 	prey = viewer

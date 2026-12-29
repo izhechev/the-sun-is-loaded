@@ -1,33 +1,36 @@
 extends RefCounted
 # One saved run: what you carry, how the floor was dealt, who is left in each room and what lies around.
 # Runs from versions 5 and 6, when you could carry one item and rooms had two monsters at most, are brought up to date when they load,
-# and so are those from version 7, which knew fewer fights, from version 8, before there was a secret room, and from version 9, before there were dimensions.
+# and so are those from version 7, which knew fewer fights, from version 8, before there was a secret room, from version 9, before there were dimensions,
+# and from version 10, when everybody was Sunny and monsters had a few hearts.
 const Health = preload("res://health.gd")
 const Items = preload("res://items.gd")
+const Heroes := preload("res://heroes.gd")
+const Pills := preload("res://pills.gd")
 const Seed = preload("res://seed.gd")
 const Drop = preload("res://drop.gd")
 const Shop = preload("res://shop.gd")
-const VERSION := 10
+const VERSION := 11
 const OLD_CROWDS := [11,17]   # in version 7 the fights from here on had three and four monsters
 const MANY := 1000000000   # nothing in a run has a limit, so this only keeps nonsense out
 const LOOSE := 20000      # so many things can lie around. With enough clovers every monster leaves a heap of coins
 const LONGEST := 4194304
 const LIMITS := {
 	"level":[1,Health.SECRET], "player":[1,MANY], "coins":[0,MANY], "xp":[0,MANY], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12+256],
-	"substance":[0,5], "active_effect":[-1,5], "day":[1,MANY], "bitten":[0,MANY], "stopped":[0,MANY], "fuse":[0,4]
+	"substance":[0,5], "active_effect":[-1,11], "day":[1,MANY], "bitten":[0,MANY], "stopped":[0,MANY], "fuse":[0,4], "who":[0,Heroes.YANA]
 }
 var path := "user://first_throw_run.json"
 
 func snapshot(game) -> Dictionary:
 	var h: Health = game.health
-	var data := {"version":VERSION,"clear_met":h.clear_met,"combat_time":h.combat_time,"good":h.good,"freeze":h.freeze,
+	var data := {"version":VERSION,"low":h.low,"tale":h.tale.duplicate(),"good":h.good,"effect_age":h.effect_age,"freeze":h.freeze,
 		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"rooms":h._rooms.duplicate(true),"loot":[],
 		"bag":pairs_of(h.bag),"used":pairs_of(h.used),"pocket":h.pocket.duplicate(),"sold":h.sold.duplicate(),
 		"seed":h.seed_text,"order":h.order.duplicate(),"fights":h.fights.duplicate(),"gifts":h.gifts.duplicate(),"traps":h.traps.duplicate(),
 		"world":h.world,"hidden":h.hidden,"broken":h.broken.duplicate(),"corn":h.corn.duplicate(),
 		"doors":Health.SIDES.map(func(side: int) -> int: return h.doors[side]),"looks":Health.LOOKS.keys().map(func(room: int) -> int: return h.looks.get(room,0))}
 	for key in LIMITS:
-		data[key] = h.get(key)
+		data[key] = floori(h.get(key))
 	data.rooms[h.level-1] = h.foes.duplicate()
 	# The corn that lies around unpopped is in your pocket again.
 	var bag: Dictionary = h.bag.duplicate()
@@ -36,7 +39,7 @@ func snapshot(game) -> Dictionary:
 			bag[Items.KERNEL] = bag.get(Items.KERNEL,0)+1
 	data.bag = pairs_of(bag)
 	for pick in game.loot:
-		data.loot.append([pick.trip,pick.kind,pick.landing.x,pick.landing.z,int(pick.on_show)])
+		data.loot.append([pick.trip,pick.kind,pick.landing.x,pick.landing.z,int(pick.on_show),pick.pill])
 	return data
 
 # JSON turns numbers into words when they are keys, so a bag is saved as a list of [item, how many].
@@ -113,18 +116,20 @@ func valid(d: Variant) -> bool:
 	for key in LIMITS:
 		if not number(d.get(key),LIMITS[key][0],LIMITS[key][1]):
 			return false
-	if not d.get("good") is bool or not d.get("clear_met") is bool:
+	if not d.get("tale") is Dictionary or d.tale.keys().any(func(key: Variant) -> bool: return not Health.BLANK.has(key) or not number(d.tale[key],0,MANY)):
 		return false
-	if not number(d.get("freeze"),0,MANY,false) or not number(d.get("mix_seed"),0,1,false) or not number(d.get("combat_time"),0,Health.MIN_COMBAT,false):
+	if not d.get("good") is bool:
 		return false
-	if not number(d.get("trip_seconds"),0,Health.DURATION,false) or (d.trip_seconds > 0 and d.active_effect < 0):
+	if not number(d.get("freeze"),0,MANY,false) or not number(d.get("mix_seed"),0,1,false) or not number(d.get("effect_age"),0,MANY,false) or not number(d.get("low"),0,Pills.DOWN,false):
+		return false
+	if not number(d.get("trip_seconds"),0,Pills.ALL[int(d.active_effect)].seconds if d.active_effect >= 0 else 0.,false) or d.low > 0 and d.active_effect < Pills.MDMA or d.active_effect >= 0 and d.trip_seconds == 0 and d.low == 0:
 		return false
 	if not d.get("seed") is String or d.seed != "" and Seed.tidy(d.seed) != d.seed:
 		return false
-	if not counted(d.get("bag")) or not counted(d.get("used")) or not row(d.get("pocket"),0,Health.NAMES.size()-1) or not row(d.get("sold"),0,Shop.ROWS-1):
+	if not counted(d.get("bag")) or not counted(d.get("used")) or not row(d.get("pocket"),0,Pills.ALL.size()-1) or not row(d.get("sold"),0,Shop.ROWS-1):
 		return false
 	var bag := bag_of(d.bag)
-	if d.player > Health.PLAYER_MAX+bag.get(Items.CORE,0) or d.used.any(func(pair: Array) -> bool: return pair[1] > bag.get(int(pair[0]),0)):
+	if d.player > Heroes.ALL[int(d.who)].hearts+bag.get(Items.CORE,0) or d.used.any(func(pair: Array) -> bool: return pair[1] > bag.get(int(pair[0]),0)):
 		return false
 	var plan := floor_of(d)
 	if plan.is_empty() or d.level == Health.SECRET and d.hidden not in d.broken or not d.get("rooms") is Array or d.rooms.size() != Health.SECRET or not d.get("loot") is Array or d.loot.size() > LOOSE:
@@ -141,7 +146,7 @@ func valid(d: Variant) -> bool:
 			if not number(hearts[k],0,Health.full(cast[k],cast.size(),int(d.day))):
 				return false
 	for drop in d.loot:
-		if not drop is Array or drop.size() != 5 or not number(drop[0],1,Health.SECRET) or not number(drop[1],Items.COIN,Items.LAST) or not number(drop[4],0,1):
+		if not drop is Array or drop.size() != 6 or not number(drop[5],0,Pills.ALL.size()-1) or not number(drop[0],1,Health.SECRET) or not number(drop[1],Items.COIN,Items.LAST) or not number(drop[4],0,1):
 			return false
 		if not number(drop[2],-5,5,false) or not number(drop[3],-5,10,false):
 			return false
@@ -149,6 +154,10 @@ func valid(d: Variant) -> bool:
 
 # Bring an older run up to date. Whatever makes no sense in it is caught by valid() afterward.
 func renew(d: Variant) -> Variant:
+	var ten: Variant = older(d)
+	return toughen(ten) if ten is Dictionary and number(ten.get("version"),10,10) else ten
+
+func older(d: Variant) -> Variant:
 	if d is Dictionary and number(d.get("version"),9,9):
 		return place_(d)
 	if d is Dictionary and number(d.get("version"),8,8):
@@ -158,7 +167,7 @@ func renew(d: Variant) -> Variant:
 	if not d is Dictionary or not number(d.get("version"),5,6):
 		return d
 	var fresh: Dictionary = d.duplicate(true)
-	fresh.version = VERSION
+	fresh.version = 10
 	fresh.bag = []
 	fresh.used = []
 	if number(d.get("power"),1,3):
@@ -194,7 +203,7 @@ func renew(d: Variant) -> Variant:
 # Before version 10 every day was in the first dimension.
 func place_(d: Dictionary) -> Dictionary:
 	var fresh: Dictionary = d.duplicate(true)
-	fresh.version = VERSION
+	fresh.version = 10
 	fresh.world = 0
 	return fresh
 
@@ -229,7 +238,7 @@ func regroup(d: Dictionary) -> Variant:
 	if fights.size() != Health.ARENAS.size():
 		return d
 	var fresh: Dictionary = d.duplicate(true)
-	fresh.version = VERSION
+	fresh.version = 10
 	for i in fights.size():
 		if fights[i] < OLD_CROWDS[0]:
 			continue
@@ -244,6 +253,40 @@ func regroup(d: Dictionary) -> Variant:
 	while looks.size() < Health.LOOKS.size():
 		looks.append(0)
 	fresh.looks = looks
+	return fresh
+
+# Before version 11 everybody was Sunny, and a monster had a few hearts. Whoever was hurt then has lost the same share of their health now.
+func toughen(d: Dictionary) -> Dictionary:
+	var fresh: Dictionary = d.duplicate(true)
+	fresh.version = VERSION
+	fresh.who = Heroes.SUNNY
+	# A pill worked for two minutes, and until you had won a fight.
+	fresh.low = 0.
+	fresh.tale = {}
+	fresh.effect_age = 0.
+	fresh.fuse = 0
+	if number(d.get("active_effect"),0,5) and number(d.get("trip_seconds"),0,120,false):
+		fresh.trip_seconds = minf(d.trip_seconds,Pills.ALL[int(d.active_effect)].seconds)
+		if fresh.trip_seconds == 0.:
+			fresh.active_effect = -1
+	if d.get("loot") is Array:
+		fresh.loot = d.loot.map(func(drop: Variant) -> Variant: return drop+[d.get("substance",0)] if drop is Array else drop)
+	fresh.sold = Health.numbers(d.get("sold")).filter(func(one: int) -> bool: return one < Shop.ROWS)
+	var plan := floor_of(d)
+	if plan.is_empty() or not d.get("rooms") is Array or not number(d.get("day"),1,MANY):
+		return fresh
+	var rules := Health.new()
+	rules.fights = plan.fights
+	rules.looks = plan.looks
+	for i in mini(d.rooms.size(),Health.SECRET):
+		var cast := rules.cast_in(i+1)
+		if not d.rooms[i] is Array or d.rooms[i].size() != cast.size():
+			continue
+		for k in cast.size():
+			var chief: bool = cast[k] in Health.BOSSES
+			var before: int = 30+10*(int(d.day)-1) if chief else [5,5,3,2][cast.size()-1]+int(d.day)-1
+			if number(d.rooms[i][k],0,before):
+				fresh.rooms[i][k] = ceili(Health.full(cast[k],cast.size(),int(d.day))*d.rooms[i][k]/float(before))
 	return fresh
 
 func read_slot(file: String) -> Variant:
@@ -300,12 +343,13 @@ func resume(game) -> bool:
 	h._arrive(h.level,false)
 	h.freeze = d.freeze
 	h.stopped = int(d.stopped)
-	h.combat_time = d.combat_time
-	h.clear_met = d.clear_met
-	h.effect_age = Health.DURATION-h.trip_seconds
+	h.low = d.low
+	for key in d.tale:
+		h.tale[key] = int(d.tale[key])
+	h.effect_age = d.effect_age
 	for drop in d.loot:
 		var at := Vector3(drop[2],0.,drop[3])
-		game.make_pickup(int(drop[1]),at,at,drop[4] == 1)
+		game.make_pickup(int(drop[1]),at,at,drop[4] == 1,int(drop[5]))
 		var pick = game.loot.back()
 		pick.trip = int(drop[0])
 		pick.visible = pick.trip == h.level

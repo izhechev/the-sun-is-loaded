@@ -94,6 +94,7 @@ func finish() -> void:
 		game.advance(DT)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	dealing()
 	saving()
@@ -136,7 +137,7 @@ func dealing() -> void:
 	check(Health.lay_out("ABCDEFGH",2,a).traps.size() == 2,"The second day has no traps")
 	# The website deals the same floors from the same seeds (docs/site.js), and its film plays this one.
 	var film := Health.lay_out("VHXP4ARV",1)
-	check(film.order == [7,1,5,2] and film.doors == {3:7,4:7,6:5} and film.looks == {1:1,2:1,5:2,7:2,8:0} and film.fights == [47,37,29,13] and film.traps == [2,4] and film.hidden == 5 and film.corn == [7,1],
+	check(film.order == [7,1,5,2] and film.doors == {3:7,4:7,6:5} and film.looks == {1:1,2:1,5:2,7:2,8:0} and film.fights == [47,37,29,13] and film.traps == [2,4] and film.hidden == 5 and film.corn == [7],
 		"Seed VHXP 4ARV deals another floor than on the website")
 	# The tests of everything else play on the old floor, and nothing there is trapped.
 	Health.rig([0,4,1,5])

@@ -27,7 +27,6 @@ const HOP := 1.15
 const RING_SPEED := 5.4
 const CLEAR := .34
 const BREATH := [2.4,2.1,1.8]    # how long he swings the bell
-const FEAST := 3                 # what one sun on his bell costs him
 const LEAP := .42
 const SECOND := .98              # after so long the bell bounces once more
 const DIZZY_FOR := 2.4
@@ -419,7 +418,7 @@ func ahead(viewer: Vector3, seconds: float) -> Vector3:
 	return Vector3(clampf(spot.x,-1.55,1.55),0.,clampf(spot.z,4.4,9.4))
 
 func advance(dt: float, viewer: Vector3, height: float, _turn: bool) -> void:
-	var step := (viewer-prey)/maxf(dt,.0001)
+	var step := (viewer-prey)*rush/maxf(dt,.0001)
 	step.y = 0.
 	pace = pace.lerp(step.limit_length(4.),1.-exp(-dt*8.))
 	prey = viewer

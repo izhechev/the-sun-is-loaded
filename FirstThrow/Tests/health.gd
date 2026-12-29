@@ -12,6 +12,7 @@ var changes := []
 var shots := []
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	if "--verify-exit-code" in OS.get_cmdline_user_args():
@@ -118,13 +119,10 @@ func start() -> void:
 func shown(p: int, j: int) -> bool:
 	if game.health.player != p or game.health.jelly != j:
 		return false
-	for meter in [game.player_hearts, game.jelly_hearts]:
-		var remaining := p if meter == game.player_hearts else j
-		for i in meter.hearts.size():
-			var expected := Meter.FULL if i < remaining else Meter.EMPTY
-			if meter.hearts[i].texture != expected:
-				return false
-	return true
+	for i in game.player_hearts.hearts.size():
+		if game.player_hearts.hearts[i].texture != (Meter.FULL if i < p else Meter.EMPTY):
+			return false
+	return game.first_health.left == j
 
 func click(at: Vector2) -> void:
 	var mouse := InputEventMouseButton.new()
@@ -140,7 +138,7 @@ func aim() -> Vector2:
 
 func player_damage() -> bool:
 	start()
-	check(shown(3,5) and game.player_hearts.hearts.size() == 3 and game.jelly_hearts.hearts.size() == 5, "All eight slots start full")
+	check(shown(3,5) and game.player_hearts.hearts.size() == 3 and game.first_health.most == 5, "Three hearts and a full bar")
 	game.advance(2.)
 	check(changes.is_empty(), "Waiting costs nothing")
 	click(aim())
@@ -203,13 +201,13 @@ func overlay_input() -> bool:
 		start()
 		await process_frame
 		await process_frame
-		var meter = game.player_hearts if side == "You" else game.jelly_hearts
+		var meter = game.player_hearts if side == "You" else game.first_health
 		var clear := true
 		for ui in meter.find_children("*", "Control", true, false):
 			clear = clear and ui.get_mouse_filter_with_override() == Control.MOUSE_FILTER_IGNORE
 		check(clear and meter.mouse_filter == Control.MOUSE_FILTER_IGNORE, side + " row ignores pointer input")
-		click(meter.hearts[0].get_global_rect().get_center())
-		check(game.sun.active, "Click over a heart still throws the sun")
+		click((meter.hearts[0] if side == "You" else meter).get_global_rect().get_center())
+		check(game.sun.active, "Click over it still throws the sun")
 		for i in 123:
 			game.advance(DT)
 		check(shown(3,5) and shots == ["caught"] and changes.is_empty(), "Missing the jelly costs neither side a heart")

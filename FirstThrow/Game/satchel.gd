@@ -6,6 +6,7 @@ const Goods := preload("res://goods.gd")
 const Items := preload("res://items.gd")
 const Health := preload("res://health.gd")
 const Keys := preload("res://keys.gd")
+const Pills := preload("res://pills.gd")
 const ROW := 51.
 const CHIP := 44.
 const ACROSS := 6     # small pictures side by side, or more of them when they would run into the map
@@ -30,27 +31,25 @@ func refresh(h: Health) -> void:
 		else:
 			power(h,Items.FREEZE,"Freeze for 3 s",KEY_R)
 	if h.count(Items.NOVA):
-		power(h,Items.NOVA,"2 damage to all",KEY_F if h.count(Items.FREEZE) else KEY_R)
+		power(h,Items.NOVA,"Hits everybody",KEY_F if h.count(Items.FREEZE) else KEY_R)
 	if h.count(Items.KERNEL):
 		var many := h.count(Items.KERNEL)
 		row(Items.KERNEL,"Corn Kernel"+("   ×%d" % many if many > 1 else ""),"Throw it, then hit it",Keys.cap(KEY_E))
 	if h.active_effect >= 0:
-		var seconds := ceili(h.trip_seconds)
-		var time := "%d:%02d" % [floori(seconds/60.),seconds%60] if seconds else "Overtime"
-		row(-1-h.active_effect,Health.NAMES[h.active_effect]+"   "+time,"Good trip   +35%" if h.good else "Bad trip   −30%","",Trim.GOOD if h.good else Trim.BAD,h.trip_seconds/Health.DURATION)
-		if not h.clear_met:
-			var fought := h.combat_time >= Health.MIN_COMBAT
-			row(0,"Win this fight" if fought else "Fight, then win","It wears off after" if fought else "%d of 5 s" % floori(h.combat_time),"",Trim.PALE,1. if fought else h.combat_time/Health.MIN_COMBAT)
+		var feel := h.trip()
+		var good := h.good and h.low <= 0. or h.active_effect == 4
+		var left := h.low if h.low > 0. else h.trip_seconds
+		row(-1-h.active_effect,Pills.short(h.active_effect)+"   %d s" % ceili(left),feel.get("brief",feel.get("line","")),"",Trim.GOOD if good else Trim.BAD,left/(Pills.DOWN if h.low > 0. else Pills.ALL[h.active_effect].seconds))
 	if not h.pocket.is_empty():
 		var held := h.active_effect >= 0
 		var next: int = h.pocket[0]
 		var same := h.pocket.count(next)
-		row(-1-next,Health.NAMES[next]+("   ×%d" % same if same > 1 else ""),"In your pocket" if held else Health.FEEL[next],"" if held else Keys.cap(KEY_Q))
+		row(-1-next,Pills.short(next)+("   ×%d" % same if same > 1 else ""),"In your pocket" if held else Pills.ALL[next].feel,"" if held else Keys.cap(KEY_Q))
 	for item in h.bag:
 		if item not in KEYED:
 			chips.append({"icon":item,"many":h.count(item),"used":item == Items.UMBRELLA and h.stopped >= h.count(item)})
 	# Pills wait behind the next one.
-	for pill in Health.NAMES.size():
+	for pill in Pills.ALL.size():
 		if h.pocket.has(pill) and pill != h.pocket[0]:
 			chips.append({"icon":-1-pill,"many":h.pocket.count(pill),"used":false})
 	visible = not rows.is_empty() or not chips.is_empty()
@@ -58,7 +57,7 @@ func refresh(h: Health) -> void:
 	for r in rows:
 		said.append("%s, %s" % [r.name,r.note])
 	for c in chips:
-		said.append("%s, %d" % [Items.ALL[c.icon].name if c.icon > 0 else Health.NAMES[-1-c.icon],c.many])
+		said.append("%s, %d" % [Items.ALL[c.icon].name if c.icon > 0 else Pills.short(-1-c.icon),c.many])
 	accessibility_name = ". ".join(said)
 	for few in [1,2]:
 		columns = few
@@ -139,4 +138,11 @@ func draw_icon(icon: int, at: Vector2, side: float) -> void:
 	elif icon == 0:
 		Trim.star(self,at,9.5,Trim.PALE)
 	else:
-		Trim.capsule(self,at,side*.40,Goods.CAPS[-icon])
+		pill_icon(self,-1-icon,at,side)
+
+# A capsule in its colour, or the pressed one with its stamp. Below zero is the mystery.
+static func pill_icon(on: CanvasItem, pill: int, at: Vector2, side: float) -> void:
+	if pill >= Pills.MDMA:
+		on.draw_texture_rect(Goods.stamp(pill),Rect2(at-Vector2.ONE*side*.54,Vector2.ONE*side*1.08),false)
+	else:
+		Trim.capsule(on,at,side*.40,Goods.cap(pill))

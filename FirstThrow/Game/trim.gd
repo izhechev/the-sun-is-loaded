@@ -62,6 +62,13 @@ static func key(on: CanvasItem, at: Vector2, text: String, height := 27.) -> flo
 	on.draw_style_box(box(Color("a99bf0"),9),Rect2(at+Vector2(0,3),Vector2(width,height-1.)))
 	on.draw_style_box(box(Color("fffdf8"),9),Rect2(at,Vector2(width,height-1.)))
 	var size := int(height*.60)
+	if text in ["←","→"]:
+		# The font only knows the arrows up and down.
+		var c := at+Vector2(width,height-1.)*.5
+		var way := Vector2(-1. if text == "←" else 1.,1.)*height/27.
+		on.draw_line(c-Vector2(6.,0.)*way,c,NIGHT,2.8,true)
+		on.draw_colored_polygon(PackedVector2Array([c+Vector2(6.6,0.)*way,c+Vector2(-.6,-5.4)*way,c+Vector2(-.6,5.4)*way]),NIGHT)
+		return width
 	on.draw_string(BOLD,at+Vector2(0,height*.5+size*.33-1.),text,HORIZONTAL_ALIGNMENT_CENTER,width,size,NIGHT)
 	return width
 

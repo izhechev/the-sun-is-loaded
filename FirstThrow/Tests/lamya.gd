@@ -24,6 +24,7 @@ func check(ok: bool, label: String) -> void:
 		push_error(label)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	for act in [Snake.Act.BITE,Snake.Act.DRINK,Snake.Act.SPIT,Snake.Act.TAIL]:
 		duels(act)
@@ -222,7 +223,7 @@ func throat() -> void:
 	check(l.gaping() and game.sight.bait_at.x > 0.,"Her open mouth is marked")
 	shoot(l.mouth())
 	game.advance(.75)
-	check(h.jelly == 27 and l.act == l.Act.CHOKE and game.feedback == "Swallowed!","A sun in her mouth costs her three hearts")
+	check(h.jelly == 25 and l.act == l.Act.CHOKE and game.feedback == "Swallowed!","A sun in her mouth costs her five hearts")
 	check(not game.foley.playing("lam_drink") and l.tug() == Vector2.ZERO,"And the pull is over")
 	game.advance(3.)
 	check(h.player == 3,"She does not bite")

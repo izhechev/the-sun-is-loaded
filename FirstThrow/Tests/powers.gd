@@ -24,6 +24,7 @@ func use() -> void:
 	game._unhandled_input(press)
 
 func _initialize():
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	if exercise() != true:
@@ -107,9 +108,9 @@ func exercise() -> bool:
 			game.advance(1.)
 			check(h.freeze == 0. and h.charges(power) == 0,"No second freeze")
 		if power == Items.NOVA:
-			check(h.jelly == 3 and h.twin == 3,"Damage both")
+			check(h.jelly == 2 and h.twin == 2,"Three times your damage for both")
 			use()
-			check(h.jelly == 3 and h.twin == 3,"No second nova")
+			check(h.jelly == 2 and h.twin == 2,"No second nova")
 		if power == Items.TRIPLE:
 			throw_sun()
 			game.advance(.3)

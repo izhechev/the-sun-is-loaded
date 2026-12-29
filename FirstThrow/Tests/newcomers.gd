@@ -83,6 +83,7 @@ func away(x: float, spot: float, far: float) -> float:
 	return -1. if spot-far > -SIDE else 1.
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	toad()
 	bat()

@@ -196,7 +196,7 @@ function deal(text) {
   const traps = shuffle([...later, 4]).slice(0, 2);
   // The secret room is behind one of the four, where the map has room for it.
   const hidden = pick(order.filter(room => Object.values(doors).filter(host => host === room).length < 2));
-  return { order, doors, looks, fights, prize, pill, gifts, traps, hidden, corn: shuffle(order).slice(0, 2) };
+  return { order, doors, looks, fights, prize, pill, gifts, traps, hidden, corn: shuffle(order).slice(0, 1) };
 }
 
 const PLACES = {

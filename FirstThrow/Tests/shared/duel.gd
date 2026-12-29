@@ -129,6 +129,7 @@ func sure(_name: String) -> float:
 	return 1.
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	var only := OS.get_cmdline_user_args()
 	for name: String in names():

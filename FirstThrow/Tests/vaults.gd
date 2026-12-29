@@ -24,6 +24,7 @@ func use() -> void:
 	game._unhandled_input(press)
 
 func _initialize():
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	if exercise() != true:
@@ -94,17 +95,19 @@ func exercise() -> bool:
 	check(h.level==4 and h.coins==8 and h.xp==30 and h.player==1,"Return to spent vault without a charge or new rewards")
 	h.enter_portal()
 	h.enter_portal(2)
-	for i in h.NAMES.size():
+	game.calm = false
+	game.breath = 99.
+	for i in h.Pills.MDMA:
+		var seconds: float = h.Pills.ALL[i].seconds
 		h.substance=i
 		h.pocket = [i]
 		use()
-		check(h.pocket.is_empty() and h.trip_seconds==120.,"Q consumes one pill")
+		check(h.pocket.is_empty() and h.trip_seconds==seconds,"Q consumes one pill")
 		game.advance(.6)
-		check(game.lens.visible and game.effect.get_shader_parameter("kind")==i and h.speed()!=1.,"Timed effect for "+h.NAMES[i])
+		check(game.lens.visible and game.effect.get_shader_parameter("kind")==i and not h.trip().is_empty(),"Timed effect for "+h.Pills.ALL[i].name)
 		use()
-		check(h.trip_seconds < 119.5,"Empty slot cannot retrigger")
-		h.clear_met = true
-		h.tick_bonus(119.45)
+		check(h.trip_seconds < seconds-.5,"Empty slot cannot retrigger")
+		h.tick_bonus(seconds,true)
 		game.advance(.01)
 		check(not game.lens.visible and h.speed()==1.,"Movement and lens restore")
 	h.bag = {}

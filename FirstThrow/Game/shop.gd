@@ -5,21 +5,26 @@ const Trim := preload("res://trim.gd")
 const Goods := preload("res://goods.gd")
 const Items := preload("res://items.gd")
 const Keys := preload("res://keys.gd")
-# From top to bottom: a heart, a shield, a corn kernel, three treasures that change every day, a mystery pill and one of each kind of pill.
-const PRICE_HEART := 2
+const Pills := preload("res://pills.gd")
+const Satchel := preload("res://satchel.gd")
+# From top to bottom: a heart, a shield, a corn kernel, three treasures that change every day, a mystery pill and three others, new ones every day.
+const PRICE_HEART := 3
 const PRICE_MYSTERY := 1
 const PRICE_PILL := 2
 const TREASURES := 3
+const DEARER := .15
 const BASICS := [Items.HEART,Items.SHIELD,Items.KERNEL]
 const FIRST_PILL := 3+TREASURES
-const ROWS := FIRST_PILL+1+6
-const HIGH := 640.
+const PILLS := 3
+const ROWS := FIRST_PILL+1+PILLS
+const HIGH := 532.
 const TRAY := Vector3(-.28,1.47,1.70)
 var menu := Control.new()
 var selection := 0
 var note := ""
 var bought := 0        # what you bought last, by number (items.gd)
 var health: Health
+var today := []        # the pills he has, by number (pills.gd)
 var wares := {}
 var head: Node3D
 var keeper: Node3D
@@ -33,6 +38,7 @@ var age := 0.
 
 func enter(open: bool, h: Health) -> void:
 	health = h
+	today = h.pills_today()
 	visible = open
 	menu.visible = open
 	selection = 0
@@ -52,23 +58,31 @@ func name_of(i: int) -> String:
 		return "Heart"
 	if i < FIRST_PILL:
 		return Items.ALL[kind_of(i)].name
-	return "Mystery pill" if i == FIRST_PILL else Health.NAMES[i-FIRST_PILL-1]
+	return "Mystery pill" if i == FIRST_PILL else Pills.short(pill_of(i))
 
 func line_of(i: int) -> String:
 	if i == 0:
 		return "Heals one heart"
 	if i < FIRST_PILL:
 		return Items.ALL[kind_of(i)].does
-	return "Could be anything" if i == FIRST_PILL else Health.FEEL[i-FIRST_PILL-1]
+	return "Could be anything" if i == FIRST_PILL else ("MDMA. " if pill_of(i) >= Pills.MDMA else "")+Pills.ALL[pill_of(i)].feel
+
+# Which pill a row sells, or below zero for the mystery.
+func pill_of(i: int) -> int:
+	return today[i-FIRST_PILL-1] if i > FIRST_PILL else -1
 
 # He likes you, but not that much: everything gets dearer each time you buy it, until tomorrow.
 func price_of(i: int) -> int:
 	var price: int = PRICE_HEART
 	if i in range(1,FIRST_PILL):
 		price = Items.ALL[kind_of(i)].price
+		if i >= BASICS.size():
+			# Treasures cost more every day.
+			price = roundi(price*(1.+DEARER*mini(health.day-1,9)))
 	elif i >= FIRST_PILL:
 		price = PRICE_MYSTERY if i == FIRST_PILL else PRICE_PILL
-	return price+health.sold.count(i)*(1 if i < BASICS.size() or i >= FIRST_PILL else 3)
+	price += health.sold.count(i)*(1 if i < BASICS.size() or i >= FIRST_PILL else 5)
+	return ceili(price*.5) if health.mod("half",0.) else price
 
 func handle(key: Key, h: Health) -> bool:
 	if not visible or h.level != Health.SHOP:
@@ -89,8 +103,8 @@ func handle(key: Key, h: Health) -> bool:
 		bought = kind_of(selection)
 		note = "Bought "+name_of(selection)
 		if selection >= FIRST_PILL:
-			h.pocket.append(randi_range(0,Health.NAMES.size()-1) if selection == FIRST_PILL else selection-FIRST_PILL-1)
-			note = "Bought "+Health.NAMES[h.pocket[-1]]
+			h.pocket.append(randi_range(0,Pills.ALL.size()-1) if selection == FIRST_PILL else pill_of(selection))
+			note = "Bought "+Pills.short(h.pocket[-1])
 		elif selection > 0:
 			h.own(bought)
 		nod = .55
@@ -106,8 +120,8 @@ func present() -> void:
 	for ware in wares.values():
 		ware.hide()
 	var kind := kind_of(selection)
-	var pill := maxi(0,selection-FIRST_PILL)
-	var key := kind*10+pill
+	var pill := pill_of(selection)
+	var key := kind*100+pill
 	if not wares.has(key):
 		var ware := Goods.make(kind,pill)
 		add_child(ware)
@@ -142,7 +156,7 @@ func draw_menu() -> void:
 		elif i < FIRST_PILL:
 			menu.draw_texture_rect(Goods.picture(kind_of(i)),Rect2(at-Vector2.ONE*15.,Vector2.ONE*30.),false)
 		else:
-			Trim.capsule(menu,at,11.5,Goods.CAPS[i-FIRST_PILL])
+			Satchel.pill_icon(menu,pill_of(i),at,29.)
 		if i == FIRST_PILL:
 			menu.draw_string(Trim.BOLD,at+Vector2(-8,5.5),"?",HORIZONTAL_ALIGNMENT_CENTER,16,15,Color("1a2838"))
 		Trim.say(menu,Trim.BOLD,Vector2(58,y+23.5),name_of(i),18,ink)

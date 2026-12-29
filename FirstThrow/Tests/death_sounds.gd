@@ -7,6 +7,7 @@ var passed := 0
 var finished := []
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	if "--verify-exit-code" in OS.get_cmdline_user_args():
@@ -50,7 +51,7 @@ func exercise() -> bool:
 			var cue := jelly if side == "jelly" else player
 			var other := player if side == "jelly" else jelly
 			var hit: Callable = game.on_boop.bind(true) if side == "jelly" else game.on_lunge.bind(true)
-			var lives: int = game.Health.HEARTS[1] if side == "jelly" else game.Health.PLAYER_MAX
+			var lives: int = game.Health.full(game.Health.JELLY,2) if side == "jelly" else game.Health.PLAYER_MAX
 			if away:
 				game.sun.launch(game.hand, game.jelly.body_center())
 			for i in lives - 1:

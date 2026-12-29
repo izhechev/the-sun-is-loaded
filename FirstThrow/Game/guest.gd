@@ -134,7 +134,7 @@ func finish() -> void:
 		resolved.emit(false)
 
 func advance(dt: float, viewer: Vector3, height: float, turn: bool) -> void:
-	var step := (viewer-prey)/maxf(dt,.0001)
+	var step := (viewer-prey)*rush/maxf(dt,.0001)
 	step.y = 0.
 	pace = pace.lerp(step.limit_length(4.),1.-exp(-dt*8.))
 	prey = viewer

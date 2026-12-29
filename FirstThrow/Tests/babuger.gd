@@ -24,6 +24,7 @@ func check(ok: bool, label: String) -> void:
 		push_error(label)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	turns()
 	for act in [Kuker.Act.DANCE,Kuker.Act.TOLL,Kuker.Act.HORNS,Kuker.Act.SNOW]:
@@ -228,7 +229,7 @@ func bell() -> void:
 	check(b.gaping() and b.great.visible and game.hint.message == "Ring his bell with the sun!" and game.sight.bait_at.x > 0.,"The great bell is marked")
 	shoot(b.mouth())
 	game.advance(.8)
-	check(h.jelly == 27 and b.act == b.Act.DIZZY and game.feedback == "Ding dong!","A sun on his bell costs him three hearts")
+	check(h.jelly == 25 and b.act == b.Act.DIZZY and game.feedback == "Ding dong!","A sun on his bell costs him five hearts")
 	check(not game.foley.playing("bab_toll") and b.stars[0].visible,"He sees stars")
 	game.advance(3.)
 	check(h.player == 3 and b.launched == 0,"And the ground does not shake")

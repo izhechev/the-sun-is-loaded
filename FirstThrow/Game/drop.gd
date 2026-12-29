@@ -2,10 +2,12 @@ extends Node3D
 const Goods := preload("res://goods.gd")
 const Health := preload("res://health.gd")
 const Items := preload("res://items.gd")
+const Pills := preload("res://pills.gd")
 const RELEASE := .47   # when it comes flying out
 const SHOWN := 1.75    # when a treasure has finished rising out of its chest
 var trip := 1
 var kind := 0
+var pill := 0          # which one, if it is one
 var on_show := false   # a treasure: it floats over the chest and waits until you walk into it
 var origin: Vector3
 var landing: Vector3
@@ -16,7 +18,8 @@ var label: Label3D
 var backing: Label3D
 var pool := MeshInstance3D.new()
 
-func setup(level: int, type: int, at: Vector3, to: Vector3, pill: int, showing := false) -> void:
+func setup(level: int, type: int, at: Vector3, to: Vector3, which: int, showing := false) -> void:
+	pill = which
 	trip = level
 	kind = type
 	on_show = showing
@@ -24,11 +27,11 @@ func setup(level: int, type: int, at: Vector3, to: Vector3, pill: int, showing :
 	landing = to
 	position = at
 	add_child(item)
-	item.add_child(Goods.make(kind,pill+1))
-	var hue := Goods.hue(kind)
+	item.add_child(Goods.make(kind,pill))
+	var hue := Goods.cap(pill) if kind == Items.PILL else Goods.hue(kind)
 	if not on_show and kind not in [Items.COIN,Items.HEART]:
 		var text := Label3D.new()
-		text.text = Health.NAMES[pill] if kind == Items.PILL else Items.ALL[kind].name
+		text.text = Pills.short(pill) if kind == Items.PILL else Items.ALL[kind].name
 		text.font = preload("res://art/type/fredoka_name.tres")
 		text.font_size = 44
 		text.pixel_size = .0028

@@ -98,10 +98,10 @@ def weigh(v, bones, soft=.0042):
     return names, keep/keep.sum(1)[:, None]
 
 
-def build():
-    arm, bones = skeleton()
+def pack(arm, bones, parts, file):
+    """Wrap (name, shape, which bones pull on it) around the skeleton and write it down. A part without bones stays in the fingers."""
     scene = bpy.context.scene
-    def add(name, shape, skin):
+    for name, shape, skin in parts:
         by = {}
         for f, v, q, c, _ in shape.parts:
             by.setdefault(f, []).append((v, q, c))
@@ -126,16 +126,17 @@ def build():
                 o.parent = arm
                 o.modifiers.new('Armature', 'ARMATURE').object = arm
             print(o.name, len(v), len(faces))
-    add('Hand', hand(bones), [])
-    add('Sleeve', sleeve(bones), ['R_forearm'])
-    add('Button', button(bones), ['R_hand'])
-    add('Dial', dial(), None)
     for m in list(bpy.data.materials):
         if m.users == 0:
             bpy.data.materials.remove(m)
-    bpy.ops.export_scene.gltf(filepath=FILE, export_format='GLB', export_animations=True, export_force_sampling=False, export_skins=True,
+    bpy.ops.export_scene.gltf(filepath=file, export_format='GLB', export_animations=True, export_force_sampling=False, export_skins=True,
                               export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_materials='EXPORT', export_yup=True, export_apply=False,
                               export_animation_mode='ACTIONS', export_optimize_animation_size=False, export_def_bones=False)
+
+
+def build():
+    arm, bones = skeleton()
+    pack(arm, bones, [('Hand', hand(bones), []), ('Sleeve', sleeve(bones), ['R_forearm']), ('Button', button(bones), ['R_hand']), ('Dial', dial(), None)], FILE)
 
 
 if __name__ == '__main__':

@@ -54,6 +54,7 @@ func go(room: int) -> void:
 	wait(.5)
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()
@@ -274,7 +275,8 @@ func pills() -> void:
 	press(KEY_Q)
 	only(["deny"],"One at a time")
 	h.pocket = []
-	h.clear_met = true
+	h.active_effect = 0
+	game.calm = false
 	h.trip_seconds = .05
 	wait(.2)
 	check(count("sober") == 1,"It wears off")
@@ -354,7 +356,7 @@ func shop() -> void:
 	check(count("room_6") == 1,"The bell over the door")
 	wait(.5)
 	log.clear()
-	h.coins = 2
+	h.coins = 3
 	h.player = 3
 	h.bag = {}
 	press(KEY_DOWN)

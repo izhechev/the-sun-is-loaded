@@ -62,6 +62,18 @@ func eager() -> bool:
 func cancel() -> void:
 	pass
 
+# How fast time runs for it. Whoever wants to know how fast you walk has to take that into account.
+var rush := 1.
+
+# Its rest is shorter by so much. A warning never is, and a boss takes his time to come in.
+func hurry(much: float) -> void:
+	if busy():
+		return
+	if "delay" in self:
+		set("delay",maxf(0.,float(get("delay"))-much))
+	elif "pause" in self and age > 3.8:
+		set("pause",maxf(0.,float(get("pause"))-much))
+
 func strike() -> void:
 	hurt = SORE
 	nerves.wound()

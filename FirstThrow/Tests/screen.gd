@@ -124,18 +124,29 @@ func hearts() -> void:
 	for day in [1,6,7,12,14,15,30]:
 		start(7,19,day)
 		await settle()
-		var one: Rect2 = game.jelly_hearts.get_global_rect()
-		var two: Rect2 = game.twin_hearts.get_global_rect()
+		var one: Rect2 = game.first_health.get_global_rect()
+		var two: Rect2 = game.second_health.get_global_rect()
 		check(one.size.y > 0. and not one.intersects(two) and two.position.y > one.position.y,"Two monsters on day %d" % day)
 		check(one.end.x < 1200. and two.end.x < 1200. and one.position.x > 640.,"Both stay on their side on day %d" % day)
 	h.wound(99,0)
 	h.wound(99,1)
 	game.advance(2.)
-	check(game.portal.visible and not game.jelly_hearts.visible and not game.twin_hearts.visible,"The hearts of the dead make room for the signs over the doors")
+	check(game.portal.visible and not game.first_health.visible and not game.second_health.visible,"The hearts of the dead make room for the signs over the doors")
 	start(1,0)
-	check(game.jelly_hearts.visible,"And in the next fight they are back")
+	check(game.first_health.visible,"And in the next fight they are back")
 
 func luggage() -> void:
+	# Whatever a pill says in the corner is short enough for two columns.
+	const Pills := preload("res://pills.gd")
+	const Trim := preload("res://trim.gd")
+	var long := []
+	for pill in Pills.ALL:
+		if Trim.wide(Trim.TEXT,pill.feel,15) > 162.:
+			long.append(pill.feel)
+		for state in [pill.good,pill.get("bad",{})]+Pills.MIX+[Pills.COMEDOWN]:
+			if Trim.wide(Trim.TEXT,state.get("brief",state.get("line","")),15) > 186.:
+				long.append(state.line)
+	check(long.is_empty(),"What pills say fits into the corner: %s" % [long])
 	var all := {}
 	for item in Items.ALL:
 		all[item] = 2
@@ -147,7 +158,7 @@ func luggage() -> void:
 		game.update_tally()
 		await settle()
 		var bag: Rect2 = game.bonus_label.get_global_rect()
-		check(game.bonus_label.rows.size() == 6 and bag.end.y < game.chart.position.y,"Everything there is and %d hearts: the bag ends above the map" % (3+big))
+		check(game.bonus_label.rows.size() == 5 and bag.end.y < game.chart.position.y,"Everything there is and %d hearts: the bag ends above the map" % (3+big))
 		check(bag.end.x < 560.,"And leaves room for the fight")
 	start(1,0,1,{Items.MAGNET:1})
 	check(game.bonus_label.across == game.bonus_label.ACROSS,"A small bag is as narrow as ever")
@@ -227,6 +238,7 @@ func riches() -> void:
 	check(slot.resume(game) and h.coins == 48211 and h.xp == 250340 and h.day == 33 and game.loot.size() == lying,"And comes back whole")
 
 func _initialize() -> void:
+	preload("res://health.gd").small = true
 	await process_frame
 	Health.rigged = Health.CLASSIC.duplicate(true)
 	game = load("res://first_throw.tscn").instantiate()

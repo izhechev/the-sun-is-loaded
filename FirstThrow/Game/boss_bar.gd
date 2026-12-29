@@ -74,6 +74,8 @@ func _draw() -> void:
 		draw_style_box(Trim.box(tint,8),Rect2(inner.position+Vector2(1.,1.),Vector2(maxf(12.,long-2.),inner.size.y*.56)))
 	bar.call(trail,Color("fff0d0"),Color("f0c890"))
 	bar.call(shown,Color("ff5a5e").lerp(Color("ff8a4a"),fury),Color("b3121f").lerp(Color("d23a10"),fury))
+	var words := str(left)
+	Trim.glow(self,Trim.BOLD,Vector2(middle-Trim.wide(Trim.BOLD,words,15)*.5,inner.position.y+12.5),words,15,Color(Trim.CREAM,smoothstep(.5,1.,shown/maxf(1.,left)) if left else 0.))
 	# Each mark is what is lost there: a sun, two feathers, a horn, or a head for a stream of water.
 	for i in 2:
 		var x := inner.position.x+inner.size.x*(i+1)/3.

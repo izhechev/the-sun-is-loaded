@@ -22,6 +22,7 @@ func walk(keys: Array, seconds: float) -> void:
 	game.advance(.033)
 
 func _initialize():
+	preload("res://health.gd").small = true
 	await process_frame
 	preload("res://health.gd").rig([0,4,1,5])
 	game = load("res://first_throw.tscn").instantiate()
@@ -64,6 +65,9 @@ func _initialize():
 	old.trip_seconds = 97.4
 	old.good = true
 	old.clear_met = true
+	old.combat_time = 5.
+	for key in ["who","low","effect_age"]:
+		old.erase(key)
 	var file := FileAccess.open(slot.path,FileAccess.WRITE)
 	file.store_string(JSON.stringify(old))
 	file.close()
@@ -76,7 +80,13 @@ func _initialize():
 	check(h.bag == {h.Items.TRIPLE:1,h.Items.FLARE:1,h.Items.KERNEL:1} and h.pocket == [4] and h.active_effect==1,"Keep power, gear, pill and timer")
 	for room in [5,7]:
 		game.advance(.8)
-		walk(["walk_forward"],1.43)
+		Input.action_press("walk_forward")
+		for i in 180:
+			game.advance(1./60.)
+			if h.level == room:
+				break
+		Input.action_release("walk_forward")
+		game.advance(.09)
 		check(h.level == room,"Walk to room "+str(room))
 	check(game.temple.visible and game.member(Health.CRAB).alive and game.member(Health.SQUID).alive and not game.jelly.visible and not game.twin.visible,"Only temple enemies")
 	check(game.chart.current==7 and h.jelly==5 and h.twin==5,"Two sets of hearts")
@@ -123,8 +133,8 @@ func _initialize():
 		h.hit_foe(1)
 	game.advance(2.4)
 	check(h.xp==60 and game.left_gate.destination==5 and h.map_flags()&64,"Temple complete")
-	walk(["walk_left"],.72)
-	walk(["walk_forward"],2.1)
+	walk(["walk_left"],1.0)
+	walk(["walk_forward"],2.4)
 	check(h.level==5 and h.portal_open,"Return to Ember Forge")
 	h.enter_portal(7)
 	game.advance(1.)
