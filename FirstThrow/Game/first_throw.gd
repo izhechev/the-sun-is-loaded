@@ -41,21 +41,28 @@ const HAZY := .06                    # so much of the haze there is in the sky
 const NAMES := {Health.JELLY:"Jelly",Health.MOTH:"Moth",Health.CRAB:"Crab",Health.SQUID:"Squid",Health.TOAD:"Toad",Health.BAT:"Bat",Health.PUFFER:"Puffer",Health.CINDER:"Cinder",
 	Health.SNAIL:"Snail",Health.HARE:"Hare",Health.KETTLE:"Kettle",Health.ANGLER:"Angler",
 	Health.GUMMY:"Gummy",Health.FLOSS:"Floss",Health.NUTCRACKER:"Nutcracker",Health.JACK:"Jack",Health.PONY:"Pony",Health.BALLOON:"Balloon",
-	Health.PLUSH:"Plush",Health.HAT:"Hat",Health.MIRROR:"Mirror",Health.DISCO:"Disco"}
+	Health.PLUSH:"Plush",Health.HAT:"Hat",Health.MIRROR:"Mirror",Health.DISCO:"Disco",
+	Health.SHROOM:"Shroom",Health.MOLE:"Mole",Health.MANDRAKE:"Mandrake",Health.KARAKONDZHUL:"Karakondzhul",Health.TALASAM:"Talasam",Health.OWL:"Owl",
+	Health.HEDGEHOG:"Hedgehog",Health.MARTENITSA:"Pizho and Penda",Health.SMOK:"Smok",Health.GEODE:"Geode"}
 const INKS := {Health.MOTH:Color("ffb873"),Health.CRAB:Color("ff9c8e"),Health.SQUID:Color("c9b0ff"),Health.TOAD:Color("d2a4ff"),Health.BAT:Color("ff9ac8"),Health.PUFFER:Color("ffe07a"),Health.CINDER:Color("ffa27a"),
 	Health.SNAIL:Color("b4f07a"),Health.HARE:Color("ece4ff"),Health.KETTLE:Color("a4b0ff"),Health.ANGLER:Color("7ae8ff"),
 	Health.GUMMY:Color("ff8a6a"),Health.FLOSS:Color("ffa6e0"),Health.NUTCRACKER:Color("ff9a8a"),Health.JACK:Color("7af0e0"),Health.PONY:Color("ffeecb"),Health.BALLOON:Color("d79aff"),
-	Health.PLUSH:Color("a6c6ff"),Health.HAT:Color("b89cff"),Health.MIRROR:Color("ffd36a"),Health.DISCO:Color("a8f4ff")}
+	Health.PLUSH:Color("a6c6ff"),Health.HAT:Color("b89cff"),Health.MIRROR:Color("ffd36a"),Health.DISCO:Color("a8f4ff"),
+	Health.SHROOM:Color("ff8e7e"),Health.MOLE:Color("b8a4ff"),Health.MANDRAKE:Color("ffd394"),Health.KARAKONDZHUL:Color("ad98ff"),Health.TALASAM:Color("8ff0ff"),Health.OWL:Color("ffc880"),
+	Health.HEDGEHOG:Color("e4a8ff"),Health.MARTENITSA:Color("ff9ea8"),Health.SMOK:Color("8ef2a4"),Health.GEODE:Color("ffa4f6")}
 # A monster is made when a room first needs it, and a boss with his whole place on the morning of his day. This way the game starts quickly.
 const SCRIPTS := {Health.MOTH:"fire_moth",Health.CRAB:"coral_crab",Health.SQUID:"lantern_squid",Health.UMBRA:"umbra",Health.TOAD:"pond_toad",Health.BAT:"night_bat",
 	Health.PUFFER:"puffer",Health.CINDER:"cinder",Health.KUKURIGU:"kukurigu",Health.BABUGER:"babuger",Health.LAMYA:"lamya",
 	Health.SNAIL:"shell_snail",Health.HARE:"moon_hare",Health.KETTLE:"kettle",Health.ANGLER:"angler",
 	Health.GUMMY:"fair/gummy",Health.FLOSS:"fair/floss",Health.NUTCRACKER:"fair/nutcracker",Health.JACK:"fair/jack",Health.PONY:"fair/pony",Health.BALLOON:"fair/balloon",
-	Health.PLUSH:"fair/plush",Health.HAT:"fair/hat",Health.MIRROR:"fair/mirror",Health.DISCO:"fair/disco",Health.BIG_TOP:"fair/big_top",Health.PUPPETEER:"fair/puppeteer"}
+	Health.PLUSH:"fair/plush",Health.HAT:"fair/hat",Health.MIRROR:"fair/mirror",Health.DISCO:"fair/disco",Health.BIG_TOP:"fair/big_top",Health.PUPPETEER:"fair/puppeteer",
+	Health.SHROOM:"lower/shroom",Health.MOLE:"lower/mole",Health.MANDRAKE:"lower/mandrake",Health.KARAKONDZHUL:"lower/karakondzhul",Health.TALASAM:"lower/talasam",Health.OWL:"lower/owl",
+	Health.HEDGEHOG:"lower/hedgehog",Health.MARTENITSA:"lower/martenitsa",Health.SMOK:"lower/smok",Health.GEODE:"lower/geode",Health.TORBALAN:"lower/torbalan",Health.BABA_MARTA:"lower/baba_marta"}
 const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Health.BABUGER:"midwinter_square",Health.LAMYA:"thirsty_well",
-	Health.BIG_TOP:"fair/sawdust_ring",Health.PUPPETEER:"fair/grand_stage"}
+	Health.BIG_TOP:"fair/sawdust_ring",Health.PUPPETEER:"fair/grand_stage",Health.TORBALAN:"lower/under_bed",Health.BABA_MARTA:"lower/marta_yard"}
 # The rooms you fight in, one dimension after another. The ones of the first are always there, the others are built when you come to them.
-const STAGES := [{},{1:"fair/candy_row",2:"fair/carousel",Health.FORGE:"fair/theatre",Health.TEMPLE:"fair/mirrors"}]
+const STAGES := [{},{1:"fair/candy_row",2:"fair/carousel",Health.FORGE:"fair/theatre",Health.TEMPLE:"fair/mirrors"},
+	{1:"lower/root_cellar",2:"lower/old_mill",Health.FORGE:"lower/meadow",Health.TEMPLE:"lower/crystal_mine"}]
 
 var garden := Garden.new()
 const Drop = preload("res://drop.gd")
@@ -469,7 +476,7 @@ func setup_sound() -> void:
 	player_hit_sound = sound(preload("res://art/foley/player_hit.wav"),-9)
 	jelly_death_sound = sound(preload("res://art/foley/jelly_death.wav"),-7)
 	player_death_sound = sound(preload("res://art/foley/player_death.wav"),-10)
-	for entry in [[Health.UMBRA,preload("res://art/foley/umbra_fall.wav"),-6],[Health.KUKURIGU,preload("res://art/foley/kuku_fall.wav"),-6],[Health.BABUGER,preload("res://art/foley/bab_fall.wav"),-6],[Health.LAMYA,preload("res://art/foley/lam_fall.wav"),-6],[Health.BIG_TOP,preload("res://art/foley/top_fall.wav"),-6],[Health.PUPPETEER,preload("res://art/foley/pup_fall.wav"),-6]]:
+	for entry in [[Health.TORBALAN,preload("res://art/foley/torb_fall.wav"),-6],[Health.BABA_MARTA,preload("res://art/foley/marta_fall.wav"),-6],[Health.UMBRA,preload("res://art/foley/umbra_fall.wav"),-6],[Health.KUKURIGU,preload("res://art/foley/kuku_fall.wav"),-6],[Health.BABUGER,preload("res://art/foley/bab_fall.wav"),-6],[Health.LAMYA,preload("res://art/foley/lam_fall.wav"),-6],[Health.BIG_TOP,preload("res://art/foley/top_fall.wav"),-6],[Health.PUPPETEER,preload("res://art/foley/pup_fall.wav"),-6]]:
 		boss_death_sounds[entry[0]] = sound(entry[1],entry[2])
 	footwork.jumped.connect(sound(preload("res://art/foley/jump.wav"),-16).play)
 	footwork.landed.connect(sound(preload("res://art/foley/land.wav"),-20).play)

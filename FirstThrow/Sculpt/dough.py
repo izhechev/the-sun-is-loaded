@@ -78,7 +78,15 @@ class Dough:
     def field(self, fn, colour, k=.03, op=CUT, low=None, high=None, glow=0., mask=0.):
         """Cut away, or keep only, wherever fn(x, y, z) is below zero."""
         self.clay.field(fn, k=k, op=op, low=low, high=high)
-        return self._keep(lambda v: np.broadcast_to(np.asarray(fn(v[:, 0], v[:, 1], v[:, 2]), float), (len(v),)), op, colour, glow, mask)
+
+        def far(v):
+            d = np.broadcast_to(np.asarray(fn(v[:, 0], v[:, 1], v[:, 2]), float), (len(v),))
+            if low is None:
+                return d
+            # Outside of its box it does nothing, so the paint must not see it there either.
+            inside = np.all((v >= np.array(low)-k) & (v <= np.array(high)+k), axis=1)
+            return np.where(inside, d, -1e3 if op == KEEP else 1e3)
+        return self._keep(far, op, colour, glow, mask)
 
     def drum(self, at, low, high, half, colour, edge=.03, k=.02, oval=1., op=ADD, glow=0., mask=0.):
         """A round tin that stands upright: `low` and `high` are its radii at the bottom and at the top."""

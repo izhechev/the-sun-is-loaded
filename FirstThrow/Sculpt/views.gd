@@ -18,6 +18,8 @@ func _initialize() -> void:
 		var h = game.health
 		var level: int = place%10
 		h.world = floori(place/100.)
+		for room: int in h.ARENAS:
+			h.looks[room] = 0
 		if h.looks.has(level):
 			h.looks[level] = floori(place%100/10.)
 		if h.world:

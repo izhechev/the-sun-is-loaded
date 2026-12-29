@@ -56,15 +56,35 @@ const ALL := {
 		"air":{"ambient":"c4b8ff","light":.56,"haze":"2a1a6a","fog":.002,"exposure":.76,"contrast":1.04,"colour":1.18}},
 	117: {"name":"Neon Arcade","ink":Color("5affe0"),"glow":Color("ff3ac8"),"view":preload("res://art/views/117.webp"),
 		"air":{"ambient":"8a9aff","light":.46,"haze":"1a0a4a","fog":.003,"exposure":.84,"contrast":1.05,"colour":1.22}},
+	201: {"name":"Root Cellar","ink":Color("ffc08a"),"glow":Color("ff8a3a"),"view":preload("res://art/views/201.webp"),
+		"air":{"ambient":"d0a4ff","light":.50,"haze":"3a1430","fog":.003,"exposure":.80,"contrast":1.05,"colour":1.18}},
+	211: {"name":"Spore Cave","ink":Color("7affd8"),"glow":Color("2ae8b8"),"view":preload("res://art/views/211.webp"),
+		"air":{"ambient":"8a9cff","light":.50,"haze":"0a2a4a","fog":.004,"exposure":.84,"contrast":1.05,"colour":1.20}},
+	202: {"name":"The Old Mill","ink":Color("ffce9a"),"glow":Color("ffa04a"),"view":preload("res://art/views/202.webp"),
+		"air":{"ambient":"b8a4ff","light":.52,"haze":"3a1a4a","fog":.002,"exposure":.80,"contrast":1.05,"colour":1.18}},
+	212: {"name":"Flour Storm","ink":Color("dce8ff"),"glow":Color("a8c4ff"),"view":preload("res://art/views/212.webp"),
+		"air":{"ambient":"c4d0ff","light":.58,"haze":"9ab0e8","fog":.016,"exposure":.72,"contrast":1.05,"colour":1.16}},
+	205: {"name":"Samodiva Meadow","ink":Color("9affc8"),"glow":Color("4af0a0"),"view":preload("res://art/views/205.webp"),
+		"air":{"ambient":"9cc8ff","light":.56,"haze":"0e4a5a","fog":.003,"exposure":.78,"contrast":1.04,"colour":1.20}},
+	215: {"name":"Martenitsa Orchard","ink":Color("ffa8c0"),"glow":Color("ff5a7a"),"view":preload("res://art/views/215.webp"),
+		"air":{"ambient":"fff0f4","light":.70,"haze":"ffd8dc","fog":.0008,"exposure":.62,"contrast":1.05,"colour":1.30}},
+	207: {"name":"Crystal Mine","ink":Color("f0a4ff"),"glow":Color("d85aff"),"view":preload("res://art/views/207.webp"),
+		"air":{"ambient":"a89cff","light":.52,"haze":"1a104a","fog":.003,"exposure":.82,"contrast":1.05,"colour":1.20}},
+	217: {"name":"Salt Mine","ink":Color("ffd8e4"),"glow":Color("ff9ab8"),"view":preload("res://art/views/217.webp"),
+		"air":{"ambient":"ffe4ec","light":.58,"haze":"d8a0b8","fog":.004,"exposure":.68,"contrast":1.05,"colour":1.22}},
 	48: {"name":"The Sawdust Ring","ink":Color("ff7a5a"),"glow":Color("ff3a2a"),"view":preload("res://art/views/48.webp"),
 		"air":{"ambient":"a08aff","light":.46,"haze":"2a1458","fog":.004,"exposure":.80,"contrast":1.05,"colour":1.18}},
 	58: {"name":"The Grand Stage","ink":Color("ff6a8a"),"glow":Color("e8184a"),"view":preload("res://art/views/58.webp"),
 		"air":{"ambient":"ffa0b8","light":.42,"haze":"2a0618","fog":.004,"exposure":.80,"contrast":1.05,"colour":1.16}},
+	68: {"name":"Under the Bed","ink":Color("a8bcff"),"glow":Color("6a8aff"),"view":preload("res://art/views/68.webp"),
+		"air":{"ambient":"8a90ff","light":.42,"haze":"141450","fog":.010,"exposure":.82,"contrast":1.06,"colour":1.16}},
+	78: {"name":"Baba Marta's Yard","ink":Color("ff9aa8"),"glow":Color("ff4a6a"),"view":preload("res://art/views/78.webp"),
+		"air":{"ambient":"e0e4ff","light":.60,"haze":"d8dcff","fog":.0010,"exposure":.68,"contrast":1.05,"colour":1.24}},
 	9: {"name":"Popcorn Palace","ink":Color("ffe9b0"),"glow":Color("e6ecff"),"view":preload("res://art/views/9.webp"),
 		"air":{"ambient":"c89aff","light":.46,"haze":"3a1040","fog":.002,"exposure":.80,"contrast":1.05,"colour":1.18}},
 }
 # What stands on the sign over the portal of a room that isn't there for a fight.
-const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",8:"Boss",18:"Boss",28:"Boss",38:"Boss",48:"Boss",58:"Boss",9:"Secret"}
+const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",8:"Boss",18:"Boss",28:"Boss",38:"Boss",48:"Boss",58:"Boss",68:"Boss",78:"Boss",9:"Secret"}
 
 static func sign_of(place: int) -> String:
 	return SIGNS.get(place,ALL[place].name)

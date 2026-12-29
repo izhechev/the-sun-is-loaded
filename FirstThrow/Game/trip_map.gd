@@ -10,6 +10,8 @@ const ROW := 62.
 const REACH := 37.
 const R := 13.5
 const INK := Trim.NIGHT
+const BOSSES := [7,8,9,10,16,17,22,23]   # the icon of each boss
+const WORLDS := [0,12,18]                # and the first of the four icons of each dimension
 var health: Health
 var current := 1
 var cleared := 0
@@ -103,8 +105,8 @@ func emblem(room: int) -> int:
 	if room == Health.SECRET:
 		return 11
 	if room == Health.ECLIPSE:
-		return [7,8,9,10,16,17][health.looks.get(room,0)]
-	return 12+4*(health.world-1)+Health.ARENAS.find(room) if health.world and room in Health.ARENAS else room-1
+		return BOSSES[health.looks.get(room,0)]
+	return WORLDS[health.world]+Health.ARENAS.find(room) if health.world and room in Health.ARENAS else room-1
 
 # One flat shape for each room. `hole` is the colour behind it.
 func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
@@ -216,4 +218,53 @@ func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
 			for x in [-8.4,0.,8.4]:
 				draw_line(Vector2(x,-7.4),Vector2(x*.62,5.4),tint,1.5,true)
 				draw_circle(Vector2(x*.62,7.4),2.9,tint,true,-1.,true)
+		18:
+			# The cellar: a mushroom.
+			draw_colored_polygon(PackedVector2Array([Vector2(-3.4,1),Vector2(3.4,1),Vector2(4.8,12),Vector2(-4.8,12)]),tint)
+			var cap := PackedVector2Array()
+			for k in 13:
+				cap.append(Vector2(0,1.6)+Vector2.from_angle(PI+PI*k/12.)*Vector2(11.4,12.6))
+			draw_colored_polygon(cap,tint)
+			for dot: Vector3 in [Vector3(-4.8,-3.2,2.1),Vector3(2.4,-6.4,2.3),Vector3(6.,-1.6,1.5)]:
+				draw_circle(Vector2(dot.x,dot.y),dot.z,hole,true,-1.,true)
+		19:
+			# The mill: its wheel.
+			draw_arc(Vector2.ZERO,8.2,0.,TAU,30,tint,3.,true)
+			for k in 8:
+				var way := Vector2.from_angle(TAU*k/8.)
+				draw_line(way*2.,way*8.,tint,1.9,true)
+				draw_line(way*8.,way*12.6,tint,3.6,true)
+			draw_circle(Vector2.ZERO,2.8,tint,true,-1.,true)
+		20:
+			# The meadow: a flower.
+			for k in 6:
+				draw_circle(Vector2.from_angle(TAU*k/6.+.5)*6.9,4.4,tint,true,-1.,true)
+			draw_circle(Vector2.ZERO,4.8,hole,true,-1.,true)
+			draw_circle(Vector2.ZERO,3.2,tint,true,-1.,true)
+		21:
+			# The mine: three crystals.
+			for k in 3:
+				var way := Vector2.from_angle(-PI*.5+(k-1)*.62)
+				var side := way.orthogonal()*(3.9 if k == 1 else 3.1)
+				var long := 13.6 if k == 1 else 10.8
+				var foot := Vector2(0,10.5)
+				draw_colored_polygon(PackedVector2Array([foot-side*.7,foot+way*long*1.02-side,foot+way*long*1.55,foot+way*long*1.02+side,foot+side*.7]),tint)
+			for x in [-1.,1.]:
+				draw_line(Vector2(x*2.6,8.),Vector2(x*5.4,-3.),hole,1.5,true)
+		22:
+			# Torbalan: a full sack, tied up, with two eyes in it.
+			draw_circle(Vector2(0,4.2),8.6,tint,true,-1.,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(-6.4,-1),Vector2(-2.4,-6.8),Vector2(-5.4,-12),Vector2(0,-9.8),Vector2(5.4,-12),Vector2(2.4,-6.8),Vector2(6.4,-1)]),tint)
+			draw_line(Vector2(-3.8,-6.6),Vector2(3.8,-6.6),hole,2.,true)
+			for side in [-1.,1.]:
+				draw_colored_polygon(PackedVector2Array([Vector2(side*1.2,3.8),Vector2(side*6.2,1.),Vector2(side*5.,5.6)]),hole)
+		23:
+			# Baba Marta: a kerchief with a knot, and her nose.
+			draw_circle(Vector2(0,-1.4),10.2,tint,true,-1.,true)
+			for side in [-1.,1.]:
+				draw_colored_polygon(PackedVector2Array([Vector2(0,7.4),Vector2(side*7.6,12.8),Vector2(side*3.4,13.4)]),tint)
+			draw_circle(Vector2(0,.6),6.8,hole,true,-1.,true)
+			for side in [-1.,1.]:
+				draw_line(Vector2(side*1.4,-1.4),Vector2(side*4.8,-3.2),tint,2.1,true)
+			draw_colored_polygon(PackedVector2Array([Vector2(-1.4,-1.),Vector2(1.4,-1.),Vector2(2.4,4.),Vector2(0,5.4)]),tint)
 	draw_set_transform(Vector2.ZERO)

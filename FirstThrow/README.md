@@ -43,8 +43,9 @@ Press **Esc** to see your seed. Type another one to play that floor, or click **
 | --- | --- | --- |
 | 1 and 2 | [Home](#twelve-places) | Two of Umbra, Kukurigu, Babuger and Lamya |
 | 3 and 4 | [The Night Fair](#the-night-fair) | The Big Top and the Puppeteer |
+| 5 and 6 | [The Lower World](#the-lower-world) | Torbalan and Baba Marta |
 
-A dimension has its own rooms, its own monsters and its own bosses. The chest, the cursed room, the shop and the secret room are the same everywhere. After the Night Fair you wake up at home again, and everybody has grown stronger.
+A dimension has its own rooms, its own monsters and its own bosses. The chest, the cursed room, the shop and the secret room are the same everywhere. After the Lower World you wake up at home again, and everybody has grown stronger.
 
 The first day in a dimension begins gently, with one monster in the first room. The second day doesn't, and it shows you none of the places you saw on the first.
 
@@ -111,7 +112,7 @@ Win a fight and the portals open. Straight ahead leads on, left leads back, and 
 | Cursed | [Thorn Vault](#thorn-vault) | Five coins and 20 XP, for one heart |
 | Shop | [The Green Room](#the-green-room) | Hearts, shields and stranger things, for coins |
 | Secret | [Popcorn Palace](#popcorn-palace) | A treasure, for one kernel of corn |
-| Boss | [Eclipse Hall](#eclipse-hall), [Daybreak Roof](#daybreak-roof), [Midwinter Square](#midwinter-square) or [The Thirsty Well](#the-thirsty-well), at the Night Fair [The Sawdust Ring](#the-sawdust-ring) or [The Grand Stage](#the-grand-stage) | Umbra, Kukurigu, Babuger or Lamya, the Big Top or the Puppeteer |
+| Boss | [Eclipse Hall](#eclipse-hall), [Daybreak Roof](#daybreak-roof), [Midwinter Square](#midwinter-square) or [The Thirsty Well](#the-thirsty-well), at the Night Fair [The Sawdust Ring](#the-sawdust-ring) or [The Grand Stage](#the-grand-stage), in the Lower World [Under the Bed](#under-the-bed) or [Baba Marta's Yard](#baba-martas-yard) | One of the eight bosses |
 
 Release **W** after crossing, then press it again to move.
 
@@ -349,6 +350,64 @@ Everybody on this stage hangs on the Puppeteer's strings, and now it is your tur
 | **King** | A wooden king marches at you | Knock him back with the sun until he falls apart. That costs his master two hearts. |
 | **Laugh** | His mouth opens wide | Throw the sun in for three damage. Otherwise he drops a whole house on the stage, and you have to stand where the window is open. |
 
+## The Lower World
+
+![Eight places in two rows: the Root Cellar and the Spore Cave, the Old Mill and the Flour Storm, the Samodiva Meadow and the Martenitsa Orchard, the Crystal Mine and the Salt Mine](pictures/lower-world.jpg)
+
+On the fifth morning you wake up under the ground, where everybody from the old Bulgarian stories lives.
+
+| Room | It can be |
+| --- | --- |
+| **Root Cellar** | The **Root Cellar** with its jars for the winter, or the **Spore Cave**, which belongs to the mushrooms |
+| **The Old Mill** | **The Old Mill**, which grinds although nobody brings any corn, or the **Flour Storm**, where the sacks have burst |
+| **Samodiva Meadow** | The **Samodiva Meadow** at night, or the **Martenitsa Orchard** in spring, with a red and a white thread on every tree |
+| **Crystal Mine** | The **Crystal Mine**, where everything that grows has a light in it, or the pink **Salt Mine** |
+
+### The monsters of the Lower World
+
+![Ten monsters in two rows: a mushroom, a mole with a miner's helmet, a mandrake, a karakondzhul and a talasam with a lantern, then an owl, a hedgehog, two dolls of red and white wool, a snake with a crown and a geode](pictures/lower-world-monsters.jpg)
+
+| Monster | Attack | How to dodge | Where it lives |
+| --- | --- | --- | --- |
+| **Shroom** | Stamps its foot, and a line of small mushrooms grows toward you. It turns when you move, but slowly. | Lead it to one side, then step to the other | Root Cellar |
+| **Mole** | Digs itself in under one of three heaps of earth and shoots out of it | Leave the row where its lamp shines through the earth | Root Cellar, Crystal Mine |
+| **Mandrake** | Breathes in and screams. Three rings of noise run over the floor. | Hit it while it breathes in, or jump over each ring | Root Cellar, Samodiva Meadow |
+| **Karakondzhul** | Leaps over your head, lands behind you and wants to jump on your back | Turn around and hit him, or step off the red strip | The Old Mill |
+| **Talasam** | Lifts its lantern, and your own shadow comes toward you, three times. It walks where you walked a moment ago. | Keep going one way until it has passed | The Old Mill, Crystal Mine |
+| **Owl** | Throws feathers at you while it looks away, then turns its head and catches whoever moves | Move while it looks away, stand still while it stares | The Old Mill, Samodiva Meadow |
+| **Hedgehog** | Rolls itself up and shoots four rows of spikes that swing through the room, there and back | Stay in the gap and go with it | Samodiva Meadow, Root Cellar |
+| **Dolls** | Pizho and Penda, two dolls of wool, let a thread fly at you. One end is high, the other one low. | Walk under the high end | Samodiva Meadow |
+| **Smok** | A snake so old that it wears a crown. It comes through the room in arches. | Stand under an arch | Crystal Mine |
+| **Geode** | Three crystals grow in front of it, two of them burst, and then it opens its mouth and everything burns in its light | Stand in the shadow of the last crystal | Crystal Mine |
+
+### Under the Bed
+
+![A purple goblin with a crooked hat shakes marbles as big as you out of his sack, in the dust under a bed](pictures/under-the-bed.jpg)
+
+Torbalan comes for whoever is still awake, and he brings a sack. At two thirds of his health he loses his hat, and at one third his sack gets a hole. With every heart it gets a little lighter behind the blanket.
+
+| Attack | What you see | What to do |
+| --- | --- | --- |
+| **Slam** | The sack comes down on you on its long neck, and then he drags it over to you | Step out of the lane, then jump over the neck |
+| **Marbles** | He shakes the sack out, and rows of marbles as big as you roll across the floor | Stand where one is missing |
+| **Bed** | He climbs onto the bed and jumps around on it | Walk away from the place where the mattress comes down |
+| **Dark** | The light goes out, and there are eyes everywhere | Only one pair follows you. Hit it, or get away from his hand. |
+| **Sack** | The sack opens its mouth and sucks you in | Walk back and throw the sun in for three damage. Otherwise it spits out what it has already got. |
+
+### Baba Marta's Yard
+
+![An old woman with a red scarf and a long icicle for a nose raises her hands in front of her house, and half of the yard lies under snow](pictures/baba-martas-yard.jpg)
+
+Baba Marta is Grandmother March, and nobody is as moody. She has two faces: when she smiles the snow melts, and when she is angry it is winter again. At two thirds of her health she loses the red half of her martenitsa, and at one third the white one. With every heart there is a little less snow.
+
+| Attack | What you see | What to do |
+| --- | --- | --- |
+| **Broom** | She sweeps the snow across the yard, from the left and from the right | Jump over it |
+| **Noose** | A red and a white thread fly around you and draw together | Jump when they do |
+| **Seasons** | Winter comes back from one side, and then ice shoots up out of the snow | Stand where it is spring |
+| **Spindles** | They stick in the ground behind you, one after another, and each pulls a thread after it. At the end she tears at all of them. | Don't stand on a thread |
+| **Sneeze** | She draws breath with her mouth wide open | Throw the sun in for three damage. Otherwise a blizzard comes, and you have to stay in the ray of sun that wanders through it. |
+
 ## Pills
 
 A pill makes you 35% faster or 30% slower, with equal odds. It also changes what you see.
@@ -432,6 +491,9 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 | `fair.py` | The ten monsters of the Night Fair |
 | `fairground.py` | All rooms of the Night Fair, the two bosses' places as well |
 | `bigtop.py`, `puppeteer.py` | The Big Top and the Puppeteer with his king |
+| `lower.py` | The ten monsters of the Lower World |
+| `underworld.py` | All rooms of the Lower World, the two bosses' places as well |
+| `torbalan.py`, `marta.py` | Torbalan with his sack, and Baba Marta |
 | `rooster.py` | Kukurigu and the feathers he shoots |
 | `kuker.py`, `snowball.py` | Babuger and his snowballs |
 | `lamya.py` | Lamya, her heads, her claws and her tail |
@@ -460,6 +522,8 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `umbra.py`, `kukurigu.py`, `babuger.py`, `lamya.py` | The voices of the four bosses at home |
 | `fair.py` | The monsters and the rooms of the Night Fair |
 | `bigtop.py`, `puppeteer.py` | The two bosses of the Night Fair |
+| `lower.py` | The monsters and the rooms of the Lower World |
+| `torbalan.py`, `marta.py` | Torbalan and Baba Marta |
 
 Coins, latches, clicks and steps start from real recordings: [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) by Kenney, both free of any conditions (CC0). [foley.gd](Game/foley.gd) decides when each sound plays and how loud it is.
 

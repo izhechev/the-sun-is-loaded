@@ -9,6 +9,7 @@ var lane := Lane.new()
 var coil: MultiMesh
 var glove: Node3D
 var spot := 0.
+var deep := 5.75
 var turned := 0.
 var still := false
 var inside := 0.
@@ -69,7 +70,8 @@ func warn(dt: float, viewer: Vector3, _height: float) -> void:
 		still = true
 		hushed.emit()
 		made.emit("jack_stop")
-	lane.aim_at(Vector3(home.x,0.,home.z+.6),Vector3(spot,0.,viewer.z),HALF-.02)
+	deep = viewer.z
+	lane.aim_at(Vector3(home.x,0.,home.z+.6),Vector3(spot,0.,deep),HALF-.02)
 	lane.timing(clampf((clock-wind+HUSH)/HUSH,0.,1.)*.75+(.25 if still else .12))
 
 func strike_at(_viewer: Vector3) -> void:
@@ -79,14 +81,17 @@ func strike_at(_viewer: Vector3) -> void:
 func attack(_dt: float, viewer: Vector3, height: float) -> void:
 	if clock >= PUNCH and lane.visible:
 		lane.hide()
-		var x := home.x+(spot-home.x)*clampf((viewer.z-home.z)/(reach_z()-home.z),0.,1.2)
-		if absf(viewer.x-x) < HALF and height < 1.25 and not hit(true):
+		if absf(viewer.x-across(viewer.z)) < HALF and height < 1.25 and not hit(true):
 			return
 	if clock >= .42:
 		finish()
 
 func reach_z() -> float:
 	return prey.z+.35
+
+# Where the lane is at this depth. From a seat at the side it runs across the room.
+func across(z: float) -> float:
+	return home.x+(spot-home.x)*(z-home.z-.6)/(deep-home.z-.6)
 
 func advice(_viewer: Vector3) -> String:
 	if act == Act.WARN:
@@ -131,7 +136,7 @@ func gesture(dt: float, hot: float) -> void:
 		out = 1.-smoothstep(0.,.55,clock)
 	glove.visible = out > .02 and alive
 	if glove.visible:
-		var goal := Vector3(spot,1.12,reach_z())
+		var goal := Vector3(across(reach_z()),1.12,reach_z())
 		var at := hole.lerp(goal,out)+Vector3(0,.30*sin(PI*out)+(.10*sin(clock*22.)*out if act == Act.COOL else 0.),0)
 		glove.position = at
 		glove.basis = Basis.looking_at(-(goal-hole).normalized(),Vector3.UP).scaled(Vector3.ONE*size*1.05)

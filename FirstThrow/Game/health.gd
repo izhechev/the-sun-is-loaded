@@ -24,7 +24,8 @@ const Items := preload("res://items.gd")
 
 # Who you can meet, and every fight there is. Between one and four monsters stand in a room (SEATS in first_throw.gd).
 enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, KUKURIGU, BABUGER, LAMYA, SNAIL, HARE, KETTLE, ANGLER,
-	GUMMY, FLOSS, NUTCRACKER, JACK, PONY, BALLOON, PLUSH, HAT, MIRROR, DISCO, BIG_TOP, PUPPETEER }
+	GUMMY, FLOSS, NUTCRACKER, JACK, PONY, BALLOON, PLUSH, HAT, MIRROR, DISCO, BIG_TOP, PUPPETEER,
+	SHROOM, MOLE, MANDRAKE, KARAKONDZHUL, TALASAM, OWL, HEDGEHOG, MARTENITSA, SMOK, GEODE, TORBALAN, BABA_MARTA }
 const POOL := [
 	[JELLY],[MOTH],[CRAB],[SQUID],                                                                  # 0
 	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID],    # 4
@@ -55,11 +56,25 @@ const POOL := [
 	[MIRROR,HAT,DISCO],[MIRROR,MIRROR,DISCO],[HAT,JACK,DISCO],                                      # 102
 	[GUMMY,GUMMY,FLOSS,BALLOON],[NUTCRACKER,GUMMY,FLOSS,FLOSS],[PONY,PLUSH,BALLOON,BALLOON],        # 105
 	[PLUSH,PLUSH,DISCO,FLOSS],[NUTCRACKER,NUTCRACKER,JACK,HAT],[JACK,HAT,PLUSH,DISCO],              # 108
-	[MIRROR,MIRROR,HAT,DISCO],[HAT,HAT,DISCO,MIRROR]]                                               # 111
+	[MIRROR,MIRROR,HAT,DISCO],[HAT,HAT,DISCO,MIRROR],                                               # 111
+	# The Lower World
+	[SHROOM],[MOLE],[MANDRAKE],[KARAKONDZHUL],[TALASAM],[OWL],[HEDGEHOG],[MARTENITSA],[SMOK],[GEODE],     # 113
+	[SHROOM,SHROOM],[SHROOM,MANDRAKE],[MOLE,SHROOM],[MANDRAKE,HEDGEHOG],                            # 123
+	[KARAKONDZHUL,OWL],[TALASAM,OWL],[KARAKONDZHUL,TALASAM],[KARAKONDZHUL,KARAKONDZHUL],            # 127
+	[HEDGEHOG,MARTENITSA],[OWL,HEDGEHOG],[MARTENITSA,MANDRAKE],[HEDGEHOG,HEDGEHOG],                 # 131
+	[GEODE,MOLE],[SMOK,GEODE],[MOLE,TALASAM],[GEODE,GEODE],                                         # 135
+	[SHROOM,MOLE,MANDRAKE],[SHROOM,SHROOM,HEDGEHOG],[HEDGEHOG,SHROOM,MANDRAKE],                     # 139
+	[KARAKONDZHUL,OWL,TALASAM],[KARAKONDZHUL,KARAKONDZHUL,OWL],[OWL,OWL,TALASAM],                   # 142
+	[HEDGEHOG,MANDRAKE,MARTENITSA],[HEDGEHOG,HEDGEHOG,OWL],[OWL,HEDGEHOG,MARTENITSA],               # 145
+	[GEODE,MOLE,SMOK],[MOLE,GEODE,TALASAM],[GEODE,GEODE,SMOK],                                      # 148
+	[SHROOM,MOLE,MANDRAKE,HEDGEHOG],[SHROOM,SHROOM,MANDRAKE,MANDRAKE],                              # 151
+	[KARAKONDZHUL,KARAKONDZHUL,OWL,TALASAM],[OWL,KARAKONDZHUL,TALASAM,TALASAM],                     # 153
+	[HEDGEHOG,HEDGEHOG,MANDRAKE,OWL],[HEDGEHOG,MANDRAKE,MARTENITSA,OWL],                            # 155
+	[GEODE,MOLE,SMOK,TALASAM],[MOLE,MOLE,GEODE,GEODE]]                                              # 157
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
-const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:6}   # in how many ways each of them can look, and how many places the boss can wait in
-const BOSSES := [UMBRA,KUKURIGU,BABUGER,LAMYA,BIG_TOP,PUPPETEER]     # who waits there. They take turns, day by day
+const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:8}   # in how many ways each of them can look, and how many places the boss can wait in
+const BOSSES := [UMBRA,KUKURIGU,BABUGER,LAMYA,BIG_TOP,PUPPETEER,TORBALAN,BABA_MARTA]     # who waits there. They take turns, day by day
 const RIGGED := 2                    # so many rooms of a floor hold a trap. Never the first one, the chest, the shop or the boss
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
 # the toad sits by the pond in the glasshouse, bats hang around the moon, cinders fall out of the furnace, and the crab, the squid and the
@@ -73,7 +88,8 @@ const HOMES := {
 # Every two days you come into another dimension. The rooms keep their numbers, but the places behind them are others, and so is everybody in them.
 # A dimension has its own fights, looks for its four rooms, and bosses, by their number in BOSSES. After the last one it starts again with the first.
 # In the Night Fair the sweets have their stalls, the horse and the prizes stand at the carousel, the toys act in the theatre, and what glitters
-# hangs in the hall of mirrors.
+# hangs in the hall of mirrors. In the Lower World the mushroom, the mandrake and the mole live between the roots, the karakondzhul and the talasam haunt the
+# mill, the hedgehog and the two dolls wait in the meadow, the smok guards the crystals, and the geode is one of them.
 const SPAN := 2
 const WORLDS := [
 	{"name":"","homes":HOMES,"looks":{1:3,2:3,FORGE:3,TEMPLE:3},"bosses":[0,1,2,3]},
@@ -81,7 +97,12 @@ const WORLDS := [
 		1: {67:4,68:4,69:2, 77:3,78:2,79:3,80:2, 93:3,94:3,95:2, 105:3,106:3},
 		2: {71:5,73:3,72:3, 81:3,82:3,83:3,84:1, 96:3,97:3,98:3, 107:3,108:3},
 		FORGE: {70:5,69:3,74:2, 85:3,86:3,87:3,88:1, 99:3,100:3,101:2, 109:3,110:3},
-		TEMPLE: {75:5,76:5,74:2, 89:4,90:3,91:3,92:1, 102:4,103:2,104:3, 111:3,112:3}}}]
+		TEMPLE: {75:5,76:5,74:2, 89:4,90:3,91:3,92:1, 102:4,103:2,104:3, 111:3,112:3}}},
+	{"name":"The Lower World","looks":{1:2,2:2,FORGE:2,TEMPLE:2},"bosses":[6,7],"homes":{
+		1: {113:5,115:4,114:3, 123:2,124:3,125:3,126:3, 139:3,140:3,141:3, 151:3,152:2},
+		2: {116:5,117:4,118:3, 127:3,128:3,129:3,130:1, 142:4,143:3,144:2, 153:3,154:3},
+		FORGE: {119:4,120:5,118:2, 131:4,132:3,133:3,134:1, 145:4,146:2,147:3, 155:3,156:3},
+		TEMPLE: {122:5,121:5,114:2, 135:3,136:4,137:3,138:1, 148:4,149:3,150:2, 157:4,158:2}}}]
 # The floor every run had before floors were random. Saved runs from then still use it.
 const CLASSIC := {"world":0,"order":[1,2,FORGE,TEMPLE],"doors":{3:1,4:1,SHOP:2},"looks":{1:0,2:0,FORGE:0,TEMPLE:0},"fights":[0,4,1,5]}
 const MEMORY := "user://last_floor.json"

@@ -1,7 +1,7 @@
 extends RefCounted
 # In the browser the game travels in several files. First comes everything you need at home, and while you play the other dimensions arrive one
 # after another (Release/packs.gd makes these files, Game/browser/page.html brings them). An app has everything from the start.
-const FILES := ["home","fair"]        # by dimension
+const FILES := ["home","fair","lower"]        # by dimension
 static var opened := {}
 
 static func open(file: String) -> bool:

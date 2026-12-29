@@ -112,10 +112,11 @@ func _draw() -> void:
 		var unit := size.y/750.
 		var r := lerpf(118.,64.,bait_time)*unit
 		var tint := Color("ffd15c")
-		for ring in [[7.,.16],[3.2,.95]]:
+		# A dark edge keeps it in sight in front of anything.
+		for ring in [[8.4,Color(.10,.05,.26,.72)],[4.,tint]]:
 			for k in 4:
 				var a := TAU*k/4.+bait_time*1.3
-				draw_arc(bait_at,r,a+.20,a+TAU/4.-.20,28,Color(tint,ring[1]),ring[0]*unit,true)
+				draw_arc(bait_at,r,a+.20,a+TAU/4.-.20,28,ring[1],ring[0]*unit,true)
 		for k in 4:
 			var a := TAU*k/4.+bait_time*1.3
 			var way := Vector2.from_angle(a)

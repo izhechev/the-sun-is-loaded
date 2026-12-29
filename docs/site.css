@@ -260,6 +260,9 @@ p { text-wrap: pretty; }
 #night-fair { --tint: #571a7c; --hue: #ff9ad8; }
 #sawdust-ring { --tint: #741638; --hue: #ffa07a; }
 #grand-stage { --tint: #211c7e; --hue: #ffd36a; }
+#lower-world { --tint: #0d4a4c; --hue: #9affc8; }
+#under-the-bed { --tint: #241c74; --hue: #a8bcff; }
+#baba-martas-yard { --tint: #7a1438; --hue: #ffa4b0; }
 
 table { border-collapse: collapse; text-align: left; }
 th { font-weight: 700; }

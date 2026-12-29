@@ -1,10 +1,9 @@
-Two dimensions, six bosses, 22 monsters, 28 items and a secret room on every floor. One file each, and you don't need Godot.
+Three dimensions, eight bosses, 32 monsters, 28 items and a secret room on every floor. One file each, and you don't need Godot.
 
-**New: the Night Fair.** Every two days you wake up in another dimension. Beat two bosses, and on the third morning you stand on a fair in the middle of the night.
-- Eight places, from Candy Row to the Neon Arcade.
-- Ten monsters, each with its own attack: a gummy worm, cotton candy, a nutcracker, a jack-in-the-box, a carousel horse, a balloon dog, a bear, a top hat, a mirror and a mirror ball.
-- Two bosses: the Big Top, a circus tent on legs, and the Puppeteer, who puts you on his strings.
-- The window opens at its full size on sharp screens such as a MacBook's.
+**New: the Lower World.** Every two days you wake up in another dimension. After the Night Fair, on the fifth morning, you wake up under the ground, where everybody from the old Bulgarian stories lives.
+- Eight places, from the Root Cellar to the Salt Mine.
+- Ten monsters, each with its own attack: a mushroom, a mole, a mandrake, a karakondzhul, a talasam, an owl, a hedgehog, two dolls of red and white wool, a smok and a geode.
+- Two bosses: Torbalan with his sack, under your bed, and Baba Marta, who has two faces and brings the winter back whenever she likes.
 
 **The first time you open it**, your computer stops it, because the game isn't registered with Apple or Microsoft.
 - **Mac:** System Settings > Privacy & Security, scroll down to Security and click **Open Anyway**.

@@ -6,7 +6,7 @@ A first-person roguelike where the morning keeps starting over and the rooms com
 
 ## Play
 
-**[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 130 MB. The Night Fair follows while you play.
+**[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 130 MB. The other dimensions follow while you play.
 
 **[Download it](https://github.com/izhechev/the-sun-is-loaded/releases/latest)** as an app for Mac, Windows or Linux. It is a single file and also works without a connection. The first time you open it, your computer stops it, and the download page says how to go on.
 
@@ -55,6 +55,14 @@ Two bosses down, and on the third morning the portal opens onto a fair in the mi
 
 ![Ten monsters in two rows: a gummy worm, cotton candy, a nutcracker, a jack-in-the-box and a carousel horse, then a balloon dog, a bear, a top hat, a mirror and a mirror ball](FirstThrow/pictures/night-fair-monsters.jpg)
 
+## The Lower World
+
+![Eight places in two rows: the Root Cellar and the Spore Cave, the Old Mill and the Flour Storm, the Samodiva Meadow and the Martenitsa Orchard, the Crystal Mine and the Salt Mine](FirstThrow/pictures/lower-world.jpg)
+
+Two more bosses, and on the fifth morning you wake up under the ground, where everybody from the old Bulgarian stories lives: the karakondzhul in the mill, the talasam with your shadow, the smok with its crown.
+
+![Ten monsters in two rows: a mushroom, a mole with a miner's helmet, a mandrake, a karakondzhul and a talasam with a lantern, then an owl, a hedgehog, two dolls of red and white wool, a snake with a crown and a geode](FirstThrow/pictures/lower-world-monsters.jpg)
+
 ## The secret room
 
 | ![A kernel of corn lies in front of a purple rock with a crack that glows](FirstThrow/pictures/rock.jpg) | ![A giant bag of popcorn on the red carpet of an old cinema, where a silent film is running](FirstThrow/pictures/popcorn-palace.jpg) |
@@ -84,7 +92,9 @@ At home two rooms on every floor hold a trap, and the seed decides which. The cr
 | **Babuger**<br>A giant kuker on Midwinter Square | **Lamya**<br>A dragon with three heads in The Thirsty Well |
 | ![A circus tent on legs opens its curtain, and behind it is a mouth full of teeth](FirstThrow/pictures/sawdust-ring.jpg) | ![A puppeteer with a cracked white mask holds a wooden king on strings over a stage](FirstThrow/pictures/grand-stage.jpg) |
 | **The Big Top**<br>A circus tent on legs in The Sawdust Ring | **The Puppeteer**<br>A mask, two gloves and a wooden king on The Grand Stage |
+| ![A purple goblin with a crooked hat shakes marbles as big as you out of his sack, in the dust under a bed](FirstThrow/pictures/under-the-bed.jpg) | ![An old woman with a red scarf and a long icicle for a nose raises her hands in front of her house, and half of the yard lies under snow](FirstThrow/pictures/baba-martas-yard.jpg) |
+| **Torbalan**<br>The man with the sack, Under the Bed | **Baba Marta**<br>Grandmother March with two faces, in her yard |
 
-Every day ends with another one, and the seed decides who begins. Each has a moment when your sun does the most damage: when Umbra opens its mouth to breathe in, when Kukurigu’s throat fills up to crow, when Babuger swings his great bell, when one of Lamya’s heads drinks, when the curtain of the Big Top opens and when the Puppeteer laughs. Beat the boss and the next morning begins with new fights, while you keep everything you carry.
+Every day ends with another one, and the seed decides who begins. Each has a moment when your sun does the most damage: when Umbra opens its mouth to breathe in, when Kukurigu’s throat fills up to crow, when Babuger swings his great bell, when one of Lamya’s heads drinks, when the curtain of the Big Top opens, when the Puppeteer laughs, when Torbalan’s sack sucks you in and when Baba Marta has to sneeze. Beat the boss and the next morning begins with new fights, while you keep everything you carry.
 
 The [guide](FirstThrow/README.md) covers every monster, power and price, along with the tests and how the models are made.
