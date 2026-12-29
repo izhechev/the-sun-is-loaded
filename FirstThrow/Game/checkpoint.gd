@@ -2,7 +2,8 @@ extends RefCounted
 # One saved run: what you carry, how the floor was dealt, who is left in each room and what lies around.
 # Runs from versions 5 and 6, when you could carry one item and rooms had two monsters at most, are brought up to date when they load,
 # and so are those from version 7, which knew fewer fights, from version 8, before there was a secret room, from version 9, before there were dimensions,
-# from version 10, when everybody was Sunny and monsters had a few hearts, and from version 11, when popcorn was the only secret.
+# from version 10, when everybody was Sunny and monsters had a few hearts, from version 11, when popcorn was the only secret, and from version 12,
+# when there were 27 treasures.
 const Health = preload("res://health.gd")
 const Items = preload("res://items.gd")
 const Heroes := preload("res://heroes.gd")
@@ -10,14 +11,15 @@ const Pills := preload("res://pills.gd")
 const Seed = preload("res://seed.gd")
 const Drop = preload("res://drop.gd")
 const Shop = preload("res://shop.gd")
-const VERSION := 12
+const VERSION := 13
+const DEBT := 10*1000      # nobody can owe him more than that
 const OLD_CROWDS := [11,17]   # in version 7 the fights from here on had three and four monsters
 const MANY := 1000000000   # nothing in a run has a limit, so this only keeps nonsense out
 const LOOSE := 20000      # so many things can lie around. With enough clovers every monster leaves a heap of coins
 const LONGEST := 4194304
 const LIMITS := {
-	"level":[1,Health.SECRET], "player":[1,MANY], "coins":[0,MANY], "xp":[0,MANY], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12+256],
-	"substance":[0,5], "active_effect":[-1,11], "day":[1,MANY], "bitten":[0,MANY], "stopped":[0,MANY], "fuse":[0,4], "who":[0,Heroes.YANA], "pulls":[0,10]
+	"level":[1,Health.SECRET], "player":[1,MANY], "coins":[-DEBT,MANY], "xp":[0,MANY], "prize":[Items.SHIELD,Items.PILL], "claimed":[0,12+256],
+	"substance":[0,5], "active_effect":[-1,11], "day":[1,MANY], "bitten":[0,MANY], "stopped":[0,MANY], "fuse":[0,4], "who":[0,Heroes.YANA], "pulls":[0,10], "grown":[0,MANY]
 }
 var path := "user://first_throw_run.json"
 
@@ -131,7 +133,9 @@ func valid(d: Variant) -> bool:
 	if not counted(d.get("bag")) or not counted(d.get("used")) or not row(d.get("pocket"),0,Pills.ALL.size()-1) or not row(d.get("sold"),0,Shop.ROWS-1):
 		return false
 	var bag := bag_of(d.bag)
-	if d.player > Heroes.ALL[int(d.who)].hearts+bag.get(Items.CORE,0) or d.used.any(func(pair: Array) -> bool: return pair[1] > bag.get(int(pair[0]),0)):
+	if d.coins < -10*bag.get(Items.CREDIT_CARD,0) or d.grown > Health.THREADS*bag.get(Items.THREAD,0):
+		return false
+	if d.player > maxi(1,Heroes.ALL[int(d.who)].hearts+bag.get(Items.CORE,0)+int(d.grown)-bag.get(Items.CONTRACT,0)) or d.used.any(func(pair: Array) -> bool: return pair[1] > bag.get(int(pair[0]),0)):
 		return false
 	var plan := floor_of(d)
 	if plan.is_empty() or d.level == Health.SECRET and d.hidden not in d.broken or not d.get("rooms") is Array or d.rooms.size() != Health.SECRET or not d.get("loot") is Array or d.loot.size() > LOOSE:
@@ -157,13 +161,15 @@ func valid(d: Variant) -> bool:
 # Bring an older run up to date. Whatever makes no sense in it is caught by valid() afterward.
 func renew(d: Variant) -> Variant:
 	var now: Variant = older(d)
-	if now is Dictionary and number(now.get("version"),10,11):
+	if now is Dictionary and number(now.get("version"),10,VERSION-1):
 		now = now.duplicate(true)
+		now.grown = 0
 		var looks := Health.numbers(now.get("looks"))
 		while looks.size() >= 5 and looks.size() < Health.LOOKS.size():
 			looks.append(0)
 		now.looks = looks
-		now.pulls = 0
+		if now.version < 12:
+			now.pulls = 0
 		if now.version == 10:
 			now = toughen(now)
 		now.version = VERSION

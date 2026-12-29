@@ -2,8 +2,12 @@ extends RefCounted
 # Everything you can pick up, by number. Items have no limit: two of a kind do twice as much as one, and ten do ten times as much.
 # This is only the list. health.gd counts damage and hearts with it, and first_throw.gd does everything else.
 enum { COIN, HEART, FLARE, SHIELD, PILL, FREEZE, NOVA, TRIPLE, FAT, COFFEE, LENS, CORE, MAGNET, CLOVER, SPRING, SHOES, ICE, FANG, CACTUS, PRISM, CHILI, KERNEL,
-	BABY, BUTTER, COB, MAP, PIGGY, EGG, UMBRELLA, GLOBE, HONEY, FIREWORK }
-# What it is called, what it does, what the shop asks for it, and the colour of its light. The models are in Sculpt/items.py, under the same names.
+	BABY, BUTTER, COB, MAP, PIGGY, EGG, UMBRELLA, GLOBE, HONEY, FIREWORK,
+	TROPHY, SUNFLOWER, CAPE, BROKEN_HEART, HEAVY_CROWN, DIPLOMA, ALBUM, CONTRACT, SOLAR, DARTBOARD, BOWLING, DRILL, ICE_CREAM, SLOTS, DOMINO, GLOVE, LUCKY_CAT,
+	SNUFFER, PAINT, BOOMERANG, CLOUD, MIRROR, PILLOW, LITTLE_MOON, GONG, HELMET, TEDDY, ANCHOR, DUCK, MOUSETRAP, GARLIC, HOURGLASS, CUCKOO, FEATHER, SKATEBOARD,
+	DRUM, SOUP, LUNCHBOX, THREAD, SHOPPING_BAG, GARDEN_GLOVES, CREDIT_CARD, WISHBONE, RIBBON, MATRYOSHKA, DICE, SALT, SUGAR, TRAIN, HORSESHOE }
+# What it is called, what it does, what the shop asks for it, and the colour of its light. The models are in Sculpt/items.py and, from the trophy on,
+# in Sculpt/curios.py, under the same names. What those do in a room is in charms.gd.
 const ALL := {
 	FLARE: {"name":"Twinflare","does":"+3 damage on the way back","price":12,"hue":Color("ffa030")},
 	SHIELD: {"name":"Shield","does":"Blocks one hit","price":4,"hue":Color("4fd0ff")},
@@ -34,12 +38,70 @@ const ALL := {
 	GLOBE: {"name":"Snow Globe","does":"Time stops for 2 seconds when you get hit","price":13,"hue":Color("bfe6ff")},
 	HONEY: {"name":"Honey","does":"Whatever you hit is slow for 2 seconds","price":12,"hue":Color("ffb030")},
 	FIREWORK: {"name":"Firework","does":"Every fifth hit explodes over everybody","price":14,"hue":Color("ff7ad8")},
+	# Stronger, as long as something is true
+	TROPHY: {"name":"Trophy","does":"+6 damage to every boss","price":13,"hue":Color("ffcf4a")},
+	SUNFLOWER: {"name":"Sunflower","does":"+3 damage while you stand still","price":11,"hue":Color("ffd23f")},
+	CAPE: {"name":"Cape","does":"+6 damage while you are in the air","price":12,"hue":Color("ff6a5a")},
+	BROKEN_HEART: {"name":"Broken Heart","does":"+6 damage with one heart left","price":10,"hue":Color("ff6a86")},
+	HEAVY_CROWN: {"name":"Heavy Crown","does":"+3 damage until you get hit in a room","price":13,"hue":Color("ffd86a")},
+	DIPLOMA: {"name":"Diploma","does":"+3 damage for every 400 XP","price":15,"hue":Color("ffe0b0")},
+	ALBUM: {"name":"Sticker Album","does":"+3 damage for 10 different treasures","price":15,"hue":Color("6ac8ff")},
+	CONTRACT: {"name":"Contract","does":"+6 damage, but one heart less","price":12,"hue":Color("ff8a6a")},
+	SOLAR: {"name":"Solar Panel","does":"+6 damage if you wait 3 s to throw","price":10,"hue":Color("7ab0ff")},
+	# Stronger, if you hit well
+	DARTBOARD: {"name":"Dartboard","does":"+3 damage when you hit the middle","price":12,"hue":Color("ff7a6a")},
+	BOWLING: {"name":"Bowling Ball","does":"A throw gets +3 with everybody it hits","price":14,"hue":Color("a08aff")},
+	DRILL: {"name":"Drill","does":"Hit the same one again: +3, then +6","price":17,"hue":Color("ffb04a")},
+	ICE_CREAM: {"name":"Ice Cream","does":"Every 5th hit slows. The slow take +6","price":12,"hue":Color("ff9ad0")},
+	SLOTS: {"name":"Slot Machine","does":"One hit in six does +15 damage","price":14,"hue":Color("ff7ae0")},
+	DOMINO: {"name":"Domino","does":"When one falls, the next one gets hit","price":11,"hue":Color("d8d4ff")},
+	GLOVE: {"name":"Boxing Glove","does":"Every 5th throw knocks somebody out","price":13,"hue":Color("ff6a5a")},
+	LUCKY_CAT: {"name":"Lucky Cat","does":"Every fifth throw is worth a coin","price":12,"hue":Color("ffe6c0")},
+	SNUFFER: {"name":"Candle Snuffer","does":"Finishes whoever has little health left","price":13,"hue":Color("d8d0ff")},
+	PAINT: {"name":"Paint Bucket","does":"+3 damage to whoever you hit before","price":15,"hue":Color("5affb0")},
+	BOOMERANG: {"name":"Boomerang","does":"Every third throw hits another one too","price":13,"hue":Color("ffa04a")},
+	# So that it hurts less
+	CLOUD: {"name":"Storm Cloud","does":"Dodge, and lightning hits back","price":15,"hue":Color("b0b8ff")},
+	MIRROR: {"name":"Hand Mirror","does":"One attack in four bounces off you","price":15,"hue":Color("a0e8ff")},
+	PILLOW: {"name":"Pillow","does":"Nothing hurts for 2 s after a hit","price":12,"hue":Color("c8b0ff")},
+	LITTLE_MOON: {"name":"Little Moon","does":"Blocks a hit every 20 seconds","price":17,"hue":Color("ccd4ff")},
+	GONG: {"name":"Gong","does":"When you get hit, so does everybody","price":10,"hue":Color("ffc04a")},
+	HELMET: {"name":"Helmet","does":"Two shields for every boss","price":12,"hue":Color("b8c8ff")},
+	TEDDY: {"name":"Teddy","does":"Your last heart? Two more, once a day","price":16,"hue":Color("d8a070")},
+	ANCHOR: {"name":"Anchor","does":"Nothing pulls or pushes you far","price":6,"hue":Color("5a9aff")},
+	DUCK: {"name":"Rubber Duck","does":"Four seconds of peace in every room","price":9,"hue":Color("ffe04a")},
+	MOUSETRAP: {"name":"Mousetrap","does":"Whoever attacks first gets hit for 3×","price":11,"hue":Color("ffcf6a")},
+	GARLIC: {"name":"Garlic","does":"Everybody feels sick when you come in","price":12,"hue":Color("e8d0f0")},
+	HOURGLASS: {"name":"Hourglass","does":"They wait longer between attacks","price":13,"hue":Color("ffb0e0")},
+	CUCKOO: {"name":"Cuckoo Clock","does":"Time stops for 1.5 s, every 15 seconds","price":15,"hue":Color("8ad8ff")},
+	# How you move
+	FEATHER: {"name":"Feather","does":"Hold Space to float down slowly","price":8,"hue":Color("b8dcff")},
+	SKATEBOARD: {"name":"Skateboard","does":"Press Shift to dash","price":10,"hue":Color("6af0c0")},
+	DRUM: {"name":"Drum","does":"Every third landing shakes everybody","price":11,"hue":Color("ff7a6a")},
+	# What you find and what you pay
+	SOUP: {"name":"Chicken Soup","does":"Every heart heals one more","price":11,"hue":Color("ffb05a")},
+	LUNCHBOX: {"name":"Lunchbox","does":"Two hearts every morning","price":10,"hue":Color("ff8a8a")},
+	THREAD: {"name":"Martenitsa","does":"One more heart for each boss, up to 3","price":16,"hue":Color("ff8a94")},
+	SHOPPING_BAG: {"name":"Shopping Bag","does":"Every day the first thing is free","price":12,"hue":Color("ffb098")},
+	GARDEN_GLOVES: {"name":"Garden Gloves","does":"The cursed room can't hurt you","price":7,"hue":Color("8ae08a")},
+	CREDIT_CARD: {"name":"Credit Card","does":"Buy now, pay later: up to 10 coins","price":8,"hue":Color("5ac0ff")},
+	WISHBONE: {"name":"Wishbone","does":"One more treasure to pick in the chest","price":12,"hue":Color("ffe8c8")},
+	RIBBON: {"name":"Gift Ribbon","does":"Every boss leaves one more treasure","price":18,"hue":Color("d08aff")},
+	MATRYOSHKA: {"name":"Matryoshka","does":"A new treasure in every dimension","price":18,"hue":Color("ff7a6a")},
+	DICE: {"name":"Dice","does":"E rolls a treasure again, once a day","price":10,"hue":Color("ff7a8a")},
+	SALT: {"name":"Salt Shaker","does":"Popcorn stuns for 2 seconds","price":8,"hue":Color("bfe6ff")},
+	SUGAR: {"name":"Sugar Cube","does":"Every pill is a good one","price":10,"hue":Color("eef2ff")},
+	TRAIN: {"name":"Toy Train","does":"Runs everybody over every 12 seconds","price":15,"hue":Color("ff6a5a")},
+	HORSESHOE: {"name":"Horseshoe","does":"More coins, hearts and pills","price":11,"hue":Color("b8c4ff")},
 }
 # What the chest, the shop, the boss and the secret room can hold. A shield is gone after one hit and a kernel after one bang, so they are no treasures.
 const TREASURES := [FLARE,FREEZE,NOVA,TRIPLE,FAT,COFFEE,LENS,CORE,MAGNET,CLOVER,SPRING,SHOES,ICE,FANG,CACTUS,PRISM,CHILI,
-	BABY,BUTTER,COB,MAP,PIGGY,EGG,UMBRELLA,GLOBE,HONEY,FIREWORK]
+	BABY,BUTTER,COB,MAP,PIGGY,EGG,UMBRELLA,GLOBE,HONEY,FIREWORK,
+	TROPHY,SUNFLOWER,CAPE,BROKEN_HEART,HEAVY_CROWN,DIPLOMA,ALBUM,CONTRACT,SOLAR,DARTBOARD,BOWLING,DRILL,ICE_CREAM,SLOTS,DOMINO,GLOVE,LUCKY_CAT,SNUFFER,PAINT,BOOMERANG,
+	CLOUD,MIRROR,PILLOW,LITTLE_MOON,GONG,HELMET,TEDDY,ANCHOR,DUCK,MOUSETRAP,GARLIC,HOURGLASS,CUCKOO,FEATHER,SKATEBOARD,DRUM,SOUP,LUNCHBOX,THREAD,SHOPPING_BAG,
+	GARDEN_GLOVES,CREDIT_CARD,WISHBONE,RIBBON,MATRYOSHKA,DICE,SALT,SUGAR,TRAIN,HORSESHOE]
 
-const LAST := FIREWORK
+const LAST := HORSESHOE
 
 static func is_item(kind: int) -> bool:
 	return ALL.has(kind)

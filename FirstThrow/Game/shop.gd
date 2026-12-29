@@ -89,6 +89,8 @@ func price_of(i: int) -> int:
 	elif i >= FIRST_PILL:
 		price = PRICE_MYSTERY if i == FIRST_PILL else PRICE_PILL
 	price += health.sold.count(i)*(1 if i < BASICS.size() or i >= FIRST_PILL else 5)
+	if health.charges(Items.SHOPPING_BAG) > 0:
+		return 0
 	return ceili(price*.5) if health.mod("half",0.) or health.sorry() else price
 
 func handle(key: Key, h: Health) -> bool:
@@ -100,12 +102,14 @@ func handle(key: Key, h: Health) -> bool:
 	if key == KEY_UP or key == KEY_DOWN:
 		selection = wrapi(selection+(1 if key == KEY_DOWN else -1),0,ROWS)
 		present()
-	elif h.coins < price_of(selection):
+	elif h.purse() < price_of(selection):
 		note = "Not enough coins"
 	elif selection == 0 and not h.collect(true):
 		note = "Hearts already full"
 	else:
 		h.coins -= price_of(selection)
+		if h.charges(Items.SHOPPING_BAG) > 0:
+			h.used[Items.SHOPPING_BAG] = h.used.get(Items.SHOPPING_BAG,0)+1
 		h.sold.append(selection)
 		bought = kind_of(selection)
 		note = "Bought "+name_of(selection)
@@ -155,7 +159,7 @@ func draw_menu() -> void:
 		var y := 70.+i*36.
 		var here := i == selection
 		var price := price_of(i)
-		var able := coins >= price
+		var able := health.purse() >= price
 		if here:
 			menu.draw_style_box(Trim.box(Color("c4f05a"),14),Rect2(12,y,WIDE-24.,34))
 		elif i%2 == 1:
@@ -171,6 +175,9 @@ func draw_menu() -> void:
 		if i == FIRST_PILL:
 			menu.draw_string(Trim.BOLD,at+Vector2(-8,5.5),"?",HORIZONTAL_ALIGNMENT_CENTER,16,15,Color("1a2838"))
 		Trim.say(menu,Trim.BOLD,Vector2(58,y+23.5),name_of(i),18,ink)
+		if price == 0:
+			Trim.say(menu,Trim.BOLD,Vector2(WIDE-59.,y+23.5),"Free",18,ink)
+			continue
 		Trim.coin(menu,Vector2(WIDE-52.,y+17.),7.5,able or here)
 		Trim.say(menu,Trim.BOLD,Vector2(WIDE-39.,y+23.5),str(price),18,ink)
 	menu.draw_line(Vector2(22,HIGH-93.),Vector2(WIDE-22.,HIGH-93.),Color("9be84a55"),3.)

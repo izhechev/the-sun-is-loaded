@@ -1,4 +1,6 @@
-Three dimensions, eight bosses, 32 monsters, 28 items, 12 pills and six characters. One file each, and you don't need Godot.
+Three dimensions, eight bosses, 32 monsters, 78 items, 12 pills and six characters. One file each, and you don't need Godot.
+
+**New: 50 more items.** A cape that makes you stronger in the air, a contract that costs you a heart, a skateboard, a gong, a train that runs everybody over, a duck that buys you four seconds of peace. Point at one in the pause menu to read what it does.
 
 **New: the characters.** Before every run you choose who you are. At first only Sunny is there. Luna, Zvanko, Poppy, MC Echo and Yana wait in the dark until you have earned them, and each of them has another weapon: a moon, a bell, popcorn, a microphone and a yo-yo.
 
@@ -6,7 +8,7 @@ Three dimensions, eight bosses, 32 monsters, 28 items, 12 pills and six characte
 
 **New: the shopkeeper has bad days.** Then the shop is a boss fight with his prices, his till and his cigar. Afterwards you get a treasure and everything costs half.
 
-**New: achievements.** There are 47, they count in all your runs together, and none of them is easy.
+**New: achievements.** There are 48, they count in all your runs together, and none of them is easy.
 
 **Harder.** Monsters have a lot more health and get stronger every day, they attack sooner, treasures cost more, and hearts are rare. You see your damage next to your coins, on every hit, and how much health everybody has left.
 

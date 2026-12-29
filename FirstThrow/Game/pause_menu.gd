@@ -19,6 +19,7 @@ var advice := ABOUT
 var both := HBoxContainer.new()
 var card := Control.new()
 var bag := Control.new()   # everything you carry, next to the card
+var over := -1             # which of them the mouse is on
 var papers := Control.new()   # the licenses, in place of both
 var small_print := RichTextLabel.new()
 # Only in a browser: whether the page is still waiting for your first click, whether the game holds the mouse, and when it lost it.
@@ -56,6 +57,10 @@ func _ready() -> void:
 	card.draw.connect(draw_card)
 	both.add_child(bag)
 	bag.draw.connect(draw_bag)
+	bag.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouse:
+			point_at(event.position))
+	bag.mouse_exited.connect(point_at.bind(Vector2(-1,-1)))
 	bag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var resume := button("Resume",Rect2(76,200,300,60),true)
 	resume.name = "Resume"
@@ -216,6 +221,9 @@ func read_licenses(value: bool) -> void:
 	small_print.grab_focus()
 
 const WIDE := 330.
+const FEW := 30        # more than these don't fit with their names. Then there are only pictures, and you read about the one you point at
+const CELL := 58.
+const ACROSS := 9
 
 # So many of them in a column, and how high each of them is. When you carry nearly everything, they move closer together.
 func down() -> int:
@@ -230,14 +238,40 @@ func carried() -> Array:
 func measure_bag() -> void:
 	var many := carried().size()
 	bag.visible = many > 0
-	bag.custom_minimum_size = Vector2(WIDE*ceilf(many/float(down()))+14.,74.+line()*mini(many,down()))
+	over = -1
+	bag.custom_minimum_size = Vector2(ACROSS*CELL+36.,146.+CELL*ceilf(many/float(ACROSS))) if many > FEW else Vector2(WIDE*ceilf(many/float(down()))+14.,74.+line()*mini(many,down()))
 	bag.queue_redraw()
+
+func point_at(at: Vector2) -> void:
+	var cell := Vector2i(((at-Vector2(18.,62.))/CELL).floor())
+	var now := cell.x+cell.y*ACROSS if at.x >= 18. and at.y >= 62. and cell.x < ACROSS and carried().size() > FEW else -1
+	if now >= carried().size():
+		now = -1
+	if now != over:
+		over = now
+		bag.queue_redraw()
 
 func draw_bag() -> void:
 	var h = get_parent().health
 	Trim.panel(bag,Rect2(Vector2.ZERO,bag.size),26,Trim.EDGE,Color("2a2168f7"))
 	Trim.say(bag,Trim.TITLE,Vector2(24,44),"You carry",27,Trim.CREAM)
 	var all := carried()
+	if all.size() > FEW:
+		for i in all.size():
+			var spot := Vector2(18.+CELL*(i%ACROSS),62.+CELL*floorf(i/float(ACROSS)))
+			if i == over:
+				bag.draw_style_box(Trim.box(Color(Trim.GOLD,.25),14),Rect2(spot,Vector2.ONE*(CELL-4.)))
+			bag.draw_texture_rect(Goods.picture(all[i]),Rect2(spot+Vector2.ONE*4.,Vector2.ONE*(CELL-12.)),false)
+			if h.count(all[i]) > 1:
+				Satchel.badge(bag,spot+Vector2.ONE*(CELL-6.),h.count(all[i]))
+		var low := bag.custom_minimum_size.y-44.
+		if over >= 0:
+			var it: Dictionary = Items.ALL[all[over]]
+			Trim.say(bag,Trim.BOLD,Vector2(24,low),it.name,20,it.hue.lerp(Color.WHITE,.55))
+			Trim.say(bag,Trim.TEXT,Vector2(24,low+24.),it.does,16,Trim.CREAM)
+		else:
+			Trim.say(bag,Trim.TEXT,Vector2(24,low+12.),"Point at one of them to read what it does",16,Trim.MIST)
+		return
 	for i in all.size():
 		var item: int = all[i]
 		var at := Vector2(18.+WIDE*floorf(i/float(down())),62.+line()*(i%down()))

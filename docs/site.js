@@ -144,7 +144,7 @@ const HOMES = {
 // How many monsters stand in fight number n.
 const CROWDS = '1111222222211112222222233333333333344444444111122222222333333334444';
 const crowd = n => Number(CROWDS[n]);
-const TREASURES = 27, BOSSES = 4;
+const BOSSES = 4;
 
 function dice(text, day = 1) {
   const cut = n => BigInt.asUintN(64, n);
@@ -190,7 +190,9 @@ function deal(text) {
   for (const room of [1, 5, 7, 2])
     fights[room] = pick(HOMES[room].flatMap(([fight, often]) =>
       crowd(fight) === many[order.indexOf(room)] && !Object.values(fights).includes(fight) ? Array(often).fill(fight) : []));
-  const prize = 3+upTo(1), pill = upTo(5), gifts = shuffle([...Array(TREASURES).keys()]).slice(0, 6);
+  const prize = 3+upTo(1), pill = upTo(5);
+  // The game rolls these dice for treasures that come out of a hat of their own by now. Without them everything after this would be another floor.
+  shuffle([...Array(27).keys()]);
   // The bosses take turns, and the first letter says who begins.
   looks[8] = (LETTERS.indexOf(text[0])+1)%BOSSES;
   const traps = shuffle([...later, 4]).slice(0, 2);
@@ -198,7 +200,7 @@ function deal(text) {
   const hidden = pick(order.filter(room => Object.values(doors).filter(host => host === room).length < 2));
   // Which of the seven it is comes from dice of its own.
   looks[9] = dice(text, 2000).shuffle([...Array(7).keys()])[0];
-  return { order, doors, looks, fights, prize, pill, gifts, traps, hidden, corn: shuffle(order).slice(0, 1) };
+  return { order, doors, looks, fights, prize, pill, traps, hidden, corn: shuffle(order).slice(0, 1) };
 }
 
 const PLACES = {

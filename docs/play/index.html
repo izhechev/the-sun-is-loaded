@@ -157,12 +157,12 @@ function fail(why) {
   show("closed", "The sun won’t load", "Something went wrong: " + (why && why.message || why), [["go", "Try again", () => location.reload()], ["look", "Back to the website", "../"]]);
 }
 
-const plan = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12867540,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const plan = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13758164,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 // The engine is packed for the trip, about a quarter of its size, and unpacked here.
 // The game itself is in index.pck. The models and sounds for the first two days are in three packs, and every other dimension has a file of its own,
 // which comes while you play. They travel in pieces of 40 MiB (home-aa, home-ab and so on), because GitHub takes no file above 100, and are put together here.
 // Release/build.sh writes down how big each of them is and which version: { name: [bytes, version] }
-const packs = { "index": [12867540, "d73990aa"], "home": [101691188, "5aeb6b66"], "cast": [26581744, "fab83d0a"], "sounds": [18522656, "2a27133e"], "fair": [44706316, "5b2ab1c5"], "lower": [46722388, "e7fb979f"] };
+const packs = { "index": [13758164, "f8bc0a0a"], "home": [101691188, "5aeb6b66"], "cast": [35473436, "34fd44c5"], "sounds": [19455048, "1ca82f56"], "fair": [44706316, "5b2ab1c5"], "lower": [46722388, "e7fb979f"] };
 const PIECE = 40 * 1024 * 1024, first = ["home", "cast", "sounds"], later = Object.keys(packs).filter((name) => name !== "index" && !first.includes(name));
 const pieces = (name) => Array.from({ length: Math.ceil(packs[name][0] / PIECE) }, (_, i) => `${name}-a${String.fromCharCode(97 + i)}?${packs[name][1]}`);
 for (const name of first) plan.fileSizes[`${name}.pck`] = packs[name][0];

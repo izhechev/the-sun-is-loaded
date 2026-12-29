@@ -16,7 +16,7 @@ You have three hearts, and a hit costs one of them. Your sun does 10 damage on i
 | Four | 40 each |
 | A boss | 600 |
 
-Every day monsters have 38% more health than the day before, bosses have 30% more, and all of them attack a little sooner. A kill earns 10 XP and often leaves a coin. The last monster in a room sometimes leaves a heart, more often when you have only one left. Walk over things to pick them up. A spare heart stays on the floor when you're full.
+Every day monsters and bosses have 38% more health than the day before, and all of them attack a little sooner. A kill earns 10 XP and often leaves a coin. The last monster in a room sometimes leaves a heart, more often when you have only one left. Walk over things to pick them up. A spare heart stays on the floor when you're full.
 
 Your hearts carry over from room to room, and cleared rooms stay empty until the next morning. Lose your last heart and a new run begins, with another seed, another floor and no loot or XP.
 
@@ -200,11 +200,11 @@ Walk up to the chest. A treasure rises out of it and floats there, with its name
 
 ## Items
 
-![Twenty-eight items, each with its name and what it does](pictures/items.jpg)
+![Seventy-eight items with their names](pictures/items.jpg)
 
-There is no limit. You can carry as many items as you find, and every copy counts: two Triple Suns throw five suns, three Shields block three hits. What you carry is on the left, under your coins, and **Esc** lists it with an explanation. It lasts until you die.
+There are 77 treasures and the Shield, and no limit. You can carry as many items as you find, and every copy counts: two Triple Suns throw five suns, three Shields block three hits. What you carry is on the left, under your coins, and **Esc** lists it. Point at a picture there to read what it does. It lasts until you die.
 
-| Item | What each one does |
+| Your weapon and you | What each one does |
 | --- | --- |
 | **Twinflare** | 3 more damage on the way back |
 | **Magnifying Glass** | 3 more damage on the way out |
@@ -234,6 +234,71 @@ There is no limit. You can carry as many items as you find, and every copy count
 | **Snow Globe** | Time stops for two seconds when you get hit |
 | **Honey** | Whatever you hit is slow for two seconds |
 | **Firework** | Every fifth hit explodes and hits everybody for double damage |
+
+| Stronger as long as something is true | What each one does |
+| --- | --- |
+| **Trophy** | 6 more damage to every boss |
+| **Sunflower** | 3 more damage while you stand still |
+| **Cape** | 6 more damage while you are in the air |
+| **Broken Heart** | 6 more damage while you have one heart left |
+| **Heavy Crown** | 3 more damage until somebody hits you in this room |
+| **Diploma** | 3 more damage for every 400 XP |
+| **Sticker Album** | 3 more damage for every ten different treasures you carry |
+| **Contract** | 6 more damage, and room for one heart less |
+| **Solar Panel** | 6 more damage for a throw after three seconds without one |
+
+| Stronger if you hit well | What each one does |
+| --- | --- |
+| **Dartboard** | 3 more damage when you hit somebody in the middle |
+| **Bowling Ball** | Everybody a throw hits takes 3 more damage than the one before |
+| **Drill** | 3 more damage for the second hit in a row on the same monster, and 6 more for every one after it |
+| **Ice Cream** | Every fifth hit makes somebody slow, and whoever is slow, frozen or knocked out takes 6 more damage |
+| **Slot Machine** | One hit in six does 15 more damage |
+| **Domino** | When a monster falls, the nearest one takes one and a half times your damage |
+| **Boxing Glove** | Every fifth throw that hits knocks a monster out for 1.2 seconds, and a boss for half a second |
+| **Lucky Cat** | Every fifth throw that hits drops a coin |
+| **Candle Snuffer** | Finishes a monster with less than 12% of its health left, and a boss with less than 4% |
+| **Paint Bucket** | 3 more damage to whoever you have hit before in this room |
+| **Boomerang** | Every third throw sends a second one at somebody else |
+
+| So that it hurts less | What each one does |
+| --- | --- |
+| **Storm Cloud** | Lightning strikes whoever you dodge |
+| **Hand Mirror** | One attack in four bounces off you and does double damage to whoever it came from |
+| **Pillow** | Nothing can hurt you for two seconds after a hit |
+| **Little Moon** | Blocks a hit and is back after 20 seconds |
+| **Gong** | When you get hit, everybody takes double damage |
+| **Helmet** | Two shields before every boss |
+| **Teddy** | When you are down to your last heart, you get two back, once a day |
+| **Anchor** | Pulls and pushes move you 60% less |
+| **Rubber Duck** | Nobody attacks for the first four seconds in a room |
+| **Mousetrap** | Whoever attacks first in a room takes triple damage |
+| **Garlic** | Everybody takes one hit a second after you come in |
+| **Hourglass** | Monsters wait 25% longer between two attacks |
+| **Cuckoo Clock** | Time stops for 1.5 seconds every 15 seconds |
+
+| How you move | What each one does |
+| --- | --- |
+| **Feather** | Hold **Space** in the air to float down slowly |
+| **Skateboard** | Press **Shift** to dash where you are walking |
+| **Drum** | Every third landing hits everybody |
+
+| What you find and what you pay | What each one does |
+| --- | --- |
+| **Chicken Soup** | Every heart you pick up heals one more |
+| **Lunchbox** | Two hearts every morning |
+| **Martenitsa** | Room for one more heart with every boss you beat, up to three |
+| **Shopping Bag** | The first thing you buy every day is free |
+| **Garden Gloves** | The Thorn Vault costs no heart, and its thorns don't sting |
+| **Credit Card** | You can owe the shopkeeper up to 10 coins |
+| **Wishbone** | Two treasures rise out of the chest, and you choose one |
+| **Gift Ribbon** | Every boss leaves one more treasure |
+| **Matryoshka** | A new treasure whenever you reach another dimension |
+| **Dice** | Press **E** in front of a treasure to turn it into another one, once a day |
+| **Salt Shaker** | Popcorn knocks everybody out for two seconds |
+| **Sugar Cube** | Every pill goes the good way |
+| **Toy Train** | Runs everybody over every 12 seconds |
+| **Horseshoe** | Coins, hearts and pills turn up 12% more often |
 
 ## Thorn Vault
 
@@ -499,13 +564,13 @@ Each of them also changes what you see. All of this is made up for the game.
 
 ## Achievements
 
-There are 47, and they count in all your runs together. After each boss a note shows how far you are, and **Achievements** in the pause menu or on the shelf lists all of them. Six are secret until you have them.
+There are 48, and they count in all your runs together. After each boss a note shows how far you are, and **Achievements** in the pause menu or on the shelf lists all of them. Six are secret until you have them.
 
 - Five bring a new character: see [Who you can be](#who-you-can-be).
 - Beat each of the eight bosses 50 times, Bai Penko 25 times, 500 bosses, 10,000 monsters, and every kind of monster there is.
 - Get through a whole day without being hit, beat ten bosses without being hit, ten with your last heart, or one in less than 20 seconds.
 - Dodge 5,000 attacks, hit back 500 things they throw, and throw into 250 open mouths.
-- Reach day 10 and day 20, carry 200 coins or 25 different treasures, or get to 100 damage.
+- Reach day 10 and day 20, find all 77 treasures, carry 200 coins or 25 different treasures, or get to 100 damage.
 
 A run that you start on a later day (see [Run the tests](#run-the-tests)) doesn't count. In return everybody is on the shelf there.
 
@@ -570,7 +635,7 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 | `penko.py` | Bai Penko on a bad day, his till and everything he throws |
 | `eclipse.py`, `roof.py`, `square.py`, `well.py` | Eclipse Hall, Daybreak Roof, Midwinter Square and The Thirsty Well |
 | `traps.py` | The five traps |
-| `treasures.py`, `items.py` | The portal frame, its emblems and everything you can pick up |
+| `treasures.py`, `items.py`, `curios.py` | The portal frame, its emblems and everything you can pick up |
 | `glove.py`, `hands.py` | The hands of all six characters, and what they throw |
 | `heroes.py`, `wardrobe.py` | The six characters and the stage they stand on |
 | `pills.py` | The six stamps |
@@ -601,7 +666,7 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `critters.py` | The snail, the hare, the kettle and the anglerfish |
 | `popcorn.py` | Corn, rocks and Popcorn Palace |
 | `dens.py` | The six other secret rooms |
-| `gifts.py` | Items that do something on their own, such as the Umbrella and the Firework |
+| `gifts.py`, `charms.py` | Items that do something on their own, such as the Umbrella, the Gong and the Toy Train |
 | `traps.py` | The five traps, from waking up to lying down |
 | `steps.py` | Your steps on stone, wood, wet mosaic, snow and carpet |
 | `menus.py` | The shop and the pause menu |

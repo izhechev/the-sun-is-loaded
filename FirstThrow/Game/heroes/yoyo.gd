@@ -123,6 +123,7 @@ func advance(dt: float, hand: Vector3, from: Array, to: Array, sizes: Array) -> 
 			continue
 		waits[seat] = TICK
 		heads = heads or seat in once
+		at = position
 		touch(false,seat)
 
 func draw_tail() -> void:

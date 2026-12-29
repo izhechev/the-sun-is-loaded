@@ -111,6 +111,7 @@ func exercise() -> bool:
 		game.advance(.01)
 		check(not game.lens.visible and h.speed()==1.,"Movement and lens restore")
 	h.bag = {}
+	h.player = 1      # a good pill may have brought a heart back
 	h.take(h.Items.FLARE)
 	game.on_boop(true)
 	check(h.jelly==3,"Twinflare doubles return damage")

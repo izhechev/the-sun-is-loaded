@@ -42,6 +42,7 @@ const ALL := {
 	"customer": {"name":"Best customer","does":"Spend 2,500 coins in the shop","icon":"coin","counts":"spent","of":2500},
 	"bag": {"name":"Nothing stays here","does":"Carry 25 different treasures","icon":"coin"},
 	"same": {"name":"Too much of a good thing","does":"Carry ten of the same treasure","icon":"coin"},
+	"museum": {"name":"The whole collection","does":"Find all 77 treasures","icon":"coin","counts":"found","of":77},
 	"strong": {"name":"Heavy hand","does":"Get to 100 damage","icon":"sun"},
 	"huge": {"name":"That hurt","does":"Do 500 damage with one hit","icon":"sun"},
 	"pill": {"name":"What was that?","does":"Take 100 pills","icon":"pill","counts":"pills","of":100},
@@ -56,7 +57,7 @@ const ALL := {
 	"flow": {"name":"In the flow","does":"Hit 32 beats in a row as MC Echo","icon":"star","secret":true},
 }
 const BOSSES := ["umbra","kukurigu","babuger","lamya","big_top","puppeteer","torbalan","marta","penko"]   # in the order of CHIEFS in health.gd
-const LISTS := ["kinds","cast"]      # of these every one counts once
+const LISTS := ["kinds","cast","found"]      # of these every one counts once
 var path := PATH
 var asleep := true          # in a practice run and in the tests nobody keeps count
 var got := []               # in the order in which you got them

@@ -61,14 +61,14 @@ const EXPECTED := 57
 
 func list() -> void:
 	start()
-	check(Honours.ALL.size() == 47,"There are 47 of them: %d" % Honours.ALL.size())
+	check(Honours.ALL.size() == 48,"There are 48 of them: %d" % Honours.ALL.size())
 	var names := {}
 	for id in Honours.ALL:
 		var one: Dictionary = Honours.ALL[id]
 		names[one.name] = true
 		if one.has("of") != one.has("counts"):
 			check(false,"%s counts nothing" % id)
-	check(names.size() == 47,"All of them have their own name")
+	check(names.size() == 48,"All of them have their own name")
 	for i in Health.BOSSES.size():
 		check(Honours.ALL.has(Honours.BOSSES[i]) and Honours.ALL[Honours.BOSSES[i]].of == 50,"Every boss has one: "+Honours.BOSSES[i])
 	var guests := range(1,6).map(func(who): return Honours.ALL[Honours.key_to(who)].of)

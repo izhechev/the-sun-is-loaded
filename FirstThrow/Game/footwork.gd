@@ -12,6 +12,8 @@ const CLEARANCE := .34
 const TOP := 1.9            # the ceiling
 
 var springs := 0           # how many more times you can jump while you are in the air
+var glide := 0.            # how much slower you fall while you hold the key, with a feather
+var hold := 1.             # how much of a push reaches you
 var bounces := 0           # and how many of them you have used
 var lift := 0.             # how high you were when you last jumped
 var height := 0.
@@ -49,12 +51,12 @@ func reset() -> void:
 # `back` is -1 to push you forward instead.
 func bump(side: float, back := 1.) -> void:
 	push_time = 0.
-	push = Vector2(clampf(side,-.4,.4),back).normalized()*BUMP_DISTANCE
+	push = Vector2(clampf(side,-.4,.4),back).normalized()*BUMP_DISTANCE*hold
 
 func advance(dt: float) -> Vector2:
 	buffer = maxf(.0,buffer-dt)
 	if airborne:
-		air_time += dt
+		air_time += dt/(1.+glide if air_time > AIR_TIME*.5 else 1.)
 		var t := air_time/AIR_TIME
 		height = minf(TOP,lift+4.*JUMP_HEIGHT*t*(1.-t))
 		# From up in the air it takes longer to come down.

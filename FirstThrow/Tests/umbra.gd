@@ -260,6 +260,7 @@ func winning() -> void:
 	h.xp = 60
 	h.bag = {h.Items.TRIPLE:1}
 	h.pocket = [3]
+	h.gifts[4] = h.Items.COFFEE     # a treasure that doesn't touch hearts or coins
 	h.hit_foe()
 	h.hit_foe()
 	check(h.depleted() and h.xp == 110 and game.loot.size() == 7,"Fifty XP and a hoard")

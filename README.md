@@ -29,7 +29,7 @@ The game includes visual distortion and drug references.
 
 ![Six toys on a stage: a sun, a moon in a blue dress, a shaggy kuker with horns, a girl with popcorn for hair, a boombox with a gold chain and a cat in a woolly hat](FirstThrow/pictures/characters.jpg)
 
-You begin as Sunny. Everybody else is a dark shape on the shelf, and it takes a lot until they step into the light: beat 25 bosses, find 30 secret rooms, or beat Babuger 50 times. Then you can throw a moon that sweeps across the whole room, a bell that rings and echoes, a box of popcorn, notes that hit harder on the beat, or a yo-yo that grinds as long as you hold it. There are [47 achievements](FirstThrow/README.md#achievements), and none of them is easy.
+You begin as Sunny. Everybody else is a dark shape on the shelf, and it takes a lot until they step into the light: beat 25 bosses, find 30 secret rooms, or beat Babuger 50 times. Then you can throw a moon that sweeps across the whole room, a bell that rings and echoes, a box of popcorn, notes that hit harder on the beat, or a yo-yo that grinds as long as you hold it. There are [48 achievements](FirstThrow/README.md#achievements), and none of them is easy.
 
 ## The monsters
 
@@ -83,9 +83,9 @@ What is behind it is another one every day: the cinema, a club where somebody fo
 
 ## The items
 
-![Twenty-eight items, each with its name and what it does](FirstThrow/pictures/items.jpg)
+![Seventy-eight items with their names](FirstThrow/pictures/items.jpg)
 
-There is no limit to what you can carry, and every copy counts. Two Triple Suns throw five suns.
+There are 77 treasures, and no limit to what you can carry. Every copy counts: two Triple Suns throw five suns. Some make you stronger as long as something is true, like the Cape while you are in the air. Others only help if you hit well, and some just walk along: a duck, a little moon, a toy train that runs everybody over. The [guide](FirstThrow/README.md#items) says what each one does.
 
 ## The traps
 

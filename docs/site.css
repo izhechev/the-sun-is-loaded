@@ -39,7 +39,7 @@ a { color: inherit; text-decoration-color: var(--gold); text-decoration-thicknes
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 4px solid var(--cream); outline-offset: 4px; border-radius: .8rem; }
 
-h1, h2, h3, .name {
+h1, h2, h3, h4, .name {
   font-family: Fredoka, "Arial Rounded MT Bold", Nunito, system-ui, sans-serif;
   font-weight: 620;
   line-height: 1.05;
@@ -241,8 +241,13 @@ p { text-wrap: pretty; }
 .items .intro { padding: 0 0 2rem; }
 .items ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.9rem 1.25rem; }
 .items img { width: 5.4rem; height: auto; margin-left: -.35rem; }
-.items h3 { margin-top: .55rem; font-size: 1.25rem; color: var(--ink); }
+.items h3, .items h4 { margin-top: .55rem; font-size: 1.25rem; color: var(--ink); }
 .items li p { margin-top: .15rem; line-height: 1.4; }
+.more { margin-top: 2.6rem; }
+.more summary { width: fit-content; cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more[open] .closed, .more:not([open]) .opened { display: none; }
+.items .kind { margin: 3rem 0 1.5rem; font-size: 1.6rem; color: var(--cream); }
 
 /* The rooms */
 .rooms { padding: 5rem .75rem 0; }
@@ -373,7 +378,8 @@ footer p + p { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1.
   .items .intro p { font-size: clamp(1.1rem, 1.25vw, 1.45rem); max-width: 30em; }
   .items ul { grid-template-columns: repeat(6, 1fr); gap: 2.6rem 1.5rem; }
   .items img { width: clamp(6rem, 7.4vw, 9rem); }
-  .items h3 { font-size: clamp(1.25rem, 1.5vw, 1.75rem); }
+  .items h3, .items h4 { font-size: clamp(1.25rem, 1.5vw, 1.75rem); }
+  .items .kind { margin: 4.5rem 0 2.2rem; font-size: clamp(1.8rem, 2.3vw, 2.6rem); }
 
   .watch { padding-block: 7rem; }
   .watch video { width: min(100%, 128vh); border-radius: 2rem; }

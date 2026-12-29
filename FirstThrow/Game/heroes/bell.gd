@@ -147,6 +147,7 @@ func ring(again: bool, to: Array, sizes: Array) -> void:
 	heads.sort_custom(func(a: int, b: int) -> bool: return gaps[a] < gaps[b])
 	for seat in gaps:
 		if seat not in once or heads and seat == heads[0]:
+			at = spot
 			touch(again,seat)
 
 func stop() -> void:

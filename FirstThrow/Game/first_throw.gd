@@ -42,7 +42,7 @@ const BURN := 1.2                    # how long a chili takes to bite
 const SLOW := .5                     # so fast is somebody with honey on
 const SLOW_BOSS := .8
 const LOOSE := 3                     # so many things of one monster can be hit back
-const NEWS := ["Back again!","A secret room!","It sounds hollow","Solid rock"]   # what you hear about even in the middle of an attack
+const NEWS := ["There, there","Bounced off!","The moon took it!","Back again!","A secret room!","It sounds hollow","Solid rock"]   # what you hear about even in the middle of an attack
 const RAVE := 3.75                    # two bars at 128 beats a minute
 const FEAST := 5.                     # so many times your damage a sun in the open mouth of a boss does
 const HAZY := .06                    # so much of the haze there is in the sky
@@ -171,6 +171,7 @@ var trophy := preload("res://trophy.gd").new()
 var spark := preload("res://spark.gd").new()
 var babies := preload("res://familiar.gd").new()
 var fireworks := preload("res://fireworks.gd").new()
+var charms := preload("res://charms.gd").new()    # what the treasures do that came last
 var hint := Hint.new()
 var sight := Sight.new()
 var lane := Lane.new()
@@ -249,6 +250,9 @@ func _ready() -> void:
 	add_child(fireworks)
 	add_child(babies)
 	babies.struck.connect(on_baby)
+	charms.game = self
+	add_child(charms)
+	footwork.landed.connect(charms.on_landed)
 	camera.add_child(glove)
 	camera.add_child(trophy)
 	setup_ui()
@@ -616,6 +620,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				# What you bought lands in your hand right after the bell.
 				foley.take(shop.bought,.42)
 				if Items.is_item(shop.bought):
+					honours.collect("found",shop.bought)
 					trophy.present(shop.bought,health.count(shop.bought))
 				display_health()
 				update_tally()
@@ -629,6 +634,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			use_power(Items.NOVA)
 		elif key == KEY_Q:
 			swallow()
+		elif key == KEY_SHIFT:
+			charms.dash(heading())
 		elif health.player > 0 and key == KEY_SPACE:
 			footwork.request_jump()
 		return
@@ -641,6 +648,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event.button_index == JOY_BUTTON_X:
 			reach_out()
+			return
+		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			charms.dash(heading())
 			return
 	trigger = trigger or pulls(event)
 	if not sun.ready_() or health.depleted() and not at_leisure():
@@ -682,6 +692,7 @@ func swallow() -> void:
 # Somebody is down. What was special about it?
 func beaten(i: int) -> void:
 	honours.add("beaten")
+	charms.felled(i)
 	if not boss():
 		honours.collect("kinds",cast[i])
 		return
@@ -736,12 +747,15 @@ func fire(pointer: Vector2) -> void:
 	struck.clear()
 	if calm:
 		calm = false
-		breath = Health.breath(.9)
+		breath = maxf(Health.breath(.9),charms.peace)
 	if Heroes.ALL[armed].holds:
 		glove.kick()
 	else:
 		glove.set_flight(true)
-	var many := 2*health.count(Items.TRIPLE)+int(health.mod("wings",0.))
+	charms.thrown(pointer)
+	var fan := 2*health.count(Items.TRIPLE)+int(health.mod("wings",0.))
+	var many := fan+int(charms.stray >= 0)
+	charms.wing = fan
 	while wings.size() < many:
 		wings.append(load_up(Heroes.weapon(armed)))
 	for flying in [sun]+wings:
@@ -752,7 +766,7 @@ func fire(pointer: Vector2) -> void:
 	for i in many:
 		wings[i].set_powered(health.count(Items.FLARE) > 0)
 		wings[i].follow(sun)
-		wings[i].launch(hand,aim+beside(i,many,way[1]),yaw)
+		wings[i].launch(hand,charms.stray_at() if i == fan else aim+beside(i,fan,way[1]),yaw)
 	# The jellies wake up one after another.
 	var late := 0.
 	for i in cast.size():
@@ -775,7 +789,9 @@ func beside(i: int, many: int, reach: float) -> Vector3:
 func load_up(one: Weapon) -> Weapon:
 	add_child(one)
 	one.made.connect(func(cue: String) -> void: foley.play(cue))
-	one.booped.connect(func(returning: bool, seat: int) -> void: on_boop(returning,seat,false,one.share_back if returning else one.share))
+	one.booped.connect(func(returning: bool, seat: int) -> void:
+		charms.touch_at = one.at
+		on_boop(returning,seat,false,one.share_back if returning else one.share))
 	return one
 
 # Whoever you are takes their own weapon into their own hand.
@@ -825,6 +841,8 @@ func at_leisure() -> bool:
 
 # What E does: in a secret room it may pull a lever, everywhere else you throw a kernel.
 func reach_out() -> void:
+	if charms.roll():
+		return
 	if health.player > 0 and den() and health.portal_open:
 		if not den().use():
 			foley.play("deny")
@@ -877,6 +895,8 @@ func bang(at: Vector3) -> void:
 		many += 1
 		honours.add("movies",int(many == 4))
 		health.wound(health.bang(),i)
+		if health.count(Items.SALT) and left_in(i) > 0:
+			charms.knock_out(i,2.*health.count(Items.SALT)*(.4 if boss() else 1.))
 		var impact := bell if left_in(i) == 0 else jelly_hit_sound
 		impact.pitch_scale = .80
 		impact.play()
@@ -973,7 +993,7 @@ func on_boop(returning: bool, i := 0, nova := false, share := Vector2.ZERO) -> v
 		honours.add("lined",int(struck.size() == 4))
 	if armed == Heroes.ECHO and sun.streak >= 32:
 		honours.earn("flow")
-	health.hit_foe(i,returning,nova,share)
+	health.hit_foe(i,returning,nova,share,0. if nova else charms.sharpen(i))
 	homeward = false
 	if health.mod("share",0.) and not nova:
 		# They are all connected, so all of them feel it.
@@ -987,7 +1007,9 @@ func on_boop(returning: bool, i := 0, nova := false, share := Vector2.ZERO) -> v
 	impact.play()
 	sight.hit_left = .15
 	if not nova:
-		aftermath(i,1. if share == Vector2.ZERO else share.x+share.y)
+		var weight := 1. if share == Vector2.ZERO else share.x+share.y
+		charms.landed(i,weight)
+		aftermath(i,weight)
 
 # Its own fire has come back to it.
 func on_backfire(creature: Creature) -> void:
@@ -1071,8 +1093,10 @@ func on_risen() -> void:
 	feedback_left = 1.2
 	update_tally()
 
-# Something that keeps the blow away from you: first the umbrella, then a shield.
-func guarded() -> bool:
+# Something that keeps the blow away from you: first your charms, then the umbrella, then a shield. `by` is whoever it came from.
+func guarded(by := -1) -> bool:
+	if charms.ward(by):
+		return true
 	if health.shelter():
 		foley.play("umbrella")
 	elif health.lose(Items.SHIELD):
@@ -1088,6 +1112,8 @@ func guarded() -> bool:
 func suffer() -> void:
 	duel.hurt += 1
 	health.hit_player()
+	if health.player > 0 and not health.depleted():
+		charms.suffered()
 	if health.player == 0 or health.depleted() or not health.count(Items.GLOBE):
 		return
 	health.freeze = maxf(health.freeze,2.*health.count(Items.GLOBE))
@@ -1145,6 +1171,9 @@ func on_lunge(connected: bool, i := 0) -> void:
 		breath = maxf(breath,Health.breath(1.16 if beasts == 2 else .45))
 	if health.depleted() or left_in(i) == 0:
 		return
+	charms.attacked(i,connected)
+	if health.depleted():
+		return
 	var foe := beast(i)
 	if connected and health.mod("ghost",0.):
 		feedback = "Right through you!"
@@ -1159,7 +1188,7 @@ func on_lunge(connected: bool, i := 0) -> void:
 			health.wound(health.times(2.*health.count(Items.CACTUS)),i)
 			if health.depleted():
 				return
-		if guarded():
+		if guarded(i):
 			nerves_of(i).seethe(.8)
 			return
 		suffer()
@@ -1191,6 +1220,10 @@ func on_trap(connected: bool) -> void:
 		for i in cast.size():
 			if left_in(i) > 0:
 				nerves_of(i).seethe(.7)
+		return
+	if health.level == 4 and health.count(Items.GARDEN_GLOVES):
+		feedback = "Good gloves"
+		feedback_left = .66
 		return
 	if health.level == 4:
 		# The thorns throw you out on the nearer side.
@@ -1239,12 +1272,26 @@ func set_mood(frozen: bool) -> void:
 		if health.player == 0:
 			nerves.gloat(.3)
 		if cast[i] == Health.JELLY:
-			jellies[i].held = frozen or chill[i] > 0.
+			jellies[i].held = frozen or chill[i] > 0. or charms.daze[i] > 0.
 
 func _physics_process(dt: float) -> void:
 	advance(dt)
 
+# Where you are walking, seen from where you look.
+func heading() -> Vector2:
+	var way := Input.get_vector("walk_left","walk_right","walk_forward","walk_back")
+	if pad_id >= 0:
+		var stick := Vector2(Input.get_joy_axis(pad_id,JOY_AXIS_LEFT_X),Input.get_joy_axis(pad_id,JOY_AXIS_LEFT_Y))
+		if stick.length() > .18:
+			way = stick
+	return Vector2(-way.x,way.y) if health.mod("mirror",0.) else way
+
+# Do you hold the button you jump with?
+func holding_on() -> bool:
+	return Input.is_physical_key_pressed(KEY_SPACE) or pad_id >= 0 and Input.is_joy_button_pressed(pad_id,JOY_BUTTON_B)
+
 func move_player(dt: float) -> void:
+	footwork.glide = 1.3*health.count(Items.FEATHER)*float(health.count(Items.FEATHER) > 0 and holding_on())
 	var direction := Input.get_vector("walk_left","walk_right","walk_forward","walk_back")
 	if pad_id >= 0:
 		var stick := Vector2(Input.get_joy_axis(pad_id,JOY_AXIS_LEFT_X),Input.get_joy_axis(pad_id,JOY_AXIS_LEFT_Y))
@@ -1270,7 +1317,7 @@ func move_player(dt: float) -> void:
 		direction.x = -direction.x
 	var travel := direction.rotated(-yaw)*pace*dt + footwork.advance(dt)
 	if boss() and health.player > 0 and health.freeze <= 0.:
-		travel += chief().tug()*dt
+		travel += chief().tug()*dt*charms.grip()
 	var next := camera.position
 	var branching := at_leisure()
 	next.x = clampf(next.x+travel.x,-2.14 if branching else spawn.x-SIDE_LIMIT,2.14 if branching else spawn.x+SIDE_LIMIT)
@@ -1344,6 +1391,7 @@ func update_tally() -> void:
 	sun.set_powered(health.count(Items.FLARE) > 0)
 	babies.gather(health.count(Items.BABY))
 	footwork.springs = health.count(Items.SPRING)
+	footwork.hold = charms.grip()
 
 # Everything you beat drops a coin and a heart. In a crowd only the first two have a heart. The boss drops a hoard and a treasure.
 func spoils(at: Vector3, i: int) -> void:
@@ -1356,6 +1404,9 @@ func spoils(at: Vector3, i: int) -> void:
 			make_pickup(Items.COIN,at,Vector3(1.5*sin(k*2.4),0.,spawn.z+3.6))
 		for k in health.count(Items.COB):
 			make_pickup(Items.KERNEL,at,Vector3(1.4*cos(k*2.4),0.,spawn.z+4.0))
+		var more := health.extras(7500,health.count(Items.RIBBON))
+		for k in more.size():
+			make_pickup(more[k],at,Vector3((1. if k%2 else -1.)*(.55+.4*(k/2)),0.,spawn.z+4.25))
 		if not Health.small:
 			make_pickup(Items.PILL,at,Vector3(0.,0.,spawn.z+3.75),false,randi()%Pills.ALL.size())
 		return
@@ -1416,7 +1467,10 @@ func reward() -> void:
 	var start := HOARD+Vector3.UP*1.42
 	if health.level == 3:
 		# The treasure rises out of the chest and shows itself. The small things fall down on both sides.
-		make_pickup(health.gifts[0],HOARD+Vector3.UP*.62,HOARD,true)
+		var choice := [health.gifts[0]]+health.extras(7000,mini(3,health.count(Items.WISHBONE)))
+		for i in choice.size():
+			var x := (i-(choice.size()-1)*.5)*(1.15 if choice.size() < 4 else .85)
+			make_pickup(choice[i],HOARD+Vector3(x*.4,.62,0.),HOARD+Vector3(x,0.,.16*absf(x)),true)
 		var small := [Items.COIN,Items.COIN,Items.COIN,Items.HEART,health.prize,Items.KERNEL]
 		for i in small.size():
 			make_pickup(small[i],start,[Vector3(-1.42,0.,2.30),Vector3(1.42,0.,2.30),Vector3(-1.62,0.,1.62),Vector3(1.62,0.,1.62),Vector3(-.98,0.,1.78),Vector3(.98,0.,1.78)][i])
@@ -1447,6 +1501,7 @@ func pickups(dt: float, walked: bool) -> void:
 		if reached and (not pick.on_show or pick == treasure()) and health.take(pick.kind,pick.pill):
 			foley.take(pick.kind)
 			if Items.is_item(pick.kind):
+				honours.collect("found",pick.kind)
 				trophy.present(pick.kind,health.count(pick.kind),pick.item.global_position if pick.on_show else Vector3.INF)
 			display_health()
 			update_tally()
@@ -1454,6 +1509,11 @@ func pickups(dt: float, walked: bool) -> void:
 			pick.queue_free()
 			if pick.on_show and den():
 				den().taken(pick.kind)
+			elif pick.on_show and health.level == 3:
+				# You only get one wish.
+				for rest in loot:
+					if rest.on_show and rest.trip == 3:
+						rest.part_ways()
 		elif pick.going > .7:
 			loot.remove_at(i)
 			pick.queue_free()
@@ -1499,7 +1559,7 @@ func make_up() -> void:
 
 func lead(gate: Node3D, x: float, to: int) -> void:
 	var words := Places.sign_of(health.place(to))
-	if to == 4 and not health.claimed&8:
+	if to == 4 and not health.claimed&8 and not health.count(Items.GARDEN_GLOVES):
 		words += "  −1 HP"
 	gate.open_at(Vector3(x,0,spawn.z),to,health.place(to),true,words)
 
@@ -1527,7 +1587,7 @@ func on_its_way() -> bool:
 
 # The cursed room takes a heart, and it won't take your last one.
 func locked_gate() -> Node3D:
-	if health.player <= 1 and (health.claimed&8) == 0:
+	if health.player <= 1 and (health.claimed&8) == 0 and not health.count(Items.GARDEN_GLOVES):
 		for gate in [left_gate,right_gate]:
 			if gate.visible and gate.destination == 4:
 				return gate
@@ -1647,6 +1707,7 @@ func start_round(fresh_run: bool) -> void:
 	respawn_age = 0.
 	title.arrive(health.place(),greeting(),health.map_flags() & (1<<(health.level-1)) != 0,trap.card if trap and trap.armed else "")
 	first = true
+	charms.arrive()
 	if fresh_run and get_tree().current_scene == self:
 		health.remember()
 
@@ -1867,7 +1928,7 @@ func striking(i: int) -> bool:
 
 # Is it ready to attack, if only the others would let it?
 func eager(i: int) -> bool:
-	if left_in(i) == 0 or chill[i] > 0.:
+	if left_in(i) == 0 or chill[i] > 0. or charms.daze[i] > 0.:
 		return false
 	var foe := beast(i)
 	return foe.eager() if foe else brains[i].phase == Motion.Phase.SETTLE
@@ -1900,12 +1961,12 @@ func smoulder(dt: float) -> void:
 
 func direct(dt: float, frozen: bool) -> void:
 	if not frozen:
-		breath = maxf(0.,breath-dt/health.mod("breath"))
+		breath = maxf(0.,breath-dt/health.mod("breath")/charms.patience())
 		smoulder(dt)
 	for i in cast.size():
 		if not frozen:
 			patience[i] += dt
-		var stiff := frozen or chill[i] > 0.
+		var stiff := frozen or chill[i] > 0. or charms.daze[i] > 0.
 		var foe := beast(i)
 		var rush := health.tempo()*health.mod("tempo")
 		if sticky[i] > 0. and not stiff:
@@ -1926,7 +1987,7 @@ func direct(dt: float, frozen: bool) -> void:
 					foe.linger(dt,camera.position)
 				elif not stiff:
 					foe.rush = rush
-					foe.hurry(own*maxf(0.,health.haste()/health.mod("breath")-1.))
+					foe.hurry(own*maxf(0.,health.haste()/health.mod("breath")/charms.patience()-1.))
 					foe.advance(own,camera.position,footwork.height,may_strike(i))
 			elif foe.visible:
 				foe.fallen = death_progress if health.depleted() and last_down == i else minf(1.,foe.fallen+dt/Health.EMPTY_SECONDS)
@@ -1935,7 +1996,7 @@ func direct(dt: float, frozen: bool) -> void:
 		elif left_in(i) > 0 and not stiff and not health.depleted():
 			if brains[i].phase != Motion.Phase.SETTLE or may_strike(i):
 				# A jelly hops faster when it is in a hurry, but its warning takes as long as ever.
-				brains[i].advance(own*(1. if brains[i].charging() else sqrt(health.haste())),camera.position,footwork.height)
+				brains[i].advance(own*(1. if brains[i].charging() else sqrt(health.haste()/charms.patience())),camera.position,footwork.height)
 	if trap:
 		trap.halt(frozen)
 	if trap and not frozen:
@@ -2029,6 +2090,7 @@ func step(dt: float) -> void:
 	if health.tick_bonus(dt,fighting) or seconds != ceili(health.freeze):
 		update_tally()
 	come_and_go(dt,fighting)
+	charms.advance(dt,fighting,frozen)
 	duel.clock += dt*float(fighting)
 	respawn_age += dt
 	for i in cast.size():
@@ -2076,7 +2138,7 @@ func step(dt: float) -> void:
 		var way := aim_for(sight.mouse_at if pad_id >= 0 else get_viewport().get_visible_rect().get_center())
 		sun.steer(way[0])
 		for i in wings.size():
-			wings[i].steer(way[0]+beside(i,wings.size(),way[1]))
+			wings[i].steer(charms.stray_at() if charms.stray >= 0 and i == charms.wing else way[0]+beside(i,wings.size(),way[1]))
 	if in_the_air():
 		var after := targets().map(center_of)
 		var sizes := targets().map(girth_of)
@@ -2222,7 +2284,7 @@ func way_out() -> String:
 		if den() == null and not health.rewarded():
 			return "Walk to the popcorn"
 		if treasure():
-			return "Walk on to take it" if treasure().ready_to_take() else ""
+			return offer_words()
 		return "Left portal   ·   "+name_of(health.back())
 	if rock.visible and absf(wrapf(yaw-PI,-PI,PI)) < .75:
 		return behind_you()
@@ -2230,7 +2292,7 @@ func way_out() -> String:
 		if not health.rewarded():
 			return "Walk to the chest" if health.level == 3 else "Walk to the crystal"
 		if treasure():
-			return "Walk on to take it" if treasure().ready_to_take() else ""
+			return offer_words()
 		return "Return to "+name_of(health.back())
 	for gate in [left_gate,right_gate]:
 		if gate.visible and camera.position.x*signf(gate.position.x) > .78:
@@ -2242,6 +2304,12 @@ func way_out() -> String:
 	if camera.position.z < spawn.z+3.:
 		return next
 	return "Straight ahead   ·   "+next
+
+# In front of a treasure. With dice you can ask for another one.
+func offer_words() -> String:
+	if not treasure().ready_to_take():
+		return ""
+	return "Walk on to take it"+("   ·   %s rolls again" % button(KEY_E) if charms.can_roll() else "")
 
 # What the hint says when you turn around and stand in front of the rock.
 func behind_you() -> String:

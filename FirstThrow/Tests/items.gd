@@ -237,7 +237,7 @@ func bag() -> void:
 	game.update_tally()
 	var label = game.bonus_label
 	check(label.rows.size() == 4 and label.chips.size() == Items.ALL.size()-3+1,"Everything is on show: powers and the next pill as lines, the rest as pictures")
-	check(label.get_rect().end.y < game.chart.position.y and label.size.x < 280.,"All of it fits over the map")
+	check(label.get_rect().end.y < game.chart.position.y and label.size.x < 360.,"All of it fits over the map, on the left quarter of the screen")
 	check(Items.ALL.keys().all(func(item): return game.trophy.Goods.picture(item) != null),"Every item has its picture")
 	var menu = game.get_node("PauseMenu")
 	menu.measure_bag()

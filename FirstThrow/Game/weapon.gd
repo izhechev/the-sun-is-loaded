@@ -27,6 +27,7 @@ var pace := 1.             # how fast time runs for it
 var elapsed := 0.
 var out_hit := false       # it has hit somebody on its way out
 var back_hit := false      # and on its way back
+var at := Vector3.ZERO     # where it was when it touched somebody
 var trail := ImmediateMesh.new()
 var ribbon := MeshInstance3D.new()
 
@@ -108,6 +109,7 @@ func graze(one: Flier, start: Vector3, finish: Vector3, body_start: Vector3, bod
 	if nearest.length_squared() > 1. or already:
 		return false
 	hits[seat] = true
+	at = start.lerp(finish,clampf((nearest-a).length()/maxf(.0001,(b-a).length()),0.,1.))
 	touch(returning,seat)
 	return true
 
