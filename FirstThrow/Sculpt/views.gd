@@ -17,8 +17,11 @@ func _initialize() -> void:
 		game.set_physics_process(false)
 		var h = game.health
 		var level: int = place%10
+		h.world = floori(place/100.)
 		if h.looks.has(level):
-			h.looks[level] = floori(place/10.)
+			h.looks[level] = floori(place%100/10.)
+		if h.world:
+			h.fights = h.ARENAS.map(func(room: int) -> int: return h.WORLDS[h.world].homes[room].keys()[0])
 		h.traps = []
 		h._arrive(level,false)
 		# Rooms are empty in their pictures. Only a boss looks back at you.

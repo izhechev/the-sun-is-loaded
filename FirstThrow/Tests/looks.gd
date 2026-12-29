@@ -57,10 +57,11 @@ func _initialize():
 	catalogue()
 	wardrobe()
 	taking_off()
+	elsewhere()
 	game.free()
 	await create_timer(.48).timeout
 	print("Looks — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 41 else 1)
+	quit(0 if failed == 0 and passed == 42+17*(Health.WORLDS.size()-1) else 1)
 
 func catalogue() -> void:
 	var names := {}
@@ -73,8 +74,10 @@ func catalogue() -> void:
 		whole = whole and card.view.get_size() == Vector2(576,672) and card.ink is Color and card.glow is Color
 		for key in ["ambient","light","haze","fog","exposure","contrast","colour"]:
 			whole = whole and card.air.has(key)
-	check(whole and names.size() == 20 and pictures.size() == 20,"Twenty places, each with its own name, air and picture")
-	check(Health.LOOKS[Health.ECLIPSE] == Health.BOSSES.size() and Places.ALL.has(18),"A place for each boss")
+	var all := 20+10*(Health.WORLDS.size()-1)
+	check(whole and Places.ALL.size() == all and names.size() == all and pictures.size() == all,"%d places, each with its own name, air and picture" % all)
+	check(Health.LOOKS[Health.ECLIPSE] == Health.BOSSES.size() and range(Health.BOSSES.size()).all(func(i): return Places.ALL.has(8+10*i)),"A place for each boss")
+	check(range(1,Health.WORLDS.size()).all(func(world): return Health.ARENAS.all(func(room): return Places.ALL.has(100*world+room) and Places.ALL.has(100*world+room+10))),"Eight places in every other dimension")
 	for room in Health.ARENAS:
 		check(Health.LOOKS[room] == 3 and Places.ALL.has(room) and Places.ALL.has(room+10) and Places.ALL.has(room+20),"Three looks for room %d" % room)
 	check(Jelly.NATIVE.keys().size() == 12 and Jelly.NATIVE.values().all(func(kinds): return kinds.all(func(kind): return Jelly.KINDS.has(kind))),"A jelly for every place")
@@ -127,3 +130,30 @@ func taking_off() -> void:
 			print(line)
 		print("room ",room,": ",plain.size()," values")
 		check(plain.size() > 100 and stray.is_empty(),"Room %d looks the same as before" % room)
+
+# The rooms of the other dimensions.
+func elsewhere() -> void:
+	for world in range(1,Health.WORLDS.size()):
+		start()
+		var built := true
+		for room in Health.ARENAS:
+			for look in 2:
+				h.world = world
+				enter(room,look)
+				var place: int = 100*world+10*look+room
+				var card: Dictionary = Places.ALL[place]
+				var here: Node3D = game.stage()
+				var alone: bool = here.visible and here.worn == look
+				for other in game.stages.values()+[game.garden,game.court,game.forge,game.temple]:
+					alone = alone and (other.visible == (other == here))
+				check(alone and h.place() == place and here.only[look].all(func(part): return part.visible) and here.only[1-look].all(func(part): return not part.visible),"%s is dressed" % card.name)
+				check(game.camera.environment.ambient_light_color.is_equal_approx(Color(card.air.ambient)) and game.title.room == place and game.rock.visible,"Air, title and rock of %s go with the place" % card.name)
+			built = built and here_twice(room,world)
+		check(built,"No room of dimension %d is built twice" % (world+1))
+
+func here_twice(room: int, world: int) -> bool:
+	h.world = world
+	enter(room,0)
+	var one: Node3D = game.stage()
+	enter(room,1)
+	return game.stage() == one

@@ -51,11 +51,22 @@ for one in ${*:-mac windows linux browser}; do
       rm -rf "$site"
       mkdir -p "$site"
       "$godot" --headless --path $game --export-release Browser "$site/index.html" > "$out/browser.log" 2>&1
-      # The engine travels packed and the game in pieces of 40 MiB, because GitHub takes no file above 100.
-      # page.html puts both together again. The other file is Godot's own picture, which nothing shows.
+      # The engine travels packed. The models are in packs of their own, one for each dimension, in pieces of 40 MiB,
+      # because GitHub takes no file above 100. page.html puts them together again. A pack only changes when its models do.
+      # index.png is Godot's own picture, which nothing shows.
       gzip -9 -n -c "$site/index.wasm" > "$site/engine.bin"
-      split -b 40m "$site/index.pck" "$site/game-"
-      rm -f "$site/index.wasm" "$site/index.pck" "$site/index.png"
+      rm -f "$site/index.wasm" "$site/index.png"
+      rm -rf "$out/packs"
+      mkdir -p "$out/packs"
+      "$godot" --headless --path $game --script "$PWD/packs.gd" -- "$out/packs" > "$out/packs.log" 2>&1
+      list=""
+      for pack in "$site/index.pck" $(sed -n 's/^\([a-z]*\): .*bytes$/\1/p' "$out/packs.log" | sed "s#.*#$out/packs/&.pck#"); do
+        one="$(basename "$pack" .pck)"
+        [ "$one" = index ] || split -b 40m "$pack" "$site/$one-"
+        list="$list${list:+, }\"$one\": [$(wc -c < "$pack" | tr -d ' '), \"$( (md5sum "$pack" 2>/dev/null || md5 -q "$pack") | cut -c1-8)\"]"
+      done
+      sed -i.old "s#/\*PACKS\*/{}#{ $list }#" "$site/index.html"
+      rm -rf "$site/index.html.old" "$out/packs"
       "$godot" --headless --path $game --script "$PWD/licenses.gd" -- "$site/licenses.txt" > /dev/null ;;
     *)
       echo "I know mac, windows, linux and browser, but not $one"; exit 1 ;;

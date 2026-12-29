@@ -30,7 +30,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://art/hides/%s"
+source_file="res://art/%s"
 
 [params]
 
@@ -577,6 +577,7 @@ class Figure:
 
     def __init__(self, name, size=1024):
         self.name, self.size, self.nodes, self.parts, self.t0 = name, size, {name: ((0, 0, 0), None)}, [], time.time()
+        self.folder = ART/'hides'            # where its pictures go
 
     def node(self, name, at=(0, 0, 0), parent=None):
         self.nodes[name] = (tuple(float(x) for x in at), parent or self.name)
@@ -655,7 +656,7 @@ class Figure:
 
     def save_maps(self, plain=False):
         """Colour goes into a WebP, or three plain numbers if `plain`. The relief has to stay exact, so that one is lossless and rounded a little to save space."""
-        folder = ART/'hides'; folder.mkdir(exist_ok=True)
+        folder = self.folder; folder.mkdir(exist_ok=True)
         near = lambda x, step=1: np.clip(np.round(x*255/step)*step, 0, 255).astype(np.uint8)
         bent = lambda x: np.clip(128+np.round((x*255-127.5)/2)*2, 0, 255).astype(np.uint8)
         tone, more, bend = self.maps['tone'], self.maps['more'], self.maps['bend']
@@ -670,7 +671,7 @@ class Figure:
             Image.fromarray(a).save(file, 'WEBP', exact=True, **how)
             note = Path(str(file)+'.import')
             if not note.exists():
-                note.write_text(IMPORT % (file.name, 0 if key == 'relief' else 1, 2 if key == 'relief' else 0))
+                note.write_text(IMPORT % (file.relative_to(ART).as_posix(), 0 if key == 'relief' else 1, 2 if key == 'relief' else 0))
             self.say('%s %d KB' % (file.name, file.stat().st_size//1024))
 
     def polish(self, n=6):
@@ -683,7 +684,7 @@ class Figure:
 
     def save_skin(self, plain=False):
         """Two pictures for bubble.gdshader and gel.gdshader: the colour, and three numbers (light, glow and one mask)."""
-        folder = ART/'hides'; folder.mkdir(exist_ok=True)
+        folder = self.folder; folder.mkdir(exist_ok=True)
         near = lambda x: np.clip(np.round(x*255), 0, 255).astype(np.uint8)
         c = np.clip(self.maps['tone'][..., :3], 0, 1)
         if not plain:
@@ -693,7 +694,7 @@ class Figure:
             Image.fromarray(near(a)).save(file, 'WEBP', quality=93, method=6)
             note = Path(str(file)+'.import')
             if not note.exists():
-                note.write_text(IMPORT % (file.name, 1, 0))
+                note.write_text(IMPORT % (file.relative_to(ART).as_posix(), 1, 0))
             self.say('%s %d KB' % (file.name, file.stat().st_size//1024))
 
     def pivot(self, node):

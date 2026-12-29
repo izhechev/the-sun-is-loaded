@@ -80,8 +80,10 @@ static func hide(name: String, looks := {}) -> ShaderMaterial:
 static func skin(name: String, looks := {}, shader: Shader = preload("res://bubble.gdshader")) -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
 	paint.shader = shader
-	paint.set_shader_parameter("tone",load("res://art/hides/%s_tone.webp" % name))
-	paint.set_shader_parameter("shade",load("res://art/hides/%s_shade.webp" % name))
+	# Whoever comes from another dimension keeps his skin there: "fair/gummy".
+	var file := "res://art/"+(name if "/" in name else "hides/"+name)
+	paint.set_shader_parameter("tone",load(file+"_tone.webp"))
+	paint.set_shader_parameter("shade",load(file+"_shade.webp"))
 	for key in looks:
 		paint.set_shader_parameter(key,looks[key])
 	return paint

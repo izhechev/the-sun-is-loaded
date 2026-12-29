@@ -10,6 +10,7 @@ const SOUNDS := {
 	"portal":[-20.,.3,1], "gate":[-19.,.5,1], "prick":[-12.,.4,1], "morning":[-13.5,0.,1],
 	"room_1":[-20.,0.,1], "room_2":[-16.6,0.,1], "room_3":[-18.,0.,1], "room_4":[-17.4,0.,1],
 	"room_5":[-9.,0.,1], "room_6":[-17.8,0.,1], "room_7":[-11.4,0.,1], "room_8":[-12.6,0.,1], "room_18":[-15.1,0.,1], "room_28":[-17.,0.,1], "room_38":[-14.4,0.,1],
+	"room_101":[-16.5,0.,1], "room_102":[-17.1,0.,1], "room_105":[-6.5,0.,1], "room_58":[-16.2,0.,1], "room_48":[-14.6,0.,1], "room_107":[-17.1,0.,1],
 	"eclipse":[-9.,0.,1], "second":[-13.4,.2,1], "thaw":[-19.,.2,1], "nova":[-4.8,0.,1], "deny":[-13.,.2,1],
 	"trip_good":[-13.3,.2,1], "trip_bad":[-12.7,.2,1], "sober":[-17.7,0.,1], "block":[-1.3,.3,1], "dodge":[-24.,1.,1],
 	"kindle":[-17.3,.4,1], "fireball":[-20.,.6,1], "scorch":[-10.4,.6,1], "fizzle":[-18.,.8,1,"scorch"],
@@ -22,6 +23,9 @@ const SOUNDS := {
 	"snail_wind":[-11.7,.4,1], "snail_roll":[-7.7,.4,1], "snail_flip":[-4.4,.4,1], "snail_hop":[-14.6,.8,1], "snail_land":[-7.1,.6,1], "hare_hop":[-16.7,1.2,1], "hare_wind":[-15.1,.4,1], "hare_fly":[-10.4,.3,1], "hare_catch":[-3.4,.5,1],
 	"kettle_whistle":[-13.4,.3,1], "kettle_steam":[-13.6,.4,1], "kettle_lid":[-7.4,.5,1], "angler_dim":[-10.4,.2,1], "angler_blink":[-7.9,.1,1], "angler_lunge":[-11.3,.4,1], "angler_snap":[-.2,.4,1], "angler_ow":[-9.1,.3,1],
 	"kernel":[-8.0,.3,1], "kernel_throw":[-19.3,.6,1], "kernel_land":[-8.0,.6,1], "kernel_heat":[-15.5,.3,1], "corn_pop":[-.5,.4,1], "rock_solid":[-2.1,.5,1], "rock_hollow":[-8.1,.2,1], "rock_break":[-3.9,.3,1], "secret":[-8.9,0.,1], "popcorn":[-2.2,0.,1], "room_9":[-12.0,0.,1],
+	"balloon_fill":[-17.0,.3,1], "balloon_squeak":[-12.1,.3,1], "balloon_whiz":[-12.4,.3,1], "balloon_zoom":[-6.5,.3,1], "disco_beat":[-7.0,.3,1], "disco_rise":[-15.9,.3,1], "floss_spin":[-15.8,.3,1], "floss_splat":[-11.0,.3,1], "floss_throw":[-15.3,.3,1], "gummy_bite":[-6.9,.3,1], "gummy_coil":[-16.3,.3,1], "gummy_whip":[-11.4,.3,1], "hat_bang":[-6.7,.3,1], "hat_star":[-17.2,.3,1], "hat_swap":[-16.4,.3,1], "jack_pop":[-8.1,.3,1], "jack_stop":[-5.5,.3,1], "jack_tune":[-12.9,.3,1], "mirror_beam":[-10.2,.3,1], "mirror_hum":[-16.6,.3,1], "nut_drum":[-9.2,.3,1], "nut_shot":[-1.0,.3,1], "plush_growl":[-11.1,.3,1], "plush_hug":[-6.3,.3,1], "pony_gallop":[-5.3,.3,1], "pony_neigh":[-9.0,.3,1],
+	"top_land":[-3.5,0.,1], "top_wake":[-6.3,0.,1], "top_step":[-15.7,.8,1], "top_roll":[-14.7,0.,1], "top_crash":[-4.8,.3,1], "top_whistle":[-19.1,.2,1], "top_toss":[-18.1,.4,1], "top_club":[-5.5,.4,1], "top_boom":[-6.6,.4,1], "top_bounce":[-5.3,.4,1], "top_rope":[-15.4,.4,1], "top_open":[-11.0,.2,1], "top_honk":[-10.9,.3,1], "top_car":[-10.3,.5,1], "top_choke":[-7.0,.2,1], "top_roar":[-6.0,0.,1],
+	"pup_wake":[-7.9,0.,1], "pup_hands":[-16.9,.4,1], "pup_clap":[-3.8,.4,1], "pup_strum":[-13.0,.2,1], "pup_low":[-10.1,0.,1], "pup_high":[-13.6,0.,1], "pup_pull":[-11.2,.2,1], "pup_door":[-1.7,.3,1], "pup_snap":[-7.4,.2,1], "pup_march":[-6.0,0.,1], "pup_slash":[-8.4,.4,1], "pup_tok":[-1.4,.5,1], "pup_clatter":[-7.5,.3,1], "pup_laugh":[-7.8,0.,1], "pup_house":[-14.2,.3,1], "pup_thump":[-3.3,.2,1], "pup_fall_house":[-12.3,.3,1], "pup_crash":[-0.6,.3,1], "pup_choke":[-7.0,.2,1], "pup_roar":[-4.0,0.,1],
 	"baby_fly":[-21.5,.8,1], "baby_hit":[-7.5,.5,1], "phoenix":[-4.9,0.,1], "umbrella":[-7.1,.3,1], "globe":[-10.9,.2,1], "honey":[-13.0,.6,1], "firework":[-2.1,.4,1],
 	"kuku_creak":[-17.8,0.,1], "kuku_wake":[-8.7,0.,1], "kuku_cluck":[-11.3,.4,1], "kuku_leap":[-11.8,.4,1], "kuku_peck":[-0.6,.4,1],
 	"kuku_stuck":[-11.3,.3,1], "kuku_free":[-8.2,.4,1], "kuku_breath":[-11.4,0.,1], "kuku_ku":[-7.6,.3,1], "kuku_ri":[-7.8,.2,1], "kuku_gu":[-9.2,0.,1],
@@ -36,12 +40,12 @@ const SOUNDS := {
 	"fire_hiss":[-20.7,.4,1], "fire_burst":[-7.2,.5,1], "eye_wake":[-14.9,.4,1], "eye_stare":[-12.2,0.,1], "eye_shut":[-14.1,.3,1],
 	"creeper_rise":[-14.6,.4,1], "creeper_slam":[-4.9,.4,1], "creeper_sweep":[-16.5,.4,1], "creeper_sink":[-16.8,.4,1],
 	"thorns_stir":[-14.9,.5,1], "thorns_up":[-13.,.7,1], "thorns_down":[-21.2,.5,1],
-	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4], "step_soft":[-13.,.7,4], "step_snow":[-20.9,.7,4],
+	"step_marble":[-14.2,.7,4], "step_wood":[-15.9,.7,4], "step_wet":[-14.6,.7,4], "step_soft":[-13.,.7,4], "step_snow":[-20.9,.7,4], "step_crisp":[-15.,.7,4],
 	"browse":[-13.,.3,3], "buy":[-9.,.2,1],
 	"pause":[-20.6,0.,1], "resume":[-21.7,0.,1], "hover":[-19.,.5,1], "press":[-13.3,.3,1]}
 const Items := preload("res://items.gd")
 const ALWAYS := ["pause","resume","hover","press","deny"]   # these play while the game stands still
-const FLOORS := {6:"step_wood",7:"step_wet",9:"step_soft",28:"step_snow"}   # every other room is paved with stone
+const FLOORS := {6:"step_wood",7:"step_wet",9:"step_soft",28:"step_snow",101:"step_crisp",102:"step_wood",105:"step_wood",48:"step_soft",58:"step_wood"}   # every other room is paved with stone
 const STRIDE := .72
 const RUN := 1.1                                     # coins you take this close together climb
 const GAP := .05                                     # the same sound twice within this time is one sound
@@ -141,7 +145,7 @@ func stand() -> void:
 	stride = STRIDE*.6
 
 # Through the light, and a moment later the room says who it is: lower in its dark look, higher in its third. A room you know keeps quiet.
-func arrive(room: int, look: int, known: bool, fresh: bool) -> void:
+func arrive(place: int, known: bool, fresh: bool) -> void:
 	stand()
 	if fresh:
 		play("morning")
@@ -149,7 +153,7 @@ func arrive(room: int, look: int, known: bool, fresh: bool) -> void:
 	play("gate")
 	if not known:
 		# Every boss lives in a place of his own.
-		if room == 8 and look > 0:
-			play("room_%d" % (room+10*look),1.,.26)
+		if place%10 == 8:
+			play("room_%d" % place,1.,.26)
 		else:
-			play("room_%d" % room,[1.,.749,1.122][look%3],.26)
+			play("room_%d" % (place-place%100+place%10),[1.,.749,1.122][place%100/10%3],.26)

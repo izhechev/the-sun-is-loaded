@@ -302,9 +302,11 @@ document.addEventListener('click', async event => {
     { duration: 700, easing: 'cubic-bezier(.6, 0, .3, 1)', pseudoElement: '::view-transition-new(root)' });
 });
 
-// ---- The apps: they show up here as soon as their release is out on GitHub ----
+// ---- The apps: until the release of this version is out on GitHub, the links lead to the one before it ----
 const apps = document.getElementById('apps');
-fetch(`https://api.github.com/repos/izhechev/the-sun-is-loaded/releases/tags/${apps.dataset.release}`)
+const releases = 'https://api.github.com/repos/izhechev/the-sun-is-loaded/releases/';
+fetch(`${releases}tags/${apps.dataset.release}`)
+  .then(answer => answer.ok ? answer : fetch(`${releases}latest`))
   .then(answer => answer.ok ? answer.json() : { assets: [] })
   .then(release => {
     for (const link of apps.querySelectorAll('[data-file]')) {

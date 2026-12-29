@@ -6,6 +6,7 @@ signal fired
 signal made(sound: String)
 signal resolved(hit: bool)
 signal backfired     # what you hit back has reached it
+signal hushed        # what its sounds told you about is over
 
 const Shapes = preload("res://shapes.gd")
 const Decor := preload("res://decor.gd")
@@ -106,6 +107,17 @@ func hit_on(_seat: int) -> void:
 # What pulls at you, in meters per second to the side and back.
 func tug() -> Vector2:
 	return Vector2.ZERO
+
+# How fast you can still walk where you stand: 1 is as always. And whether left is right for you now.
+func mire(_viewer: Vector3) -> float:
+	return 1.
+
+func twist() -> bool:
+	return false
+
+# What runs over the floor, for the countdown that tells you when to jump.
+func runner() -> String:
+	return "Wave"
 
 func loose_at(_k: int) -> Vector3:
 	return Vector3.ZERO

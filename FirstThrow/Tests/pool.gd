@@ -33,12 +33,14 @@ func shoot(at: Vector3) -> void:
 func _initialize():
 	await process_frame
 	rolls()
+	dimensions()
+	every_day()
 	fights()
 	mixed_save()
 	game.queue_free()
 	await create_timer(.48).timeout
 	print("Pool — %d passed, %d failed" % [passed, failed])
-	quit(0 if failed == 0 and passed == 21+4*Health.POOL.size() else 1)
+	quit(0 if failed == 0 and passed == 28+3*Health.WORLDS.size()+4*Health.POOL.size() else 1)
 
 func rolls() -> void:
 	var seen := {}
@@ -93,7 +95,7 @@ func rolls() -> void:
 		floors[str(health.today())] = true
 	check(fair,"Four different fights: one monster, then two and three, and three or four in front of the boss")
 	check(fresh,"No room stands where it stood last time or looks the same, and somebody else opens")
-	check(seen.size() == Health.POOL.size() and starts.size() == 4,"Every fight comes up, and every room can be the first")
+	check(seen.size() == residents(0).size() and starts.size() == 4,"Every fight comes up, and every room can be the first")
 	check(floors.size() > 590,"Floors practically never repeat")
 	check(home and dry,"Everybody stays where they belong: sea creatures by the water, the moth out of it")
 	check(crabs > 300 and ashore < crabs*.35,"Most crabs are in the temple")
@@ -104,11 +106,16 @@ func rolls() -> void:
 	check(one == Health.lay_out("K7QM2RTX",1) and two == Health.lay_out("K7QM2RTX",2,one) and Health.unlike(two,one),"A seed always deals the same days, and every day is another one")
 	check(one != Health.lay_out("K7QM2RTY",1),"Another seed, another floor")
 	var fuller := true
-	for i in 200:
-		var plan := Health.lay_out(preload("res://seed.gd").fresh(),2+i%4)
+	for i in 240:
+		var morning := 1+i%8
+		var plan := Health.lay_out(preload("res://seed.gd").fresh(),morning)
 		var many: Array = plan.order.map(func(room): return Health.POOL[plan.fights[Health.ARENAS.find(room)]].size())
-		fuller = fuller and many[0] in [2,3] and many.min() >= 2 and many[3] == 4
-	check(fuller,"Later days begin with two or three and end with four")
+		# The first day in every dimension begins with one, until you have seen them all.
+		if morning%2 == 1 and morning <= 2*Health.WORLDS.size():
+			fuller = fuller and many[0] == 1 and many.slice(1,3) in [[2,3],[3,2]] and many[3] in [3,4]
+		else:
+			fuller = fuller and many[0] in [2,3] and many.min() >= 2 and many[3] == 4
+	check(fuller,"A new dimension begins with one monster, every other day with two or three, and it ends with four")
 	start()
 	var old: String = h.seed_text
 	var first: Dictionary = h.today()
@@ -127,6 +134,74 @@ func rolls() -> void:
 	h.enter_portal()
 	check(h.day == 2 and h.today().order == next.order and h.today().fights == next.fights and h.level == next.order[0] and Health.unlike(h.today(),yesterday),"And there you wake up")
 	check(h.foes.size() >= 2 and h.foes[0] == [5,5,3,2][h.foes.size()-1]+1,"Where everybody is one heart stronger")
+
+# Every fight that can happen in a dimension.
+func residents(world: int) -> Dictionary:
+	var all := {}
+	for room in Health.WORLDS[world].homes:
+		all.merge(Health.WORLDS[world].homes[room])
+	return all
+
+# Every two days another dimension, with its own rooms, monsters and bosses, and then again from the start.
+func dimensions() -> void:
+	var many := Health.WORLDS.size()
+	var right := true
+	var local := true
+	var fresh := true
+	var bosses := true
+	var calm := true
+	var seen: Array = range(many).map(func(_w): return {})
+	var waited: Array = range(many).map(func(_w): return {})
+	for i in 220:
+		var text: String = preload("res://seed.gd").fresh()
+		var before := {}
+		for morning in range(1,2*many+3):
+			var plan := Health.lay_out(text,morning,before)
+			var world: int = plan.world
+			right = right and world == ((morning-1)/2)%many and world == Health.world_of(morning)
+			for k in 4:
+				var room: int = Health.ARENAS[k]
+				local = local and Health.WORLDS[world].homes[room].has(plan.fights[k]) and plan.looks[room] < Health.WORLDS[world].looks[room]
+				seen[world][plan.fights[k]] = true
+				if morning%2 == 0:
+					fresh = fresh and Health.place_in(plan,room) not in Health.ARENAS.map(func(other): return Health.place_in(before,other))
+			var boss: int = plan.looks[Health.ECLIPSE]
+			waited[world][boss] = true
+			bosses = bosses and boss in Health.WORLDS[world].bosses and (before.is_empty() or before.looks[Health.ECLIPSE] != boss)
+			calm = calm and (world == 0 or plan.traps == [4])
+			before = plan
+	check(right,"Two days in each dimension, and after the last one it starts again")
+	check(local,"Everybody stays in their own dimension")
+	check(fresh,"The second day in a dimension shows none of the places of the first")
+	check(bosses and range(many).all(func(w): return waited[w].size() == Health.WORLDS[w].bosses.size()),"Every dimension has bosses of its own, never the same one two days running")
+	check(calm,"There are only thorns in the other dimensions")
+	for world in many:
+		check(seen[world].size() == residents(world).size(),"Every fight of dimension %d comes up: %d of %d" % [world+1,seen[world].size(),residents(world).size()])
+	var pool := range(Health.POOL.size())
+	check(pool.all(func(id): return range(many).filter(func(w): return residents(w).has(id)).size() == 1),"Every fight belongs to exactly one dimension")
+
+# Save and come back on every day, on a real floor, in the first room and in front of the boss.
+func every_day() -> void:
+	Health.rigged = {}
+	var texts := ["KRUMBACH","FAIRFAIR","SUNSHINE"]
+	for day in range(1,2*Health.WORLDS.size()+2):
+		var right := true
+		for text in texts.map(func(t): return preload("res://seed.gd").tidy(t)).filter(func(t): return t != ""):
+			start()
+			h.seed_text = text
+			h.day = day
+			h.settle(Health.lay_out(text,day,Health.lay_out(text,day-1) if day > 1 else {}))
+			for room in [h.order[0],4,Health.ECLIPSE]:
+				h._arrive(room,false)
+				game.advance(.3)
+				var before: Dictionary = h.today()
+				var slot = game.checkpoint
+				slot.path = OS.get_temp_dir().path_join("days-%d.json" % OS.get_process_id())
+				right = right and slot.save(game)
+				start()
+				game.checkpoint.path = slot.path
+				right = right and game.checkpoint.resume(game) and h.day == day and h.level == room and h.today() == before and h.world == Health.world_of(day)
+		check(right,"A run can be saved and goes on where it was on day %d" % day)
 
 # Who stands in each seat, as you see it.
 func seated(i: int) -> Node3D:

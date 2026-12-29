@@ -6,8 +6,11 @@ const HOME := Vector3(0.,0.,11.6)
 const GIRTH := Vector3(1.06,1.02,.86)
 const PIECES := 16
 # The colour of the stone in every look of every room, and of what grows on it.
-const STONE := {1:"f6dcb0",11:"5a86d8",21:"cfe4ff",2:"9a86f4",12:"b8424e",22:"ffd6e0",5:"8440b4",15:"3a6cf0",25:"6a5a94",7:"ffc8a4",17:"3a44c4",27:"b8a850"}
-const GROWTH := {1:"ffffff",11:"4a9cff",21:"f4faff",2:"d88cff",12:"ff5a5a",22:"ffb8d4",5:"ffffff",15:"5ac8ff",25:"9cff3a",7:"ffffff",17:"5a78ff",27:"ffd24a"}
+const STONE := {1:"f6dcb0",11:"5a86d8",21:"cfe4ff",2:"9a86f4",12:"b8424e",22:"ffd6e0",5:"8440b4",15:"3a6cf0",25:"6a5a94",7:"ffc8a4",17:"3a44c4",27:"b8a850",
+	101:"ff9ad0",111:"b8f04a",102:"ffd890",112:"8ab4ff",105:"b86a5a",115:"8a6a4a",107:"b0a4ff",117:"6a4af0"}
+const GROWTH := {1:"ffffff",11:"4a9cff",21:"f4faff",2:"d88cff",12:"ff5a5a",22:"ffb8d4",5:"ffffff",15:"5ac8ff",25:"9cff3a",7:"ffffff",17:"5a78ff",27:"ffd24a",
+	101:"ffffff",111:"ffffff",102:"ffffff",112:"ffffff",105:"ffffff",115:"ffffff",107:"ffffff",117:"ffffff"}
+const PLANTS := {"Garden":[1,11,21,2,12,22],"Sea":[7,17,27],"Coal":[5,15,25]}   # what grows on it, and in which places
 var model: Node3D = preload("res://art/rock.glb").instantiate()
 var parts := {}
 var stone := Decor.finish("Stone",{"gleam":.10,"rough":.62})
@@ -90,13 +93,12 @@ func _ready() -> void:
 	position = HOME
 	hide()
 
-func wear(level: int, look: int, has_secret: bool, open: bool) -> void:
-	room = level
+func wear(place: int, has_secret: bool, open: bool) -> void:
+	room = place
 	hollow = has_secret
 	broken = open
 	burst = 9.
 	knocked = 9.
-	var place := level+10*look
 	stone.set_shader_parameter("dye",tint(STONE[place]))
 	for name in growth:
 		growth[name].set_shader_parameter("dye",tint(GROWTH[place]))
@@ -122,11 +124,10 @@ func dress() -> void:
 	parts["Hollow"].visible = not broken and hollow
 	parts["Light"].visible = parts["Hollow"].visible
 	parts["Rubble"].visible = broken
-	parts["Garden"].visible = not broken and room in [1,2]
-	parts["Sea"].visible = not broken and room == 7
-	parts["Coal"].visible = not broken and room == 5
+	for name in PLANTS:
+		parts[name].visible = not broken and room in PLANTS[name]
 	lamp.visible = parts["Hollow"].visible
-	steps.visible = broken and hollow and room == 5
+	steps.visible = broken and hollow and room in PLANTS.Coal
 	shade.scale = Vector3.ONE*(.85 if broken else 1.)
 
 func center() -> Vector3:

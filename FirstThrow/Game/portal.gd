@@ -2,6 +2,7 @@ extends Node3D
 # A carved ring you can look through. The frame is modelled in Sculpt/treasures.py, the pictures come from Sculpt/views.gd.
 const Decor := preload("res://decor.gd")
 const Places := preload("res://places.gd")
+const ARENAS := preload("res://health.gd").ARENAS
 var paint := ShaderMaterial.new()
 var gems := {}
 var frame: Node3D
@@ -52,8 +53,10 @@ func open_at(home: Vector3, to: int, look: int, small := false, text := "", back
 	paint.set_shader_parameter("hue",Vector3(ink.r,ink.g,ink.b))
 	gems["Glow"].set_shader_parameter("tint",Vector3(ink.r,ink.g,ink.b))
 	glow.light_color = hue
-	for i in range(1,10):
-		frame.find_child("Emblem%d" % i,true,false).visible = i == to
+	# Every room of every dimension has its own. All bosses share one.
+	for emblem: Node3D in frame.find_children("Emblem*","Node3D",true,false):
+		if not emblem is MeshInstance3D:
+			emblem.visible = emblem.name == "Emblem%d" % (to if to not in ARENAS else look-look%100+to)
 	# You can tell the boss's door from across the room.
 	horns.visible = to == 8
 	age = 0.

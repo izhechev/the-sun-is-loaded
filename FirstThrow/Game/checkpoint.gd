@@ -1,13 +1,13 @@
 extends RefCounted
 # One saved run: what you carry, how the floor was dealt, who is left in each room and what lies around.
 # Runs from versions 5 and 6, when you could carry one item and rooms had two monsters at most, are brought up to date when they load,
-# and so are those from version 7, which knew fewer fights, and from version 8, before there was a secret room.
+# and so are those from version 7, which knew fewer fights, from version 8, before there was a secret room, and from version 9, before there were dimensions.
 const Health = preload("res://health.gd")
 const Items = preload("res://items.gd")
 const Seed = preload("res://seed.gd")
 const Drop = preload("res://drop.gd")
 const Shop = preload("res://shop.gd")
-const VERSION := 9
+const VERSION := 10
 const OLD_CROWDS := [11,17]   # in version 7 the fights from here on had three and four monsters
 const MANY := 1000000000   # nothing in a run has a limit, so this only keeps nonsense out
 const LOOSE := 20000      # so many things can lie around. With enough clovers every monster leaves a heap of coins
@@ -24,7 +24,7 @@ func snapshot(game) -> Dictionary:
 		"trip_seconds":h.trip_seconds,"mix_seed":h.mix_seed,"rooms":h._rooms.duplicate(true),"loot":[],
 		"bag":pairs_of(h.bag),"used":pairs_of(h.used),"pocket":h.pocket.duplicate(),"sold":h.sold.duplicate(),
 		"seed":h.seed_text,"order":h.order.duplicate(),"fights":h.fights.duplicate(),"gifts":h.gifts.duplicate(),"traps":h.traps.duplicate(),
-		"hidden":h.hidden,"broken":h.broken.duplicate(),"corn":h.corn.duplicate(),
+		"world":h.world,"hidden":h.hidden,"broken":h.broken.duplicate(),"corn":h.corn.duplicate(),
 		"doors":Health.SIDES.map(func(side: int) -> int: return h.doors[side]),"looks":Health.LOOKS.keys().map(func(room: int) -> int: return h.looks.get(room,0))}
 	for key in LIMITS:
 		data[key] = h.get(key)
@@ -48,7 +48,10 @@ func number(value: Variant, low: float, high: float, whole := true) -> bool:
 
 # The floor a saved run was dealt, or nothing if it can't be one.
 func floor_of(d: Dictionary) -> Dictionary:
-	var plan := {"order":Health.numbers(d.get("order")),"fights":Health.numbers(d.get("fights")),"gifts":Health.numbers(d.get("gifts")),
+	if not number(d.get("world"),0,Health.WORLDS.size()-1):
+		return {}
+	var here: Dictionary = Health.WORLDS[int(d.world)]
+	var plan := {"world":int(d.world),"order":Health.numbers(d.get("order")),"fights":Health.numbers(d.get("fights")),"gifts":Health.numbers(d.get("gifts")),
 		"traps":Health.numbers(d.get("traps")),"looks":{},"doors":{}}
 	var doors := Health.numbers(d.get("doors"))
 	var looks := Health.numbers(d.get("looks"))
@@ -58,7 +61,7 @@ func floor_of(d: Dictionary) -> Dictionary:
 		return {}
 	for i in looks.size():
 		var room: int = Health.LOOKS.keys()[i]
-		if looks[i] < 0 or looks[i] >= Health.LOOKS[room]:
+		if looks[i] < 0 or looks[i] >= (Health.BOSSES.size() if room == Health.ECLIPSE else here.looks[room]):
 			return {}
 		plan.looks[room] = looks[i]
 	for i in doors.size():
@@ -66,8 +69,9 @@ func floor_of(d: Dictionary) -> Dictionary:
 		if doors[i] not in plan.order or doors.count(doors[i]) > (2 if doors[i] == plan.order[0] else 1):
 			return {}
 		plan.doors[Health.SIDES[i]] = doors[i]
-	# A run that began before there were traps has none.
-	if not d.get("traps") is Array or plan.traps.size() != d.traps.size() or d.traps and not deck(plan.traps,plan.order.slice(1)+[4],Health.RIGGED):
+	# A run that began before there were traps has none. Away from home there are only the thorns.
+	var home: bool = plan.world == 0
+	if not d.get("traps") is Array or plan.traps.size() != d.traps.size() or d.traps and not deck(plan.traps,(plan.order.slice(1) if home else [])+[4],Health.RIGGED if home else 1):
 		return {}
 	# The hollow rock is in one of the four rooms you fight in, and so are the broken ones and the corn. The old floor has no secret.
 	var rocks := Health.numbers(d.get("broken"))
@@ -145,6 +149,8 @@ func valid(d: Variant) -> bool:
 
 # Bring an older run up to date. Whatever makes no sense in it is caught by valid() afterward.
 func renew(d: Variant) -> Variant:
+	if d is Dictionary and number(d.get("version"),9,9):
+		return place_(d)
 	if d is Dictionary and number(d.get("version"),8,8):
 		return hollow_out(d)
 	if d is Dictionary and number(d.get("version"),7,7):
@@ -185,12 +191,18 @@ func renew(d: Variant) -> Variant:
 	fresh.loot = d.loot.map(func(drop: Variant) -> Variant: return drop+[0] if drop is Array else drop)
 	return hollow_out(fresh)
 
+# Before version 10 every day was in the first dimension.
+func place_(d: Dictionary) -> Dictionary:
+	var fresh: Dictionary = d.duplicate(true)
+	fresh.version = VERSION
+	fresh.world = 0
+	return fresh
+
 # Before version 9 no rock was hollow, the shop had no corn and a floor had one treasure less.
 func hollow_out(d: Variant) -> Variant:
 	if not d is Dictionary:
 		return d
-	var fresh: Dictionary = d.duplicate(true)
-	fresh.version = VERSION
+	var fresh: Dictionary = place_(d)
 	var words: String = d.seed if d.get("seed") is String else ""
 	var dice := Seed.dice(words,1)
 	fresh.hidden = Seed.pick(dice,Health.ARENAS)

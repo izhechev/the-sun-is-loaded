@@ -40,7 +40,9 @@ func _initialize() -> void:
 
 func turns() -> void:
 	Health.rigged = {}
-	var count := Health.BOSSES.map(func(_who: int) -> int: return 0)
+	# The four bosses at home.
+	var here: int = Health.WORLDS[0].bosses.size()
+	var count := range(here).map(func(_who: int) -> int: return 0)
 	var same := true
 	var swaps := true
 	for i in 400:
@@ -52,8 +54,8 @@ func turns() -> void:
 		var next: Dictionary = Health.lay_out(text,2,first)
 		count[first.looks[Health.ECLIPSE]] += 1
 		same = same and first.looks == again.looks
-		swaps = swaps and next.looks[Health.ECLIPSE] == (first.looks[Health.ECLIPSE]+1)%Health.BOSSES.size()
-	check(count.min()*Health.BOSSES.size() > 280 and count.max()*Health.BOSSES.size() < 520,"All bosses come about equally often on the first day: %s of 400" % [count])
+		swaps = swaps and next.looks[Health.ECLIPSE] == (first.looks[Health.ECLIPSE]+1)%here
+	check(count.min()*here > 280 and count.max()*here < 520,"All bosses come about equally often on the first day: %s of 400" % [count])
 	check(same,"The same seed brings the same boss")
 	check(swaps,"The next morning it is the other one's turn")
 
@@ -364,6 +366,9 @@ func winning() -> void:
 	h.coins = 4
 	h.hit_foe()
 	Health.rigged = {}
+	# A seed that begins with him.
+	h.seed_text = "AMBER234"
+	h._tomorrow = {}
 	h.hit_foe()
 	check(h.depleted() and h.xp == 50 and game.loot.size() == 7,"Fifty XP and a hoard")
 	check(game.boss_death_sounds[Health.KUKURIGU].playing or DisplayServer.get_name() == "headless","One last crow")
@@ -375,7 +380,7 @@ func winning() -> void:
 	Input.action_press("walk_forward")
 	game.advance(2.6)
 	Input.action_release("walk_forward")
-	check(h.level == h.order[0] and h.day == 2 and h.looks.get(Health.ECLIPSE,-1) == 2,"The next morning, and the next boss waits at its end")
+	check(h.level == h.order[0] and h.day == 2 and Health.boss_of("AMBER234",1) == 1 and h.looks.get(Health.ECLIPSE,-1) == 2,"The next morning, and the next boss waits at its end")
 
 func losing() -> void:
 	top(12)

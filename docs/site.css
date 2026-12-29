@@ -218,6 +218,11 @@ p { text-wrap: pretty; }
 .places img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: clamp(1rem, 4vw, 1.75rem); }
 .places h3 { margin-top: .5rem; text-align: center; color: var(--ink); font-size: clamp(.82rem, 3.5vw, 1.3rem); }
 
+/* The other dimensions: two looks for each room, and everybody who lives there */
+.eight { padding-top: 2.25rem; }
+.eight ul { grid-template-columns: repeat(2, 1fr); }
+.crew { padding-top: 3rem; }
+
 /* The monsters */
 .monsters { padding: 4.5rem var(--edge) 0; }
 .monsters .intro { padding: 0 0 2rem; }
@@ -252,6 +257,9 @@ p { text-wrap: pretty; }
 #sunken-temple { --tint: #0b4c7c; --hue: #6ff2ee; }
 #eclipse-hall { --tint: #2a2140; --hue: #ff5668; }
 #daybreak-roof { --tint: #5c1a50; --hue: #ffb868; }
+#night-fair { --tint: #571a7c; --hue: #ff9ad8; }
+#sawdust-ring { --tint: #741638; --hue: #ffa07a; }
+#grand-stage { --tint: #211c7e; --hue: #ffd36a; }
 
 table { border-collapse: collapse; text-align: left; }
 th { font-weight: 700; }
@@ -335,6 +343,8 @@ footer p + p { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1.
   .places h2 { padding-block: 0 2.4rem; }
   .places ul { grid-template-columns: repeat(6, 1fr); gap: 1.75rem 1.1rem; }
   .places h3 { font-size: clamp(1.05rem, 1.3vw, 1.6rem); }
+  .eight { padding-top: 3.5rem; }
+  .eight ul { grid-template-columns: repeat(4, 1fr); }
 
   .monsters { padding-top: 7rem; }
   .monsters .intro { padding-bottom: 2.6rem; }
@@ -344,7 +354,9 @@ footer p + p { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1.
   .monsters img { height: auto; border-radius: 2rem; }
   .monsters li div { align-self: start; padding: 1.2rem .4rem 0; }
   .monsters h3 { font-size: clamp(1.4rem, 1.8vw, 2rem); }
-  .traps ul { grid-template-columns: repeat(5, 1fr); gap: 1.25rem; }
+  .traps ul, .crew ul { grid-template-columns: repeat(5, 1fr); gap: 1.25rem; }
+  .crew { padding-top: 5rem; }
+  .crew ul { row-gap: 2.5rem; }
 
   .items { padding-top: 7rem; }
   .items .intro { padding-bottom: 2.6rem; }

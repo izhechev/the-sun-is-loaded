@@ -1,6 +1,6 @@
 extends RefCounted
 # Every place there is: its name, the colour of its signs, the light of its portal, the mood of its air and its picture.
-# A place is numbered by its room. A fight room can have a second look, 10 higher, and a third, 20 higher.
+# A place is numbered by its room. A fight room can have a second look, 10 higher, and a third, 20 higher. In the second dimension it is 100 higher.
 const ALL := {
 	1: {"name":"Glasshouse","ink":Color("7df0b8"),"glow":Color("4df0a8"),"view":preload("res://art/views/1.webp"),
 		"air":{"ambient":"f2f2ff","light":.80,"haze":"b0dfdc","fog":.0006,"exposure":.64,"contrast":1.04,"colour":1.30}},
@@ -40,11 +40,31 @@ const ALL := {
 		"air":{"ambient":"7c86ff","light":.46,"haze":"3a3ea8","fog":.006,"exposure":.82,"contrast":1.05,"colour":1.16}},
 	38: {"name":"The Thirsty Well","ink":Color("6fe8d0"),"glow":Color("2ed8b0"),"view":preload("res://art/views/38.webp"),
 		"air":{"ambient":"8f86ff","light":.42,"haze":"22145e","fog":.012,"exposure":.80,"contrast":1.05,"colour":1.18}},
+	101: {"name":"Candy Row","ink":Color("ff9ad8"),"glow":Color("ff5cba"),"view":preload("res://art/views/101.webp"),
+		"air":{"ambient":"b49cff","light":.56,"haze":"5a2a8a","fog":.002,"exposure":.76,"contrast":1.04,"colour":1.20}},
+	111: {"name":"Sour Row","ink":Color("c8ff5a"),"glow":Color("9cf01c"),"view":preload("res://art/views/111.webp"),
+		"air":{"ambient":"9cc0ff","light":.56,"haze":"0c4a52","fog":.002,"exposure":.76,"contrast":1.04,"colour":1.20}},
+	102: {"name":"The Carousel","ink":Color("ffd36a"),"glow":Color("ffb42a"),"view":preload("res://art/views/102.webp"),
+		"air":{"ambient":"c0a4ff","light":.54,"haze":"3a1a6a","fog":.002,"exposure":.78,"contrast":1.04,"colour":1.20}},
+	112: {"name":"Ghost Carousel","ink":Color("9ce8ff"),"glow":Color("4ac8ff"),"view":preload("res://art/views/112.webp"),
+		"air":{"ambient":"8cb4ff","light":.52,"haze":"0a2a5a","fog":.003,"exposure":.82,"contrast":1.04,"colour":1.12}},
+	105: {"name":"Puppet Theatre","ink":Color("ff8a7a"),"glow":Color("ff3a4a"),"view":preload("res://art/views/105.webp"),
+		"air":{"ambient":"ffb4b4","light":.50,"haze":"3a0a1a","fog":.002,"exposure":.78,"contrast":1.05,"colour":1.18}},
+	115: {"name":"Shadow Theatre","ink":Color("ffc87a"),"glow":Color("ff9a2a"),"view":preload("res://art/views/115.webp"),
+		"air":{"ambient":"ffcf9a","light":.46,"haze":"3a1a0a","fog":.002,"exposure":.80,"contrast":1.05,"colour":1.12}},
+	107: {"name":"Hall of Mirrors","ink":Color("d8c8ff"),"glow":Color("a88aff"),"view":preload("res://art/views/107.webp"),
+		"air":{"ambient":"c4b8ff","light":.56,"haze":"2a1a6a","fog":.002,"exposure":.76,"contrast":1.04,"colour":1.18}},
+	117: {"name":"Neon Arcade","ink":Color("5affe0"),"glow":Color("ff3ac8"),"view":preload("res://art/views/117.webp"),
+		"air":{"ambient":"8a9aff","light":.46,"haze":"1a0a4a","fog":.003,"exposure":.84,"contrast":1.05,"colour":1.22}},
+	48: {"name":"The Sawdust Ring","ink":Color("ff7a5a"),"glow":Color("ff3a2a"),"view":preload("res://art/views/48.webp"),
+		"air":{"ambient":"a08aff","light":.46,"haze":"2a1458","fog":.004,"exposure":.80,"contrast":1.05,"colour":1.18}},
+	58: {"name":"The Grand Stage","ink":Color("ff6a8a"),"glow":Color("e8184a"),"view":preload("res://art/views/58.webp"),
+		"air":{"ambient":"ffa0b8","light":.42,"haze":"2a0618","fog":.004,"exposure":.80,"contrast":1.05,"colour":1.16}},
 	9: {"name":"Popcorn Palace","ink":Color("ffe9b0"),"glow":Color("e6ecff"),"view":preload("res://art/views/9.webp"),
 		"air":{"ambient":"c89aff","light":.46,"haze":"3a1040","fog":.002,"exposure":.80,"contrast":1.05,"colour":1.18}},
 }
 # What stands on the sign over the portal of a room that isn't there for a fight.
-const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",8:"Boss",18:"Boss",28:"Boss",38:"Boss",9:"Secret"}
+const SIGNS := {3:"Treasure",4:"Cursed",6:"Shop",8:"Boss",18:"Boss",28:"Boss",38:"Boss",48:"Boss",58:"Boss",9:"Secret"}
 
 static func sign_of(place: int) -> String:
 	return SIGNS.get(place,ALL[place].name)

@@ -1,10 +1,10 @@
-Four bosses, twelve monsters, 28 items and a secret room on every floor. One file each, and you don't need Godot.
+Two dimensions, six bosses, 22 monsters, 28 items and a secret room on every floor. One file each, and you don't need Godot.
 
-**New**
-- Two bosses: Babuger, a giant kuker on a snowy village square, and Lamya, a dragon with three heads at the bottom of a well.
-- Four monsters: a snail that rolls, a hare from the moon, a kettle and an anglerfish that puts out the light.
-- Ten items, from the Baby Sun to the Phoenix Egg.
-- Secret rooms. After a fight, turn around. If light flickers in the crack of the rock, throw a kernel of corn with **E** and hit it with your sun.
+**New: the Night Fair.** Every two days you wake up in another dimension. Beat two bosses, and on the third morning you stand on a fair in the middle of the night.
+- Eight places, from Candy Row to the Neon Arcade.
+- Ten monsters, each with its own attack: a gummy worm, cotton candy, a nutcracker, a jack-in-the-box, a carousel horse, a balloon dog, a bear, a top hat, a mirror and a mirror ball.
+- Two bosses: the Big Top, a circus tent on legs, and the Puppeteer, who puts you on his strings.
+- The window opens at its full size on sharp screens such as a MacBook's.
 
 **The first time you open it**, your computer stops it, because the game isn't registered with Apple or Microsoft.
 - **Mac:** System Settings > Privacy & Security, scroll down to Security and click **Open Anyway**.

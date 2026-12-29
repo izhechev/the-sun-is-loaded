@@ -52,6 +52,17 @@ func settle() -> void:
 	await process_frame
 	await process_frame
 
+# The window opens as big as it was meant to be, on a sharp screen as well.
+func windows() -> void:
+	var Clarity := preload("res://clarity.gd")
+	var plain := Vector2i(1080,675)
+	var retina: Rect2i = Clarity.roomy(plain,2.,Rect2i(0,66,2880,1700))
+	check(retina.size == Vector2i(2160,1350) and retina.get_center().x == 1440,"Twice as many pixels on a sharp screen, in the middle of it: %s" % retina)
+	var small: Rect2i = Clarity.roomy(plain,2.,Rect2i(0,50,2560,1450))
+	check(small.size.y <= 1450*.88+1 and small.position.y >= 50 and absf(small.size.x/float(small.size.y)-1.6) < .01,"Never bigger than the screen: %s" % small)
+	var tiny: Rect2i = Clarity.roomy(plain,1.5,Rect2i(0,0,1280,700))
+	check(tiny.size == plain,"And never smaller than before: %s" % tiny)
+
 func keyboards() -> void:
 	# What is printed on the keys at W A S D, and at E R Q F.
 	var boards := {
@@ -222,6 +233,7 @@ func _initialize() -> void:
 	root.add_child(game)
 	game.set_physics_process(false)
 	h = game.health
+	windows()
 	keyboards()
 	await hearts()
 	await luggage()

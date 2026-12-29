@@ -159,12 +159,16 @@ function fail(why) {
 
 const plan = $GODOT_CONFIG;
 // The engine is packed for the trip, about a quarter of its size, and unpacked here.
-// The game travels in pieces of 40 MiB (game-aa, game-ab and so on), because GitHub takes no file above 100, and is put together here.
-const PIECE = 40 * 1024 * 1024, weight = plan.fileSizes["index.pck"];
-const pieces = Array.from({ length: Math.ceil(weight / PIECE) }, (_, i) => `game-a${String.fromCharCode(97 + i)}?${weight}`);
+// The game itself is in index.pck. The models for the first two days are in home.pck, and every other dimension has a file of its own, which comes
+// while you play. They travel in pieces of 40 MiB (home-aa, home-ab and so on), because GitHub takes no file above 100, and are put together here.
+// Release/build.sh writes down how big each of them is and which version: { name: [bytes, version] }
+const packs = /*PACKS*/{};
+const PIECE = 40 * 1024 * 1024, later = Object.keys(packs).filter((name) => name !== "index" && name !== "home");
+const pieces = (name) => Array.from({ length: Math.ceil(packs[name][0] / PIECE) }, (_, i) => `${name}-a${String.fromCharCode(97 + i)}?${packs[name][1]}`);
+plan.fileSizes["home.pck"] = packs.home[0];
 const fetchPlain = window.fetch.bind(window);
-// Brings files one after another. When the line drops, it goes on where it stopped.
-async function* bring(names) {
+// Brings files one after another. When the line drops, it goes on where it stopped. Whatever comes while you play never gives up.
+async function* bring(names, patient) {
   for (const name of names) {
     for (let have = 0, tries = 0, whole = false; !whole;) {
       try {
@@ -184,8 +188,8 @@ async function* bring(names) {
         }
         whole = true;
       } catch (why) {
-        if (++tries > 4) { fail(why); throw why; }
-        await new Promise((go) => setTimeout(go, tries * 1000));
+        if (++tries > 4 && !patient) { fail(why); throw why; }
+        await new Promise((go) => setTimeout(go, Math.min(tries, 20) * 1000));
       }
     }
   }
@@ -201,7 +205,8 @@ function stream(names) {
 }
 window.fetch = async (what, how) => {
   const name = String(what);
-  if (name.endsWith("index.pck")) return new Response(stream(pieces));
+  if (name.endsWith("index.pck")) return new Response(stream([`index.pck?${packs.index[1]}`]));
+  if (name.endsWith("home.pck")) return new Response(stream(pieces("home")));
   if (name.endsWith("index.wasm")) return new Response(stream(["engine.bin"]).pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } });
   return fetchPlain(what, how);
 };
@@ -209,6 +214,19 @@ window.fetch = async (what, how) => {
 let sound;
 const Sound = window.AudioContext;
 if (Sound) window.AudioContext = class extends Sound { constructor(...how) { super(...how); sound = this; } };
+
+// The other dimensions, one after another. The game looks for them where they are put here (packs.gd).
+async function follow() {
+  for (const name of later) {
+    const whole = new Uint8Array(packs[name][0]);
+    let have = 0;
+    for await (const bit of bring(pieces(name), true)) {
+      whole.set(bit, have);
+      have += bit.length;
+    }
+    engine.copyToFS(`/${name}.pck`, whole);
+  }
+}
 
 function play() {
   door.hidden = true;
@@ -277,7 +295,18 @@ function phone() {
   roll();
 }
 
-const engine = new Engine(plan);
+const engine = new Engine({
+  ...plan,
+  canvas,
+  onProgress(have, all) {
+    if (!all || door.dataset.state === "closed") return;
+    const part = have / all;
+    fill(part);
+    if (part < 1) say.textContent = Math.floor(part * 100) + " %";
+    else if (door.dataset.state === "loading") show("opening", "The sun is loading", "Almost there. The first start takes a moment.");
+  },
+  onExit() { show("over", "See you tomorrow", "Your run is saved in this browser.", [["go", "Play on", () => location.reload()], ["look", "Back to the website", "../"]]); },
+});
 const lacks = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
 // A pen counts as a mouse here, and many phones have one, so phones are known by their name too.
 if (!matchMedia("(any-pointer: fine)").matches || /iPhone|iPod|Android.+Mobile/.test(navigator.userAgent)) {
@@ -286,21 +315,13 @@ if (!matchMedia("(any-pointer: fine)").matches || /iPhone|iPod|Android.+Mobile/.
   show("closed", "The sun won’t load", "This browser is missing something the game needs. " + (lacks.join(" ") || "Try a newer version."), away);
 } else {
   fill(0);
-  engine.startGame({
-    canvas,
-    onProgress(have, all) {
-      if (!all || door.dataset.state === "closed") return;
-      const part = have / all;
-      fill(part);
-      if (part < 1) say.textContent = Math.floor(part * 100) + " %";
-      else if (door.dataset.state === "loading") show("opening", "The sun is loading", "Almost there. The first start takes a moment.");
-    },
-    onExit() { show("over", "See you tomorrow", "Your run is saved in this browser.", [["go", "Play on", () => location.reload()], ["look", "Back to the website", "../"]]); },
-  }).then(() => {
+  Promise.all([engine.init("index"), engine.preloadFile("index.pck", "index.pck"), engine.preloadFile("home.pck", "/home.pck")])
+    .then(() => engine.start({ args: ["--main-pack", "index.pck", ...plan.args] })).then(() => {
     fill(1);
     show("ready", "The Sun Is Loaded", "Press Esc to pause.", [["go", "Play", play]], "The game includes visual distortion and drug references.");
     doors.firstChild.focus();
-  }, fail);
+    return follow();
+  }).catch(fail);
 }
 </script>
 </body>

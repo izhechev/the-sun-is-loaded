@@ -23,7 +23,8 @@ const Seed := preload("res://seed.gd")
 const Items := preload("res://items.gd")
 
 # Who you can meet, and every fight there is. Between one and four monsters stand in a room (SEATS in first_throw.gd).
-enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, KUKURIGU, BABUGER, LAMYA, SNAIL, HARE, KETTLE, ANGLER }
+enum { NOBODY, JELLY, MOTH, CRAB, SQUID, UMBRA, TOAD, BAT, PUFFER, CINDER, KUKURIGU, BABUGER, LAMYA, SNAIL, HARE, KETTLE, ANGLER,
+	GUMMY, FLOSS, NUTCRACKER, JACK, PONY, BALLOON, PLUSH, HAT, MIRROR, DISCO, BIG_TOP, PUPPETEER }
 const POOL := [
 	[JELLY],[MOTH],[CRAB],[SQUID],                                                                  # 0
 	[JELLY,JELLY],[CRAB,SQUID],[JELLY,MOTH],[JELLY,SQUID],[CRAB,JELLY],[CRAB,MOTH],[MOTH,SQUID],    # 4
@@ -41,11 +42,24 @@ const POOL := [
 	[SNAIL,MOTH],[SNAIL,TOAD],[HARE,BAT],[HARE,JELLY],[KETTLE,CINDER],[KETTLE,MOTH],[CRAB,ANGLER],[ANGLER,SQUID],   # 47
 	[SNAIL,TOAD,MOTH],[SNAIL,SNAIL,MOTH],[HARE,HARE,BAT],[HARE,JELLY,BAT],                          # 55
 	[KETTLE,CINDER,MOTH],[KETTLE,KETTLE,CINDER],[CRAB,ANGLER,SQUID],[ANGLER,PUFFER,PUFFER],         # 59
-	[SNAIL,TOAD,MOTH,MOTH],[HARE,HARE,BAT,BAT],[KETTLE,CINDER,MOTH,CINDER],[CRAB,ANGLER,SQUID,PUFFER]]   # 63
+	[SNAIL,TOAD,MOTH,MOTH],[HARE,HARE,BAT,BAT],[KETTLE,CINDER,MOTH,CINDER],[CRAB,ANGLER,SQUID,PUFFER],   # 63
+	# The Night Fair
+	[GUMMY],[FLOSS],[NUTCRACKER],[JACK],[PONY],[BALLOON],[PLUSH],[HAT],[MIRROR],[DISCO],            # 67
+	[GUMMY,FLOSS],[GUMMY,GUMMY],[NUTCRACKER,FLOSS],[GUMMY,BALLOON],                                 # 77
+	[PONY,BALLOON],[PLUSH,FLOSS],[PONY,PLUSH],[BALLOON,BALLOON],                                    # 81
+	[JACK,HAT],[NUTCRACKER,JACK],[PLUSH,JACK],[NUTCRACKER,NUTCRACKER],                              # 85
+	[MIRROR,DISCO],[HAT,MIRROR],[HAT,DISCO],[MIRROR,MIRROR],                                        # 89
+	[GUMMY,FLOSS,BALLOON],[GUMMY,NUTCRACKER,BALLOON],[FLOSS,FLOSS,BALLOON],                         # 93
+	[PONY,PLUSH,BALLOON],[PLUSH,FLOSS,DISCO],[PONY,FLOSS,DISCO],                                    # 96
+	[NUTCRACKER,JACK,DISCO],[JACK,PLUSH,HAT],[NUTCRACKER,NUTCRACKER,HAT],                           # 99
+	[MIRROR,HAT,DISCO],[MIRROR,MIRROR,DISCO],[HAT,JACK,DISCO],                                      # 102
+	[GUMMY,GUMMY,FLOSS,BALLOON],[NUTCRACKER,GUMMY,FLOSS,FLOSS],[PONY,PLUSH,BALLOON,BALLOON],        # 105
+	[PLUSH,PLUSH,DISCO,FLOSS],[NUTCRACKER,NUTCRACKER,JACK,HAT],[JACK,HAT,PLUSH,DISCO],              # 108
+	[MIRROR,MIRROR,HAT,DISCO],[HAT,HAT,DISCO,MIRROR]]                                               # 111
 const ARENAS := [1,2,FORGE,TEMPLE]   # the rooms you fight in
 const SIDES := [3,4,SHOP]            # what hangs on them: the chest, the cursed room and the shop
-const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:4}   # in how many ways each of them can look, and how many places the boss can wait in
-const BOSSES := [UMBRA,KUKURIGU,BABUGER,LAMYA]     # who waits there. They take turns, day by day
+const LOOKS := {1:3,2:3,FORGE:3,TEMPLE:3,ECLIPSE:6}   # in how many ways each of them can look, and how many places the boss can wait in
+const BOSSES := [UMBRA,KUKURIGU,BABUGER,LAMYA,BIG_TOP,PUPPETEER]     # who waits there. They take turns, day by day
 const RIGGED := 2                    # so many rooms of a floor hold a trap. Never the first one, the chest, the shop or the boss
 # Who lives where, by number in the pool, and how often you find it there. What is not listed never happens:
 # the toad sits by the pond in the glasshouse, bats hang around the moon, cinders fall out of the furnace, and the crab, the squid and the
@@ -56,11 +70,24 @@ const HOMES := {
 	2: {0:1,1:1,2:1,3:2,12:4,4:2,5:1,6:1,7:2,9:1,10:3,17:4,18:3,26:5,27:3,28:3,37:4,38:3, 44:4,49:4,50:3,57:4,58:3,64:4},
 	FORGE: {0:1,1:1,14:4,4:1,6:1,21:4,22:4,29:4,30:4,31:3,39:4,40:3, 45:4,51:4,52:3,59:4,60:3,65:4},
 	TEMPLE: {0:1,2:3,3:2,13:4,5:3,7:1,8:3,19:4,20:3,32:3,33:4,34:3,41:4,42:3, 46:4,53:4,54:3,61:4,62:3,66:4}}
+# Every two days you come into another dimension. The rooms keep their numbers, but the places behind them are others, and so is everybody in them.
+# A dimension has its own fights, looks for its four rooms, and bosses, by their number in BOSSES. After the last one it starts again with the first.
+# In the Night Fair the sweets have their stalls, the horse and the prizes stand at the carousel, the toys act in the theatre, and what glitters
+# hangs in the hall of mirrors.
+const SPAN := 2
+const WORLDS := [
+	{"name":"","homes":HOMES,"looks":{1:3,2:3,FORGE:3,TEMPLE:3},"bosses":[0,1,2,3]},
+	{"name":"The Night Fair","looks":{1:2,2:2,FORGE:2,TEMPLE:2},"bosses":[4,5],"homes":{
+		1: {67:4,68:4,69:2, 77:3,78:2,79:3,80:2, 93:3,94:3,95:2, 105:3,106:3},
+		2: {71:5,73:3,72:3, 81:3,82:3,83:3,84:1, 96:3,97:3,98:3, 107:3,108:3},
+		FORGE: {70:5,69:3,74:2, 85:3,86:3,87:3,88:1, 99:3,100:3,101:2, 109:3,110:3},
+		TEMPLE: {75:5,76:5,74:2, 89:4,90:3,91:3,92:1, 102:4,103:2,104:3, 111:3,112:3}}}]
 # The floor every run had before floors were random. Saved runs from then still use it.
-const CLASSIC := {"order":[1,2,FORGE,TEMPLE],"doors":{3:1,4:1,SHOP:2},"looks":{1:0,2:0,FORGE:0,TEMPLE:0},"fights":[0,4,1,5]}
+const CLASSIC := {"world":0,"order":[1,2,FORGE,TEMPLE],"doors":{3:1,4:1,SHOP:2},"looks":{1:0,2:0,FORGE:0,TEMPLE:0},"fights":[0,4,1,5]}
 const MEMORY := "user://last_floor.json"
 static var rigged := {}              # the tests put a floor here to get the same one every time
 var seed_text := ""
+var world := 0                       # the dimension this day is in
 var order: Array = []                # the four fight rooms, in the order you meet them; after them comes the boss
 var doors := {}                      # which fight room the chest, the cursed room and the shop hang on
 var looks := {}                      # how each fight room looks today
@@ -199,9 +226,16 @@ static func empty(hearts: Array) -> bool:
 
 # --- The floor ---
 
-# A room and its look in one number: 2 is Moon Court, 12 the same court in its second look, 22 in its third.
+# A room, its look and its dimension in one number: 2 is Moon Court, 12 the same court in its second look, 22 in its third,
+# and 102 is what stands there in the second dimension.
 func place(room := level) -> int:
-	return room+10*int(looks.get(room,0))
+	return place_in(today(),room)
+
+static func place_in(plan: Dictionary, room: int) -> int:
+	return room+10*int(plan.looks.get(room,0))+(100*int(plan.get("world",0)) if room in ARENAS else 0)
+
+static func world_of(morning: int) -> int:
+	return ((morning-1)/SPAN)%WORLDS.size()
 
 # Where you came from. The first room of a floor has nothing behind it.
 func back(room := level) -> int:
@@ -257,17 +291,19 @@ static func lay_out(text: String, morning: int, before := {}) -> Dictionary:
 	var plan := {}
 	for i in 900:
 		plan = one_floor(dice,morning)
-		plan.looks[ECLIPSE] = (before.looks.get(ECLIPSE,0)+1)%BOSSES.size() if before else boss_of(text,morning)
+		plan.looks[ECLIPSE] = boss_of(text,morning)
 		if unlike(plan,before):
 			break
 	return plan
 
-# The first letter of the seed says which boss comes first, and after that they take turns.
+# The first letter of the seed says which boss of a dimension comes first, and after that they take turns.
 static func boss_of(text: String, morning: int) -> int:
-	return posmod(Seed.LETTERS.find(text.left(1))+morning,BOSSES.size())
+	var here: Array = WORLDS[world_of(morning)].bosses
+	return here[posmod(Seed.LETTERS.find(text.left(1))+morning,here.size())]
 
 # The website draws the map of any seed with a copy of this in docs/site.js. Change both together.
 static func one_floor(dice: RandomNumberGenerator, morning := 1) -> Dictionary:
+	var here := world_of(morning)
 	var path := Seed.shuffle(dice,ARENAS)
 	# The first room has space for two doors at its sides, the others for one. The shop waits until you have earned something.
 	var hooks := {SHOP:Seed.pick(dice,path.slice(1))}
@@ -276,40 +312,40 @@ static func one_floor(dice: RandomNumberGenerator, morning := 1) -> Dictionary:
 	hooks[4] = free[1]
 	var faces := {}
 	for room in ARENAS:
-		faces[room] = dice.randi_range(0,LOOKS[room]-1)
+		faces[room] = dice.randi_range(0,WORLDS[here].looks[room]-1)
 	# Never the same fight twice. The rooms with the fewest to choose from draw first.
 	var many := crowds(dice,morning)
 	var hand := {}
 	for room in [1,FORGE,TEMPLE,2]:
-		hand[room] = draw(dice,room,many[path.find(room)],hand.values())
-	return {"order":path,"doors":hooks,"looks":faces,"fights":ARENAS.map(func(room: int) -> int: return hand[room]),
+		hand[room] = draw(dice,WORLDS[here].homes[room],many[path.find(room)],hand.values())
+	return {"world":here,"order":path,"doors":hooks,"looks":faces,"fights":ARENAS.map(func(room: int) -> int: return hand[room]),
 		"prize":dice.randi_range(Items.SHIELD,Items.PILL),"pill":dice.randi_range(0,NAMES.size()-1),
-		"gifts":Seed.shuffle(dice,Items.TREASURES).slice(0,GIFTS),"traps":Seed.shuffle(dice,path.slice(1)+[4]).slice(0,RIGGED),
+		"gifts":Seed.shuffle(dice,Items.TREASURES).slice(0,GIFTS),"traps":Seed.shuffle(dice,(path.slice(1) if here == 0 else [])+[4]).slice(0,RIGGED),
 		# The secret hides in a room that has room for it on the map.
 		"hidden":Seed.pick(dice,path.filter(func(room: int) -> bool: return hooks.values().count(room) < 2)),"corn":Seed.shuffle(dice,path).slice(0,CORN)}
 
-# How many monsters wait in each of the four rooms. On the first day you meet one, then two and three in either order,
-# and three or four in front of the boss. Later days begin with two or three.
+# How many monsters wait in each of the four rooms. On the first day in a dimension you meet one, then two and three in either order,
+# and three or four in front of the boss. The second day begins with two or three, and so does every day once you have seen them all.
 static func crowds(dice: RandomNumberGenerator, morning: int) -> Array:
-	if morning == 1:
+	if morning%SPAN == 1 and morning <= SPAN*WORLDS.size():
 		return [1]+Seed.shuffle(dice,[2,3])+[dice.randi_range(3,4)]
 	return [dice.randi_range(2,3)]+Seed.shuffle(dice,[3,dice.randi_range(3,4)])+[4]
 
-# One fight that belongs in this room, with so many monsters.
-static func draw(dice: RandomNumberGenerator, room: int, many: int, taken: Array) -> int:
+# One fight that belongs in a room, with so many monsters.
+static func draw(dice: RandomNumberGenerator, homes: Dictionary, many: int, taken: Array) -> int:
 	var hat := []
-	for fight in HOMES[room]:
+	for fight in homes:
 		if POOL[fight].size() == many and fight not in taken:
-			for i in HOMES[room][fight]:
+			for i in homes[fight]:
 				hat.append(fight)
 	return Seed.pick(dice,hat)
 
 static func unlike(plan: Dictionary, before: Dictionary) -> bool:
-	if before.is_empty():
+	if before.is_empty() or plan.get("world",0) != before.get("world",0):
 		return true
 	for i in ARENAS.size():
 		var room: int = ARENAS[i]
-		if plan.order[i] == before.order[i] or LOOKS[room] > 1 and plan.looks[room] == before.looks[room]:
+		if plan.order[i] == before.order[i] or plan.looks[room] == before.looks[room]:
 			return false
 	return opener(plan) != opener(before) and plan.looks.get(ECLIPSE,0) != before.looks.get(ECLIPSE,0)
 
@@ -317,6 +353,7 @@ static func opener(plan: Dictionary) -> int:
 	return plan.fights[ARENAS.find(plan.order[0])]
 
 func settle(plan: Dictionary) -> void:
+	world = plan.get("world",0)
 	order = plan.order
 	doors = plan.doors
 	looks = plan.looks
@@ -336,7 +373,7 @@ func settle(plan: Dictionary) -> void:
 	fill()
 
 func today() -> Dictionary:
-	return {"order":order,"doors":doors,"looks":looks,"fights":fights}
+	return {"world":world,"order":order,"doors":doors,"looks":looks,"fights":fights}
 
 # The boss's portal already shows where the next day begins.
 func tomorrow() -> Dictionary:

@@ -23,6 +23,7 @@ const HAND_DEPTH := 1.54
 const FIELD := 51.
 const Trim = preload("res://trim.gd")
 const Places = preload("res://places.gd")
+const Packs := preload("res://packs.gd")
 const MORNING := Color(1.,.86,.57)
 # Where they stand when there are one, two, three or four of them: how far to the side, and how far toward you.
 # The first two are in front. Behind them there is room for whoever can fly.
@@ -38,14 +39,23 @@ const LOOSE := 3                     # so many things of one monster can be hit 
 const NEWS := ["Back again!","A secret room!","It sounds hollow","Solid rock"]   # what you hear about even in the middle of an attack
 const HAZY := .06                    # so much of the haze there is in the sky
 const NAMES := {Health.JELLY:"Jelly",Health.MOTH:"Moth",Health.CRAB:"Crab",Health.SQUID:"Squid",Health.TOAD:"Toad",Health.BAT:"Bat",Health.PUFFER:"Puffer",Health.CINDER:"Cinder",
-	Health.SNAIL:"Snail",Health.HARE:"Hare",Health.KETTLE:"Kettle",Health.ANGLER:"Angler"}
+	Health.SNAIL:"Snail",Health.HARE:"Hare",Health.KETTLE:"Kettle",Health.ANGLER:"Angler",
+	Health.GUMMY:"Gummy",Health.FLOSS:"Floss",Health.NUTCRACKER:"Nutcracker",Health.JACK:"Jack",Health.PONY:"Pony",Health.BALLOON:"Balloon",
+	Health.PLUSH:"Plush",Health.HAT:"Hat",Health.MIRROR:"Mirror",Health.DISCO:"Disco"}
 const INKS := {Health.MOTH:Color("ffb873"),Health.CRAB:Color("ff9c8e"),Health.SQUID:Color("c9b0ff"),Health.TOAD:Color("d2a4ff"),Health.BAT:Color("ff9ac8"),Health.PUFFER:Color("ffe07a"),Health.CINDER:Color("ffa27a"),
-	Health.SNAIL:Color("b4f07a"),Health.HARE:Color("ece4ff"),Health.KETTLE:Color("a4b0ff"),Health.ANGLER:Color("7ae8ff")}
+	Health.SNAIL:Color("b4f07a"),Health.HARE:Color("ece4ff"),Health.KETTLE:Color("a4b0ff"),Health.ANGLER:Color("7ae8ff"),
+	Health.GUMMY:Color("ff8a6a"),Health.FLOSS:Color("ffa6e0"),Health.NUTCRACKER:Color("ff9a8a"),Health.JACK:Color("7af0e0"),Health.PONY:Color("ffeecb"),Health.BALLOON:Color("d79aff"),
+	Health.PLUSH:Color("a6c6ff"),Health.HAT:Color("b89cff"),Health.MIRROR:Color("ffd36a"),Health.DISCO:Color("a8f4ff")}
 # A monster is made when a room first needs it, and a boss with his whole place on the morning of his day. This way the game starts quickly.
 const SCRIPTS := {Health.MOTH:"fire_moth",Health.CRAB:"coral_crab",Health.SQUID:"lantern_squid",Health.UMBRA:"umbra",Health.TOAD:"pond_toad",Health.BAT:"night_bat",
 	Health.PUFFER:"puffer",Health.CINDER:"cinder",Health.KUKURIGU:"kukurigu",Health.BABUGER:"babuger",Health.LAMYA:"lamya",
-	Health.SNAIL:"shell_snail",Health.HARE:"moon_hare",Health.KETTLE:"kettle",Health.ANGLER:"angler"}
-const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Health.BABUGER:"midwinter_square",Health.LAMYA:"thirsty_well"}
+	Health.SNAIL:"shell_snail",Health.HARE:"moon_hare",Health.KETTLE:"kettle",Health.ANGLER:"angler",
+	Health.GUMMY:"fair/gummy",Health.FLOSS:"fair/floss",Health.NUTCRACKER:"fair/nutcracker",Health.JACK:"fair/jack",Health.PONY:"fair/pony",Health.BALLOON:"fair/balloon",
+	Health.PLUSH:"fair/plush",Health.HAT:"fair/hat",Health.MIRROR:"fair/mirror",Health.DISCO:"fair/disco",Health.BIG_TOP:"fair/big_top",Health.PUPPETEER:"fair/puppeteer"}
+const LAIRS := {Health.UMBRA:"eclipse_hall",Health.KUKURIGU:"daybreak_roof",Health.BABUGER:"midwinter_square",Health.LAMYA:"thirsty_well",
+	Health.BIG_TOP:"fair/sawdust_ring",Health.PUPPETEER:"fair/grand_stage"}
+# The rooms you fight in, one dimension after another. The ones of the first are always there, the others are built when you come to them.
+const STAGES := [{},{1:"fair/candy_row",2:"fair/carousel",Health.FORGE:"fair/theatre",Health.TEMPLE:"fair/mirrors"}]
 
 var garden := Garden.new()
 const Drop = preload("res://drop.gd")
@@ -74,6 +84,7 @@ var court := preload("res://moon_court.gd").new()
 var forge := preload("res://forge.gd").new()
 var temple := preload("res://temple.gd").new()
 var lairs := {}      # where the bosses live, by boss
+var stages := {}     # the rooms of the other dimensions, by room and dimension
 var bar := preload("res://boss_bar.gd").new()
 const Trap := preload("res://trap.gd")
 var traps := {1:preload("res://trap_creeper.gd").new(),2:preload("res://trap_blade.gd").new(),4:preload("res://trap_thorns.gd").new(),
@@ -275,9 +286,23 @@ func lair(who: int) -> Node3D:
 			lairs[who].sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	return lairs[who]
 
+# The room of another dimension that you are in, or nothing in the first one.
+func stage() -> Node3D:
+	if health.world == 0 or health.level not in Health.ARENAS:
+		return null
+	var key := health.level+100*health.world
+	if not stages.has(key):
+		stages[key] = load("res://%s.gd" % STAGES[health.world][health.level]).new()
+		add_child(stages[key])
+		if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+			dim_lights(stages[key])
+			stages[key].sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	return stages[key]
+
 func adopt(who: int, creature: Creature) -> void:
 	packs[who].append(creature)
 	add_child(creature)
+	creature.hushed.connect(func() -> void: foley.hush(creature.cues))
 	creature.marked.connect(alarm_sound.play)
 	creature.made.connect(foley.play)
 	creature.resolved.connect(on_attack.bind(creature))
@@ -441,7 +466,7 @@ func setup_sound() -> void:
 	player_hit_sound = sound(preload("res://art/foley/player_hit.wav"),-9)
 	jelly_death_sound = sound(preload("res://art/foley/jelly_death.wav"),-7)
 	player_death_sound = sound(preload("res://art/foley/player_death.wav"),-10)
-	for entry in [[Health.UMBRA,preload("res://art/foley/umbra_fall.wav"),-6],[Health.KUKURIGU,preload("res://art/foley/kuku_fall.wav"),-6],[Health.BABUGER,preload("res://art/foley/bab_fall.wav"),-6],[Health.LAMYA,preload("res://art/foley/lam_fall.wav"),-6]]:
+	for entry in [[Health.UMBRA,preload("res://art/foley/umbra_fall.wav"),-6],[Health.KUKURIGU,preload("res://art/foley/kuku_fall.wav"),-6],[Health.BABUGER,preload("res://art/foley/bab_fall.wav"),-6],[Health.LAMYA,preload("res://art/foley/lam_fall.wav"),-6],[Health.BIG_TOP,preload("res://art/foley/top_fall.wav"),-6],[Health.PUPPETEER,preload("res://art/foley/pup_fall.wav"),-6]]:
 		boss_death_sounds[entry[0]] = sound(entry[1],entry[2])
 	footwork.jumped.connect(sound(preload("res://art/foley/jump.wav"),-16).play)
 	footwork.landed.connect(sound(preload("res://art/foley/land.wav"),-20).play)
@@ -674,7 +699,7 @@ func underfoot() -> int:
 	match health.place():
 		28: return 28 if chief().daylight() < .68 else Health.SECRET
 		38: return Health.TEMPLE if chief().daylight() > .3 else health.level
-	return health.level
+	return health.place() if health.level == Health.ECLIPSE else health.level+(100*health.world if health.level in Health.ARENAS else 0)
 
 func open_hole() -> void:
 	hole.open_at(rock.HOME-Vector3(0,0,.72),Health.SECRET,Health.SECRET,true,Places.sign_of(Health.SECRET),true)
@@ -981,7 +1006,14 @@ func move_player(dt: float) -> void:
 			release_forward = false
 		else:
 			direction.y = 0.
-	var travel := direction.rotated(-yaw)*WALK_SPEED*health.speed()*dt + footwork.advance(dt)
+	var pace := WALK_SPEED*health.speed()
+	if health.player > 0 and not health.portal_open:
+		for foe: Creature in foes:
+			if foe:
+				pace *= foe.mire(camera.position)
+		if foes.any(func(foe: Creature) -> bool: return foe != null and foe.twist()) and health.freeze <= 0.:
+			direction.x = -direction.x
+	var travel := direction.rotated(-yaw)*pace*dt + footwork.advance(dt)
 	if boss() and health.player > 0 and health.freeze <= 0.:
 		travel += chief().tug()*dt
 	var next := camera.position
@@ -1146,7 +1178,8 @@ func open_paths() -> void:
 	elif health.level == Health.ECLIPSE:
 		var next := health.tomorrow()
 		var dawn: int = next.order[0]
-		portal.open_at(Vector3(0,0,spawn.z),dawn,dawn+10*next.looks[dawn],false,"Next morning")
+		var other: bool = next.world != health.world
+		portal.open_at(Vector3(0,0,spawn.z),dawn,Health.place_in(next,dawn),false,Health.WORLDS[next.world].name if other and next.world else "Next morning")
 	else:
 		lead(portal,0.,health.onward())
 		if health.back():
@@ -1177,12 +1210,16 @@ func travel(dt: float, walked: bool) -> void:
 	for gate in [portal,left_gate,right_gate,hole]:
 		if not gate.visible:
 			continue
-		if gate.advance(dt,camera.position) and walked:
+		if gate.advance(dt,camera.position) and walked and not on_its_way():
 			var hearts := health.player
 			health.enter_portal(gate.destination)
 			if health.player < hearts:
 				foley.play("prick",1.,.12)
 			return
+
+# In the browser the next dimension may still be loading when you want to go there.
+func on_its_way() -> bool:
+	return health.level == Health.ECLIPSE and not Packs.here(health.tomorrow().world)
 
 # The cursed room takes a heart, and it won't take your last one.
 func locked_gate() -> Node3D:
@@ -1234,10 +1271,13 @@ func start_round(fresh_run: bool) -> void:
 		cinema.enter(health.rewarded(),treasure() == null)
 	rock.visible = health.level in Health.ARENAS
 	if rock.visible:
-		rock.wear(health.level,health.looks[health.level],health.level == health.hidden,health.level in health.broken)
+		rock.wear(health.place(),health.level == health.hidden,health.level in health.broken)
 		if health.found() and health.level == health.hidden:
 			open_hole()
-	if health.level == 1:
+	var scene := stage()
+	if scene:
+		scene.wear(health.looks[health.level])
+	elif health.level == 1:
 		garden.wear(health.looks[1])
 	elif health.level == 2:
 		court.wear(health.looks[2])
@@ -1245,10 +1285,12 @@ func start_round(fresh_run: bool) -> void:
 		forge.wear(health.looks[Health.FORGE])
 	elif health.level == Health.TEMPLE:
 		temple.wear(health.looks[Health.TEMPLE])
-	garden.visible = health.level == 1
-	court.visible = health.level == 2
-	forge.visible = health.level == Health.FORGE
-	temple.visible = health.level == Health.TEMPLE
+	garden.visible = health.level == 1 and scene == null
+	court.visible = health.level == 2 and scene == null
+	forge.visible = health.level == Health.FORGE and scene == null
+	temple.visible = health.level == Health.TEMPLE and scene == null
+	for other: Node3D in stages.values():
+		other.visible = other == scene
 	for who in lairs:
 		lairs[who].visible = boss() and cast[0] == who
 	if trap:
@@ -1366,7 +1408,9 @@ func greeting() -> String:
 	var at := health.order.find(health.level)
 	if at < 0:
 		return Places.SIGNS[health.level]
-	return "Day %d" % health.day if at == 0 and health.day > 1 else "Trip "+["one","two","three","four"][at]
+	if at == 0 and health.day > 1:
+		return "Day %d" % health.day+("   ·   "+Health.WORLDS[health.world].name if health.world else "")
+	return "Trip "+["one","two","three","four"][at]
 
 # Two jellies go by their colours. Everybody else goes by what they are.
 func name_tag(meter: HeartMeter, i: int) -> void:
@@ -1395,6 +1439,8 @@ func set_air() -> void:
 		air.sky = cinema.sky
 	elif health.level == Health.SHOP:
 		air.sky = shop.sky
+	elif stage():
+		air.sky = stage().sky
 	else:
 		air.sky = lair(cast[0]).sky if boss() else {1:morning,2:court.sky,Health.FORGE:forge.sky,Health.TEMPLE:temple.sky}[health.level]
 	air.ambient_light_color = Color(mood.ambient)
@@ -1620,7 +1666,7 @@ func girth_of(i: int) -> Vector3:
 func step(dt: float) -> void:
 	foley.advance(dt)
 	if arrival:
-		foley.arrive(health.level,health.looks.get(health.level,0),title.quiet,arrival == "morning")
+		foley.arrive(health.place(),title.quiet,arrival == "morning")
 		arrival = ""
 	var seconds := ceili(health.freeze)
 	var frozen := health.freeze > 0.
@@ -1746,6 +1792,7 @@ func advance(dt: float) -> void:
 	var alarmed := brains.find(warning_motion)
 	var marker := jellies[alarmed].target.to_global(Vector3(0,1.28,0)) as Vector3
 	var wave := -1.
+	var runner := "Wave"
 	for i in cast.size():
 		var foe := beast(i)
 		if foe and foe.alive:
@@ -1755,6 +1802,7 @@ func advance(dt: float) -> void:
 				alarmed = i
 			if foe.wave_eta(camera.position) >= 0.:
 				wave = foe.wave_eta(camera.position)
+				runner = foe.runner()
 	if trap:
 		if trap.warning() >= 0.:
 			alarm = trap.warning()
@@ -1766,7 +1814,7 @@ func advance(dt: float) -> void:
 		head.x = 0. if camera.to_local(marker).x < 0. else head.x*2.
 	else:
 		head = camera.unproject_position(marker)
-	sight.wave_countdown(wave if not health.depleted() else -1.,"Creeper" if trap and trap.busy() else (chief().WAVE if boss() else "Wave"))
+	sight.wave_countdown(wave if not health.depleted() else -1.,"Creeper" if trap and trap.busy() else (chief().WAVE if boss() else runner))
 	var bait: bool = boss() and chief().gaping() and not health.depleted()
 	sight.bait(bait,camera.unproject_position(chief().mouth()) if bait else Vector2.ZERO,chief().breath_drawn() if bait else 0.)
 	sight.show_power(health.freeze)
@@ -1793,7 +1841,7 @@ func count_heads(alarmed: int) -> void:
 # In front of a door the hint says where it goes. From further away it names the one that leads on.
 func way_out() -> String:
 	if health.level == Health.ECLIPSE:
-		return "Walk into the next morning"
+		return Health.WORLDS[health.tomorrow().world].name+" is on its way" if on_its_way() else "Walk into the next morning"
 	if health.level == Health.SHOP:
 		return "Left portal   ·   "+name_of(health.back())
 	if health.level == Health.SECRET:

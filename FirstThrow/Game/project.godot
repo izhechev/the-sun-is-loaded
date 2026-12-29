@@ -2,9 +2,9 @@ config_version=5
 
 [application]
 config/name="The Sun Is Loaded - First Throw"
-config/version="0.20.0"
+config/version="0.21.0"
 config/icon="res://art/film-sun-icon.png"
-run/main_scene="res://first_throw.tscn"
+run/main_scene="res://start.tscn"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.10,0.28,0.29,1)
 

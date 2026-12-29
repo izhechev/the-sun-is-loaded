@@ -85,7 +85,7 @@ func _draw() -> void:
 		draw_circle(at,R,hue,true,-1.,true)
 		if not done(room):
 			draw_circle(at,R-3.4,INK,true,-1.,true)
-		icon(11 if room == Health.SECRET else room-1+(health.looks.get(room,0) if room == Health.ECLIPSE else 0),at,INK if done(room) else hue,hue if done(room) else INK)
+		icon(emblem(room),at,INK if done(room) else hue,hue if done(room) else INK)
 	var words: String = Places.ALL[health.place()].name
 	if day > 1:
 		words += "  ·  Day %d" % day
@@ -97,6 +97,14 @@ func link(a: Vector2, b: Vector2, walked: bool) -> void:
 		return
 	for i in 3:
 		draw_circle(a.lerp(b,.38+.12*i),2.2,Color("7a6cd8"),true,-1.,true)
+
+# Which shape stands for a room today.
+func emblem(room: int) -> int:
+	if room == Health.SECRET:
+		return 11
+	if room == Health.ECLIPSE:
+		return [7,8,9,10,16,17][health.looks.get(room,0)]
+	return 12+4*(health.world-1)+Health.ARENAS.find(room) if health.world and room in Health.ARENAS else room-1
 
 # One flat shape for each room. `hole` is the colour behind it.
 func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
@@ -169,4 +177,43 @@ func icon(i: int, at: Vector2, tint: Color, hole: Color) -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(-8.4,-2.6),Vector2(8.4,-2.6),Vector2(5.8,11.6),Vector2(-5.8,11.6)]),tint)
 			for k in 2:
 				draw_line(Vector2(-3.+6.*k,.4),Vector2(-2.1+4.2*k,11.),hole,2.2,true)
+		12:
+			# Candy Row: a lollipop.
+			draw_line(Vector2(0,4),Vector2(0,13),tint,2.8,true)
+			draw_circle(Vector2(0,-2.6),8.8,tint,true,-1.,true)
+			var turn := PackedVector2Array()
+			for k in 26:
+				turn.append(Vector2(0,-2.6)+Vector2.from_angle(k*.42)*(.4+k*.27))
+			draw_polyline(turn,hole,2.,true)
+		13:
+			# The Carousel: a horse's head.
+			draw_colored_polygon(PackedVector2Array([Vector2(8,12),Vector2(-3.4,12),Vector2(-2.6,4.4),Vector2(-5.6,4.2),Vector2(-10.6,3.4),Vector2(-10.8,-.6),Vector2(-3.6,-7.4),Vector2(-.6,-12),Vector2(2.6,-8.2),Vector2(7.4,-3.2),Vector2(9.2,4.4)]),tint)
+			draw_circle(Vector2(-2.4,-2.6),1.7,hole,true,-1.,true)
+		14:
+			# The theatre: a mask.
+			draw_colored_polygon(PackedVector2Array([Vector2(-10,-8.4),Vector2(0,-6.4),Vector2(10,-8.4),Vector2(9.4,2.),Vector2(5.4,9.),Vector2(0,11.4),Vector2(-5.4,9.),Vector2(-9.4,2.)]),tint)
+			for side in [-1.,1.]:
+				draw_colored_polygon(PackedVector2Array([Vector2(side*2.,-1.2),Vector2(side*7.2,-3.8),Vector2(side*6.4,.6)]),hole)
+			draw_arc(Vector2(0,1.6),4.8,.35,PI-.35,12,hole,2.4,true)
+		15:
+			# The mirrors: an oval glass on a handle.
+			draw_set_transform(at+Vector2(0,-2.4),0.,Vector2(.52,.66))
+			draw_circle(Vector2.ZERO,10.6,tint,true,-1.,true)
+			draw_circle(Vector2.ZERO,7.4,hole,true,-1.,true)
+			draw_line(Vector2(-3.8,1.6),Vector2(2.6,-4.2),tint,2.6,true)
+			draw_set_transform(at,0.,Vector2.ONE*.66)
+			draw_line(Vector2(0,7),Vector2(0,13.4),tint,3.8,true)
+		16:
+			# The Big Top: a tent with a mouth.
+			draw_colored_polygon(PackedVector2Array([Vector2(0,-12.6),Vector2(3.4,-7.4),Vector2(11,-1.2),Vector2(9.2,1.4),Vector2(9.8,11),Vector2(-9.8,11),Vector2(-9.2,1.4),Vector2(-11,-1.2),Vector2(-3.4,-7.4)]),tint)
+			for side in [-1.,1.]:
+				draw_colored_polygon(PackedVector2Array([Vector2(side*1.4,-2.2),Vector2(side*6.2,-4.6),Vector2(side*5.4,-.2)]),hole)
+			draw_colored_polygon(PackedVector2Array([Vector2(0,2.),Vector2(4.6,11),Vector2(-4.6,11)]),hole)
+		17:
+			# The Puppeteer: a cross of wood with strings.
+			draw_line(Vector2(-10,-7.4),Vector2(10,-7.4),tint,3.8,true)
+			draw_line(Vector2(0,-12.6),Vector2(0,-2.),tint,3.8,true)
+			for x in [-8.4,0.,8.4]:
+				draw_line(Vector2(x,-7.4),Vector2(x*.62,5.4),tint,1.5,true)
+				draw_circle(Vector2(x*.62,7.4),2.9,tint,true,-1.,true)
 	draw_set_transform(Vector2.ZERO)

@@ -36,14 +36,17 @@ func _initialize() -> void:
 	print("Babuger — %d passed, %d failed" % [passed,failed])
 	quit(0 if failed == 0 and passed == 88 else 1)
 
-# Every boss gets his day.
+# Every day another boss, and each of them in his own dimension.
 func turns() -> void:
 	var seen := {}
-	var plan: Dictionary = Health.lay_out("SUNSHINE",1)
-	for day in range(2,2+Health.BOSSES.size()):
-		seen[plan.looks[Health.ECLIPSE]] = true
+	var plan := {}
+	var home := true
+	for day in range(1,2*Health.WORLDS.size()+1):
 		plan = Health.lay_out("SUNSHINE",day,plan)
-	check(seen.size() == Health.BOSSES.size(),"After as many days as there are bosses you have met them all: %s" % [seen.keys()])
+		var who: int = plan.looks[Health.ECLIPSE]
+		home = home and who in Health.WORLDS[plan.world].bosses
+		seen[who] = true
+	check(home and seen.size() == 2*Health.WORLDS.size(),"A run through all dimensions shows another boss every day: %s" % [seen.keys()])
 
 # --- Duels ---
 
@@ -338,6 +341,9 @@ func winning() -> void:
 	h.coins = 4
 	h.hit_foe()
 	Health.rigged = {}
+	# A seed that begins with him.
+	h.seed_text = "BABUGER2"
+	h._tomorrow = {}
 	h.hit_foe()
 	check(h.depleted() and not b.alive and h.xp == 50 and game.death_length > 3.,"His last heart")
 	check(game.loot.size() == 7 and game.loot.any(func(pick): return pick.kind == h.gifts[4]),"A hoard and a treasure")
@@ -347,11 +353,11 @@ func winning() -> void:
 	check(b.bloom.visible and game.lair(Health.BABUGER).cheer > .9 and not game.portal.visible,"Something grows there, and the village dances")
 	game.advance(1.6)
 	check(h.portal_open and game.portal.visible and game.lair(Health.BABUGER).spring > .95,"Spring, and a way on")
-	var next: int = (h.looks[Health.ECLIPSE]+1)%Health.BOSSES.size()
+	var next: int = Health.boss_of("BABUGER2",2)
 	Input.action_press("walk_forward")
 	game.advance(2.8)
 	Input.action_release("walk_forward")
-	check(h.day == 2 and h.looks[Health.ECLIPSE] == next,"The next morning somebody else waits at the end")
+	check(Health.boss_of("BABUGER2",1) == 2 and next == 3 and h.day == 2 and h.looks[Health.ECLIPSE] == next,"The next morning somebody else waits at the end")
 
 func losing() -> void:
 	square(12)

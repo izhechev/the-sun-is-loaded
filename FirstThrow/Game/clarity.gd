@@ -15,8 +15,27 @@ func _ready() -> void:
 		set_process(false)
 	else:
 		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+		unpack()
 	get_window().size_changed.connect(start_over)
 	fit()
+
+# A window is measured in pixels. A sharp screen has two of them where others have one, so the window would open at half its size there.
+func unpack() -> void:
+	var window := get_window()
+	var screen := window.current_screen
+	var density := DisplayServer.screen_get_scale(screen)
+	if OS.get_name() == "Windows":
+		density = DisplayServer.screen_get_dpi(screen)/96.
+	if density > 1. and window.mode == Window.MODE_WINDOWED and DisplayServer.get_name() in ["macOS","Windows","Wayland"]:
+		var spot := roomy(window.size,density,DisplayServer.screen_get_usable_rect(screen))
+		window.size = spot.size
+		window.position = spot.position
+
+# As big as it was meant to be, but never bigger than the screen, and in the middle of it.
+static func roomy(size: Vector2i, density: float, screen: Rect2i) -> Rect2i:
+	var fit_ := minf(density,minf(screen.size.x*.92/size.x,screen.size.y*.88/size.y))
+	var big := Vector2i(Vector2(size)*maxf(1.,fit_))
+	return Rect2i(screen.position+(screen.size-big)/2,big)
 
 # A new window size gets a fresh chance at full sharpness.
 func start_over() -> void:

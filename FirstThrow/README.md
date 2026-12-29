@@ -29,13 +29,24 @@ This is one floor out of thousands. Every run has a seed of eight letters and nu
 - who waits inside
 - which two rooms hold a trap
 - which treasures lie in the chest, in the shop, in the secret room and with the boss
-- which of the four bosses waits at the end
+- which boss waits at the end
 
 No room stands where it stood on the last floor you saw or looks the same, and the first monster is another one too, even if you close the game in between. On the first day you meet one monster in the first room, two and three in the next two rooms, in either order, and three or four in front of the boss. The shop never hangs on the first room, because you need coins first.
 
 The map in the lower left shows the way to the boss. A full circle is a room you have cleared, a ring is one you haven't, and a question mark is a room you know nothing about yet. Side rooms appear once you've found their door, and the secret room once you've blown it open.
 
 Press **Esc** to see your seed. Type another one to play that floor, or click **New run** and let the game pick. The [website](https://izhechev.github.io/the-sun-is-loaded/#rooms) draws the map of any seed.
+
+## Another dimension every two days
+
+| Days | Where you wake up | Who waits at the end |
+| --- | --- | --- |
+| 1 and 2 | [Home](#twelve-places) | Two of Umbra, Kukurigu, Babuger and Lamya |
+| 3 and 4 | [The Night Fair](#the-night-fair) | The Big Top and the Puppeteer |
+
+A dimension has its own rooms, its own monsters and its own bosses. The chest, the cursed room, the shop and the secret room are the same everywhere. After the Night Fair you wake up at home again, and everybody has grown stronger.
+
+The first day in a dimension begins gently, with one monster in the first room. The second day doesn't, and it shows you none of the places you saw on the first.
 
 ## Twelve places
 
@@ -54,7 +65,7 @@ The look changes what you see. The monsters fight the same way in all three.
 
 ![A golden crescent with teeth, two walls of fire, a giant staring eye, a flytrap on a long neck and rows of thorns in front of a crystal heart](pictures/traps.jpg)
 
-Two rooms on every floor hold a trap, never more. It can be any room with a fight after the first one, or the Thorn Vault. When you walk in, the name of the room comes with a warning.
+Two rooms on every floor at home hold a trap, never more. It can be any room with a fight after the first one, or the Thorn Vault. In the other dimensions only the Thorn Vault has one. When you walk in, the name of the room comes with a warning.
 
 | Room | Trap | What it does | How to get away |
 | --- | --- | --- | --- |
@@ -100,11 +111,11 @@ Win a fight and the portals open. Straight ahead leads on, left leads back, and 
 | Cursed | [Thorn Vault](#thorn-vault) | Five coins and 20 XP, for one heart |
 | Shop | [The Green Room](#the-green-room) | Hearts, shields and stranger things, for coins |
 | Secret | [Popcorn Palace](#popcorn-palace) | A treasure, for one kernel of corn |
-| Boss | [Eclipse Hall](#eclipse-hall), [Daybreak Roof](#daybreak-roof), [Midwinter Square](#midwinter-square) or [The Thirsty Well](#the-thirsty-well) | Umbra, Kukurigu, Babuger or Lamya |
+| Boss | [Eclipse Hall](#eclipse-hall), [Daybreak Roof](#daybreak-roof), [Midwinter Square](#midwinter-square) or [The Thirsty Well](#the-thirsty-well), at the Night Fair [The Sawdust Ring](#the-sawdust-ring) or [The Grand Stage](#the-grand-stage) | Umbra, Kukurigu, Babuger or Lamya, the Big Top or the Puppeteer |
 
 Release **W** after crossing, then press it again to move.
 
-## The monsters
+## The monsters at home
 
 ![Twelve monsters in three rows: a jelly, a fire moth, a crab and a squid, then a toad, a bat, a puffer fish and a cinder, then a snail, a hare with a hammer, a kettle and an anglerfish](pictures/monsters.jpg)
 
@@ -221,7 +232,7 @@ Home of the coral crab, the lantern squid, the puffer and the anglerfish.
 
 ## The bosses
 
-Four bosses take turns, day by day, and the first letter of the seed decides who begins. Each has 30 hearts, shown as a bar at the top. Nobody leaves before the fight is over, so visit the shop first.
+Every day ends with another one, and the first letter of the seed decides who begins. On the first day a boss has 30 hearts, shown as a bar at the top, and ten more on every later day. Nobody leaves before the fight is over, so visit the shop first.
 
 At two thirds and at one third of its health a boss loses a part of itself and gets faster. It drops a heart then, or a coin if you're at full health. No attack takes more than two hearts.
 
@@ -278,7 +289,65 @@ Lamya sits at the bottom of a well and drinks it dry, so nobody else gets any wa
 
 ### The next morning
 
-Beating a boss earns 50 XP, four coins, a heart, a kernel of corn and a treasure. Then a portal opens to the next morning and the first room of a new floor, where no room stands where it stood the day before and the next boss waits at the end. Both vaults pay again and your powers are ready to use again. You keep your hearts, coins, XP, items and pills. Later days are harder: the first room already has two or three monsters, the last one has four, everybody has one heart more each day, and the boss ten.
+Beating a boss earns 50 XP, four coins, a heart, a kernel of corn and a treasure. Then a portal opens to the next morning and the first room of a new floor, where no room stands where it stood the day before and the next boss waits at the end. Both vaults pay again and your powers are ready to use again. You keep your hearts, coins, XP, items and pills. Everybody has one heart more each day, and the boss ten. On the second day in a dimension the first room already has two or three monsters and the last one four.
+
+## The Night Fair
+
+![Eight places in two rows: Candy Row and Sour Row, the Carousel and the Ghost Carousel, the Puppet Theatre and the Shadow Theatre, the Hall of Mirrors and the Neon Arcade](pictures/night-fair.jpg)
+
+On the third morning you wake up on a fair in the middle of the night, and everything there has grown teeth.
+
+| Room | It can be |
+| --- | --- |
+| **Candy Row** | **Candy Row**, or **Sour Row**, where the canes drip |
+| **The Carousel** | **The Carousel** with all its lamps on, or the **Ghost Carousel**, where nobody has swept for a hundred years |
+| **Puppet Theatre** | The **Puppet Theatre** in red velvet, or the **Shadow Theatre** behind its paper screen |
+| **Hall of Mirrors** | The **Hall of Mirrors**, which goes on forever, or the **Neon Arcade** |
+
+### The monsters of the fair
+
+![Ten monsters in two rows: a gummy worm, cotton candy, a nutcracker, a jack-in-the-box and a carousel horse, then a balloon dog, a bear, a top hat, a mirror and a mirror ball](pictures/night-fair-monsters.jpg)
+
+| Monster | Attack | How to dodge | Where it lives |
+| --- | --- | --- | --- |
+| **Gummy** | Bites down a red lane and stays there, stretched across the room, then snaps back sideways, low over the floor | Step out of the lane, then jump | Candy Row |
+| **Floss** | Throws three clouds of sugar, each at the place where you stand. What lands sticks to your shoes. | Keep moving | Candy Row, the Carousel |
+| **Nutcracker** | Shoots left, right, left, always at half of the room | Change sides on every beat | Puppet Theatre, Candy Row |
+| **Jack** | Goes into his box while the music plays. Nobody knows for how long. When it stops, his fist comes. | Listen, and leave the lane when it is suddenly quiet | Puppet Theatre |
+| **Pony** | Gallops down one side and back on the other, then through the middle, or the other way around | Stand where the floor doesn't light up | The Carousel |
+| **Balloon** | Lets its air out, whizzes around the room, stops beside you and bites from there | Find it and get out of its line | The Carousel, Candy Row |
+| **Plush** | Reaches along both walls and closes its arms in front of you | Walk back. If you stand at the far end, come closer. | The Carousel, Puppet Theatre |
+| **Hat** | Hides a star under one of three small hats and lets them change places. Then the other two go off. | Follow the star and stand in front of its hat | Hall of Mirrors, Puppet Theatre |
+| **Mirror** | Turns left into right as long as it shines at you, then shoots at you and at your reflection | Keep a clear head and stay between the lanes | Hall of Mirrors |
+| **Disco** | Turns the floor into four rows of tiles. Two of them burn on every beat, and one of those is always yours. | Step onto a dark row, or jump on the beat | Hall of Mirrors, the Carousel, Puppet Theatre |
+
+### The Sawdust Ring
+
+![A circus tent on legs opens its curtain, and behind it is a mouth full of teeth](pictures/sawdust-ring.jpg)
+
+The Big Top is a circus tent that has pulled up its pegs, and it wants the show to go on forever. At two thirds and at one third of its health it loses a flag, and with every heart the morning comes a little closer.
+
+| Attack | What you see | What to do |
+| --- | --- | --- |
+| **Lights** | A drum roll, and round lights look for you | When the drum stops, get out of the light before something heavy lands in it |
+| **Clubs** | Juggling clubs rain down in rows beside you | Don't move. They never hit the row you stand in. |
+| **Ball** | It shoots a heavy ball at you | Hit it back for two damage, or get out from under it |
+| **Rope** | A skipping rope as wide as the ring | Jump every time it comes around |
+| **Parade** | The curtain opens | Throw the sun in for three damage. Otherwise cars drive out, two next to each other, and you have to find the gap. |
+
+### The Grand Stage
+
+![A puppeteer with a cracked white mask holds a wooden king on strings over a stage](pictures/grand-stage.jpg)
+
+Everybody on this stage hangs on the Puppeteer's strings, and now it is your turn. At two thirds and at one third of his health a piece breaks out of his mask.
+
+| Attack | What you see | What to do |
+| --- | --- | --- |
+| **Clap** | His hands come from both sides | Step out from between them |
+| **Strings** | Strings run toward you over the stage | Jump over the red ones, and stay on your feet under the blue ones |
+| **Pull** | He has you on his strings and pulls you toward a trapdoor, to one side or to himself | Walk against it, or hit the cross in his hand for two damage and you are free |
+| **King** | A wooden king marches at you | Knock him back with the sun until he falls apart. That costs his master two hearts. |
+| **Laugh** | His mouth opens wide | Throw the sun in for three damage. Otherwise he drops a whole house on the stage, and you have to stand where the window is open. |
 
 ## Pills
 
@@ -318,7 +387,7 @@ done
 
 ## Build the apps and the browser version
 
-[build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it, in pieces that are small enough for GitHub. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
+[build.sh](Release/build.sh) makes one file each for Mac, Windows and Linux and puts the browser version into `docs/play`, where the website finds it, in pieces that are small enough for GitHub. The models are in packs of their own there, one for each dimension ([packs.gd](Release/packs.gd)). The first one comes with the game, the others while you play. It needs Godot's export templates, which you get in Godot under **Editor > Manage Export Templates**. Name one if you don't want all four, for example `Release/build.sh browser`:
 
 ```sh
 Release/build.sh
@@ -338,7 +407,7 @@ Everything is modelled in Blender by the Python scripts in [Sculpt](Sculpt). Eac
 pip install bpy numba scipy scikit-image fast-simplification xatlas opencv-python-headless pillow
 ```
 
-The whole game is built like a toy: a few big, round shapes in clear colors. [toy.py](Sculpt/toy.py) holds the building blocks for the rooms, such as cushions, sausages and fat leaves. [bubble.py](Sculpt/bubble.py) blows up the monsters.
+The whole game is built like a toy: a few big, round shapes in clear colors. [toy.py](Sculpt/toy.py) holds the building blocks for the rooms, such as cushions, sausages and fat leaves. [bubble.py](Sculpt/bubble.py) blows up the monsters at home, and [dough.py](Sculpt/dough.py) kneads everybody else.
 
 | Script | What it makes |
 | --- | --- |
@@ -358,6 +427,9 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 | `traps.py` | The five traps |
 | `treasures.py`, `items.py` | The portal frame, its emblems and everything you can pick up |
 | `glove.py` | Your glove |
+| `fair.py` | The ten monsters of the Night Fair |
+| `fairground.py` | All rooms of the Night Fair, the two bosses' places as well |
+| `bigtop.py`, `puppeteer.py` | The Big Top and the Puppeteer with his king |
 | `rooster.py` | Kukurigu and the feathers he shoots |
 | `kuker.py`, `snowball.py` | Babuger and his snowballs |
 | `lamya.py` | Lamya, her heads, her claws and her tail |
@@ -365,7 +437,7 @@ The whole game is built like a toy: a few big, round shapes in clear colors. [to
 
 Umbra is the one thing that isn't a toy. [clay.py](Sculpt/clay.py) shapes it on a grid, carves folds, veins and craters into a very fine surface, then bakes that detail into the textures of a much lighter model. That takes several minutes. Add `--draft` for a quick, coarser result.
 
-The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd). What each look changes stands at the top of the room's script, for example [moon_court.gd](Game/moon_court.gd), and the names and colors of all places are in [places.gd](Game/places.gd). The small pictures of the items come from [portraits.gd](Sculpt/portraits.gd).
+The pictures inside the portals are photographs of the rooms. After changing a room, take them again with [views.gd](Sculpt/views.gd). What each look changes stands at the top of the room's script, for example [moon_court.gd](Game/moon_court.gd), and the names and colors of all places are in [places.gd](Game/places.gd). Which rooms, fights and bosses belong to a dimension is written in `WORLDS` in [health.gd](Game/health.gd). The small pictures of the items come from [portraits.gd](Sculpt/portraits.gd).
 
 Almost every sound comes from a script in [Audio](Audio), and the scripts need nothing but Python. Run one to make all of its sounds again, or name the ones you want: `python3 Audio/finds.py coins chest`.
 
@@ -383,7 +455,9 @@ Almost every sound comes from a script in [Audio](Audio), and the scripts need n
 | `steps.py` | Your steps on stone, wood, wet mosaic, snow and carpet |
 | `menus.py` | The shop and the pause menu |
 | `hits.py`, `deaths.py` | Hits and deaths |
-| `umbra.py`, `kukurigu.py`, `babuger.py`, `lamya.py` | The voices of the four bosses |
+| `umbra.py`, `kukurigu.py`, `babuger.py`, `lamya.py` | The voices of the four bosses at home |
+| `fair.py` | The monsters and the rooms of the Night Fair |
+| `bigtop.py`, `puppeteer.py` | The two bosses of the Night Fair |
 
 Coins, latches, clicks and steps start from real recordings: [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) by Kenney, both free of any conditions (CC0). [foley.gd](Game/foley.gd) decides when each sound plays and how loud it is.
 

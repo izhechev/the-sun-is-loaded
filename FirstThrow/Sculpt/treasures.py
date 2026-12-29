@@ -1,4 +1,4 @@
-# The portal frame with its nine emblems, the horns of the boss's door, and everything you can pick up.
+# The portal frame with its emblems, the horns of the boss's door, and everything you can pick up.
 from toy import *
 from temple import shell
 from vaults import heart
@@ -68,6 +68,30 @@ def frame():
     for i, (x, y, k) in enumerate(((-.082, .052, .046), (-.030, .088, .052), (.032, .070, .048), (.084, .048, .044), (.010, .128, .040), (.0, .040, .050))):
         b += ball('Gloss', k, k, k*.8, '#fff6e0', 12, 8).move(x, y, .008*(i % 2))
     em[9] = b
+    # The Night Fair. 101 Candy Row: a lollipop. 102 The Carousel: a horse. 105 The theatre: a mask. 107 The mirrors: one of them.
+    from fairground import swirl, star
+    em[101] = swirl(.115, .07, (CORAL, '#fff6e0'), 10, 1.5, 6).move(0, .045, 0)+pill('Gilt', .016, .16, GOLD, 8).move(0, -.205, 0)
+    h = sausage('Gilt', [(.055, -.135, 0), (.050, -.02, 0), (.015, .055, 0)], [.075, .060, .050], GOLD, 12, 8)+ball('Gilt', .048, .100, .044, GOLD, 14, 9).turn(z=1.05).move(-.045, .045, 0)
+    h += ball('Gilt', .018, .045, .015, GOLD, 8, 6).move(.035, .125, 0)
+    for i in range(4):
+        h += ball('Gloss', .030, .030, .028, CORAL, 9, 7).move(.075+.024*min(i, 2), .080-.058*i, 0)
+    em[102] = h+ball('Gloss', .012, .014, .010, NAVY, 7, 6).move(-.020, .062, .044)
+    m = grid('Gilt', lambda u, v: (.135*(2*u-1)*(1-.42*v**2.2), .115-.250*v, .050*(1-(2*u-1)**2)), 16, 12, GOLD)
+    for k in (-1, 1):
+        m += ball('Gloss', .034, .017, .012, NAVY, 12, 7).turn(z=-k*.35).move(k*.058, .035, .048)
+    em[105] = m+sausage('Gloss', [(-.062, -.040, .046), (0, -.085, .052), (.062, -.040, .046)], .014, NAVY, 7, 8)
+    em[107] = ball('Glow', .088, .120, .014, '#d8f0ff', 24, 8).move(0, .035, 0)+tube('Gilt', [(.095*cos(tau*i/32), .035+.128*sin(tau*i/32), 0) for i in range(32)], .024, GOLD, 9, True)+pill('Gilt', .020, .10, GOLD, 9).move(0, -.185, 0)+star(.040, .03, '#ffffff', 'Glow').move(.035, .085, .02)
+    # The Lower World. 201 The cellar: a mushroom. 202 The mill: its wheel. 205 The meadow: a flower. 207 The mine: a pickaxe.
+    em[201] = turned_('Gilt', [(.135, .010), (.128, .055), (.070, .115), (0, .130)], GOLD, 22, 12).size(1, 1, .6)+turned_('Gloss', [(.045, -.140), (.036, -.06), (.040, .015), (0, .02)], '#fff6e0', 14, 10)+ball('Gloss', .026, .022, .012, CORAL, 9, 6).move(-.045, .070, .062)+ball('Gloss', .020, .018, .012, CORAL, 9, 6).move(.050, .055, .064)
+    w = ring('Gilt', .105, .020, GOLD, 30, 8).turn(x=pi/2)+ball('Gloss', .030, .030, .026, CORAL, 12, 8)
+    for i in range(8):
+        w += bun('Gilt', .022, .115, .030, GOLD, .6, 4).move(0, .075, 0).turn(z=tau*i/8)
+    em[202] = w
+    f = ball('Gloss', .042, .042, .030, CORAL, 14, 8).move(0, 0, .02)
+    for i in range(6):
+        f += ball('Gilt', .040, .062, .024, GOLD, 12, 8).move(0, .092, 0).turn(z=tau*i/6)
+    em[205] = f
+    em[207] = sausage('Gilt', [(-.145, .035, 0), (-.06, .105, 0), (.06, .105, 0), (.145, .035, 0)], [.012, .030, .030, .012], GOLD, 10, 12)+pill('Gloss', .020, .25, CORAL, 9).move(0, -.150, 0)
     for k, shape in em.items():
         r.node('Emblem%d' % k, (0, top, .205)); r.put(shape, 'Emblem%d' % k)
     r.write('portal.glb', bake=True, reach=.25, samples=32)

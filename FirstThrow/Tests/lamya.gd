@@ -323,6 +323,9 @@ func winning() -> void:
 	h.coins = 4
 	h.hit_foe()
 	Health.rigged = {}
+	# A seed that begins with her.
+	h.seed_text = "CAVE2345"
+	h._tomorrow = {}
 	h.hit_foe()
 	check(h.depleted() and not l.alive and h.xp == 50 and game.death_length > 3.,"Her last heart")
 	check(game.loot.size() == 7 and game.loot.any(func(pick): return pick.kind == h.gifts[4]),"A hoard and a treasure")
@@ -333,7 +336,7 @@ func winning() -> void:
 	Input.action_press("walk_forward")
 	game.advance(2.8)
 	Input.action_release("walk_forward")
-	check(h.day == 2 and h.looks[Health.ECLIPSE] == 0,"The next morning it starts again with Umbra")
+	check(Health.boss_of("CAVE2345",1) == 3 and h.day == 2 and h.looks[Health.ECLIPSE] == 0,"The next morning it starts again with Umbra")
 
 func losing() -> void:
 	bottom(12)

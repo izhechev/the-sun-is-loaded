@@ -8,6 +8,7 @@ uniform vec3 orb = vec3(1.55,1.22,.72);           // the moon, or the sun
 uniform vec3 crater = vec3(1.12,.76,.42);
 uniform float orb_size = 1.;
 uniform float orb_slit = 0.;                      // an eye in it
+uniform float orb_swirl = 0.;                     // or a lollipop
 uniform vec3 halo = vec3(.26,.16,.30);
 uniform vec3 cloud_top = vec3(.66,.42,.98);
 uniform vec3 cloud_foot = vec3(.24,.13,.56);
@@ -68,7 +69,10 @@ vec3 heavens(vec3 ray, bool all) {
 	c += halo*(.5*smoothstep(.302,.290,d)+.5*smoothstep(.224,.214,d));
 	vec3 face = orb*mix(.86,1.06,smoothstep(-.16,.16,q.y-q.x*.4));
 	const vec3 HOLES[7] = {vec3(-.062,.050,.036),vec3(.050,-.060,.044),vec3(.066,.062,.022),vec3(-.040,-.082,.024),vec3(-.106,-.018,.018),vec3(.004,.108,.016),vec3(.118,.006,.017)};
-	if (orb_slit < .5) {
+	if (orb_swirl > .5) {
+		float turn = atan(q.x,q.y)*1.2732395+d*26.-TIME*.05;
+		face = mix(face,crater,smoothstep(-.10,.10,sin(turn*3.14159265)))*mix(.88,1.06,smoothstep(.155,.05,d));
+	} else if (orb_slit < .5) {
 		for (int i=0;i<7 && starlight>.1;i++) {
 			vec2 e = q-HOLES[i].xy; float s = HOLES[i].z;
 			face = mix(face,crater,smoothstep(s,s-.006,length(e)));

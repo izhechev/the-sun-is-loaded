@@ -2,11 +2,11 @@
 
 ![A scowling pink jelly floats in a glasshouse while the sun glows in your glove](FirstThrow/pictures/glasshouse.jpg)
 
-A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun through a whole row of monsters, step sideways and catch it again. At the far end waits one of four bosses, and somewhere on the way a secret room hides behind a rock that only popcorn can open.
+A first-person roguelike where the morning keeps starting over and the rooms come in a different order every time. Throw the sun through a whole row of monsters, step sideways and catch it again. At the far end waits a boss, somewhere on the way a secret room hides behind a rock that only popcorn can open, and every two days you wake up in another dimension.
 
 ## Play
 
-**[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 120 MB.
+**[Play it in your browser](https://izhechev.github.io/the-sun-is-loaded/play/)** on a computer with a keyboard and a mouse. There is nothing to install, and the first visit loads about 130 MB. The Night Fair follows while you play.
 
 **[Download it](https://github.com/izhechev/the-sun-is-loaded/releases/latest)** as an app for Mac, Windows or Linux. It is a single file and also works without a connection. The first time you open it, your computer stops it, and the download page says how to go on.
 
@@ -47,6 +47,14 @@ The four rooms you fight in have three looks each. The Glasshouse can also be a 
 | ![Three cinders with burning hair in front of a furnace](FirstThrow/pictures/ember-forge.jpg) | ![A red crab, a purple squid and a yellow puffer fish in a sunken temple](FirstThrow/pictures/sunken-temple.jpg) |
 | **Ember Forge**<br>Cinders, kettles, fire moths and molten jellies | **Sunken Temple**<br>Home of the crab, the squid, the puffer and the anglerfish |
 
+## The Night Fair
+
+![Eight places in two rows: Candy Row and Sour Row, the Carousel and the Ghost Carousel, the Puppet Theatre and the Shadow Theatre, the Hall of Mirrors and the Neon Arcade](FirstThrow/pictures/night-fair.jpg)
+
+Two bosses down, and on the third morning the portal opens onto a fair in the middle of the night. It has eight places of its own, and everything there has grown teeth.
+
+![Ten monsters in two rows: a gummy worm, cotton candy, a nutcracker, a jack-in-the-box and a carousel horse, then a balloon dog, a bear, a top hat, a mirror and a mirror ball](FirstThrow/pictures/night-fair-monsters.jpg)
+
 ## The secret room
 
 | ![A kernel of corn lies in front of a purple rock with a crack that glows](FirstThrow/pictures/rock.jpg) | ![A giant bag of popcorn on the red carpet of an old cinema, where a silent film is running](FirstThrow/pictures/popcorn-palace.jpg) |
@@ -65,7 +73,7 @@ There is no limit to what you can carry, and every copy counts. Two Triple Suns 
 
 ![A golden crescent with teeth, two walls of fire, a giant staring eye, a flytrap on a long neck and rows of thorns in front of a crystal heart](FirstThrow/pictures/traps.jpg)
 
-Two rooms on every floor hold a trap, and the seed decides which. The crescent in the floor of Moon Court gets up and flies. Fire fills the gutters of the forge. In the temple you had better not move, a flytrap lives in the pond of the Glasshouse, and in the Thorn Vault the thorns come out of the floor. The room warns you when you walk in.
+At home two rooms on every floor hold a trap, and the seed decides which. The crescent in the floor of Moon Court gets up and flies. Fire fills the gutters of the forge. In the temple you had better not move, a flytrap lives in the pond of the Glasshouse, and in the Thorn Vault the thorns come out of the floor. The room warns you when you walk in.
 
 ## The bosses
 
@@ -74,7 +82,9 @@ Two rooms on every floor hold a trap, and the seed decides which. The crescent i
 | **Umbra**<br>A dead moon in Eclipse Hall | **Kukurigu**<br>A weathercock on Daybreak Roof |
 | ![A shaggy giant with curled horns and a belt of bells between two fires in a snowy village](FirstThrow/pictures/midwinter-square.jpg) | ![A dragon with three heads on long glowing necks at the bottom of a well](FirstThrow/pictures/thirsty-well.jpg) |
 | **Babuger**<br>A giant kuker on Midwinter Square | **Lamya**<br>A dragon with three heads in The Thirsty Well |
+| ![A circus tent on legs opens its curtain, and behind it is a mouth full of teeth](FirstThrow/pictures/sawdust-ring.jpg) | ![A puppeteer with a cracked white mask holds a wooden king on strings over a stage](FirstThrow/pictures/grand-stage.jpg) |
+| **The Big Top**<br>A circus tent on legs in The Sawdust Ring | **The Puppeteer**<br>A mask, two gloves and a wooden king on The Grand Stage |
 
-They take turns, day by day, and the seed decides who begins. Each has a moment when your sun does the most damage: when Umbra opens its mouth to breathe in, when Kukurigu’s throat fills up to crow, when Babuger swings his great bell and when one of Lamya’s heads drinks. Beat the boss and the next morning begins with new fights, while you keep everything you carry.
+Every day ends with another one, and the seed decides who begins. Each has a moment when your sun does the most damage: when Umbra opens its mouth to breathe in, when Kukurigu’s throat fills up to crow, when Babuger swings his great bell, when one of Lamya’s heads drinks, when the curtain of the Big Top opens and when the Puppeteer laughs. Beat the boss and the next morning begins with new fights, while you keep everything you carry.
 
 The [guide](FirstThrow/README.md) covers every monster, power and price, along with the tests and how the models are made.
